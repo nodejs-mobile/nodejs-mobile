@@ -1,0 +1,157 @@
+# Dirt Dash: OUR OWN Node 24.20.0 libnode.so for Android arm64 (the Play build; owner 29 Nov: "test theirs, ship our own").
+# Goes on the main branch of the owner's fork as .github/workflows/build-mobile-24.yml. Run by hand: Actions > "Build Node 24" >
+# Run workflow. arm64 only. A DRAFT for the coordinator's review; nothing has run.
+#
+# Source: digidem/nodejs-mobile tag v24.20.0-0, checked out by its COMMIT (9011fa43...), not by a moving name. That tag is the
+# full Node source tree (upstream nodejs/node v24.20.0 + digidem's 19 mobile patches + their mobile-src overlay, recipe commit
+# 7c55423), the very tree their prebuilt 24.20.0-0 was built from, so our A/B test and our Play build share one source.
+# Build: their own tools/android_build.sh with their CI's NDK (r27d, setup-ndk pinned by sha), SDK 24, the full flavor, and the
+# 16 KB link flag their CI passes. The ONE change: ICU. Their full flavor hardcodes --with-intl=small-icu (English data only); the
+# game ships 11 languages and needs the real plural/number/date rules (ru/pl plurals, de "1.500"), so the default here is
+# full-icu (core, 29 Nov). Node's tree carries the full ICU data (deps/icu-small/source/data/in), so nothing is downloaded.
+# Checks that FAIL the run: the ICU switch applied exactly once and configure really chose full ICU (config.gypi), every LOAD
+# segment aligned to 16 KB, the Node-API symbols our addons call exported, the headers present.
+name: Build Node 24
+
+on:
+  workflow_dispatch:
+    inputs:
+      intl:
+        description: 'ICU: full-icu (all locales, the game needs it) or small-icu (English only, like digidem prebuilt)'
+        type: choice
+        options: [full-icu, small-icu]
+        default: full-icu
+
+env:
+  ANDROID_NDK_VERSION: r27d
+  ANDROID_TARGET_SDK_VERSION: 24
+  NODEJS_MOBILE_FLAVOR: full
+  SOURCE_REPO: digidem/nodejs-mobile
+  SOURCE_COMMIT: 9011fa4364d33b6f5e05d1408051b7e08ffb8dae    # tag v24.20.0-0 (3 Sep 2026)
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    env:
+      TARGET_ARCH: arm64
+      INTL: ${{ inputs.intl }}
+
+    steps:
+      - name: Free disk space (a Node + V8 build needs well over 20 GB)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SOURCE_REPO }}
+          ref: ${{ env.SOURCE_COMMIT }}
+          fetch-depth: 1
+
+      - name: Prove the source (the exact commit, and the version files say 24.20.0)
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+          grep -E '^#define NODE_(MAJOR|MINOR|PATCH)_VERSION' src/node_version.h | tee ver.txt
+          grep -q 'NODE_MAJOR_VERSION 24' ver.txt && grep -q 'NODE_MINOR_VERSION 20' ver.txt && grep -q 'NODE_PATCH_VERSION 0' ver.txt
+          ls tools/android_build.sh tools/copy_libnode_headers.sh android_configure.py
+
+      - name: ICU choice (the only change to their recipe; FAILS unless it applies exactly once)
+        run: |
+          grep -c 'intl = "small-icu"' android_configure.py | tee n.txt
+          test "$(cat n.txt)" = "1"
+          if [ "$INTL" = "full-icu" ]; then
+            sed -i 's/intl = "small-icu"/intl = "full-icu"/' android_configure.py
+            grep -q 'intl = "full-icu"' android_configure.py
+          fi
+          grep -n 'intl = ' android_configure.py
+
+      - name: The full ICU data is in the tree (Node 13+ ships it in deps/icu-small; nothing to download)
+        run: |
+          test -f deps/icu-small/README-FULL-ICU.txt       # configure.py's own test for "canned full ICU" (checked at 9011fa43)
+          head -4 deps/icu-small/README-FULL-ICU.txt
+          ls -l deps/icu-small/source/data/in/ | tee icu_in.txt
+          DAT=$(ls deps/icu-small/source/data/in/icudt*l.dat* | head -n1)
+          test -n "$DAT"
+          stat -c '%n %s bytes' "$DAT" | tee icu_dat.txt
+
+      - name: Install build utils
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib g++-multilib
+
+      - name: Setup Android NDK
+        uses: nttld/setup-ndk@ed92fe6cadad69be94a966a7ee3271275e62f779   # v1.6.0, the pin digidem's CI uses
+        id: setup-ndk
+        with:
+          ndk-version: ${{ env.ANDROID_NDK_VERSION }}
+          add-to-path: false
+
+      - name: Build (their android_build.sh; arm64 only; no sccache)
+        env:
+          MY_ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+          LDFLAGS: '-Wl,-z,max-page-size=16384'
+        run: |
+          set -o pipefail
+          ./tools/android_build.sh $MY_ANDROID_NDK_HOME $ANDROID_TARGET_SDK_VERSION $TARGET_ARCH 2>&1 | tee build.log
+
+      - name: Check ICU (configure chose the asked ICU, from the tree, with no download)
+        run: |
+          # (config.gypi is written by Python: 'single' quotes; accept either quote style)
+          Q="[\"']"
+          grep -E "${Q}(icu_small|icu_path|v8_enable_i18n_support)${Q}" config.gypi | tee icu.txt
+          grep -qE "${Q}v8_enable_i18n_support${Q}: *1" icu.txt
+          if [ "$INTL" = "full-icu" ]; then grep -qE "${Q}icu_small${Q}: *${Q}false${Q}" icu.txt; else grep -qE "${Q}icu_small${Q}: *${Q}true${Q}" icu.txt; fi
+          # configure.py uses the in-tree ICU ("canned", deps/icu-small has README-FULL-ICU.txt at this commit) and then writes
+          # icu_full_canned 1 to icu_config.gypi; any other ICU means it went looking for one
+          grep -E "${Q}icu_full_canned${Q}: *1" icu_config.gypi
+          # the exact texts tools/configure.d/nodedownload.py and configure.py print when they fetch or miss ICU (checked at 9011fa43)
+          if grep -E ' Fetch: |Connecting\.\.\.|Warning: Not downloading package|Extracting (zip|tar)file|didn.t find ICU|Cannot build Intl without ICU' build.log; then
+            echo "FAIL: configure tried to fetch ICU or found none"; exit 1
+          fi
+          echo "PASS: $INTL, i18n on, the in-tree ICU (canned), nothing fetched"
+
+      - name: Check 16 KB pages (FAILS if any LOAD segment is aligned below 16384)
+        run: |
+          SO=out_android/arm64-v8a/libnode.so
+          readelf -lW "$SO" | awk '$1=="LOAD"{print $NF}' | tee aligns.txt
+          test -s aligns.txt
+          while read a; do
+            if [ $((a)) -lt 16384 ]; then echo "FAIL: LOAD align $a < 16384"; exit 1; fi
+          done < aligns.txt
+          echo "PASS: every LOAD segment aligned to 16 KB"
+
+      - name: Check exports (the Node-API calls our addons make, and node::Start for the shell)
+        run: |
+          SO=out_android/arm64-v8a/libnode.so
+          readelf --dyn-syms -W "$SO" > dynsym.txt
+          for s in napi_get_cb_info napi_create_string_utf8 napi_throw_error napi_create_external_arraybuffer napi_define_properties napi_wrap; do
+            grep -q " $s\$" dynsym.txt || { echo "FAIL: $s not exported"; exit 1; }
+          done
+          grep -q '_ZN4node5StartEiPPc' dynsym.txt || { echo "FAIL: node::Start(int, char**) not exported"; exit 1; }
+          echo "PASS: exports"
+
+      - name: Headers + package
+        run: |
+          test -f out_android/libnode/include/node/node_api.h
+          test -f out_android/libnode/include/node/node.h
+          mkdir -p artifacts/bin artifacts/include
+          cp -R out_android/arm64-v8a artifacts/bin/
+          cp -R out_android/libnode/include/* artifacts/include
+          {
+            echo "source $SOURCE_REPO@$SOURCE_COMMIT (tag v24.20.0-0)"
+            echo "ndk $ANDROID_NDK_VERSION sdk $ANDROID_TARGET_SDK_VERSION flavor $NODEJS_MOBILE_FLAVOR intl $INTL ldflags -Wl,-z,max-page-size=16384"
+            echo "icu data in tree: $(cat icu_dat.txt)"
+            grep -E "icu_small|icu_path" icu.txt
+            echo "run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } > artifacts/BUILD_INFO.txt
+          (cd artifacts && find . -type f -name '*.so' -exec sha256sum {} \; > SHA256SUMS.txt)
+          cat artifacts/BUILD_INFO.txt artifacts/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nodejs-mobile-24.20.0-android-arm64-own
+          path: artifacts
