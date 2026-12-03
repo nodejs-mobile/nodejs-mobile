@@ -78,6 +78,12 @@ function verifyStats(bigintStats, numStats, allowableDelta) {
         `Number version ${key} = ${msFromNum}, ` +
         `BigInt version ${nsKey} = ${nsFromBigInt}n` +
         ` = ${msFromBigIntNs}ms, Allowable delta = ${allowableDelta}`);
+    } else if (key === 'blocks') {
+      // Some file systems (e.g. ZFS on SmartOS) update the block count of a
+      // freshly written file asynchronously, so it can change between the
+      // two stat() calls.
+      assert.strictEqual(typeof bigintStats[key], 'bigint');
+      assert(bigintStats[key] >= 0n);
     } else if (Number.isSafeInteger(val)) {
       assert.strictEqual(
         bigintStats[key], BigInt(val),
@@ -148,7 +154,7 @@ if (!common.isWindows) {
     { code: 'EBADF' });
 }
 
-const runCallbackTest = (func, arg, done) => {
+const runCallbackTest = common.mustCall((func, arg, done) => {
   const startTime = process.hrtime.bigint();
   func(arg, common.mustNotMutateObjectDeep({ bigint: true }), common.mustCall((err, bigintStats) => {
     func(arg, common.mustCall((err, numStats) => {
@@ -160,7 +166,7 @@ const runCallbackTest = (func, arg, done) => {
       }
     }));
   }));
-};
+}, common.isWindows ? 2 : 3);
 
 {
   const filename = getFilename();

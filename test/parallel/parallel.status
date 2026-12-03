@@ -19,18 +19,25 @@ test-fs-read-stream-concurrent-reads: PASS, FLAKY
 # https://github.com/nodejs/build/issues/3043
 test-snapshot-incompatible: SKIP
 
-[$system==win32]
-# https://github.com/nodejs/node/issues/54808
-test-async-context-frame: PASS, FLAKY
-# https://github.com/nodejs/node/issues/54534
-test-runner-run-watch: PASS, FLAKY
-# https://github.com/nodejs/node/issues/56794
-test-fs-cp: PASS, FLAKY
-# https://github.com/nodejs/node/issues/59090
-test-inspector-network-fetch: PASS, FLAKY
+# https://github.com/nodejs/node/issues/53579
+test-snapshot-reproducible: SKIP
 
-# https://github.com/nodejs/node/issues/56751
-test-without-async-context-frame: PASS, FLAKY
+# There's a bug in CDP where `replMode: true` causes the Inspector
+# to collect its `Runtime.evaluate` promise before the evaluation
+# is complete. This test intentionally runs multiple REPL instances
+# in parallel, which significantly increases the likelihood of a
+# garbage collection occurring while an evaluation is still pending.
+# In normal usage, users typically don't create multiple REPLs
+# simultaneously, so this race is much much less likely to occur.
+# https://github.com/nodejs/node/issues/64595
+# https://issues.chromium.org/issues/536271637
+# https://ci.nodejs.org/job/node-stress-single-test/800 (38/1000)
+test-repl-user-error-handler: PASS, FLAKY
+
+[$system==win32]
+# https://github.com/nodejs/node/issues/59636
+test-fs-cp-sync-symlink-points-to-dest-error: SKIP
+test-fs-cp-async-symlink-points-to-dest: SKIP
 
 # Windows on ARM
 [$system==win32 && $arch==arm64]
@@ -40,21 +47,10 @@ test-without-async-context-frame: PASS, FLAKY
 test-performance-function: PASS, FLAKY
 # https://github.com/nodejs/node/issues/54346
 test-esm-loader-hooks-inspect-wait: PASS, FLAKY
-# https://github.com/nodejs/node/issues/54534
-test-runner-run-watch: PASS, FLAKY
-
-[$system==linux && $arch==s390x]
-# https://github.com/nodejs/node/issues/58353
-test-http2-debug: PASS, FLAKY
-
-[$system==linux || $system==win32]
-# https://github.com/nodejs/node/issues/49605
-test-runner-watch-mode: PASS,FLAKY
 
 [$system==macos]
-# https://github.com/nodejs/node/issues/42741
-test-http-server-headers-timeout-keepalive: PASS,FLAKY
-test-http-server-request-timeout-keepalive: PASS,FLAKY
+# https://github.com/nodejs/node/issues/60050
+test-cluster-dgram-1: SKIP
 
 [$arch==arm || $arch==arm64]
 # https://github.com/nodejs/node/pull/31178
@@ -79,16 +75,32 @@ test-domain-throw-error-then-throw-from-uncaught-exception-handler: PASS, FLAKY
 test-domain-with-abort-on-uncaught-exception: PASS, FLAKY
 # https://github.com/nodejs/node/issues/54346
 test-esm-loader-hooks-inspect-wait: PASS, FLAKY
+# https://github.com/nodejs/node/issues/61520
 test-fs-promises-watch-iterator: SKIP
+test-fs-promises-watch-ignore-function: SKIP
+test-fs-promises-watch-ignore-glob: SKIP
+test-fs-promises-watch-ignore-mixed: SKIP
+test-fs-promises-watch-ignore-regexp: SKIP
+test-fs-watch-ignore-function: SKIP
+test-fs-watch-ignore-glob: SKIP
+test-fs-watch-ignore-mixed: SKIP
+test-fs-watch-ignore-regexp: SKIP
 # https://github.com/nodejs/node/issues/50050
 test-tick-processor-arguments: SKIP
-# https://github.com/nodejs/node/issues/54534
-test-runner-run-watch: PASS, FLAKY
 
 [$system==freebsd]
 # https://github.com/nodejs/node/issues/54346
 test-esm-loader-hooks-inspect-wait: PASS, FLAKY
+# https://github.com/nodejs/node/issues/61520
 test-fs-promises-watch-iterator: SKIP
+test-fs-promises-watch-ignore-function: SKIP
+test-fs-promises-watch-ignore-glob: SKIP
+test-fs-promises-watch-ignore-mixed: SKIP
+test-fs-promises-watch-ignore-regexp: SKIP
+test-fs-watch-ignore-function: SKIP
+test-fs-watch-ignore-glob: SKIP
+test-fs-watch-ignore-mixed: SKIP
+test-fs-watch-ignore-regexp: SKIP
 
 [$system==aix]
 # https://github.com/nodejs/node/issues/54346
@@ -99,7 +111,6 @@ test-esm-loader-hooks-inspect-wait: PASS, FLAKY
 test-child-process-fork-net-server: SKIP
 test-cli-node-options: SKIP
 test-cluster-shared-leak: SKIP
-test-fs-promises-watch-iterator: SKIP
 test-http-writable-true-after-close: SKIP
 test-http2-connect-method: SKIP
 test-net-error-twice: SKIP
@@ -129,13 +140,25 @@ test-tls-write-error: PASS, FLAKY
 # https://github.com/nodejs/node/issues/48047
 test-http-pipeline-flood: SKIP
 # https://github.com/nodejs/node/issues/58582
-test-http-proxy-fetch: SKIP
-test-https-proxy-fetch: SKIP
 test-inspector-network-fetch:  SKIP
 test-inspector-network-content-type: SKIP
 test-fetch:  SKIP
-test-without-async-context-frame: SKIP
 test-process-cpuUsage: PASS, FLAKY
+test-web-locks: SKIP
+test-http2-allow-http1-upgrade-ws: SKIP
+test-inspector-network-websocket: SKIP
+test-tls-set-default-ca-certificates-append-fetch: SKIP
+test-tls-set-default-ca-certificates-reset-fetch: SKIP
+test-inspector-invalid-protocol: SKIP
+
+[$arch==loong64]
+# https://github.com/nodejs/node/issues/51662
+test-http-correct-hostname: SKIP
+
+[$arch==riscv64]
+# Snapshot test works in some environments but not others for now on RISC-V
+test-snapshot-reproducible: PASS, FLAKY
+
 
 [$system==android]
 #
@@ -1054,10 +1077,3 @@ test-trace-events-async-hooks-worker: SKIP
 test-release-changelog: SKIP # header files not available from mobile apps
 test-runner-run: SKIP # some paths were not correct
 
-[$asan==on]
-# https://github.com/nodejs/node/issues/39655
-test-cluster-primary-error: PASS, FLAKY
-
-[$arch==loong64]
-# https://github.com/nodejs/node/issues/51662
-test-http-correct-hostname: SKIP

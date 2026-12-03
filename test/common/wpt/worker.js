@@ -2,6 +2,7 @@
 
 const { runInNewContext, runInThisContext } = require('vm');
 const { setFlagsFromString } = require('v8');
+const honorAllowedRejections = require('./rejections');
 const { parentPort, workerData } = require('worker_threads');
 
 const { ResourceLoader } = require(workerData.wptRunner);
@@ -34,6 +35,33 @@ if (workerData.initScript) {
 runInThisContext(workerData.harness.code, {
   filename: workerData.harness.filename,
 });
+honorAllowedRejections();
+
+// If there are skip patterns, wrap test functions to prevent execution of
+// matching tests. This must happen after testharness.js is loaded but before
+// the test scripts run.
+if (workerData.skippedTests?.length) {
+  function isSkipped(name) {
+    for (const matcher of workerData.skippedTests) {
+      if (typeof matcher === 'string') {
+        if (name === matcher) return true;
+      } else if (matcher.test(name)) {
+        return true;
+      }
+    }
+    return false;
+  }
+  for (const fn of ['test', 'async_test', 'promise_test']) {
+    const original = globalThis[fn];
+    globalThis[fn] = function(func, name, ...rest) {
+      if (typeof name === 'string' && isSkipped(name)) {
+        parentPort.postMessage({ type: 'skip', name });
+        return;
+      }
+      return original.call(this, func, name, ...rest);
+    };
+  }
+}
 
 // eslint-disable-next-line no-undef
 add_result_callback((result) => {

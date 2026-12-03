@@ -154,35 +154,22 @@ int ngtcp2_dcidtr_bind_dcid(ngtcp2_dcidtr *dtr, ngtcp2_dcid **pdest,
  *     There is no Destination Connection ID that matches the given
  *     |path| and |token|.
  */
-int ngtcp2_dcidtr_verify_stateless_reset(const ngtcp2_dcidtr *dtr,
-                                         const ngtcp2_path *path,
-                                         const uint8_t *token);
+int ngtcp2_dcidtr_verify_stateless_reset(
+  const ngtcp2_dcidtr *dtr, const ngtcp2_path *path,
+  const ngtcp2_stateless_reset_token *token);
 
 /*
- * ngtcp2_dcidtr_verify_token_uniqueness verifies that the uniqueness
- * of the combination of |seq|, |cid|, and |token| against the exiting
- * Destination Connection IDs.  That is:
- *
- * - If they do not share the same seq, then their Connection IDs must
- *   be different.
- *
- * - If they share the same seq, then their Connection IDs and tokens
- *   must be the same.
- *
- * If this function succeeds, and there is Destination Connection ID
- * which shares |seq|, |cid|, and |token|, |*pfound| is set to
- * nonzero.
+ * ngtcp2_dcidtr_verify_cid_uniqueness verifies that |dtr| does not
+ * contain |cid|.
  *
  * This function returns 0 if it succeeds, or one of the following
  * negative error codes:
  *
  * NGTCP2_ERR_PROTO
- *     The given combination of values does not satisfy the above
- *     conditions.
+ *     |dtr| contains |cid|.
  */
-int ngtcp2_dcidtr_verify_token_uniqueness(const ngtcp2_dcidtr *dtr, int *pfound,
-                                          uint64_t seq, const ngtcp2_cid *cid,
-                                          const uint8_t *token);
+int ngtcp2_dcidtr_verify_cid_uniqueness(const ngtcp2_dcidtr *dtr,
+                                        const ngtcp2_cid *cid);
 
 /*
  * ngtcp2_dcidtr_retire_inactive_dcid_prior_to retires inactive
@@ -273,7 +260,8 @@ ngtcp2_tstamp ngtcp2_dcidtr_earliest_retired_ts(const ngtcp2_dcidtr *dtr);
  * buffer space is full, the earliest ngtcp2_dcid is removed.
  */
 void ngtcp2_dcidtr_push_unused(ngtcp2_dcidtr *dtr, uint64_t seq,
-                               const ngtcp2_cid *cid, const uint8_t *token);
+                               const ngtcp2_cid *cid,
+                               const ngtcp2_stateless_reset_token *token);
 
 /*
  * ngtcp2_dcidtr_pop_unused_cid_token removes an unused Destination
@@ -340,4 +328,4 @@ int ngtcp2_dcidtr_unused_empty(const ngtcp2_dcidtr *dtr);
  */
 int ngtcp2_dcidtr_bound_full(const ngtcp2_dcidtr *dtr);
 
-#endif /* NGTCP2_DCIDTR_H */
+#endif /* !defined(NGTCP2_DCIDTR_H) */

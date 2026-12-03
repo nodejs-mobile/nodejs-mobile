@@ -302,7 +302,6 @@ bool JsonParseInternalizer::RecurseAndApply(Handle<JSReceiver> holder,
 template <typename Char>
 JsonParser<Char>::JsonParser(Isolate* isolate, Handle<String> source)
     : isolate_(isolate),
-      hash_seed_(HashSeed(isolate)),
       object_constructor_(isolate_->object_function()),
       original_source_(source) {
   size_t start = 0;
@@ -1004,7 +1003,12 @@ class JSDataObjectBuilder {
                   descriptor_index)),
           isolate_);
       target_map = expected_final_map_;
-    } else {
+    } else if (key_chars.data() != nullptr) {
+      // The byte-compare transition fast path is only valid when `key_chars`
+      // faithfully represent the decoded key. Callers that cannot provide valid
+      // chars (the JSON parser passes an empty vector for escaped keys, whose raw
+      // source bytes differ from the decoded key) fall through to the
+      // decode-then-FindTransitionToField path below.
       TransitionsAccessor transitions(isolate_, *map_);
       auto expected_transition = transitions.ExpectedTransition(key_chars);
       if (!expected_transition.first.is_null()) {

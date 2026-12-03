@@ -26,8 +26,6 @@ declare_args() {
   # TODO(zcbenz): This is currently copied from configure.py, we should share
   # the list between configure.py and GN configurations.
   node_builtin_shareable_builtins = [
-    "deps/cjs-module-lexer/lexer.js",
-    "deps/cjs-module-lexer/dist/lexer.js",
     "deps/undici/undici.js",
     "deps/amaro/dist/index.js",
   ]
@@ -41,6 +39,9 @@ declare_args() {
   # Build node with SSL support.
   # The variable is called "openssl" for parity with node's GYP build.
   node_use_openssl = true
+
+  # Build node with SQLite support.
+  node_use_sqlite = true
 
   # Use the specified path to system CA (PEM format) in addition to
   # the BoringSSL supplied CA store or compiled-in Mozilla CA copy.
@@ -71,6 +72,20 @@ declare_args() {
 
   # Build with Amaro (TypeScript utils).
   node_use_amaro = true
+}
+
+# Link against shared copies of the bundled dependencies instead of building
+# them, like configure's --shared-* options. The libraries are looked up with
+# pkg-config, so these are meant for Linux distribution builds.
+declare_args() {
+  node_shared_brotli = false
+  node_shared_cares = false
+  node_shared_hdr_histogram = false
+  node_shared_http_parser = false
+  node_shared_libuv = false
+  node_shared_nghttp2 = false
+  node_shared_sqlite = false
+  node_shared_zstd = false
 }
 
 assert(!node_enable_inspector || node_use_openssl,

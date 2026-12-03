@@ -3,13 +3,14 @@ const jsDocPrefix = `${mdnPrefix}/JavaScript/`;
 
 const jsDataStructuresUrl = `${jsDocPrefix}Data_structures`;
 const jsPrimitives = {
-  boolean: 'Boolean',
-  integer: 'Number', // Not a primitive, used for clarification.
-  null: 'Null',
-  number: 'Number',
-  string: 'String',
-  symbol: 'Symbol',
-  undefined: 'Undefined',
+  boolean: 'boolean',
+  integer: 'number', // Not a primitive, used for clarification.
+  null: 'null',
+  number: 'number',
+  string: 'string',
+  symbol: 'symbol',
+  undefined: 'undefined',
+  bigint: 'bigint',
 };
 
 const jsGlobalObjectsUrl = `${jsDocPrefix}Reference/Global_Objects/`;
@@ -43,7 +44,6 @@ const customTypesMap = {
 
   'AsyncGeneratorFunction': 'https://tc39.es/proposal-async-iteration/#sec-asyncgeneratorfunction-constructor',
 
-  'bigint': `${jsDocPrefix}Reference/Global_Objects/BigInt`,
   'WebAssembly.Instance':
     `${jsDocPrefix}Reference/Global_Objects/WebAssembly/Instance`,
   'WebAssembly.Memory':
@@ -65,8 +65,9 @@ const customTypesMap = {
     'https://tc39.github.io/ecma262/#sec-module-namespace-exotic-objects',
 
   'AsyncLocalStorage': 'async_context.html#class-asynclocalstorage',
+  'RunScope': 'async_context.html#class-runscope',
 
-  'AsyncHook': 'async_hooks.html#async_hookscreatehookcallbacks',
+  'AsyncHook': 'async_hooks.html#async_hookscreatehookoptions',
   'AsyncResource': 'async_hooks.html#class-asyncresource',
 
   'brotli options': 'zlib.html#class-brotlioptions',
@@ -85,6 +86,7 @@ const customTypesMap = {
   'Hash': 'crypto.html#class-hash',
   'Hmac': 'crypto.html#class-hmac',
   'KeyObject': 'crypto.html#class-keyobject',
+  'Mac': 'crypto.html#class-mac',
   'Sign': 'crypto.html#class-sign',
   'Verify': 'crypto.html#class-verify',
   'crypto.constants': 'crypto.html#cryptoconstants',
@@ -93,16 +95,19 @@ const customTypesMap = {
   'CryptoKey': 'webcrypto.html#class-cryptokey',
   'CryptoKeyPair': 'webcrypto.html#class-cryptokeypair',
   'Crypto': 'webcrypto.html#class-crypto',
+  'EncapsulatedBits': 'webcrypto.html#class-encapsulatedbits',
+  'EncapsulatedKey': 'webcrypto.html#class-encapsulatedkey',
   'SubtleCrypto': 'webcrypto.html#class-subtlecrypto',
   'RsaOaepParams': 'webcrypto.html#class-rsaoaepparams',
   'AesCtrParams': 'webcrypto.html#class-aesctrparams',
   'AesCbcParams': 'webcrypto.html#class-aescbcparams',
   'AesDerivedKeyParams': 'webcrypto.html#class-aesderivedkeyparams',
-  'AesGcmParams': 'webcrypto.html#class-aesgcmparams',
+  'AeadParams': 'webcrypto.html#class-aeadparams',
   'EcdhKeyDeriveParams': 'webcrypto.html#class-ecdhkeyderiveparams',
   'HkdfParams': 'webcrypto.html#class-hkdfparams',
   'KeyAlgorithm': 'webcrypto.html#class-keyalgorithm',
   'Pbkdf2Params': 'webcrypto.html#class-pbkdf2params',
+  'Argon2Params': 'webcrypto.html#class-argon2params',
   'HmacKeyAlgorithm': 'webcrypto.html#class-hmackeyalgorithm',
   'HmacKeyGenParams': 'webcrypto.html#class-hmackeygenparams',
   'AesKeyAlgorithm': 'webcrypto.html#class-aeskeyalgorithm',
@@ -119,7 +124,14 @@ const customTypesMap = {
   'HmacImportParams': 'webcrypto.html#class-hmacimportparams',
   'EcdsaParams': 'webcrypto.html#class-ecdsaparams',
   'RsaPssParams': 'webcrypto.html#class-rsapssparams',
-  'Ed448Params': 'webcrypto.html#class-ed448params',
+  'ContextParams': 'webcrypto.html#class-contextparams',
+  'CShakeParams': 'webcrypto.html#class-cshakeparams',
+  'KangarooTwelveParams': 'webcrypto.html#class-kangarootwelveparams',
+  'KmacImportParams': 'webcrypto.html#class-kmacimportparams',
+  'KmacKeyAlgorithm': 'webcrypto.html#class-kmackeyalgorithm',
+  'KmacKeyGenParams': 'webcrypto.html#class-kmackeygenparams',
+  'KmacParams': 'webcrypto.html#class-kmacparams',
+  'TurboShakeParams': 'webcrypto.html#class-turboshakeparams',
 
   'dgram.Socket': 'dgram.html#class-dgramsocket',
 
@@ -167,6 +179,7 @@ const customTypesMap = {
   'ClientHttp2Session': 'http2.html#class-clienthttp2session',
   'ClientHttp2Stream': 'http2.html#class-clienthttp2stream',
   'HTTP/2 Headers Object': 'http2.html#headers-object',
+  'HTTP/2 Raw Headers': 'http2.html#raw-headers',
   'HTTP/2 Settings Object': 'http2.html#settings-object',
   'http2.Http2ServerRequest': 'http2.html#class-http2http2serverrequest',
   'http2.Http2ServerResponse':
@@ -190,6 +203,7 @@ const customTypesMap = {
   'require': 'modules.html#requireid',
 
   'Handle': 'net.html#serverlistenhandle-backlog-callback',
+  'net.BoundSocket': 'net.html#class-netboundsocket',
   'net.BlockList': 'net.html#class-netblocklist',
   'net.Server': 'net.html#class-netserver',
   'net.Socket': 'net.html#class-netsocket',
@@ -201,8 +215,8 @@ const customTypesMap = {
   'os.constants.dlopen': 'os.html#dlopen-constants',
 
   'Histogram': 'perf_hooks.html#class-histogram',
-  'IntervalHistogram':
-     'perf_hooks.html#class-intervalhistogram-extends-histogram',
+  'ELDHistogram':
+     'perf_hooks.html#class-eldhistogram-extends-histogram',
   'RecordableHistogram':
      'perf_hooks.html#class-recordablehistogram-extends-histogram',
   'PerformanceEntry': 'perf_hooks.html#class-performanceentry',
@@ -212,6 +226,8 @@ const customTypesMap = {
     'perf_hooks.html#class-performanceobserver',
   'PerformanceObserverEntryList':
     'perf_hooks.html#class-performanceobserverentrylist',
+  'SlidingWindowHistogram':
+    'perf_hooks.html#class-slidingwindowhistogram',
 
   'readline.Interface':
     'readline.html#class-readlineinterface',
@@ -224,6 +240,7 @@ const customTypesMap = {
 
   'Session': 'sqlite.html#class-session',
   'StatementSync': 'sqlite.html#class-statementsync',
+  'SQLTagStore': 'sqlite.html#class-sqltagstore',
 
   'Stream': 'stream.html#stream',
   'stream.Duplex': 'stream.html#class-streamduplex',
@@ -240,6 +257,8 @@ const customTypesMap = {
   'Timer': 'timers.html#timers',
 
   'TestsStream': 'test.html#class-testsstream',
+  'TestContext': 'test.html#class-testcontext',
+  'SuiteContext': 'test.html#class-suitecontext',
 
   'tls.SecureContext': 'tls.html#tlscreatesecurecontextoptions',
   'tls.Server': 'tls.html#class-tlsserver',
@@ -254,6 +273,7 @@ const customTypesMap = {
   'URLSearchParams': 'url.html#class-urlsearchparams',
 
   'MIMEParams': 'util.html#class-utilmimeparams',
+  'MIMEType': 'util.html#class-utilmimetype',
 
   'vm.Module': 'vm.html#class-vmmodule',
   'vm.Script': 'vm.html#class-vmscript',
@@ -303,6 +323,11 @@ const customTypesMap = {
   'TextDecoderStream':
     'webstreams.html#class-textdecoderstream',
 
+  'Shareable': 'stream_iter.html#interface-shareable',
+  'Share': 'stream_iter.html#class-share',
+  'SyncShareable': 'stream_iter.html#interface-syncshareable',
+  'SyncShare': 'stream_iter.html#class-syncshare',
+
   'FormData': 'https://developer.mozilla.org/en-US/docs/Web/API/FormData',
   'Headers': 'https://developer.mozilla.org/en-US/docs/Web/API/Headers',
   'Response': 'https://developer.mozilla.org/en-US/docs/Web/API/Response',
@@ -337,6 +362,9 @@ const customTypesMap = {
   'Lock': 'worker_threads.html#class-lock',
   'LockManager': 'worker_threads.html#class-lockmanager',
   'LockManagerSnapshot': 'https://developer.mozilla.org/en-US/docs/Web/API/LockManagerSnapshot',
+  'CPUProfileHandle': 'v8.html#class-cpuprofilehandle',
+  'HeapProfileHandle': 'v8.html#class-heapprofilehandle',
+  'SyncCPUProfileHandle': 'v8.html#class-synccpuprofilehandle',
 };
 
 const arrayPart = /(?:\[])+$/;

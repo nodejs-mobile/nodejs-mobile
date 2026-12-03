@@ -1,11 +1,17 @@
 'use strict';
+
 // This tests crypto.hash() works.
 const common = require('../common');
+const { isBoringSSL } = require('../common/crypto');
 
 if (!common.hasCrypto) common.skip('missing crypto');
 
 const assert = require('assert');
 const crypto = require('crypto');
+
+if (isBoringSSL) {
+  common.skip('BoringSSL does not support XOF hash functions');
+}
 
 // Test XOF hash functions and the outputLength option.
 {

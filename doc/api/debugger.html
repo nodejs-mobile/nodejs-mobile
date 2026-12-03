@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <meta name="nodejs.org:node-version" content="v24.23.0">
+  <title>Debugger | Node.js v24.23.0 Documentation</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lato:400,700,400italic&display=fallback">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/hljs.css">
+  <link rel="canonical" href="https://nodejs.org/api/debugger.html">
+  <script async defer src="assets/api.js" type="text/javascript"></script>
+  <script>
+      const storedTheme = localStorage.getItem('theme');
+
+      // Follow operating system theme preference
+      if (storedTheme === null && window.matchMedia) {
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        if (mq.matches) {
+          document.documentElement.classList.add('dark-mode');
+        }
+      } else if (storedTheme === 'dark') {
+        document.documentElement.classList.add('dark-mode');
+      }
+  </script>
+  
+</head>
+<body class="alt apidoc" id="api-section-debugger">
+  <a href="#apicontent" class="skip-to-content">Skip to content</a>
+  <div id="content" class="clearfix">
+    <div role="navigation" id="column2" class="interior">
+      <div id="intro" class="interior">
+        <a href="/" title="Go back to the home page">
+          Node.js
+        </a>
+      </div>
+      <ul>
+<li><a href="documentation.html" class="nav-documentation">About this documentation</a></li>
+<li><a href="synopsis.html" class="nav-synopsis">Usage and example</a></li>
+</ul>
+<hr class="line">
+<ul>
+<li><a href="assert.html" class="nav-assert">Assertion testing</a></li>
+<li><a href="async_context.html" class="nav-async_context">Asynchronous context tracking</a></li>
+<li><a href="async_hooks.html" class="nav-async_hooks">Async hooks</a></li>
+<li><a href="buffer.html" class="nav-buffer">Buffer</a></li>
+<li><a href="addons.html" class="nav-addons">C++ addons</a></li>
+<li><a href="n-api.html" class="nav-n-api">C/C++ addons with Node-API</a></li>
+<li><a href="embedding.html" class="nav-embedding">C++ embedder API</a></li>
+<li><a href="child_process.html" class="nav-child_process">Child processes</a></li>
+<li><a href="cluster.html" class="nav-cluster">Cluster</a></li>
+<li><a href="cli.html" class="nav-cli">Command-line options</a></li>
+<li><a href="console.html" class="nav-console">Console</a></li>
+<li><a href="crypto.html" class="nav-crypto">Crypto</a></li>
+<li><a href="debugger.html" class="nav-debugger active">Debugger</a></li>
+<li><a href="deprecations.html" class="nav-deprecations">Deprecated APIs</a></li>
+<li><a href="diagnostics_channel.html" class="nav-diagnostics_channel">Diagnostics Channel</a></li>
+<li><a href="dns.html" class="nav-dns">DNS</a></li>
+<li><a href="domain.html" class="nav-domain">Domain</a></li>
+<li><a href="environment_variables.html" class="nav-environment_variables">Environment Variables</a></li>
+<li><a href="errors.html" class="nav-errors">Errors</a></li>
+<li><a href="events.html" class="nav-events">Events</a></li>
+<li><a href="fs.html" class="nav-fs">File system</a></li>
+<li><a href="globals.html" class="nav-globals">Globals</a></li>
+<li><a href="http.html" class="nav-http">HTTP</a></li>
+<li><a href="http2.html" class="nav-http2">HTTP/2</a></li>
+<li><a href="https.html" class="nav-https">HTTPS</a></li>
+<li><a href="inspector.html" class="nav-inspector">Inspector</a></li>
+<li><a href="intl.html" class="nav-intl">Internationalization</a></li>
+<li><a href="stream_iter.html" class="nav-stream_iter">Iterable Streams API</a></li>
+<li><a href="modules.html" class="nav-modules">Modules: CommonJS modules</a></li>
+<li><a href="esm.html" class="nav-esm">Modules: ECMAScript modules</a></li>
+<li><a href="module.html" class="nav-module">Modules: <code>node:module</code> API</a></li>
+<li><a href="packages.html" class="nav-packages">Modules: Packages</a></li>
+<li><a href="typescript.html" class="nav-typescript">Modules: TypeScript</a></li>
+<li><a href="net.html" class="nav-net">Net</a></li>
+<li><a href="os.html" class="nav-os">OS</a></li>
+<li><a href="path.html" class="nav-path">Path</a></li>
+<li><a href="perf_hooks.html" class="nav-perf_hooks">Performance hooks</a></li>
+<li><a href="permissions.html" class="nav-permissions">Permissions</a></li>
+<li><a href="process.html" class="nav-process">Process</a></li>
+<li><a href="punycode.html" class="nav-punycode">Punycode</a></li>
+<li><a href="querystring.html" class="nav-querystring">Query strings</a></li>
+<li><a href="readline.html" class="nav-readline">Readline</a></li>
+<li><a href="repl.html" class="nav-repl">REPL</a></li>
+<li><a href="report.html" class="nav-report">Report</a></li>
+<li><a href="single-executable-applications.html" class="nav-single-executable-applications">Single executable applications</a></li>
+<li><a href="sqlite.html" class="nav-sqlite">SQLite</a></li>
+<li><a href="stream.html" class="nav-stream">Stream</a></li>
+<li><a href="string_decoder.html" class="nav-string_decoder">String decoder</a></li>
+<li><a href="test.html" class="nav-test">Test runner</a></li>
+<li><a href="timers.html" class="nav-timers">Timers</a></li>
+<li><a href="tls.html" class="nav-tls">TLS/SSL</a></li>
+<li><a href="tracing.html" class="nav-tracing">Trace events</a></li>
+<li><a href="tty.html" class="nav-tty">TTY</a></li>
+<li><a href="dgram.html" class="nav-dgram">UDP/datagram</a></li>
+<li><a href="url.html" class="nav-url">URL</a></li>
+<li><a href="util.html" class="nav-util">Utilities</a></li>
+<li><a href="v8.html" class="nav-v8">V8</a></li>
+<li><a href="vm.html" class="nav-vm">VM</a></li>
+<li><a href="wasi.html" class="nav-wasi">WASI</a></li>
+<li><a href="webcrypto.html" class="nav-webcrypto">Web Crypto API</a></li>
+<li><a href="webstreams.html" class="nav-webstreams">Web Streams API</a></li>
+<li><a href="worker_threads.html" class="nav-worker_threads">Worker threads</a></li>
+<li><a href="zlib.html" class="nav-zlib">Zlib</a></li>
+</ul>
+<hr class="line">
+<ul>
+<li><a href="https://github.com/nodejs/node" class="nav-https-github-com-nodejs-node">Code repository and issue tracker</a></li>
+</ul>
+    </div>
+
+    <div id="column1" data-id="debugger" class="interior">
+      <header class="header">
+        <div class="header-container">
+          <h1>Node.js v24.23.0 documentation</h1>
+          <button class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle dark mode/light mode" aria-label="Toggle dark mode/light mode" hidden>
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon dark-icon" height="24" width="24">
+              <path fill="none" d="M0 0h24v24H0z" />
+              <path d="M11.1 12.08c-2.33-4.51-.5-8.48.53-10.07C6.27 2.2 1.98 6.59 1.98 12c0 .14.02.28.02.42.62-.27 1.29-.42 2-.42 1.66 0 3.18.83 4.1 2.15A4.01 4.01 0 0111 18c0 1.52-.87 2.83-2.12 3.51.98.32 2.03.5 3.11.5 3.5 0 6.58-1.8 8.37-4.52-2.36.23-6.98-.97-9.26-5.41z"/>
+              <path d="M7 16h-.18C6.4 14.84 5.3 14 4 14c-1.66 0-3 1.34-3 3s1.34 3 3 3h3c1.1 0 2-.9 2-2s-.9-2-2-2z"/>
+            </svg>
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon light-icon" height="24" width="24">
+              <path d="M0 0h24v24H0z" fill="none" />
+              <path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/>
+            </svg>
+          </button>
+        </div>
+        <div id="gtoc">
+          <ul>
+            <li class="pinned-header">Node.js v24.23.0</li>
+            
+    <li class="picker-header">
+      <a href="#toc-picker" aria-controls="toc-picker">
+        <span class="picker-arrow"></span>
+        Table of contents
+      </a>
+
+      <div class="picker" tabindex="-1"><div class="toc"><ul id="toc-picker">
+<li><span class="stability_2"><a href="#debugger">Debugger</a></span>
+<ul>
+<li><a href="#interactive-mode">Interactive mode</a>
+<ul>
+<li><a href="#watchers">Watchers</a></li>
+</ul>
+</li>
+<li><a href="#command-reference">Command reference</a>
+<ul>
+<li><a href="#stepping">Stepping</a>
+<ul>
+<li><a href="#breakpoints">Breakpoints</a></li>
+<li><a href="#information">Information</a></li>
+<li><a href="#execution-control">Execution control</a></li>
+<li><a href="#various">Various</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#probe-mode">Probe mode</a></span>
+<ul>
+<li><a href="#probe-output-format">Probe output format</a></li>
+<li><a href="#output-and-exit-codes">Output and exit codes</a></li>
+<li><a href="#probing-multiple-expressions-at-the-same-execution-point">Probing multiple expressions at the same execution point</a></li>
+<li><a href="#selecting-the-probe-location">Selecting the probe location</a></li>
+<li><a href="#probe-examples">Probe examples</a>
+<ul>
+<li><a href="#probing-a-variable-conditionally">Probing a variable conditionally</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="#advanced-usage">Advanced usage</a>
+<ul>
+<li><a href="#v8-inspector-integration-for-nodejs">V8 inspector integration for Node.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul></div></div>
+    </li>
+  
+            
+    <li class="picker-header">
+      <a href="#gtoc-picker" aria-controls="gtoc-picker">
+        <span class="picker-arrow"></span>
+        Index
+      </a>
+
+      <div class="picker" tabindex="-1" id="gtoc-picker"><ul>
+<li><a href="documentation.html" class="nav-documentation">About this documentation</a></li>
+<li><a href="synopsis.html" class="nav-synopsis">Usage and example</a></li>
+
+      <li>
+        <a href="index.html">Index</a>
+      </li>
+    </ul>
+  
+<hr class="line">
+<ul>
+<li><a href="assert.html" class="nav-assert">Assertion testing</a></li>
+<li><a href="async_context.html" class="nav-async_context">Asynchronous context tracking</a></li>
+<li><a href="async_hooks.html" class="nav-async_hooks">Async hooks</a></li>
+<li><a href="buffer.html" class="nav-buffer">Buffer</a></li>
+<li><a href="addons.html" class="nav-addons">C++ addons</a></li>
+<li><a href="n-api.html" class="nav-n-api">C/C++ addons with Node-API</a></li>
+<li><a href="embedding.html" class="nav-embedding">C++ embedder API</a></li>
+<li><a href="child_process.html" class="nav-child_process">Child processes</a></li>
+<li><a href="cluster.html" class="nav-cluster">Cluster</a></li>
+<li><a href="cli.html" class="nav-cli">Command-line options</a></li>
+<li><a href="console.html" class="nav-console">Console</a></li>
+<li><a href="crypto.html" class="nav-crypto">Crypto</a></li>
+<li><a href="debugger.html" class="nav-debugger active">Debugger</a></li>
+<li><a href="deprecations.html" class="nav-deprecations">Deprecated APIs</a></li>
+<li><a href="diagnostics_channel.html" class="nav-diagnostics_channel">Diagnostics Channel</a></li>
+<li><a href="dns.html" class="nav-dns">DNS</a></li>
+<li><a href="domain.html" class="nav-domain">Domain</a></li>
+<li><a href="environment_variables.html" class="nav-environment_variables">Environment Variables</a></li>
+<li><a href="errors.html" class="nav-errors">Errors</a></li>
+<li><a href="events.html" class="nav-events">Events</a></li>
+<li><a href="fs.html" class="nav-fs">File system</a></li>
+<li><a href="globals.html" class="nav-globals">Globals</a></li>
+<li><a href="http.html" class="nav-http">HTTP</a></li>
+<li><a href="http2.html" class="nav-http2">HTTP/2</a></li>
+<li><a href="https.html" class="nav-https">HTTPS</a></li>
+<li><a href="inspector.html" class="nav-inspector">Inspector</a></li>
+<li><a href="intl.html" class="nav-intl">Internationalization</a></li>
+<li><a href="stream_iter.html" class="nav-stream_iter">Iterable Streams API</a></li>
+<li><a href="modules.html" class="nav-modules">Modules: CommonJS modules</a></li>
+<li><a href="esm.html" class="nav-esm">Modules: ECMAScript modules</a></li>
+<li><a href="module.html" class="nav-module">Modules: <code>node:module</code> API</a></li>
+<li><a href="packages.html" class="nav-packages">Modules: Packages</a></li>
+<li><a href="typescript.html" class="nav-typescript">Modules: TypeScript</a></li>
+<li><a href="net.html" class="nav-net">Net</a></li>
+<li><a href="os.html" class="nav-os">OS</a></li>
+<li><a href="path.html" class="nav-path">Path</a></li>
+<li><a href="perf_hooks.html" class="nav-perf_hooks">Performance hooks</a></li>
+<li><a href="permissions.html" class="nav-permissions">Permissions</a></li>
+<li><a href="process.html" class="nav-process">Process</a></li>
+<li><a href="punycode.html" class="nav-punycode">Punycode</a></li>
+<li><a href="querystring.html" class="nav-querystring">Query strings</a></li>
+<li><a href="readline.html" class="nav-readline">Readline</a></li>
+<li><a href="repl.html" class="nav-repl">REPL</a></li>
+<li><a href="report.html" class="nav-report">Report</a></li>
+<li><a href="single-executable-applications.html" class="nav-single-executable-applications">Single executable applications</a></li>
+<li><a href="sqlite.html" class="nav-sqlite">SQLite</a></li>
+<li><a href="stream.html" class="nav-stream">Stream</a></li>
+<li><a href="string_decoder.html" class="nav-string_decoder">String decoder</a></li>
+<li><a href="test.html" class="nav-test">Test runner</a></li>
+<li><a href="timers.html" class="nav-timers">Timers</a></li>
+<li><a href="tls.html" class="nav-tls">TLS/SSL</a></li>
+<li><a href="tracing.html" class="nav-tracing">Trace events</a></li>
+<li><a href="tty.html" class="nav-tty">TTY</a></li>
+<li><a href="dgram.html" class="nav-dgram">UDP/datagram</a></li>
+<li><a href="url.html" class="nav-url">URL</a></li>
+<li><a href="util.html" class="nav-util">Utilities</a></li>
+<li><a href="v8.html" class="nav-v8">V8</a></li>
+<li><a href="vm.html" class="nav-vm">VM</a></li>
+<li><a href="wasi.html" class="nav-wasi">WASI</a></li>
+<li><a href="webcrypto.html" class="nav-webcrypto">Web Crypto API</a></li>
+<li><a href="webstreams.html" class="nav-webstreams">Web Streams API</a></li>
+<li><a href="worker_threads.html" class="nav-worker_threads">Worker threads</a></li>
+<li><a href="zlib.html" class="nav-zlib">Zlib</a></li>
+</ul>
+<hr class="line">
+<ul>
+<li><a href="https://github.com/nodejs/node" class="nav-https-github-com-nodejs-node">Code repository and issue tracker</a></li>
+</ul></div>
+    </li>
+  
+            
+    <li class="picker-header">
+      <a href="#alt-docs" aria-controls="alt-docs">
+        <span class="picker-arrow"></span>
+        Other versions
+      </a>
+      <div class="picker" tabindex="-1"><ol id="alt-docs"><li><a href="https://nodejs.org/docs/latest-v27.x/api/debugger.html">27.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v26.x/api/debugger.html">26.x <b>LTS</b></a></li>
+<li><a href="https://nodejs.org/docs/latest-v25.x/api/debugger.html">25.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v24.x/api/debugger.html">24.x <b>LTS</b></a></li>
+<li><a href="https://nodejs.org/docs/latest-v23.x/api/debugger.html">23.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v22.x/api/debugger.html">22.x <b>LTS</b></a></li>
+<li><a href="https://nodejs.org/docs/latest-v21.x/api/debugger.html">21.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v20.x/api/debugger.html">20.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v19.x/api/debugger.html">19.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v18.x/api/debugger.html">18.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v17.x/api/debugger.html">17.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v16.x/api/debugger.html">16.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v15.x/api/debugger.html">15.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v14.x/api/debugger.html">14.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v13.x/api/debugger.html">13.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v12.x/api/debugger.html">12.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v11.x/api/debugger.html">11.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v10.x/api/debugger.html">10.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v9.x/api/debugger.html">9.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v8.x/api/debugger.html">8.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v7.x/api/debugger.html">7.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v6.x/api/debugger.html">6.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v5.x/api/debugger.html">5.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v4.x/api/debugger.html">4.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v0.12.x/api/debugger.html">0.12.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v0.10.x/api/debugger.html">0.10.x</a></li></ol></div>
+    </li>
+  
+            <li class="picker-header">
+              <a href="#options-picker" aria-controls="options-picker">
+                <span class="picker-arrow"></span>
+                Options
+              </a>
+        
+              <div class="picker" tabindex="-1">
+                <ul id="options-picker">
+                  <li>
+                    <a href="all.html">View on single page</a>
+                  </li>
+                  <li>
+                    <a href="debugger.json">View as JSON</a>
+                  </li>
+                  <li class="edit_on_github"><a href="https://github.com/nodejs/node/edit/main/doc/api/debugger.md">Edit on GitHub</a></li>    
+                </ul>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <hr>
+      </header>
+
+      <details role="navigation" id="toc" open><summary>Table of contents</summary><ul>
+<li><span class="stability_2"><a href="#debugger">Debugger</a></span>
+<ul>
+<li><a href="#interactive-mode">Interactive mode</a>
+<ul>
+<li><a href="#watchers">Watchers</a></li>
+</ul>
+</li>
+<li><a href="#command-reference">Command reference</a>
+<ul>
+<li><a href="#stepping">Stepping</a>
+<ul>
+<li><a href="#breakpoints">Breakpoints</a></li>
+<li><a href="#information">Information</a></li>
+<li><a href="#execution-control">Execution control</a></li>
+<li><a href="#various">Various</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#probe-mode">Probe mode</a></span>
+<ul>
+<li><a href="#probe-output-format">Probe output format</a></li>
+<li><a href="#output-and-exit-codes">Output and exit codes</a></li>
+<li><a href="#probing-multiple-expressions-at-the-same-execution-point">Probing multiple expressions at the same execution point</a></li>
+<li><a href="#selecting-the-probe-location">Selecting the probe location</a></li>
+<li><a href="#probe-examples">Probe examples</a>
+<ul>
+<li><a href="#probing-a-variable-conditionally">Probing a variable conditionally</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="#advanced-usage">Advanced usage</a>
+<ul>
+<li><a href="#v8-inspector-integration-for-nodejs">V8 inspector integration for Node.js</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul></details>
+
+      <div role="main" id="apicontent">
+        <h2>Debugger<span><a class="mark" href="#debugger" id="debugger">#</a></span><a aria-hidden="true" class="legacy" id="debugger_debugger"></a></h2>
+
+<p></p><div class="api_stability api_stability_2"><a href="documentation.html#stability-index">Stability: 2</a> - Stable</div><p></p>
+
+<p>Node.js includes a command-line debugging utility. The Node.js debugger client
+is not a full-featured debugger, but simple stepping and inspection are
+possible.</p>
+<p>The debugger supports two modes of operation: <a href="#interactive-mode">interactive mode</a> and <a href="#probe-mode">non-interactive probe mode</a>.</p>
+<section><h3>Interactive mode<span><a class="mark" href="#interactive-mode" id="interactive-mode">#</a></span><a aria-hidden="true" class="legacy" id="debugger_interactive_mode"></a></h3>
+<pre><code class="language-console"><span class="hljs-meta prompt_">$ </span><span class="language-bash">node inspect [--port=&#x3C;port>] [&#x3C;node-option> ...] [&#x3C;script> [&#x3C;script-args>] | &#x3C;host>:&#x3C;port> | -p &#x3C;pid>]</span></code> <button class="copy-button">copy</button></pre>
+<p>To use it, start Node.js with the <code>inspect</code> argument followed by the path to the
+script to debug.</p>
+<pre><code class="language-console"><span class="hljs-meta prompt_">$ </span><span class="language-bash">node inspect myscript.js</span>
+&#x3C; Debugger listening on ws://127.0.0.1:9229/621111f9-ffcb-4e82-b718-48a145fa5db8
+&#x3C; For help, see: https://nodejs.org/learn/getting-started/debugging
+&#x3C;
+connecting to 127.0.0.1:9229 ... ok
+&#x3C; Debugger attached.
+&#x3C;
+ ok
+Break on start in myscript.js:2
+  1 // myscript.js
+<span class="hljs-meta prompt_">> </span><span class="language-bash">2 global.x = 5;</span>
+  3 setTimeout(() => {
+  4   debugger;
+<span class="hljs-meta prompt_">debug></span></code> <button class="copy-button">copy</button></pre>
+<p>The debugger automatically breaks on the first executable line. To instead
+run until the first breakpoint (specified by a <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/debugger"><code>debugger</code></a> statement), set
+the <code>NODE_INSPECT_RESUME_ON_START</code> environment variable to <code>1</code>.</p>
+<pre><code class="language-console"><span class="hljs-meta prompt_">$ </span><span class="language-bash"><span class="hljs-built_in">cat</span> myscript.js</span>
+// myscript.js
+global.x = 5;
+setTimeout(() => {
+  debugger;
+  console.log('world');
+}, 1000);
+console.log('hello');
+<span class="hljs-meta prompt_">$ </span><span class="language-bash">NODE_INSPECT_RESUME_ON_START=1 node inspect myscript.js</span>
+&#x3C; Debugger listening on ws://127.0.0.1:9229/f1ed133e-7876-495b-83ae-c32c6fc319c2
+&#x3C; For help, see: https://nodejs.org/learn/getting-started/debugging
+&#x3C;
+connecting to 127.0.0.1:9229 ... ok
+&#x3C; Debugger attached.
+&#x3C;
+&#x3C; hello
+&#x3C;
+break in myscript.js:4
+  2 global.x = 5;
+  3 setTimeout(() => {
+<span class="hljs-meta prompt_">> </span><span class="language-bash">4   debugger;</span>
+  5   console.log('world');
+  6 }, 1000);
+<span class="hljs-meta prompt_">debug> </span><span class="language-bash">next</span>
+break in myscript.js:5
+  3 setTimeout(() => {
+  4   debugger;
+<span class="hljs-meta prompt_">> </span><span class="language-bash">5   console.log(<span class="hljs-string">'world'</span>);</span>
+  6 }, 1000);
+  7 console.log('hello');
+<span class="hljs-meta prompt_">debug> </span><span class="language-bash">repl</span>
+Press Ctrl+C to leave debug repl
+<span class="hljs-meta prompt_">> </span><span class="language-bash">x</span>
+5
+<span class="hljs-meta prompt_">> </span><span class="language-bash">2 + 2</span>
+4
+<span class="hljs-meta prompt_">debug> </span><span class="language-bash">next</span>
+&#x3C; world
+&#x3C;
+break in myscript.js:6
+  4   debugger;
+  5   console.log('world');
+<span class="hljs-meta prompt_">> </span><span class="language-bash">6 }, 1000);</span>
+  7 console.log('hello');
+  8
+<span class="hljs-meta prompt_">debug> </span><span class="language-bash">.<span class="hljs-built_in">exit</span></span>
+<span class="hljs-meta prompt_">$</span></code> <button class="copy-button">copy</button></pre>
+<p>The <code>repl</code> command allows code to be evaluated remotely. The <code>next</code> command
+steps to the next line. Type <code>help</code> to see what other commands are available.</p>
+<p>Pressing <code>enter</code> without typing a command will repeat the previous debugger
+command.</p>
+<div>
+<h4>Watchers<span><a class="mark" href="#watchers" id="watchers">#</a></span><a aria-hidden="true" class="legacy" id="debugger_watchers"></a></h4>
+<p>It is possible to watch expression and variable values while debugging. On
+every breakpoint, each expression from the watchers list will be evaluated
+in the current context and displayed immediately before the breakpoint's
+source code listing.</p>
+<p>To begin watching an expression, type <code>watch('my_expression')</code>. The command
+<code>watchers</code> will print the active watchers. To remove a watcher, type
+<code>unwatch('my_expression')</code>.</p>
+</div>
+</section><section><h3>Command reference<span><a class="mark" href="#command-reference" id="command-reference">#</a></span><a aria-hidden="true" class="legacy" id="debugger_command_reference"></a></h3>
+<div>
+<h4>Stepping<span><a class="mark" href="#stepping" id="stepping">#</a></span><a aria-hidden="true" class="legacy" id="debugger_stepping"></a></h4>
+<ul>
+<li><code>cont</code>, <code>c</code>: Continue execution</li>
+<li><code>next</code>, <code>n</code>: Step next</li>
+<li><code>step</code>, <code>s</code>: Step in</li>
+<li><code>out</code>, <code>o</code>: Step out</li>
+<li><code>pause</code>: Pause running code (like pause button in Developer Tools)</li>
+</ul>
+<div>
+<h5>Breakpoints<span><a class="mark" href="#breakpoints" id="breakpoints">#</a></span><a aria-hidden="true" class="legacy" id="debugger_breakpoints"></a></h5>
+<ul>
+<li><code>setBreakpoint()</code>, <code>sb()</code>: Set breakpoint on current line</li>
+<li><code>setBreakpoint(line)</code>, <code>sb(line)</code>: Set breakpoint on specific line</li>
+<li><code>setBreakpoint('fn()')</code>, <code>sb(...)</code>: Set breakpoint on a first statement in
+function's body</li>
+<li><code>setBreakpoint('script.js', 1)</code>, <code>sb(...)</code>: Set breakpoint on first line of
+<code>script.js</code></li>
+<li><code>setBreakpoint('script.js', 1, 'num &#x3C; 4')</code>, <code>sb(...)</code>: Set conditional
+breakpoint on first line of <code>script.js</code> that only breaks when <code>num &#x3C; 4</code>
+evaluates to <code>true</code></li>
+<li><code>clearBreakpoint('script.js', 1)</code>, <code>cb(...)</code>: Clear breakpoint in <code>script.js</code>
+on line 1</li>
+</ul>
+<p>It is also possible to set a breakpoint in a file (module) that
+is not loaded yet:</p>
+<pre><code class="language-console"><span class="hljs-meta prompt_">$ </span><span class="language-bash">node inspect main.js</span>
+&#x3C; Debugger listening on ws://127.0.0.1:9229/48a5b28a-550c-471b-b5e1-d13dd7165df9
+&#x3C; For help, see: https://nodejs.org/learn/getting-started/debugging
+&#x3C;
+connecting to 127.0.0.1:9229 ... ok
+&#x3C; Debugger attached.
+&#x3C;
+Break on start in main.js:1
+<span class="hljs-meta prompt_">> </span><span class="language-bash">1 const mod = require(<span class="hljs-string">'./mod.js'</span>);</span>
+  2 mod.hello();
+  3 mod.hello();
+<span class="hljs-meta prompt_">debug> </span><span class="language-bash">setBreakpoint(<span class="hljs-string">'mod.js'</span>, 22)</span>
+Warning: script 'mod.js' was not loaded yet.
+<span class="hljs-meta prompt_">debug> </span><span class="language-bash">c</span>
+break in mod.js:22
+ 20 // USE OR OTHER DEALINGS IN THE SOFTWARE.
+ 21
+<span class="hljs-meta prompt_">></span><span class="language-bash">22 exports.hello = <span class="hljs-function"><span class="hljs-title">function</span></span>() {</span>
+ 23   return 'hello from module';
+ 24 };
+<span class="hljs-meta prompt_">debug></span></code> <button class="copy-button">copy</button></pre>
+<p>It is also possible to set a conditional breakpoint that only breaks when a
+given expression evaluates to <code>true</code>:</p>
+<pre><code class="language-console"><span class="hljs-meta prompt_">$ </span><span class="language-bash">node inspect main.js</span>
+&#x3C; Debugger listening on ws://127.0.0.1:9229/ce24daa8-3816-44d4-b8ab-8273c8a66d35
+&#x3C; For help, see: https://nodejs.org/learn/getting-started/debugging
+&#x3C;
+connecting to 127.0.0.1:9229 ... ok
+&#x3C; Debugger attached.
+Break on start in main.js:7
+  5 }
+  6
+<span class="hljs-meta prompt_">> </span><span class="language-bash">7 addOne(10);</span>
+  8 addOne(-1);
+  9
+<span class="hljs-meta prompt_">debug> </span><span class="language-bash">setBreakpoint(<span class="hljs-string">'main.js'</span>, 4, <span class="hljs-string">'num &#x3C; 0'</span>)</span>
+  1 'use strict';
+  2
+  3 function addOne(num) {
+<span class="hljs-meta prompt_">> </span><span class="language-bash">4   <span class="hljs-built_in">return</span> num + 1;</span>
+  5 }
+  6
+  7 addOne(10);
+  8 addOne(-1);
+  9
+<span class="hljs-meta prompt_">debug> </span><span class="language-bash">cont</span>
+break in main.js:4
+  2
+  3 function addOne(num) {
+<span class="hljs-meta prompt_">> </span><span class="language-bash">4   <span class="hljs-built_in">return</span> num + 1;</span>
+  5 }
+  6
+<span class="hljs-meta prompt_">debug> </span><span class="language-bash"><span class="hljs-built_in">exec</span>(<span class="hljs-string">'num'</span>)</span>
+-1
+<span class="hljs-meta prompt_">debug></span></code> <button class="copy-button">copy</button></pre>
+</div><div>
+<h5>Information<span><a class="mark" href="#information" id="information">#</a></span><a aria-hidden="true" class="legacy" id="debugger_information"></a></h5>
+<ul>
+<li><code>backtrace</code>, <code>bt</code>: Print backtrace of current execution frame</li>
+<li><code>list(5)</code>: List scripts source code with 5 line context (5 lines before and
+after)</li>
+<li><code>watch(expr)</code>: Add expression to watch list</li>
+<li><code>unwatch(expr)</code>: Remove expression from watch list</li>
+<li><code>unwatch(index)</code>: Remove expression at specific index from watch list</li>
+<li><code>watchers</code>: List all watchers and their values (automatically listed on each
+breakpoint)</li>
+<li><code>repl</code>: Open debugger's repl for evaluation in debugging script's context</li>
+<li><code>exec expr</code>, <code>p expr</code>: Execute an expression in debugging script's context and
+print its value</li>
+<li><code>profile</code>: Start CPU profiling session</li>
+<li><code>profileEnd</code>: Stop current CPU profiling session</li>
+<li><code>profiles</code>: List all completed CPU profiling sessions</li>
+<li><code>profiles[n].save(filepath = 'node.cpuprofile')</code>: Save CPU profiling session
+to disk as JSON</li>
+<li><code>takeHeapSnapshot(filepath = 'node.heapsnapshot')</code>: Take a heap snapshot
+and save to disk as JSON</li>
+</ul>
+</div><div>
+<h5>Execution control<span><a class="mark" href="#execution-control" id="execution-control">#</a></span><a aria-hidden="true" class="legacy" id="debugger_execution_control"></a></h5>
+<ul>
+<li><code>run</code>: Run script (automatically runs on debugger's start)</li>
+<li><code>restart</code>: Restart script</li>
+<li><code>kill</code>: Kill script</li>
+</ul>
+</div><div>
+<h5>Various<span><a class="mark" href="#various" id="various">#</a></span><a aria-hidden="true" class="legacy" id="debugger_various"></a></h5>
+<ul>
+<li><code>scripts</code>: List all loaded scripts</li>
+<li><code>version</code>: Display V8's version</li>
+</ul>
+</div></div>
+</section><section><h3>Probe mode<span><a class="mark" href="#probe-mode" id="probe-mode">#</a></span><a aria-hidden="true" class="legacy" id="debugger_probe_mode"></a></h3>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v24.20.0</td>
+<td><p>Add per-probe <code>--cond &#x3C;expr></code> option to only record a hit when the condition is truthy at the probe location.</p></td></tr>
+<tr><td>v24.19.0</td>
+<td><p>Add per-probe <code>--max-hit &#x3C;n></code> option to limit evaluated hits and finish with a <code>completed</code> terminal event as soon as any probe reaches its limit.</p></td></tr>
+<tr><td>v24.19.0</td>
+<td><p>Add <code>probe_failure</code> terminal <code>error</code> event for inspector-side mid-session failures, and <code>error.details</code> for additional context on per-hit and terminal errors.</p></td></tr>
+<tr><td>v24.19.0</td>
+<td><p>JSON report schema bumped to v2. Probe <code>target</code> is now <code>{ suffix, line, column? }</code> instead of an array. Each "hit" event carries a <code>location</code> field reporting the actual evaluation location.  When the probe does not specify a column, it binds to the first executable column instead of defaulting to 1.</p></td></tr>
+<tr><td>v24.16.0</td>
+<td><p><span>Added in: v24.16.0</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<p><code>node inspect</code> supports a non-interactive probe mode for inspecting runtime values
+in an application via the flag <code>--probe</code>.</p>
+<p>Currently, probe mode only supports launching a new process from the entry point
+script specified on the command line.</p>
+<p>The probe mode sets one or more source breakpoints, evaluates specified
+expressions whenever the execution reaches a breakpoint, and prints one
+final report of all the evaluated expressions when the session ends
+(either on normal completion, error, or timeout). This allows developers to perform
+printf-style debugging without having to modify the application code and
+clean up afterwards. It also supports structured JSON output for tool use.</p>
+<pre><code class="language-console"><span class="hljs-meta prompt_">$ </span><span class="language-bash">node inspect --probe &#x3C;file>:&#x3C;line>[:&#x3C;col>] --<span class="hljs-built_in">expr</span> &#x3C;<span class="hljs-built_in">expr</span>> [--cond &#x3C;<span class="hljs-built_in">expr</span>>] [--max-hit &#x3C;n>]</span>
+              [--probe &#x3C;file>:&#x3C;line>[:&#x3C;col>] --expr &#x3C;expr> [--cond &#x3C;expr>] [--max-hit &#x3C;n>] ...]
+              [--json] [--preview] [--timeout=&#x3C;ms>] [--port=&#x3C;port>]
+              [--] [&#x3C;node-option> ...] &#x3C;script> [&#x3C;script-args> ...]</code> <button class="copy-button">copy</button></pre>
+<ul>
+<li><code>--probe &#x3C;file>:&#x3C;line>[:&#x3C;col>]</code>: Source location of the probe. When execution
+reaches the location, the provided expressions are evaluated and printed in
+the output. <code>&#x3C;file></code> matches the URL suffix of the script to probe.
+<code>&#x3C;line></code> and <code>&#x3C;col></code> numbers are 1-based. When <code>&#x3C;col></code> is omitted, the probe
+binds to the first executable column on the line.</li>
+<li><code>--expr &#x3C;expr></code>: JavaScript expression to evaluate whenever execution reaches
+the location specified by the preceding <code>--probe</code>.
+Must immediately follow the <code>--probe</code> it belongs to.</li>
+<li><code>--cond &#x3C;expr></code>: An optional condition for the probe location. The probe only
+records a hit when <code>&#x3C;expr></code> is truthy at the location. A condition that throws
+is treated as false.</li>
+<li><code>--max-hit &#x3C;n></code>: An optional per-probe limit on the number of times the probe
+can be hit. When not specified, there's no hit limit. When any probe reaches
+its hit limit, the probing process will detach and report the results. The process
+being probed will continue to run. If any other probe is never reached by the time
+the session ends, it will be reported as a missed probe.</li>
+<li><code>--timeout=&#x3C;ms></code>: A global wall-clock deadline for the entire probe session.
+The default is <code>30000</code>. This can be used to probe a long-running application
+that can be terminated externally.</li>
+<li><code>--json</code>: If used, prints a structured JSON report instead of the default text report.</li>
+<li><code>--preview</code>: If used, non-primitive values will include CDP property previews for
+object-like JSON probe values.</li>
+<li><code>--port=&#x3C;port></code>: Selects the local inspector port where the probing session
+will listen. Defaults to <code>0</code>, which requests a random port.</li>
+<li><code>--</code> is optional unless the child needs its own Node.js flags.</li>
+</ul>
+<p>Additional rules about the composition of the options:</p>
+<ul>
+<li><code>--probe &#x3C;file>:&#x3C;line>[:&#x3C;col>]</code> and <code>--expr &#x3C;expr></code> are strict pairs. Each
+<code>--probe</code> must be followed immediately by exactly one <code>--expr</code>.</li>
+<li><code>--cond &#x3C;expr></code> and <code>--max-hit &#x3C;n></code> are optional modifiers written <em>after</em> the
+<code>--probe</code>/<code>--expr</code> pair they apply to, each at most once per pair. They may not
+appear before the first <code>--probe</code> or between a <code>--probe</code> and its matching
+<code>--expr</code>.</li>
+<li><code>--max-hit</code> scopes to the <code>--probe</code>/<code>--expr</code> pair it follows, so pairs
+sharing a location may set different limits. <code>--cond</code> scopes to the whole
+location, probes sharing a location must share one condition (or none).</li>
+<li><code>--timeout</code>, <code>--json</code>, <code>--preview</code>, and <code>--port</code> are global probe options
+for the whole probe session. They may appear before or between probe pairs,
+but not between a <code>--probe</code> and its matching <code>--expr</code>.</li>
+<li>If additional Node.js execution arguments need to be passed to the child
+script, <code>--</code> must be used to separate the probe options from the Node.js
+options for the child script.</li>
+</ul>
+<p>Example:</p>
+<pre><code class="language-console"><span class="hljs-meta prompt_">$ </span><span class="language-bash">node inspect --probe app.js:10 --<span class="hljs-built_in">expr</span> <span class="hljs-string">"user"</span></span>
+               --probe src/utils.js:5:15 --expr "config.options"
+               --json --preview -- --no-warnings app.js --arg-for-app=foo</code> <button class="copy-button">copy</button></pre>
+<div>
+<h4>Probe output format<span><a class="mark" href="#probe-output-format" id="probe-output-format">#</a></span><a aria-hidden="true" class="legacy" id="debugger_probe_output_format"></a></h4>
+<p>When the probe session ends, the probing process prints a final report of all the probe hits and results.</p>
+<p>Consider this script:</p>
+<pre><code class="language-js"><span class="hljs-comment">// cli.js</span>
+<span class="hljs-keyword">let</span> maxRSS = <span class="hljs-number">0</span>;
+<span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>; i &#x3C; <span class="hljs-number">2</span>; i++) {
+  <span class="hljs-keyword">const</span> { rss } = process.<span class="hljs-title function_">memoryUsage</span>();
+  maxRSS = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">max</span>(maxRSS, rss);
+}</code> <button class="copy-button">copy</button></pre>
+<p>Without <code>--json</code>, by default the output is printed in a human-readable text format:</p>
+<pre><code class="language-console"><span class="hljs-meta prompt_">$ </span><span class="language-bash">node inspect --probe cli.js:5 --<span class="hljs-built_in">expr</span> <span class="hljs-string">'rss'</span> cli.js</span>
+Hit 1 at file:///path/to/cli.js:5:3
+  rss = 54935552
+Hit 2 at file:///path/to/cli.js:5:3
+  rss = 55083008
+Completed</code> <button class="copy-button">copy</button></pre>
+<p>The original <code>&#x3C;file>:&#x3C;line>[:&#x3C;col>]</code> passed to <code>--probe</code> may be resolved to a different
+location to ensure it's pausable, or it can match multiple loaded scripts, so the actual
+evaluation location helps disambiguate the results.</p>
+<p>Primitive results are printed directly, while objects and arrays use Chrome
+DevTools Protocol preview data when available. Other non-primitive values
+fall back to the Chrome DevTools Protocol <code>description</code> string.
+Expression failures are recorded as <code>[error] ...</code> lines and do not fail
+the overall session. If richer text formatting is needed, wrap the expression
+in <code>JSON.stringify(...)</code> or <code>util.inspect(...)</code>.</p>
+<p>When <code>--json</code> is used, the output shape looks like this:</p>
+<pre><code class="language-console"><span class="hljs-meta prompt_">$ </span><span class="language-bash">node inspect --json --probe cli.js:5 --<span class="hljs-built_in">expr</span> <span class="hljs-string">'rss'</span> cli.js</span>
+{"v":2,"probes":[{"expr":"rss","target":{"suffix":"cli.js","line":5}}],"results":[{"probe":0,"event":"hit","hit":1,"location":{"url":"file:///path/to/cli.js","line":5,"column":3},"result":{"type":"number","value":55443456,"description":"55443456"}},{"probe":0,"event":"hit","hit":2,"location":{"url":"file:///path/to/cli.js","line":5,"column":3},"result":{"type":"number","value":55574528,"description":"55574528"}},{"event":"completed"}]}</code> <button class="copy-button">copy</button></pre>
+<pre><code class="language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">"v"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">2</span><span class="hljs-punctuation">,</span> <span class="hljs-comment">// Probe JSON schema version.</span>
+  <span class="hljs-attr">"probes"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">"expr"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"rss"</span><span class="hljs-punctuation">,</span> <span class="hljs-comment">// The expression paired with --probe.</span>
+      <span class="hljs-attr">"target"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+        <span class="hljs-comment">// The user's probe specification. `suffix` is the raw &#x3C;file> passed</span>
+        <span class="hljs-comment">// to --probe and is matched as a path-separator-anchored suffix</span>
+        <span class="hljs-comment">// against every loaded script's URL. `column` is present only if the</span>
+        <span class="hljs-comment">// user supplied `:col`. The actual evaluation location may differ</span>
+        <span class="hljs-comment">// from the target and will be reported in each hit's `location` field.</span>
+        <span class="hljs-attr">"suffix"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"cli.js"</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">"line"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">5</span>
+      <span class="hljs-punctuation">}</span>
+      <span class="hljs-comment">// `condition` is present only when the probe was given a --cond expression.</span>
+      <span class="hljs-comment">// `maxHit` is present only when the probe was given a --max-hit limit.</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"results"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">"probe"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-comment">// Index into probes[].</span>
+      <span class="hljs-attr">"event"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"hit"</span><span class="hljs-punctuation">,</span> <span class="hljs-comment">// Hit events are recorded in observation order.</span>
+      <span class="hljs-attr">"hit"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span> <span class="hljs-comment">// 1-based hit count for this probe.</span>
+      <span class="hljs-attr">"location"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+        <span class="hljs-comment">// The actual location where the execution is paused to evaluate</span>
+        <span class="hljs-comment">// the expression of the probe. This may differ from the probe's</span>
+        <span class="hljs-comment">// target due to pausability adjustments or multiple matches.</span>
+        <span class="hljs-attr">"url"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"file:///path/to/cli.js"</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">"line"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">5</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">"column"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">3</span>
+      <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">"result"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">"type"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"number"</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">"value"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">55443456</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">"description"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"55443456"</span>
+      <span class="hljs-punctuation">}</span>
+      <span class="hljs-comment">// If the probe expression throws, fails, or never completes, the entry</span>
+      <span class="hljs-comment">// carries an `error` field instead of `result` with the shape</span>
+      <span class="hljs-comment">// `{ message: string, details?: object }`. The `message` and `details`</span>
+      <span class="hljs-comment">// content is informational only and may change between releases.</span>
+    <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">"probe"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">"event"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"hit"</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">"hit"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">2</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">"location"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">"url"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"file:///path/to/cli.js"</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">"line"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">5</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">"column"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">3</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">"result"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">"type"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"number"</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">"value"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">55574528</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">"description"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"55574528"</span>
+      <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">"event"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"completed"</span>
+      <span class="hljs-comment">// The final entry is always a terminal event, for example:</span>
+      <span class="hljs-comment">// 1. { "event": "completed" }</span>
+      <span class="hljs-comment">// 2. { "event": "miss", "pending": [0, 1] }</span>
+      <span class="hljs-comment">// 3. {</span>
+      <span class="hljs-comment">//      "event": "timeout",</span>
+      <span class="hljs-comment">//      "pending": [0],</span>
+      <span class="hljs-comment">//      "error": {</span>
+      <span class="hljs-comment">//       "code": "probe_timeout",</span>
+      <span class="hljs-comment">//       "message": "Timed out after 30000ms waiting for probes: app.js:10"</span>
+      <span class="hljs-comment">//      }</span>
+      <span class="hljs-comment">//    }</span>
+      <span class="hljs-comment">// 4. {</span>
+      <span class="hljs-comment">//      "event": "error",</span>
+      <span class="hljs-comment">//      "pending": [0],</span>
+      <span class="hljs-comment">//      "error": {</span>
+      <span class="hljs-comment">//       "code": "probe_target_exit",</span>
+      <span class="hljs-comment">//       "exitCode": 1,</span>
+      <span class="hljs-comment">//       "stderr": "Error: boom",</span>
+      <span class="hljs-comment">//       "message": "Target exited with code 1 before probes: app.js:10"</span>
+      <span class="hljs-comment">//      }</span>
+      <span class="hljs-comment">//    }</span>
+      <span class="hljs-comment">// 5. {</span>
+      <span class="hljs-comment">//      "event": "error",</span>
+      <span class="hljs-comment">//      "pending": [1],</span>
+      <span class="hljs-comment">//      "error": {</span>
+      <span class="hljs-comment">//       "code": "probe_failure",</span>
+      <span class="hljs-comment">//       "probe": 0,</span>
+      <span class="hljs-comment">//       "stderr": "...",</span>
+      <span class="hljs-comment">//       "message": "Target process exited during probe evaluation before probes: app.js:12. If the failure repeats, review the probe expression.",</span>
+      <span class="hljs-comment">//       "details": { "lastCdpMethod": "Debugger.evaluateOnCallFrame" }</span>
+      <span class="hljs-comment">//      }</span>
+      <span class="hljs-comment">//    }</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span></code> <button class="copy-button">copy</button></pre>
+</div><div>
+<h4>Output and exit codes<span><a class="mark" href="#output-and-exit-codes" id="output-and-exit-codes">#</a></span><a aria-hidden="true" class="legacy" id="debugger_output_and_exit_codes"></a></h4>
+<p>Probe mode only prints the final probe report to stdout, and otherwise silences
+stdout/stderr from the child process. When the probing session ends,
+the probing process typically exits with code <code>0</code> and prints a final report to
+stdout. If the child process exits with a non-zero code before the probe
+session ends, or the probe session cannot complete for another reason, the
+final report records a terminal <code>error</code> event.</p>
+<p>When <code>error.code</code> is <code>'probe_failure'</code> or <code>'probe_timeout'</code>, the probing process
+exits with a non-zero code, indicating recorded hits may be incomplete.
+In this case, <code>error.message</code> will contain recovery hints, and <code>error.probe</code>,
+when present, is an index into the report's <code>probes</code> array that identifies
+the possible culprit probe on a best-effort basis to help guide debugging.</p>
+<p>Invalid arguments and fatal launch or connect failures may cause the
+probing process to exit with a non-zero code and print an error message
+to stderr without a final probe report.</p>
+</div><div>
+<h4>Probing multiple expressions at the same execution point<span><a class="mark" href="#probing-multiple-expressions-at-the-same-execution-point" id="probing-multiple-expressions-at-the-same-execution-point">#</a></span><a aria-hidden="true" class="legacy" id="debugger_probing_multiple_expressions_at_the_same_execution_point"></a></h4>
+<p>When multiple <code>--probe</code>/<code>--expr</code> pairs share the same <code>--probe</code>, the
+expressions will be evaluated on the same pause in the order they appear
+on the command line.</p>
+<p>For each location, there can only be at most one <code>--cond</code> (or none).
+Multiple <code>--probe</code>/<code>--expr</code> pairs with conflicting conditions
+at the same location will be rejected at launch time.</p>
+<pre><code class="language-js"><span class="hljs-comment">// app.js</span>
+<span class="hljs-keyword">const</span> x = { <span class="hljs-attr">x</span>: <span class="hljs-number">42</span> };       <span class="hljs-comment">// line 2</span>
+<span class="hljs-keyword">const</span> y = { <span class="hljs-attr">y</span>: <span class="hljs-number">35</span> };       <span class="hljs-comment">// line 3</span>
+<span class="hljs-keyword">const</span> z = { ...x, ...y };  <span class="hljs-comment">// line 4</span></code> <button class="copy-button">copy</button></pre>
+<pre><code class="language-console"><span class="hljs-meta prompt_">$ </span><span class="language-bash">node inspect --probe app.js:4 --<span class="hljs-built_in">expr</span> <span class="hljs-string">'x'</span> --probe app.js:4 --<span class="hljs-built_in">expr</span> <span class="hljs-string">'y'</span> -- app.js</span></code> <button class="copy-button">copy</button></pre>
+<p>Prints</p>
+<pre><code class="language-text">Hit 1 at file:///path/to/app.js:4:1
+  x = {x: 42}
+Hit 1 at file:///path/to/app.js:4:1
+  y = {y: 35}
+Completed</code> <button class="copy-button">copy</button></pre>
+<pre><code class="language-console"><span class="hljs-meta prompt_">$ </span><span class="language-bash">node inspect --probe app.js:4 --<span class="hljs-built_in">expr</span> <span class="hljs-string">'x'</span> --probe app.js:4 --<span class="hljs-built_in">expr</span> <span class="hljs-string">'y'</span> --json --preview -- app.js</span></code> <button class="copy-button">copy</button></pre>
+<p>Prints</p>
+<pre><code class="language-json"><span class="hljs-punctuation">{</span><span class="hljs-attr">"v"</span><span class="hljs-punctuation">:</span><span class="hljs-number">2</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"probes"</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">"expr"</span><span class="hljs-punctuation">:</span><span class="hljs-string">"x"</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"target"</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">"suffix"</span><span class="hljs-punctuation">:</span><span class="hljs-string">"app.js"</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"line"</span><span class="hljs-punctuation">:</span><span class="hljs-number">4</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span><span class="hljs-punctuation">{</span><span class="hljs-attr">"expr"</span><span class="hljs-punctuation">:</span><span class="hljs-string">"y"</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"target"</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">"suffix"</span><span class="hljs-punctuation">:</span><span class="hljs-string">"app.js"</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"line"</span><span class="hljs-punctuation">:</span><span class="hljs-number">4</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"results"</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">"probe"</span><span class="hljs-punctuation">:</span><span class="hljs-number">0</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"event"</span><span class="hljs-punctuation">:</span><span class="hljs-string">"hit"</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"hit"</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"location"</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">"url"</span><span class="hljs-punctuation">:</span><span class="hljs-string">"file:///path/to/app.js"</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"line"</span><span class="hljs-punctuation">:</span><span class="hljs-number">4</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"column"</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"result"</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">"type"</span><span class="hljs-punctuation">:</span><span class="hljs-string">"object"</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"description"</span><span class="hljs-punctuation">:</span><span class="hljs-string">"Object"</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"preview"</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">"type"</span><span class="hljs-punctuation">:</span><span class="hljs-string">"object"</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"description"</span><span class="hljs-punctuation">:</span><span class="hljs-string">"Object"</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"overflow"</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">"properties"</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">"name"</span><span class="hljs-punctuation">:</span><span class="hljs-string">"x"</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"type"</span><span class="hljs-punctuation">:</span><span class="hljs-string">"number"</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"value"</span><span class="hljs-punctuation">:</span><span class="hljs-string">"42"</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span><span class="hljs-punctuation">{</span><span class="hljs-attr">"probe"</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"event"</span><span class="hljs-punctuation">:</span><span class="hljs-string">"hit"</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"hit"</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"location"</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">"url"</span><span class="hljs-punctuation">:</span><span class="hljs-string">"file:///path/to/app.js"</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"line"</span><span class="hljs-punctuation">:</span><span class="hljs-number">4</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"column"</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"result"</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">"type"</span><span class="hljs-punctuation">:</span><span class="hljs-string">"object"</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"description"</span><span class="hljs-punctuation">:</span><span class="hljs-string">"Object"</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"preview"</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">"type"</span><span class="hljs-punctuation">:</span><span class="hljs-string">"object"</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"description"</span><span class="hljs-punctuation">:</span><span class="hljs-string">"Object"</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"overflow"</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">"properties"</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">"name"</span><span class="hljs-punctuation">:</span><span class="hljs-string">"y"</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"type"</span><span class="hljs-punctuation">:</span><span class="hljs-string">"number"</span><span class="hljs-punctuation">,</span><span class="hljs-attr">"value"</span><span class="hljs-punctuation">:</span><span class="hljs-string">"35"</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span><span class="hljs-punctuation">{</span><span class="hljs-attr">"event"</span><span class="hljs-punctuation">:</span><span class="hljs-string">"completed"</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span></code> <button class="copy-button">copy</button></pre>
+</div><div>
+<h4>Selecting the probe location<span><a class="mark" href="#selecting-the-probe-location" id="selecting-the-probe-location">#</a></span><a aria-hidden="true" class="legacy" id="debugger_selecting_the_probe_location"></a></h4>
+<p>The expressions are evaluated in the lexical scope of the probe location when
+execution reaches it. Avoid probing a variable declared by <code>let</code> or <code>const</code> at its
+declaration site, as this leads to a <code>ReferenceError</code> caused by
+accessing the variable in its temporal dead zone (TDZ).</p>
+<pre><code class="language-js"><span class="hljs-comment">// app.js</span>
+<span class="hljs-keyword">const</span> x = <span class="hljs-number">42</span>;        <span class="hljs-comment">// line 2</span>
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(x);      <span class="hljs-comment">// line 3</span></code> <button class="copy-button">copy</button></pre>
+<pre><code class="language-console"><span class="hljs-meta prompt_">$ </span><span class="language-bash">node inspect --probe app.js:1 --<span class="hljs-built_in">expr</span> <span class="hljs-string">'x'</span> app.js</span>
+Hit 1 at file:///path/to/app.js:1:1
+  [error] x = ReferenceError: Cannot access 'x' from debugger
+  ...
+Completed</code> <button class="copy-button">copy</button></pre>
+<p>Instead, probe at a location where the variable is already initialized:</p>
+<pre><code class="language-console"><span class="hljs-meta prompt_">$ </span><span class="language-bash">node inspect --probe app.js:3 --<span class="hljs-built_in">expr</span> <span class="hljs-string">'x'</span> app.js</span>
+Hit 1 at file:///path/to/app.js:3:1
+  x = 42
+Completed</code> <button class="copy-button">copy</button></pre>
+<p>The <code>&#x3C;file></code> argument is matched as a path suffix of every loaded
+script URL, anchored on a path separator. Passing only a basename
+matches every loaded script with that basename, similar to how native
+debuggers typically match breakpoints, while passing a partial path
+narrows the match. Given:</p>
+<pre><code class="language-text">project/
+  - src/utils.js
+  - lib/utils.js</code> <button class="copy-button">copy</button></pre>
+<p><code>--probe utils.js:10</code> binds to <em>both</em> files and produces one hit per match.
+Each hit carries its own <code>location</code> field identifying where the expression
+was actually executed, so consumers can attribute the result to one of the
+two files accurately. To disambiguate at bind time, specify a fuller path
+that only matches the intended file:</p>
+<pre><code class="language-console"><span class="hljs-meta prompt_">$ </span><span class="language-bash">node inspect --probe src/utils.js:10 --<span class="hljs-built_in">expr</span> <span class="hljs-string">'x'</span> main.js   <span class="hljs-comment"># matches only src/utils.js</span></span></code> <button class="copy-button">copy</button></pre>
+</div><div>
+<h4>Probe examples<span><a class="mark" href="#probe-examples" id="probe-examples">#</a></span><a aria-hidden="true" class="legacy" id="debugger_probe_examples"></a></h4>
+<div>
+<h5>Probing a variable conditionally<span><a class="mark" href="#probing-a-variable-conditionally" id="probing-a-variable-conditionally">#</a></span><a aria-hidden="true" class="legacy" id="debugger_probing_a_variable_conditionally"></a></h5>
+<pre><code class="language-js"><span class="hljs-comment">// app.js</span>
+<span class="hljs-keyword">let</span> total = <span class="hljs-number">0</span>;
+<span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>; i &#x3C; <span class="hljs-number">10</span>; i++) {
+  total += i;  <span class="hljs-comment">// line 4</span>
+}</code> <button class="copy-button">copy</button></pre>
+<pre><code class="language-console"><span class="hljs-meta prompt_">$ </span><span class="language-bash">out/Release/node inspect --probe app.js:4 --<span class="hljs-built_in">expr</span> <span class="hljs-string">'total'</span> \
+                           --cond <span class="hljs-string">'i % 3 === 0'</span> app.js</span></code> <button class="copy-button">copy</button></pre>
+<pre><code class="language-text">Hit 1 at file:///path/to/app.js:3:3
+  total = 0
+Hit 2 at file:///path/to/app.js:3:3
+  total = 3
+Hit 3 at file:///path/to/app.js:3:3
+  total = 15
+Hit 4 at file:///path/to/app.js:3:3
+  total = 36
+Completed</code> <button class="copy-button">copy</button></pre>
+<!-- TODO(joyeecheung): add more examples for different options -->
+</div></div>
+</section><section><h3>Advanced usage<span><a class="mark" href="#advanced-usage" id="advanced-usage">#</a></span><a aria-hidden="true" class="legacy" id="debugger_advanced_usage"></a></h3>
+<div>
+<h4>V8 inspector integration for Node.js<span><a class="mark" href="#v8-inspector-integration-for-nodejs" id="v8-inspector-integration-for-nodejs">#</a></span><a aria-hidden="true" class="legacy" id="debugger_v8_inspector_integration_for_node_js"></a></h4>
+<p>V8 Inspector integration allows attaching Chrome DevTools to Node.js
+instances for debugging and profiling. It uses the
+<a href="https://chromedevtools.github.io/devtools-protocol/">Chrome DevTools Protocol</a>.</p>
+<p>V8 Inspector can be enabled by passing the <code>--inspect</code> flag when starting a
+Node.js application. It is also possible to supply a custom port with that flag,
+e.g. <code>--inspect=9222</code> will accept DevTools connections on port 9222.</p>
+<p>Using the <code>--inspect</code> flag will execute the code immediately before debugger is connected.
+This means that the code will start running before you can start debugging, which might
+not be ideal if you want to debug from the very beginning.</p>
+<p>In such cases, you have two alternatives:</p>
+<ol>
+<li><code>--inspect-wait</code> flag: This flag will wait for debugger to be attached before executing the code.
+This allows you to start debugging right from the beginning of the execution.</li>
+<li><code>--inspect-brk</code> flag: Unlike <code>--inspect</code>, this flag will break on the first line of the code
+as soon as debugger is attached. This is useful when you want to debug the code step by step
+from the very beginning, without any code execution prior to debugging.</li>
+</ol>
+<p>So, when deciding between <code>--inspect</code>, <code>--inspect-wait</code>, and <code>--inspect-brk</code>, consider whether you want
+the code to start executing immediately, wait for debugger to be attached before execution,
+or break on the first line for step-by-step debugging.</p>
+<pre><code class="language-console"><span class="hljs-meta prompt_">$ </span><span class="language-bash">node --inspect index.js</span>
+Debugger listening on ws://127.0.0.1:9229/dc9010dd-f8b8-4ac5-a510-c1a114ec7d29
+For help, see: https://nodejs.org/learn/getting-started/debugging</code> <button class="copy-button">copy</button></pre>
+<p>(In the example above, the UUID dc9010dd-f8b8-4ac5-a510-c1a114ec7d29
+at the end of the URL is generated on the fly, it varies in different
+debugging sessions.)</p></div></section>
+        <!-- API END -->
+      </div>
+    </div>
+  </div>
+</body>
+</html>

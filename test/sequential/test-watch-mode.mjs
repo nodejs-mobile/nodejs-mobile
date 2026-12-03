@@ -1,6 +1,7 @@
 import * as common from '../common/index.mjs';
 import tmpdir from '../common/tmpdir.js';
 import assert from 'node:assert';
+import os from 'node:os';
 import path from 'node:path';
 import { execPath } from 'node:process';
 import { describe, it } from 'node:test';
@@ -21,6 +22,10 @@ function restart(file, content = readFileSync(file)) {
   writeFileSync(file, content);
   const timer = setInterval(() => writeFileSync(file, content), common.platformTimeout(2500));
   return () => clearInterval(timer);
+}
+
+function changeDetected(file) {
+  return `Change detected in ${inspect(file)}`;
 }
 
 let tmpFiles = 0;
@@ -54,14 +59,23 @@ function runInBackground({ args = [], options = {}, completed = 'Completed runni
           stdout = [];
           stderr = '';
         } else if (data.startsWith('Failed running')) {
-          if (shouldFail) {
-            future.resolve({ stderr, stdout });
+          const settle = () => {
+            if (shouldFail) {
+              future.resolve({ stderr, stdout });
+            } else {
+              future.reject({ stderr, stdout });
+            }
+            future = Promise.withResolvers();
+            stdout = [];
+            stderr = '';
+          };
+          // If stderr is empty, wait for it to receive data before settling.
+          // This handles the race condition where stdout arrives before stderr.
+          if (stderr === '') {
+            child.stderr.once('data', settle);
           } else {
-            future.reject({ stderr, stdout });
+            settle();
           }
-          future = Promise.withResolvers();
-          stdout = [];
-          stderr = '';
         }
       }
     });
@@ -73,7 +87,7 @@ function runInBackground({ args = [], options = {}, completed = 'Completed runni
       future.resolve();
       return { stdout, stderr };
     },
-    restart(timeout = 1000) {
+    restart(timeout = common.platformTimeout(10_000)) {
       if (!child) {
         run();
       }
@@ -86,7 +100,7 @@ function runInBackground({ args = [], options = {}, completed = 'Completed runni
       return future.promise.finally(() => {
         clearTimeout(timer);
       });
-    }
+    },
   };
 }
 
@@ -98,7 +112,7 @@ async function runWriteSucceed({
   completed = 'Completed running',
   restarts = 2,
   options = {},
-  shouldFail = false
+  shouldFail = false,
 }) {
   args.unshift('--no-warnings');
   if (watchFlag !== null) args.unshift(watchFlag);
@@ -162,16 +176,34 @@ async function failWriteSucceed({ file, watchedFile }) {
 tmpdir.refresh();
 
 describe('watch mode', { concurrency: !process.env.TEST_PARALLEL, timeout: 60_000 }, () => {
+  it('should exit when terminated after the watched process has completed', async () => {
+    const file = createTmpFile();
+    const child = spawn(execPath, ['--watch', '--no-warnings', file], {
+      encoding: 'utf8',
+      stdio: 'pipe',
+    });
+
+    for await (const line of createInterface({ input: child.stdout })) {
+      if (line.includes('Completed running')) {
+        break;
+      }
+    }
+
+    child.kill();
+    await once(child, 'exit');
+  });
+
   it('should watch changes to a file', async () => {
     const file = createTmpFile();
     const { stderr, stdout } = await runWriteSucceed({ file, watchedFile: file, watchFlag: '--watch=true', options: {
-      timeout: 10000
+      timeout: 10000,
     } });
 
     assert.strictEqual(stderr, '');
     assert.deepStrictEqual(stdout, [
       'running',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
+      changeDetected(file),
       `Restarting ${inspect(file)}`,
       'running',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
@@ -186,6 +218,7 @@ describe('watch mode', { concurrency: !process.env.TEST_PARALLEL, timeout: 60_00
     assert.deepStrictEqual(stdout, [
       'running',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
+      changeDetected(file),
       `Restarting ${inspect(file)}`,
       'running',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
@@ -207,6 +240,7 @@ describe('watch mode', { concurrency: !process.env.TEST_PARALLEL, timeout: 60_00
 
       assert.strictEqual(stderr, '');
       assert.deepStrictEqual(stdout, [
+        changeDetected(envFile),
         `Restarting ${inspect(jsFile)}`,
         'ENV: value2',
         `Completed running ${inspect(jsFile)}. Waiting for file changes before restarting...`,
@@ -232,6 +266,7 @@ describe('watch mode', { concurrency: !process.env.TEST_PARALLEL, timeout: 60_00
 
       assert.strictEqual(stderr, '');
       assert.deepStrictEqual(stdout, [
+        changeDetected(envFile),
         `Restarting ${inspect(jsFile)}`,
         'ENV: value1',
         'ENV2: newValue',
@@ -258,9 +293,31 @@ describe('watch mode', { concurrency: !process.env.TEST_PARALLEL, timeout: 60_00
 
       assert.strictEqual(stderr, '');
       assert.deepStrictEqual(stdout, [
+        changeDetected(envFile),
         `Restarting ${inspect(jsFile)}`,
         'ENV: value1',
         'ENV2: newValue',
+        `Completed running ${inspect(jsFile)}. Waiting for file changes before restarting...`,
+      ]);
+    } finally {
+      await done();
+    }
+  });
+
+  it('should not crash when --env-file-if-exists points to a missing file', async () => {
+    const envKey = `TEST_ENV_${Date.now()}`;
+    const jsFile = createTmpFile(`console.log('ENV: ' + process.env.${envKey});`);
+    const missingEnvFile = path.join(tmpdir.path, `missing-${Date.now()}.env`);
+    const { done, restart } = runInBackground({
+      args: ['--watch-path', tmpdir.path, `--env-file-if-exists=${missingEnvFile}`, jsFile],
+    });
+
+    try {
+      const { stderr, stdout } = await restart();
+
+      assert.doesNotMatch(stderr, /ENOENT: no such file or directory, watch/);
+      assert.deepStrictEqual(stdout, [
+        'ENV: undefined',
         `Completed running ${inspect(jsFile)}. Waiting for file changes before restarting...`,
       ]);
     } finally {
@@ -274,12 +331,13 @@ describe('watch mode', { concurrency: !process.env.TEST_PARALLEL, timeout: 60_00
       file,
       watchedFile: file,
       completed: 'Failed running',
-      shouldFail: true
+      shouldFail: true,
     });
 
     assert.match(stderr, /Error: fails\r?\n/);
     assert.deepStrictEqual(stdout, [
       `Failed running ${inspect(file)}. Waiting for file changes before restarting...`,
+      changeDetected(file),
       `Restarting ${inspect(file)}`,
       `Failed running ${inspect(file)}. Waiting for file changes before restarting...`,
     ]);
@@ -299,6 +357,7 @@ describe('watch mode', { concurrency: !process.env.TEST_PARALLEL, timeout: 60_00
     assert.deepStrictEqual(stdout, [
       'running',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
+      changeDetected(watchedFile),
       `Restarting ${inspect(file)}`,
       'running',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
@@ -307,7 +366,7 @@ describe('watch mode', { concurrency: !process.env.TEST_PARALLEL, timeout: 60_00
   });
 
   it('should watch when running an non-existing file - when specified under --watch-path', {
-    skip: !supportsRecursive
+    skip: !supportsRecursive,
   }, async () => {
     const dir = tmpdir.resolve('subdir2');
     mkdirSync(dir);
@@ -319,19 +378,20 @@ describe('watch mode', { concurrency: !process.env.TEST_PARALLEL, timeout: 60_00
       watchedFile,
       args,
       completed: 'Failed running',
-      shouldFail: true
+      shouldFail: true,
     });
 
     assert.match(stderr, /Error: Cannot find module/g);
     assert.deepStrictEqual(stdout, [
       `Failed running ${inspect(file)}. Waiting for file changes before restarting...`,
+      changeDetected(watchedFile),
       `Restarting ${inspect(file)}`,
       `Failed running ${inspect(file)}. Waiting for file changes before restarting...`,
     ]);
   });
 
   it('should watch when running an non-existing file - when specified under --watch-path with equals', {
-    skip: !supportsRecursive
+    skip: !supportsRecursive,
   }, async () => {
     const dir = tmpdir.resolve('subdir3');
     mkdirSync(dir);
@@ -343,12 +403,13 @@ describe('watch mode', { concurrency: !process.env.TEST_PARALLEL, timeout: 60_00
       watchedFile,
       args,
       completed: 'Failed running',
-      shouldFail: true
+      shouldFail: true,
     });
 
     assert.match(stderr, /Error: Cannot find module/g);
     assert.deepStrictEqual(stdout, [
       `Failed running ${inspect(file)}. Waiting for file changes before restarting...`,
+      changeDetected(watchedFile),
       `Restarting ${inspect(file)}`,
       `Failed running ${inspect(file)}. Waiting for file changes before restarting...`,
     ]);
@@ -364,6 +425,7 @@ console.log("don't show me");`);
     assert.strictEqual(stderr, '');
     assert.deepStrictEqual(stdout, [
       'running',
+      changeDetected(file),
       `Restarting ${inspect(file)}`,
       'running',
     ]);
@@ -381,6 +443,7 @@ console.log(dependency);
     assert.deepStrictEqual(stdout, [
       '{}',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
+      changeDetected(dependency),
       `Restarting ${inspect(file)}`,
       '{}',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
@@ -399,6 +462,7 @@ console.log(dependency);
     assert.deepStrictEqual(stdout, [
       '{}',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
+      changeDetected(dependency),
       `Restarting ${inspect(file)}`,
       '{}',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
@@ -413,9 +477,11 @@ console.log(dependency);
     assert.deepStrictEqual(stdout, [
       'running',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
+      changeDetected(file),
       `Restarting ${inspect(file)}`,
       'running',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
+      changeDetected(file),
       `Restarting ${inspect(file)}`,
       'running',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
@@ -436,6 +502,7 @@ console.log(values.random);
     assert.deepStrictEqual(stdout, [
       random,
       `Completed running ${inspect(`${file} --random ${random}`)}. Waiting for file changes before restarting...`,
+      changeDetected(file),
       `Restarting ${inspect(`${file} --random ${random}`)}`,
       random,
       `Completed running ${inspect(`${file} --random ${random}`)}. Waiting for file changes before restarting...`,
@@ -453,6 +520,7 @@ console.log(values.random);
     assert.deepStrictEqual(stdout, [
       'running',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
+      changeDetected(file),
       `Restarting ${inspect(file)}`,
       'running',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
@@ -473,6 +541,7 @@ console.log(values.random);
     assert.deepStrictEqual(stdout, [
       'running',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
+      changeDetected(file),
       `Restarting ${inspect(file)}`,
       'running',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
@@ -481,21 +550,21 @@ console.log(values.random);
 
   // TODO: Remove skip after https://github.com/nodejs/node/pull/45271 lands
   it('should not watch when running an missing file', {
-    skip: !supportsRecursive
+    skip: !supportsRecursive,
   }, async () => {
     const nonExistingfile = tmpdir.resolve(`${tmpFiles++}.js`);
     await failWriteSucceed({ file: nonExistingfile, watchedFile: nonExistingfile });
   });
 
   it('should not watch when running an missing mjs file', {
-    skip: !supportsRecursive
+    skip: !supportsRecursive,
   }, async () => {
     const nonExistingfile = tmpdir.resolve(`${tmpFiles++}.mjs`);
     await failWriteSucceed({ file: nonExistingfile, watchedFile: nonExistingfile });
   });
 
   it('should watch changes to previously missing dependency', {
-    skip: !supportsRecursive
+    skip: !supportsRecursive,
   }, async () => {
     const dependency = tmpdir.resolve(`${tmpFiles++}.js`);
     const relativeDependencyPath = `./${path.basename(dependency)}`;
@@ -505,7 +574,7 @@ console.log(values.random);
   });
 
   it('should watch changes to previously missing ESM dependency', {
-    skip: !supportsRecursive
+    skip: !supportsRecursive,
   }, async () => {
     const relativeDependencyPath = `./${tmpFiles++}.mjs`;
     const dependency = tmpdir.resolve(relativeDependencyPath);
@@ -522,6 +591,7 @@ console.log(values.random);
     assert.deepStrictEqual(stdout, [
       'running',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
+      changeDetected(file),
       `Restarting ${inspect(file)}`,
       'running',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
@@ -537,6 +607,7 @@ console.log(values.random);
     assert.deepStrictEqual(stdout, [
       'running',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
+      changeDetected(file),
       `Restarting ${inspect(file)}`,
       'running',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
@@ -559,8 +630,8 @@ console.log(values.random);
     const args = [`--watch-path=${dir}`, '--require', './some.js', file];
     const { stdout, stderr } = await runWriteSucceed({
       file, watchedFile, args, options: {
-        cwd: projectDir
-      }
+        cwd: projectDir,
+      },
     });
 
     assert.strictEqual(stderr, '');
@@ -568,6 +639,7 @@ console.log(values.random);
       'hello',
       'running',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
+      changeDetected(watchedFile),
       `Restarting ${inspect(file)}`,
       'hello',
       'running',
@@ -591,8 +663,8 @@ console.log(values.random);
     const args = [`--watch-path=${dir}`, '--require=./some.js', file];
     const { stdout, stderr } = await runWriteSucceed({
       file, watchedFile, args, options: {
-        cwd: projectDir
-      }
+        cwd: projectDir,
+      },
     });
 
     assert.strictEqual(stderr, '');
@@ -600,6 +672,7 @@ console.log(values.random);
       'hello',
       'running',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
+      changeDetected(watchedFile),
       `Restarting ${inspect(file)}`,
       'hello',
       'running',
@@ -623,8 +696,8 @@ console.log(values.random);
     const args = ['--watch-path', `${dir}`, '--require', './some.js', file];
     const { stdout, stderr } = await runWriteSucceed({
       file, watchedFile, args, options: {
-        cwd: projectDir
-      }
+        cwd: projectDir,
+      },
     });
 
     assert.strictEqual(stderr, '');
@@ -632,6 +705,7 @@ console.log(values.random);
       'hello',
       'running',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
+      changeDetected(watchedFile),
       `Restarting ${inspect(file)}`,
       'hello',
       'running',
@@ -655,8 +729,8 @@ console.log(values.random);
     const args = ['--watch-path', `${dir}`, '--require=./some.js', file];
     const { stdout, stderr } = await runWriteSucceed({
       file, watchedFile, args, options: {
-        cwd: projectDir
-      }
+        cwd: projectDir,
+      },
     });
 
     assert.strictEqual(stderr, '');
@@ -664,6 +738,7 @@ console.log(values.random);
       'hello',
       'running',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
+      changeDetected(watchedFile),
       `Restarting ${inspect(file)}`,
       'hello',
       'running',
@@ -671,7 +746,7 @@ console.log(values.random);
     ]);
   });
 
-  it('should run when `--watch --inspect`', async () => {
+  it('should run when `--watch --inspect`', { skip: !process.features.inspector }, async () => {
     const file = createTmpFile();
     const args = ['--watch', '--inspect', file];
     const { stdout, stderr } = await runWriteSucceed({ file, watchedFile: file, watchFlag: null, args });
@@ -680,6 +755,7 @@ console.log(values.random);
     assert.deepStrictEqual(stdout, [
       'running',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
+      changeDetected(file),
       `Restarting ${inspect(file)}`,
       'running',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
@@ -697,7 +773,7 @@ console.log(values.random);
     const file = createTmpFile("console.log('running');", '.js', projectDir);
     const args = ['--watch', '-r', './some.js', file];
     const { stdout, stderr } = await runWriteSucceed({
-      file, watchedFile: file, watchFlag: null, args, options: { cwd: projectDir }
+      file, watchedFile: file, watchFlag: null, args, options: { cwd: projectDir },
     });
 
     assert.strictEqual(stderr, '');
@@ -705,6 +781,7 @@ console.log(values.random);
       'hello',
       'running',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
+      changeDetected(file),
       `Restarting ${inspect(file)}`,
       'hello',
       'running',
@@ -785,10 +862,333 @@ process.on('message', (message) => {
     assert.deepStrictEqual(lines, [
       'running',
       'Received: first message',
+      changeDetected(file),
       `Restarting ${inspect(file)}`,
       'running',
       'Received: second message',
       `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
     ]);
+  });
+
+  it('should watch changes to a file from config file', async () => {
+    const file = createTmpFile();
+    const configFile = createTmpFile(JSON.stringify({ watch: { 'watch': true } }), '.json');
+    const { stderr, stdout } = await runWriteSucceed({
+      file, watchedFile: file, args: [`--config-file=${configFile}`, file], options: {
+        timeout: 10000,
+      },
+    });
+
+    assert.strictEqual(stderr, '');
+    assert.deepStrictEqual(stdout, [
+      'running',
+      `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
+      changeDetected(file),
+      `Restarting ${inspect(file)}`,
+      'running',
+      `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
+    ]);
+  });
+
+  it('should watch changes to a file with watch-path from config file', {
+    skip: !supportsRecursive,
+  }, async () => {
+    const dir = tmpdir.resolve('subdir4');
+    mkdirSync(dir);
+    const file = createTmpFile();
+    const watchedFile = createTmpFile('', '.js', dir);
+    const configFile = createTmpFile(JSON.stringify({ watch: { 'watch-path': [dir] } }), '.json', dir);
+
+    const args = [`--config-file=${configFile}`, file];
+    const { stderr, stdout } = await runWriteSucceed({ file, watchedFile, args });
+
+    assert.strictEqual(stderr, '');
+    assert.deepStrictEqual(stdout, [
+      'running',
+      `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
+      changeDetected(watchedFile),
+      `Restarting ${inspect(file)}`,
+      'running',
+      `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
+    ]);
+    assert.strictEqual(stderr, '');
+  });
+
+  it('should watch changes to a file from default config file', async () => {
+    const dir = tmpdir.resolve('subdir5');
+    mkdirSync(dir);
+
+    const file = createTmpFile('console.log("running");', '.js', dir);
+    writeFileSync(path.join(dir, 'node.config.json'), JSON.stringify({ watch: { 'watch': true } }));
+
+    const { stderr, stdout } = await runWriteSucceed({
+      file,
+      watchedFile: file,
+      args: ['--config-file', file],
+      options: {
+        timeout: 10000,
+        cwd: dir,
+      },
+    });
+
+    assert.strictEqual(stderr, '');
+    assert.deepStrictEqual(stdout, [
+      'running',
+      `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
+      changeDetected(file),
+      `Restarting ${inspect(file)}`,
+      'running',
+      `Completed running ${inspect(file)}. Waiting for file changes before restarting...`,
+    ]);
+  });
+
+  it('should support multiple --env-file flags', async () => {
+    const envKey = `TEST_ENV_A_${Date.now()}`;
+    const envKey2 = `TEST_ENV_B_${Date.now()}`;
+    const jsFile = createTmpFile(`console.log('ENV_A: ' + process.env.${envKey} + '\\n' + 'ENV_B: ' + process.env.${envKey2});`);
+    const envFileA = createTmpFile(`${envKey}=123`, '.env');
+    const envFileB = createTmpFile(`${envKey2}=456`, '.env');
+    const { done, restart } = runInBackground({
+      args: ['--watch', `--env-file=${envFileA}`, `--env-file=${envFileB}`, jsFile],
+    });
+
+    try {
+      const { stderr, stdout } = await restart();
+
+      assert.strictEqual(stderr, '');
+      assert.deepStrictEqual(stdout, [
+        'ENV_A: 123',
+        'ENV_B: 456',
+        `Completed running ${inspect(jsFile)}. Waiting for file changes before restarting...`,
+      ]);
+    } finally {
+      await done();
+    }
+  });
+
+  it('should respect the order for --env-file and --env-file-if-exists', async () => {
+    const envKey = `TEST_ENV_${Date.now()}`;
+    const jsFile = createTmpFile(`console.log('ENV: ' + process.env.${envKey});`);
+
+    const envFile = createTmpFile(`${envKey}=base`, '.env');
+    const envFileIfExists = createTmpFile(`${envKey}=override`, '.env');
+
+    const { done, restart } = runInBackground({
+      args: [
+        '--watch',
+        `--env-file=${envFile}`,
+        `--env-file-if-exists=${envFileIfExists}`,
+        jsFile,
+      ],
+    });
+
+    try {
+      const { stdout, stderr } = await restart();
+
+      assert.strictEqual(stderr, '');
+      assert.deepStrictEqual(stdout, [
+        'ENV: override',
+        `Completed running ${inspect(jsFile)}. Waiting for file changes before restarting...`,
+      ]);
+    } finally {
+      await done();
+    }
+  });
+
+  it('should strip all watch flags from NODE_OPTIONS in child process', async () => {
+    // Avoid recursively watching the repository's source and test trees.
+    const cwd = tmpdir.resolve('node-options');
+    mkdirSync(path.join(cwd, 'src'), { recursive: true });
+    mkdirSync(path.join(cwd, 'test'));
+    const file = createTmpFile('console.log(process.env.NODE_OPTIONS);');
+    const nodeOptions = [
+      '--watch',
+      '--watch=true',
+      '--watch-path=./src',
+      '--watch-path', './test',
+      '--watch-preserve-output',
+      '--watch-preserve-output=true',
+      '--watch-kill-signal=SIGKILL',
+      '--watch-kill-signal', 'SIGINT',
+      '--max-old-space-size=4096',
+      '--no-warnings',
+    ].join(' ');
+    const { done, restart } = runInBackground({
+      args: ['--watch', file],
+      options: {
+        cwd,
+        env: { ...process.env, NODE_OPTIONS: nodeOptions },
+      },
+    });
+
+    try {
+      const { stdout, stderr } = await restart();
+
+      assert.strictEqual(stderr, '');
+      const nodeOptionsLine = stdout.find((line) => line.includes('--max-old-space-size'));
+      assert.ok(nodeOptionsLine);
+      assert.strictEqual(nodeOptionsLine, '--max-old-space-size=4096 --no-warnings');
+    } finally {
+      await done();
+    }
+  });
+
+  it('should strip underscore aliases of watch flags from NODE_OPTIONS', async () => {
+    // Avoid recursively watching the repository's source and test trees.
+    const cwd = tmpdir.resolve('node-options-underscore');
+    mkdirSync(path.join(cwd, 'src'), { recursive: true });
+    mkdirSync(path.join(cwd, 'test'));
+    const file = createTmpFile('console.log(process.env.NODE_OPTIONS);');
+    const nodeOptions = [
+      '--watch_path=./src',
+      '--watch_path', './test',
+      '--watch_preserve_output',
+      '--watch_preserve_output=true',
+      '--watch_kill_signal=SIGKILL',
+      '--watch_kill_signal', 'SIGINT',
+      '--max_old_space_size=4096',
+      '--no-warnings',
+    ].join(' ');
+    const { done, restart } = runInBackground({
+      args: ['--watch', file],
+      options: {
+        cwd,
+        env: { ...process.env, NODE_OPTIONS: nodeOptions },
+      },
+    });
+
+    try {
+      const { stdout, stderr } = await restart();
+
+      assert.strictEqual(stderr, '');
+      const nodeOptionsLine = stdout.find((line) => line.includes('--max_old_space_size'));
+      assert.ok(nodeOptionsLine);
+      assert.strictEqual(nodeOptionsLine, '--max_old_space_size=4096 --no-warnings');
+    } finally {
+      await done();
+    }
+  });
+
+  it('should strip --watch_path from execArgv in child process', async () => {
+    const dir = tmpdir.resolve('exec-argv-underscore');
+    mkdirSync(dir, { recursive: true });
+    const file = createTmpFile('console.log(JSON.stringify(process.execArgv));');
+    const { done, restart } = runInBackground({
+      args: [`--watch_path=${dir}`, file],
+    });
+
+    try {
+      const { stdout, stderr } = await restart();
+
+      assert.strictEqual(stderr, '');
+      assert.ok(stdout.includes('["--no-warnings"]'));
+    } finally {
+      await done();
+    }
+  });
+
+  it('should not strip --watch when it appears inside a quoted NODE_OPTIONS value', {
+    // Honoring --require from NODE_OPTIONS is required for this test.
+    skip: !!process.config.variables.node_without_node_options,
+  }, async () => {
+    // Use /tmp to avoid CI directories with special characters (e.g. ")
+    // that would break NODE_OPTIONS parsing.
+    const watchDir = path.join(os.tmpdir(), 'test for --watch parsing');
+    mkdirSync(watchDir, { recursive: true });
+    const reqFile = path.join(watchDir, 'req.cjs');
+    writeFileSync(reqFile, 'globalThis.requiredOk = true;');
+
+    const file = createTmpFile('console.log("required:" + !!globalThis.requiredOk);');
+    // Backslashes inside quoted NODE_OPTIONS values are escape characters.
+    const nodeOptions = `--watch --require "${reqFile.replaceAll(path.sep, '/')}"`;
+    const { done, restart } = runInBackground({
+      args: ['--watch', file],
+      options: {
+        env: { ...process.env, NODE_OPTIONS: nodeOptions },
+      },
+    });
+
+    try {
+      const { stdout, stderr } = await restart();
+
+      assert.strictEqual(stderr, '');
+      assert.ok(stdout.some((line) => line.includes('required:true')));
+    } finally {
+      await done();
+    }
+  });
+
+  for (const { name, nodeOptions, expected } of [
+    { name: 'a double quote', nodeOptions: '--title="a\\"b"', expected: 'a"b' },
+    { name: 'a backslash', nodeOptions: '--title="a \\\\b"', expected: 'a \\b' },
+  ]) {
+    it(`should preserve NODE_OPTIONS values containing ${name} in child process`, {
+      // Honoring --title from NODE_OPTIONS is required for this test.
+      // process.title is always an empty string on SunOS, so --title
+      // cannot be observed there.
+      skip: !!process.config.variables.node_without_node_options || common.isSunOS,
+    }, async () => {
+      const file = createTmpFile('console.log(JSON.stringify(process.title));');
+      const { done, restart } = runInBackground({
+        args: ['--watch', file],
+        options: {
+          env: { ...process.env, NODE_OPTIONS: `--watch ${nodeOptions}` },
+        },
+      });
+
+      try {
+        const { stdout, stderr } = await restart();
+
+        assert.strictEqual(stderr, '');
+        assert.ok(stdout.includes(JSON.stringify(expected)), stdout.join('\n'));
+      } finally {
+        await done();
+      }
+    });
+  }
+
+  it('should handle NODE_OPTIONS containing only watch flags', async () => {
+    const file = createTmpFile('console.log(JSON.stringify(process.env.NODE_OPTIONS));');
+    const { done, restart } = runInBackground({
+      args: ['--watch', file],
+      options: {
+        env: { ...process.env, NODE_OPTIONS: '--watch' },
+      },
+    });
+
+    try {
+      const { stdout, stderr } = await restart();
+
+      assert.strictEqual(stderr, '');
+      assert.ok(stdout.some((line) => line.includes('""')));
+    } finally {
+      await done();
+    }
+  });
+
+  it('should strip multiple --watch-path entries from NODE_OPTIONS', async () => {
+    const file = createTmpFile('console.log(process.env.NODE_OPTIONS);');
+    // Use /tmp to avoid CI directories with special characters (e.g. ")
+    // that would break NODE_OPTIONS parsing.
+    const dirA = path.join(os.tmpdir(), 'node-watch-path-a');
+    const dirB = path.join(os.tmpdir(), 'node-watch-path-b');
+    mkdirSync(dirA, { recursive: true });
+    mkdirSync(dirB, { recursive: true });
+    const nodeOptions = `--watch --watch-path=${dirA} --watch-path ${dirB} --no-warnings`;
+    const { done, restart } = runInBackground({
+      args: ['--watch', file],
+      options: {
+        env: { ...process.env, NODE_OPTIONS: nodeOptions },
+      },
+    });
+
+    try {
+      const { stdout, stderr } = await restart();
+
+      assert.strictEqual(stderr, '');
+      assert.ok(stdout.some((line) => line === '--no-warnings'));
+    } finally {
+      await done();
+    }
   });
 });

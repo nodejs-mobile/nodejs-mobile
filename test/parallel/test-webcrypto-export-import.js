@@ -1,12 +1,21 @@
 'use strict';
 
 const common = require('../common');
+const fixtures = require('../common/fixtures');
 
 if (!common.hasCrypto)
   common.skip('missing crypto');
 
+const { hasOpenSSL, isBoringSSL } = require('../common/crypto');
+
 const assert = require('assert');
 const { subtle } = globalThis.crypto;
+const {
+  createPrivateKey,
+  createPublicKey,
+  createSecretKey,
+  getFips,
+} = require('crypto');
 
 {
   async function test() {
@@ -51,7 +60,7 @@ const { subtle } = globalThis.crypto;
         hash: 'SHA-256'
       }, false, ['deriveBits']), {
         name: 'SyntaxError',
-        message: 'Unsupported key usage for an HMAC key'
+        message: 'Unsupported key usage for HMAC key'
       });
     await assert.rejects(
       subtle.importKey('raw', keyData, {
@@ -60,7 +69,7 @@ const { subtle } = globalThis.crypto;
         length: 0
       }, false, ['sign', 'verify']), {
         name: 'DataError',
-        message: 'Zero-length key is not supported'
+        message: 'HmacImportParams.length cannot be 0'
       });
     await assert.rejects(
       subtle.importKey('raw', keyData, {
@@ -68,8 +77,8 @@ const { subtle } = globalThis.crypto;
         hash: 'SHA-256',
         length: 1
       }, false, ['sign', 'verify']), {
-        name: 'NotSupportedError',
-        message: 'Unsupported algorithm.length'
+        name: 'DataError',
+        message: 'Invalid key length'
       });
     await assert.rejects(
       subtle.importKey('jwk', null, {
@@ -79,6 +88,55 @@ const { subtle } = globalThis.crypto;
         name: 'DataError',
         message: 'Invalid keyData'
       });
+  }
+
+  test().then(common.mustCall());
+}
+
+// HMAC non-byte key lengths
+{
+  async function test() {
+    const generated = await subtle.generateKey(
+      { name: 'HMAC', hash: 'SHA-256', length: 9 },
+      true,
+      ['sign', 'verify']);
+    const generatedRaw = await subtle.exportKey('raw', generated);
+    assert.strictEqual(generated.algorithm.length, 9);
+    assert.strictEqual(generatedRaw.byteLength, 2);
+    assert.strictEqual(new Uint8Array(generatedRaw)[1] & 0b01111111, 0);
+
+    const importedExplicit = await subtle.importKey(
+      'raw',
+      new Uint8Array([0xff, 0xff]),
+      { name: 'HMAC', hash: 'SHA-256', length: 9 },
+      true,
+      ['sign', 'verify']);
+    const importedExplicitRaw = await subtle.exportKey('raw', importedExplicit);
+    assert.strictEqual(importedExplicit.algorithm.length, 9);
+    assert.deepStrictEqual(
+      new Uint8Array(importedExplicitRaw),
+      new Uint8Array([0xff, 0x80]));
+
+    const importedImplicit = await subtle.importKey(
+      'raw',
+      new Uint8Array([0xff, 0xff]),
+      { name: 'HMAC', hash: 'SHA-256' },
+      true,
+      ['sign', 'verify']);
+    const importedImplicitRaw = await subtle.exportKey('raw', importedImplicit);
+    assert.strictEqual(importedImplicit.algorithm.length, 16);
+    assert.deepStrictEqual(
+      new Uint8Array(importedImplicitRaw),
+      new Uint8Array([0xff, 0xff]));
+
+    await assert.rejects(
+      subtle.importKey(
+        'raw',
+        new Uint8Array([0xff]),
+        { name: 'HMAC', hash: 'SHA-256', length: 9 },
+        true,
+        ['sign', 'verify']),
+      { name: 'DataError', message: 'Invalid key length' });
   }
 
   test().then(common.mustCall());
@@ -95,7 +153,6 @@ const { subtle } = globalThis.crypto;
         hash: 'SHA-256'
       }, true, ['sign', 'verify']);
 
-
     assert.strictEqual(key.algorithm, key.algorithm);
     assert.strictEqual(key.usages, key.usages);
 
@@ -109,10 +166,43 @@ const { subtle } = globalThis.crypto;
     assert.deepStrictEqual(jwk.key_ops, ['sign', 'verify']);
     assert(jwk.ext);
     assert.strictEqual(jwk.kty, 'oct');
+    assert.strictEqual(jwk.alg, 'HS256');
 
     assert.deepStrictEqual(
       Buffer.from(jwk.k, 'base64').toString('hex'),
       Buffer.from(raw).toString('hex'));
+
+    await subtle.importKey(
+      'jwk',
+      jwk,
+      {
+        name: 'HMAC',
+        hash: 'SHA-256'
+      },
+      true,
+      ['sign', 'verify']);
+
+    await subtle.importKey(
+      'jwk',
+      { ...jwk, alg: undefined },
+      {
+        name: 'HMAC',
+        hash: 'SHA-256'
+      },
+      true,
+      ['sign', 'verify']);
+
+    await assert.rejects(
+      subtle.importKey(
+        'jwk',
+        { ...jwk, alg: 'HS384' },
+        {
+          name: 'HMAC',
+          hash: 'SHA-256'
+        },
+        true,
+        ['sign', 'verify']),
+      { name: 'DataError', message: 'JWK "alg" does not match the requested algorithm' });
 
     await assert.rejects(
       subtle.importKey(
@@ -128,6 +218,107 @@ const { subtle } = globalThis.crypto;
   }
 
   test().then(common.mustCall());
+}
+
+// Import/Export KMAC Secret Key
+if (hasOpenSSL(3)) {
+  async function test(name) {
+    const keyData = globalThis.crypto.getRandomValues(new Uint8Array(32));
+    const key = await subtle.importKey(
+      'raw-secret',
+      keyData, name, true, ['sign', 'verify']);
+
+    assert.strictEqual(key.algorithm, key.algorithm);
+    assert.strictEqual(key.usages, key.usages);
+
+    const raw = await subtle.exportKey('raw-secret', key);
+
+    assert.deepStrictEqual(
+      Buffer.from(keyData).toString('hex'),
+      Buffer.from(raw).toString('hex'));
+
+    const jwk = await subtle.exportKey('jwk', key);
+    assert.deepStrictEqual(jwk.key_ops, ['sign', 'verify']);
+    assert(jwk.ext);
+    assert.strictEqual(jwk.kty, 'oct');
+    assert.strictEqual(jwk.alg, `K${name.substring(4)}`);
+
+    assert.deepStrictEqual(
+      Buffer.from(jwk.k, 'base64').toString('hex'),
+      Buffer.from(raw).toString('hex'));
+
+    await subtle.importKey(
+      'jwk',
+      jwk,
+      name,
+      true,
+      ['sign', 'verify']);
+
+    await subtle.importKey(
+      'jwk',
+      { ...jwk, alg: undefined },
+      name,
+      true,
+      ['sign', 'verify']);
+
+    await assert.rejects(
+      subtle.importKey(
+        'jwk',
+        { ...jwk, alg: name === 'KMAC128' ? 'K256' : 'K128' },
+        name,
+        true,
+        ['sign', 'verify']),
+      { name: 'DataError', message: 'JWK "alg" does not match the requested algorithm' });
+
+    await assert.rejects(
+      subtle.importKey(
+        'raw',
+        keyData, name, true, ['sign', 'verify']),
+      { name: 'NotSupportedError', message: `Unable to import ${name} using raw format` });
+
+    await assert.rejects(
+      subtle.importKey(
+        'raw-secret',
+        keyData,
+        name,
+        true,
+        [/* empty usages */]),
+      { name: 'SyntaxError', message: 'Usages cannot be empty when importing a secret key.' });
+
+    for (const algorithm of [name, { name, length: 0 }]) {
+      await assert.rejects(
+        subtle.importKey(
+          'raw-secret', new Uint8Array(), algorithm, true, ['sign', 'verify']),
+        { name: 'NotSupportedError', message: 'Invalid key length' });
+    }
+
+    await assert.rejects(
+      subtle.importKey(
+        'raw-secret',
+        new Uint8Array([0xff]),
+        { name, length: 0 },
+        true,
+        ['sign', 'verify']),
+      { name: 'NotSupportedError', message: 'Invalid key length' });
+
+    await assert.rejects(
+      subtle.generateKey({ name, length: 9 }, true, ['sign', 'verify']),
+      { name: 'NotSupportedError', message: 'Invalid key length' });
+
+    for (const byteLength of [1, 2]) {
+      await assert.rejects(
+        subtle.importKey(
+          'raw-secret',
+          new Uint8Array(byteLength).fill(0xff),
+          { name, length: 9 },
+          true,
+          ['sign', 'verify']),
+        { name: 'NotSupportedError', message: 'Invalid key length' });
+    }
+  }
+
+  test('KMAC128').then(common.mustCall());
+  test('KMAC256').then(common.mustCall());
 }
 
 // Import/Export AES Secret Key
@@ -179,7 +370,7 @@ const { subtle } = globalThis.crypto;
   async function test() {
     const { publicKey, privateKey } = await subtle.generateKey({
       name: 'RSA-PSS',
-      modulusLength: 1024,
+      modulusLength: getFips() === 1 ? 2048 : 1024,
       publicExponent: new Uint8Array([1, 0, 1]),
       hash: 'SHA-384'
     }, true, ['sign', 'verify']);
@@ -290,4 +481,50 @@ const { subtle } = globalThis.crypto;
   }
 
   test().then(common.mustCall());
+}
+
+// SHA-3 hashes and JWK "alg"
+if (!isBoringSSL) {
+  const rsa = fixtures.readKey('rsa_private_2048.pem');
+  const privateKey = createPrivateKey(rsa);
+  const publicKey = createPublicKey(privateKey);
+
+  async function test(keyObject, algorithm, usages) {
+    const key = keyObject.toCryptoKey(algorithm, true, usages);
+    const jwk = await subtle.exportKey('jwk', key);
+    assert.strictEqual(jwk.alg, undefined);
+  }
+
+  for (const hash of ['SHA3-256', 'SHA3-384', 'SHA3-512']) {
+    for (const name of ['RSA-OAEP', 'RSA-PSS', 'RSASSA-PKCS1-v1_5']) {
+      test(publicKey, { name, hash }, []).then(common.mustCall());
+      test(privateKey, { name, hash }, [name === 'RSA-OAEP' ? 'unwrapKey' : 'sign']).then(common.mustCall());
+    }
+
+    test(createSecretKey(Buffer.alloc(32)), { name: 'HMAC', hash }, ['sign']);
+  }
+
+  {
+    const jwk = createSecretKey(Buffer.alloc(16)).export({ format: 'jwk' });
+    // This is rejected for SHA-2 but ignored for SHA-3
+    // Otherwise, if the name attribute of hash is defined in another applicable specification:
+    // Perform any key import steps defined by other applicable specifications, passing format,
+    // jwk and hash and obtaining hash.
+    jwk.alg = 'HS3-256';
+
+    assert.rejects(subtle.importKey('jwk', jwk, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']), {
+      name: 'DataError',
+      message: 'JWK "alg" does not match the requested algorithm',
+    }).then(common.mustCall());
+
+    subtle.importKey('jwk', jwk, { name: 'HMAC', hash: 'SHA3-256' }, false, ['sign', 'verify']).then(common.mustCall());
+  }
+}
+
+{
+  const keyData = new Uint8Array(32);
+  assert.rejects(
+    subtle.importKey('raw', keyData, { name: 'HMAC', hash: 'SHA-256' }, false),
+    { code: 'ERR_MISSING_ARGS' }
+  ).then(common.mustCall());
 }

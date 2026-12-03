@@ -61,6 +61,12 @@ changes:
 An [`Agent`][] object for HTTPS similar to [`http.Agent`][]. See
 [`https.request()`][] for more information.
 
+Like `http.Agent`, the `createConnection(options[, callback])` method can be overridden
+to customize how TLS connections are established.
+
+> See [`agent.createConnection()`][] for details on overriding this method,
+> including asynchronous socket creation with a callback.
+
 ### `new Agent([options])`
 
 <!-- YAML
@@ -91,6 +97,10 @@ changes:
     extension).
 
     See [`Session Resumption`][] for information about TLS session reuse.
+
+Requests that specify a custom `checkServerIdentity` option are not eligible
+for connection reuse or TLS session reuse by an `https.Agent`, unless the
+`checkServerIdentity` option was specified when constructing the Agent.
 
 #### Event: `'keylog'`
 
@@ -187,7 +197,7 @@ This method is identical to [`server.listen()`][] from [`net.Server`][].
 
 ### `server.maxHeadersCount`
 
-* Type: {number} **Default:** `2000`
+* Type: {number} **Default:** `1000`
 
 See [`server.maxHeadersCount`][] in the `node:http` module.
 
@@ -736,6 +746,7 @@ statusCode: 200
 [`Agent`]: #class-httpsagent
 [`Session Resumption`]: tls.md#session-resumption
 [`URL`]: url.md#the-whatwg-url-api
+[`agent.createConnection()`]: http.md#agentcreateconnectionoptions-callback
 [`http.Agent(options)`]: http.md#new-agentoptions
 [`http.Agent`]: http.md#class-httpagent
 [`http.ClientRequest`]: http.md#class-httpclientrequest

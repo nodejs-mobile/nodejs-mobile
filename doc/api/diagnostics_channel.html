@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <meta name="nodejs.org:node-version" content="v24.23.0">
+  <title>Diagnostics Channel | Node.js v24.23.0 Documentation</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lato:400,700,400italic&display=fallback">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/hljs.css">
+  <link rel="canonical" href="https://nodejs.org/api/diagnostics_channel.html">
+  <script async defer src="assets/api.js" type="text/javascript"></script>
+  <script>
+      const storedTheme = localStorage.getItem('theme');
+
+      // Follow operating system theme preference
+      if (storedTheme === null && window.matchMedia) {
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        if (mq.matches) {
+          document.documentElement.classList.add('dark-mode');
+        }
+      } else if (storedTheme === 'dark') {
+        document.documentElement.classList.add('dark-mode');
+      }
+  </script>
+  <style>@media(max-width:734px){.with-64-chars>.js-flavor-toggle{float:none;margin:0 0 1em auto;}}</style>
+</head>
+<body class="alt apidoc" id="api-section-diagnostics_channel">
+  <a href="#apicontent" class="skip-to-content">Skip to content</a>
+  <div id="content" class="clearfix">
+    <div role="navigation" id="column2" class="interior">
+      <div id="intro" class="interior">
+        <a href="/" title="Go back to the home page">
+          Node.js
+        </a>
+      </div>
+      <ul>
+<li><a href="documentation.html" class="nav-documentation">About this documentation</a></li>
+<li><a href="synopsis.html" class="nav-synopsis">Usage and example</a></li>
+</ul>
+<hr class="line">
+<ul>
+<li><a href="assert.html" class="nav-assert">Assertion testing</a></li>
+<li><a href="async_context.html" class="nav-async_context">Asynchronous context tracking</a></li>
+<li><a href="async_hooks.html" class="nav-async_hooks">Async hooks</a></li>
+<li><a href="buffer.html" class="nav-buffer">Buffer</a></li>
+<li><a href="addons.html" class="nav-addons">C++ addons</a></li>
+<li><a href="n-api.html" class="nav-n-api">C/C++ addons with Node-API</a></li>
+<li><a href="embedding.html" class="nav-embedding">C++ embedder API</a></li>
+<li><a href="child_process.html" class="nav-child_process">Child processes</a></li>
+<li><a href="cluster.html" class="nav-cluster">Cluster</a></li>
+<li><a href="cli.html" class="nav-cli">Command-line options</a></li>
+<li><a href="console.html" class="nav-console">Console</a></li>
+<li><a href="crypto.html" class="nav-crypto">Crypto</a></li>
+<li><a href="debugger.html" class="nav-debugger">Debugger</a></li>
+<li><a href="deprecations.html" class="nav-deprecations">Deprecated APIs</a></li>
+<li><a href="diagnostics_channel.html" class="nav-diagnostics_channel active">Diagnostics Channel</a></li>
+<li><a href="dns.html" class="nav-dns">DNS</a></li>
+<li><a href="domain.html" class="nav-domain">Domain</a></li>
+<li><a href="environment_variables.html" class="nav-environment_variables">Environment Variables</a></li>
+<li><a href="errors.html" class="nav-errors">Errors</a></li>
+<li><a href="events.html" class="nav-events">Events</a></li>
+<li><a href="fs.html" class="nav-fs">File system</a></li>
+<li><a href="globals.html" class="nav-globals">Globals</a></li>
+<li><a href="http.html" class="nav-http">HTTP</a></li>
+<li><a href="http2.html" class="nav-http2">HTTP/2</a></li>
+<li><a href="https.html" class="nav-https">HTTPS</a></li>
+<li><a href="inspector.html" class="nav-inspector">Inspector</a></li>
+<li><a href="intl.html" class="nav-intl">Internationalization</a></li>
+<li><a href="stream_iter.html" class="nav-stream_iter">Iterable Streams API</a></li>
+<li><a href="modules.html" class="nav-modules">Modules: CommonJS modules</a></li>
+<li><a href="esm.html" class="nav-esm">Modules: ECMAScript modules</a></li>
+<li><a href="module.html" class="nav-module">Modules: <code>node:module</code> API</a></li>
+<li><a href="packages.html" class="nav-packages">Modules: Packages</a></li>
+<li><a href="typescript.html" class="nav-typescript">Modules: TypeScript</a></li>
+<li><a href="net.html" class="nav-net">Net</a></li>
+<li><a href="os.html" class="nav-os">OS</a></li>
+<li><a href="path.html" class="nav-path">Path</a></li>
+<li><a href="perf_hooks.html" class="nav-perf_hooks">Performance hooks</a></li>
+<li><a href="permissions.html" class="nav-permissions">Permissions</a></li>
+<li><a href="process.html" class="nav-process">Process</a></li>
+<li><a href="punycode.html" class="nav-punycode">Punycode</a></li>
+<li><a href="querystring.html" class="nav-querystring">Query strings</a></li>
+<li><a href="readline.html" class="nav-readline">Readline</a></li>
+<li><a href="repl.html" class="nav-repl">REPL</a></li>
+<li><a href="report.html" class="nav-report">Report</a></li>
+<li><a href="single-executable-applications.html" class="nav-single-executable-applications">Single executable applications</a></li>
+<li><a href="sqlite.html" class="nav-sqlite">SQLite</a></li>
+<li><a href="stream.html" class="nav-stream">Stream</a></li>
+<li><a href="string_decoder.html" class="nav-string_decoder">String decoder</a></li>
+<li><a href="test.html" class="nav-test">Test runner</a></li>
+<li><a href="timers.html" class="nav-timers">Timers</a></li>
+<li><a href="tls.html" class="nav-tls">TLS/SSL</a></li>
+<li><a href="tracing.html" class="nav-tracing">Trace events</a></li>
+<li><a href="tty.html" class="nav-tty">TTY</a></li>
+<li><a href="dgram.html" class="nav-dgram">UDP/datagram</a></li>
+<li><a href="url.html" class="nav-url">URL</a></li>
+<li><a href="util.html" class="nav-util">Utilities</a></li>
+<li><a href="v8.html" class="nav-v8">V8</a></li>
+<li><a href="vm.html" class="nav-vm">VM</a></li>
+<li><a href="wasi.html" class="nav-wasi">WASI</a></li>
+<li><a href="webcrypto.html" class="nav-webcrypto">Web Crypto API</a></li>
+<li><a href="webstreams.html" class="nav-webstreams">Web Streams API</a></li>
+<li><a href="worker_threads.html" class="nav-worker_threads">Worker threads</a></li>
+<li><a href="zlib.html" class="nav-zlib">Zlib</a></li>
+</ul>
+<hr class="line">
+<ul>
+<li><a href="https://github.com/nodejs/node" class="nav-https-github-com-nodejs-node">Code repository and issue tracker</a></li>
+</ul>
+    </div>
+
+    <div id="column1" data-id="diagnostics_channel" class="interior">
+      <header class="header">
+        <div class="header-container">
+          <h1>Node.js v24.23.0 documentation</h1>
+          <button class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle dark mode/light mode" aria-label="Toggle dark mode/light mode" hidden>
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon dark-icon" height="24" width="24">
+              <path fill="none" d="M0 0h24v24H0z" />
+              <path d="M11.1 12.08c-2.33-4.51-.5-8.48.53-10.07C6.27 2.2 1.98 6.59 1.98 12c0 .14.02.28.02.42.62-.27 1.29-.42 2-.42 1.66 0 3.18.83 4.1 2.15A4.01 4.01 0 0111 18c0 1.52-.87 2.83-2.12 3.51.98.32 2.03.5 3.11.5 3.5 0 6.58-1.8 8.37-4.52-2.36.23-6.98-.97-9.26-5.41z"/>
+              <path d="M7 16h-.18C6.4 14.84 5.3 14 4 14c-1.66 0-3 1.34-3 3s1.34 3 3 3h3c1.1 0 2-.9 2-2s-.9-2-2-2z"/>
+            </svg>
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon light-icon" height="24" width="24">
+              <path d="M0 0h24v24H0z" fill="none" />
+              <path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/>
+            </svg>
+          </button>
+        </div>
+        <div id="gtoc">
+          <ul>
+            <li class="pinned-header">Node.js v24.23.0</li>
+            
+    <li class="picker-header">
+      <a href="#toc-picker" aria-controls="toc-picker">
+        <span class="picker-arrow"></span>
+        Table of contents
+      </a>
+
+      <div class="picker" tabindex="-1"><div class="toc"><ul id="toc-picker">
+<li><span class="stability_2"><a href="#diagnostics-channel">Diagnostics Channel</a></span>
+<ul>
+<li><a href="#public-api">Public API</a>
+<ul>
+<li><a href="#overview">Overview</a>
+<ul>
+<li><a href="#diagnostics_channelhassubscribersname"><code>diagnostics_channel.hasSubscribers(name)</code></a></li>
+<li><a href="#diagnostics_channelchannelname"><code>diagnostics_channel.channel(name)</code></a></li>
+<li><a href="#diagnostics_channelsubscribename-onmessage"><code>diagnostics_channel.subscribe(name, onMessage)</code></a></li>
+<li><a href="#diagnostics_channelunsubscribename-onmessage"><code>diagnostics_channel.unsubscribe(name, onMessage)</code></a></li>
+<li><span class="stability_1"><a href="#diagnostics_channeltracingchannelnameorchannels"><code>diagnostics_channel.tracingChannel(nameOrChannels)</code></a></span></li>
+</ul>
+</li>
+<li><a href="#class-channel">Class: <code>Channel</code></a>
+<ul>
+<li><a href="#channelhassubscribers"><code>channel.hasSubscribers</code></a></li>
+<li><a href="#channelpublishmessage"><code>channel.publish(message)</code></a></li>
+<li><a href="#channelsubscribeonmessage"><code>channel.subscribe(onMessage)</code></a></li>
+<li><a href="#channelunsubscribeonmessage"><code>channel.unsubscribe(onMessage)</code></a></li>
+<li><span class="stability_1"><a href="#channelbindstorestore-transform"><code>channel.bindStore(store[, transform])</code></a></span></li>
+<li><span class="stability_1"><a href="#channelunbindstorestore"><code>channel.unbindStore(store)</code></a></span></li>
+<li><span class="stability_1"><a href="#channelrunstorescontext-fn-thisarg-args"><code>channel.runStores(context, fn[, thisArg[, ...args]])</code></a></span></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#class-tracingchannel">Class: <code>TracingChannel</code></a></span>
+<ul>
+<li><a href="#tracingchannelsubscribesubscribers"><code>tracingChannel.subscribe(subscribers)</code></a></li>
+<li><a href="#tracingchannelunsubscribesubscribers"><code>tracingChannel.unsubscribe(subscribers)</code></a></li>
+<li><a href="#tracingchanneltracesyncfn-context-thisarg-args"><code>tracingChannel.traceSync(fn[, context[, thisArg[, ...args]]])</code></a></li>
+<li><a href="#tracingchanneltracepromisefn-context-thisarg-args"><code>tracingChannel.tracePromise(fn[, context[, thisArg[, ...args]]])</code></a></li>
+<li><a href="#tracingchanneltracecallbackfn-position-context-thisarg-args"><code>tracingChannel.traceCallback(fn[, position[, context[, thisArg[, ...args]]]])</code></a></li>
+<li><a href="#tracingchannelhassubscribers"><code>tracingChannel.hasSubscribers</code></a></li>
+</ul>
+</li>
+<li><a href="#tracingchannel-channels">TracingChannel Channels</a>
+<ul>
+<li><a href="#startevent"><code>start(event)</code></a></li>
+<li><a href="#endevent"><code>end(event)</code></a></li>
+<li><a href="#asyncstartevent"><code>asyncStart(event)</code></a></li>
+<li><a href="#asyncendevent"><code>asyncEnd(event)</code></a></li>
+<li><a href="#errorevent"><code>error(event)</code></a></li>
+</ul>
+</li>
+<li><a href="#built-in-channels">Built-in Channels</a>
+<ul>
+<li><span class="stability_1"><a href="#console">Console</a></span>
+<ul>
+<li><a href="#event-consolelog">Event: <code>'console.log'</code></a></li>
+<li><a href="#event-consoleinfo">Event: <code>'console.info'</code></a></li>
+<li><a href="#event-consoledebug">Event: <code>'console.debug'</code></a></li>
+<li><a href="#event-consolewarn">Event: <code>'console.warn'</code></a></li>
+<li><a href="#event-consoleerror">Event: <code>'console.error'</code></a></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#crypto">Crypto</a></span>
+<ul>
+<li><a href="#event-cryptofipsindicator">Event: <code>'crypto.fips.indicator'</code></a></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#http">HTTP</a></span>
+<ul>
+<li><a href="#event-httpclientrequestcreated">Event: <code>'http.client.request.created'</code></a></li>
+<li><a href="#event-httpclientrequeststart">Event: <code>'http.client.request.start'</code></a></li>
+<li><a href="#event-httpclientrequesterror">Event: <code>'http.client.request.error'</code></a></li>
+<li><a href="#event-httpclientresponsefinish">Event: <code>'http.client.response.finish'</code></a></li>
+<li><a href="#event-httpserverrequeststart">Event: <code>'http.server.request.start'</code></a></li>
+<li><a href="#event-httpserverresponsecreated">Event: <code>'http.server.response.created'</code></a></li>
+<li><a href="#event-httpserverresponsefinish">Event: <code>'http.server.response.finish'</code></a></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#http2">HTTP/2</a></span>
+<ul>
+<li><a href="#event-http2clientstreamcreated">Event: <code>'http2.client.stream.created'</code></a></li>
+<li><a href="#event-http2clientstreamstart">Event: <code>'http2.client.stream.start'</code></a></li>
+<li><a href="#event-http2clientstreamerror">Event: <code>'http2.client.stream.error'</code></a></li>
+<li><a href="#event-http2clientstreamfinish">Event: <code>'http2.client.stream.finish'</code></a></li>
+<li><a href="#event-http2clientstreambodychunksent">Event: <code>'http2.client.stream.bodyChunkSent'</code></a></li>
+<li><a href="#event-http2clientstreambodysent">Event: <code>'http2.client.stream.bodySent'</code></a></li>
+<li><a href="#event-http2clientstreamclose">Event: <code>'http2.client.stream.close'</code></a></li>
+<li><a href="#event-http2serverstreamcreated">Event: <code>'http2.server.stream.created'</code></a></li>
+<li><a href="#event-http2serverstreamstart">Event: <code>'http2.server.stream.start'</code></a></li>
+<li><a href="#event-http2serverstreamerror">Event: <code>'http2.server.stream.error'</code></a></li>
+<li><a href="#event-http2serverstreamfinish">Event: <code>'http2.server.stream.finish'</code></a></li>
+<li><a href="#event-http2serverstreamclose">Event: <code>'http2.server.stream.close'</code></a></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#modules">Modules</a></span>
+<ul>
+<li><a href="#event-tracingmodulerequirestart">Event: <code>'tracing:module.require:start'</code></a></li>
+<li><a href="#event-tracingmodulerequireend">Event: <code>'tracing:module.require:end'</code></a></li>
+<li><a href="#event-tracingmodulerequireerror">Event: <code>'tracing:module.require:error'</code></a></li>
+<li><a href="#event-tracingmoduleimportasyncstart">Event: <code>'tracing:module.import:asyncStart'</code></a></li>
+<li><a href="#event-tracingmoduleimportasyncend">Event: <code>'tracing:module.import:asyncEnd'</code></a></li>
+<li><a href="#event-tracingmoduleimporterror">Event: <code>'tracing:module.import:error'</code></a></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#net">NET</a></span>
+<ul>
+<li><a href="#event-netclientsocket">Event: <code>'net.client.socket'</code></a></li>
+<li><a href="#event-netserversocket">Event: <code>'net.server.socket'</code></a></li>
+<li><a href="#event-tracingnetserverlistenasyncstart">Event: <code>'tracing:net.server.listen:asyncStart'</code></a></li>
+<li><a href="#event-tracingnetserverlistenasyncend">Event: <code>'tracing:net.server.listen:asyncEnd'</code></a></li>
+<li><a href="#event-tracingnetserverlistenerror">Event: <code>'tracing:net.server.listen:error'</code></a></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#udp">UDP</a></span>
+<ul>
+<li><a href="#event-udpsocket">Event: <code>'udp.socket'</code></a></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#process">Process</a></span>
+<ul>
+<li><a href="#event-child_process">Event: <code>'child_process'</code></a></li>
+<li><a href="#event-processexecve">Event: <code>'process.execve'</code></a></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#web-locks">Web Locks</a></span>
+<ul>
+<li><a href="#event-locksrequeststart">Event: <code>'locks.request.start'</code></a></li>
+<li><a href="#event-locksrequestgrant">Event: <code>'locks.request.grant'</code></a></li>
+<li><a href="#event-locksrequestmiss">Event: <code>'locks.request.miss'</code></a></li>
+<li><a href="#event-locksrequestend">Event: <code>'locks.request.end'</code></a></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#worker-thread">Worker Thread</a></span>
+<ul>
+<li><a href="#event-worker_threads">Event: <code>'worker_threads'</code></a></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#sqlite">SQLite</a></span>
+<ul>
+<li><a href="#event-sqlitedbquery">Event: <code>'sqlite.db.query'</code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul></div></div>
+    </li>
+  
+            
+    <li class="picker-header">
+      <a href="#gtoc-picker" aria-controls="gtoc-picker">
+        <span class="picker-arrow"></span>
+        Index
+      </a>
+
+      <div class="picker" tabindex="-1" id="gtoc-picker"><ul>
+<li><a href="documentation.html" class="nav-documentation">About this documentation</a></li>
+<li><a href="synopsis.html" class="nav-synopsis">Usage and example</a></li>
+
+      <li>
+        <a href="index.html">Index</a>
+      </li>
+    </ul>
+  
+<hr class="line">
+<ul>
+<li><a href="assert.html" class="nav-assert">Assertion testing</a></li>
+<li><a href="async_context.html" class="nav-async_context">Asynchronous context tracking</a></li>
+<li><a href="async_hooks.html" class="nav-async_hooks">Async hooks</a></li>
+<li><a href="buffer.html" class="nav-buffer">Buffer</a></li>
+<li><a href="addons.html" class="nav-addons">C++ addons</a></li>
+<li><a href="n-api.html" class="nav-n-api">C/C++ addons with Node-API</a></li>
+<li><a href="embedding.html" class="nav-embedding">C++ embedder API</a></li>
+<li><a href="child_process.html" class="nav-child_process">Child processes</a></li>
+<li><a href="cluster.html" class="nav-cluster">Cluster</a></li>
+<li><a href="cli.html" class="nav-cli">Command-line options</a></li>
+<li><a href="console.html" class="nav-console">Console</a></li>
+<li><a href="crypto.html" class="nav-crypto">Crypto</a></li>
+<li><a href="debugger.html" class="nav-debugger">Debugger</a></li>
+<li><a href="deprecations.html" class="nav-deprecations">Deprecated APIs</a></li>
+<li><a href="diagnostics_channel.html" class="nav-diagnostics_channel active">Diagnostics Channel</a></li>
+<li><a href="dns.html" class="nav-dns">DNS</a></li>
+<li><a href="domain.html" class="nav-domain">Domain</a></li>
+<li><a href="environment_variables.html" class="nav-environment_variables">Environment Variables</a></li>
+<li><a href="errors.html" class="nav-errors">Errors</a></li>
+<li><a href="events.html" class="nav-events">Events</a></li>
+<li><a href="fs.html" class="nav-fs">File system</a></li>
+<li><a href="globals.html" class="nav-globals">Globals</a></li>
+<li><a href="http.html" class="nav-http">HTTP</a></li>
+<li><a href="http2.html" class="nav-http2">HTTP/2</a></li>
+<li><a href="https.html" class="nav-https">HTTPS</a></li>
+<li><a href="inspector.html" class="nav-inspector">Inspector</a></li>
+<li><a href="intl.html" class="nav-intl">Internationalization</a></li>
+<li><a href="stream_iter.html" class="nav-stream_iter">Iterable Streams API</a></li>
+<li><a href="modules.html" class="nav-modules">Modules: CommonJS modules</a></li>
+<li><a href="esm.html" class="nav-esm">Modules: ECMAScript modules</a></li>
+<li><a href="module.html" class="nav-module">Modules: <code>node:module</code> API</a></li>
+<li><a href="packages.html" class="nav-packages">Modules: Packages</a></li>
+<li><a href="typescript.html" class="nav-typescript">Modules: TypeScript</a></li>
+<li><a href="net.html" class="nav-net">Net</a></li>
+<li><a href="os.html" class="nav-os">OS</a></li>
+<li><a href="path.html" class="nav-path">Path</a></li>
+<li><a href="perf_hooks.html" class="nav-perf_hooks">Performance hooks</a></li>
+<li><a href="permissions.html" class="nav-permissions">Permissions</a></li>
+<li><a href="process.html" class="nav-process">Process</a></li>
+<li><a href="punycode.html" class="nav-punycode">Punycode</a></li>
+<li><a href="querystring.html" class="nav-querystring">Query strings</a></li>
+<li><a href="readline.html" class="nav-readline">Readline</a></li>
+<li><a href="repl.html" class="nav-repl">REPL</a></li>
+<li><a href="report.html" class="nav-report">Report</a></li>
+<li><a href="single-executable-applications.html" class="nav-single-executable-applications">Single executable applications</a></li>
+<li><a href="sqlite.html" class="nav-sqlite">SQLite</a></li>
+<li><a href="stream.html" class="nav-stream">Stream</a></li>
+<li><a href="string_decoder.html" class="nav-string_decoder">String decoder</a></li>
+<li><a href="test.html" class="nav-test">Test runner</a></li>
+<li><a href="timers.html" class="nav-timers">Timers</a></li>
+<li><a href="tls.html" class="nav-tls">TLS/SSL</a></li>
+<li><a href="tracing.html" class="nav-tracing">Trace events</a></li>
+<li><a href="tty.html" class="nav-tty">TTY</a></li>
+<li><a href="dgram.html" class="nav-dgram">UDP/datagram</a></li>
+<li><a href="url.html" class="nav-url">URL</a></li>
+<li><a href="util.html" class="nav-util">Utilities</a></li>
+<li><a href="v8.html" class="nav-v8">V8</a></li>
+<li><a href="vm.html" class="nav-vm">VM</a></li>
+<li><a href="wasi.html" class="nav-wasi">WASI</a></li>
+<li><a href="webcrypto.html" class="nav-webcrypto">Web Crypto API</a></li>
+<li><a href="webstreams.html" class="nav-webstreams">Web Streams API</a></li>
+<li><a href="worker_threads.html" class="nav-worker_threads">Worker threads</a></li>
+<li><a href="zlib.html" class="nav-zlib">Zlib</a></li>
+</ul>
+<hr class="line">
+<ul>
+<li><a href="https://github.com/nodejs/node" class="nav-https-github-com-nodejs-node">Code repository and issue tracker</a></li>
+</ul></div>
+    </li>
+  
+            
+    <li class="picker-header">
+      <a href="#alt-docs" aria-controls="alt-docs">
+        <span class="picker-arrow"></span>
+        Other versions
+      </a>
+      <div class="picker" tabindex="-1"><ol id="alt-docs"><li><a href="https://nodejs.org/docs/latest-v27.x/api/diagnostics_channel.html">27.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v26.x/api/diagnostics_channel.html">26.x <b>LTS</b></a></li>
+<li><a href="https://nodejs.org/docs/latest-v25.x/api/diagnostics_channel.html">25.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v24.x/api/diagnostics_channel.html">24.x <b>LTS</b></a></li>
+<li><a href="https://nodejs.org/docs/latest-v23.x/api/diagnostics_channel.html">23.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v22.x/api/diagnostics_channel.html">22.x <b>LTS</b></a></li>
+<li><a href="https://nodejs.org/docs/latest-v21.x/api/diagnostics_channel.html">21.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v20.x/api/diagnostics_channel.html">20.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v19.x/api/diagnostics_channel.html">19.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v18.x/api/diagnostics_channel.html">18.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v17.x/api/diagnostics_channel.html">17.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v16.x/api/diagnostics_channel.html">16.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v15.x/api/diagnostics_channel.html">15.x</a></li></ol></div>
+    </li>
+  
+            <li class="picker-header">
+              <a href="#options-picker" aria-controls="options-picker">
+                <span class="picker-arrow"></span>
+                Options
+              </a>
+        
+              <div class="picker" tabindex="-1">
+                <ul id="options-picker">
+                  <li>
+                    <a href="all.html">View on single page</a>
+                  </li>
+                  <li>
+                    <a href="diagnostics_channel.json">View as JSON</a>
+                  </li>
+                  <li class="edit_on_github"><a href="https://github.com/nodejs/node/edit/main/doc/api/diagnostics_channel.md">Edit on GitHub</a></li>    
+                </ul>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <hr>
+      </header>
+
+      <details role="navigation" id="toc" open><summary>Table of contents</summary><ul>
+<li><span class="stability_2"><a href="#diagnostics-channel">Diagnostics Channel</a></span>
+<ul>
+<li><a href="#public-api">Public API</a>
+<ul>
+<li><a href="#overview">Overview</a>
+<ul>
+<li><a href="#diagnostics_channelhassubscribersname"><code>diagnostics_channel.hasSubscribers(name)</code></a></li>
+<li><a href="#diagnostics_channelchannelname"><code>diagnostics_channel.channel(name)</code></a></li>
+<li><a href="#diagnostics_channelsubscribename-onmessage"><code>diagnostics_channel.subscribe(name, onMessage)</code></a></li>
+<li><a href="#diagnostics_channelunsubscribename-onmessage"><code>diagnostics_channel.unsubscribe(name, onMessage)</code></a></li>
+<li><span class="stability_1"><a href="#diagnostics_channeltracingchannelnameorchannels"><code>diagnostics_channel.tracingChannel(nameOrChannels)</code></a></span></li>
+</ul>
+</li>
+<li><a href="#class-channel">Class: <code>Channel</code></a>
+<ul>
+<li><a href="#channelhassubscribers"><code>channel.hasSubscribers</code></a></li>
+<li><a href="#channelpublishmessage"><code>channel.publish(message)</code></a></li>
+<li><a href="#channelsubscribeonmessage"><code>channel.subscribe(onMessage)</code></a></li>
+<li><a href="#channelunsubscribeonmessage"><code>channel.unsubscribe(onMessage)</code></a></li>
+<li><span class="stability_1"><a href="#channelbindstorestore-transform"><code>channel.bindStore(store[, transform])</code></a></span></li>
+<li><span class="stability_1"><a href="#channelunbindstorestore"><code>channel.unbindStore(store)</code></a></span></li>
+<li><span class="stability_1"><a href="#channelrunstorescontext-fn-thisarg-args"><code>channel.runStores(context, fn[, thisArg[, ...args]])</code></a></span></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#class-tracingchannel">Class: <code>TracingChannel</code></a></span>
+<ul>
+<li><a href="#tracingchannelsubscribesubscribers"><code>tracingChannel.subscribe(subscribers)</code></a></li>
+<li><a href="#tracingchannelunsubscribesubscribers"><code>tracingChannel.unsubscribe(subscribers)</code></a></li>
+<li><a href="#tracingchanneltracesyncfn-context-thisarg-args"><code>tracingChannel.traceSync(fn[, context[, thisArg[, ...args]]])</code></a></li>
+<li><a href="#tracingchanneltracepromisefn-context-thisarg-args"><code>tracingChannel.tracePromise(fn[, context[, thisArg[, ...args]]])</code></a></li>
+<li><a href="#tracingchanneltracecallbackfn-position-context-thisarg-args"><code>tracingChannel.traceCallback(fn[, position[, context[, thisArg[, ...args]]]])</code></a></li>
+<li><a href="#tracingchannelhassubscribers"><code>tracingChannel.hasSubscribers</code></a></li>
+</ul>
+</li>
+<li><a href="#tracingchannel-channels">TracingChannel Channels</a>
+<ul>
+<li><a href="#startevent"><code>start(event)</code></a></li>
+<li><a href="#endevent"><code>end(event)</code></a></li>
+<li><a href="#asyncstartevent"><code>asyncStart(event)</code></a></li>
+<li><a href="#asyncendevent"><code>asyncEnd(event)</code></a></li>
+<li><a href="#errorevent"><code>error(event)</code></a></li>
+</ul>
+</li>
+<li><a href="#built-in-channels">Built-in Channels</a>
+<ul>
+<li><span class="stability_1"><a href="#console">Console</a></span>
+<ul>
+<li><a href="#event-consolelog">Event: <code>'console.log'</code></a></li>
+<li><a href="#event-consoleinfo">Event: <code>'console.info'</code></a></li>
+<li><a href="#event-consoledebug">Event: <code>'console.debug'</code></a></li>
+<li><a href="#event-consolewarn">Event: <code>'console.warn'</code></a></li>
+<li><a href="#event-consoleerror">Event: <code>'console.error'</code></a></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#crypto">Crypto</a></span>
+<ul>
+<li><a href="#event-cryptofipsindicator">Event: <code>'crypto.fips.indicator'</code></a></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#http">HTTP</a></span>
+<ul>
+<li><a href="#event-httpclientrequestcreated">Event: <code>'http.client.request.created'</code></a></li>
+<li><a href="#event-httpclientrequeststart">Event: <code>'http.client.request.start'</code></a></li>
+<li><a href="#event-httpclientrequesterror">Event: <code>'http.client.request.error'</code></a></li>
+<li><a href="#event-httpclientresponsefinish">Event: <code>'http.client.response.finish'</code></a></li>
+<li><a href="#event-httpserverrequeststart">Event: <code>'http.server.request.start'</code></a></li>
+<li><a href="#event-httpserverresponsecreated">Event: <code>'http.server.response.created'</code></a></li>
+<li><a href="#event-httpserverresponsefinish">Event: <code>'http.server.response.finish'</code></a></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#http2">HTTP/2</a></span>
+<ul>
+<li><a href="#event-http2clientstreamcreated">Event: <code>'http2.client.stream.created'</code></a></li>
+<li><a href="#event-http2clientstreamstart">Event: <code>'http2.client.stream.start'</code></a></li>
+<li><a href="#event-http2clientstreamerror">Event: <code>'http2.client.stream.error'</code></a></li>
+<li><a href="#event-http2clientstreamfinish">Event: <code>'http2.client.stream.finish'</code></a></li>
+<li><a href="#event-http2clientstreambodychunksent">Event: <code>'http2.client.stream.bodyChunkSent'</code></a></li>
+<li><a href="#event-http2clientstreambodysent">Event: <code>'http2.client.stream.bodySent'</code></a></li>
+<li><a href="#event-http2clientstreamclose">Event: <code>'http2.client.stream.close'</code></a></li>
+<li><a href="#event-http2serverstreamcreated">Event: <code>'http2.server.stream.created'</code></a></li>
+<li><a href="#event-http2serverstreamstart">Event: <code>'http2.server.stream.start'</code></a></li>
+<li><a href="#event-http2serverstreamerror">Event: <code>'http2.server.stream.error'</code></a></li>
+<li><a href="#event-http2serverstreamfinish">Event: <code>'http2.server.stream.finish'</code></a></li>
+<li><a href="#event-http2serverstreamclose">Event: <code>'http2.server.stream.close'</code></a></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#modules">Modules</a></span>
+<ul>
+<li><a href="#event-tracingmodulerequirestart">Event: <code>'tracing:module.require:start'</code></a></li>
+<li><a href="#event-tracingmodulerequireend">Event: <code>'tracing:module.require:end'</code></a></li>
+<li><a href="#event-tracingmodulerequireerror">Event: <code>'tracing:module.require:error'</code></a></li>
+<li><a href="#event-tracingmoduleimportasyncstart">Event: <code>'tracing:module.import:asyncStart'</code></a></li>
+<li><a href="#event-tracingmoduleimportasyncend">Event: <code>'tracing:module.import:asyncEnd'</code></a></li>
+<li><a href="#event-tracingmoduleimporterror">Event: <code>'tracing:module.import:error'</code></a></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#net">NET</a></span>
+<ul>
+<li><a href="#event-netclientsocket">Event: <code>'net.client.socket'</code></a></li>
+<li><a href="#event-netserversocket">Event: <code>'net.server.socket'</code></a></li>
+<li><a href="#event-tracingnetserverlistenasyncstart">Event: <code>'tracing:net.server.listen:asyncStart'</code></a></li>
+<li><a href="#event-tracingnetserverlistenasyncend">Event: <code>'tracing:net.server.listen:asyncEnd'</code></a></li>
+<li><a href="#event-tracingnetserverlistenerror">Event: <code>'tracing:net.server.listen:error'</code></a></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#udp">UDP</a></span>
+<ul>
+<li><a href="#event-udpsocket">Event: <code>'udp.socket'</code></a></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#process">Process</a></span>
+<ul>
+<li><a href="#event-child_process">Event: <code>'child_process'</code></a></li>
+<li><a href="#event-processexecve">Event: <code>'process.execve'</code></a></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#web-locks">Web Locks</a></span>
+<ul>
+<li><a href="#event-locksrequeststart">Event: <code>'locks.request.start'</code></a></li>
+<li><a href="#event-locksrequestgrant">Event: <code>'locks.request.grant'</code></a></li>
+<li><a href="#event-locksrequestmiss">Event: <code>'locks.request.miss'</code></a></li>
+<li><a href="#event-locksrequestend">Event: <code>'locks.request.end'</code></a></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#worker-thread">Worker Thread</a></span>
+<ul>
+<li><a href="#event-worker_threads">Event: <code>'worker_threads'</code></a></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#sqlite">SQLite</a></span>
+<ul>
+<li><a href="#event-sqlitedbquery">Event: <code>'sqlite.db.query'</code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul></details>
+
+      <div role="main" id="apicontent">
+        <h2>Diagnostics Channel<span><a class="mark" href="#diagnostics-channel" id="diagnostics-channel">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_diagnostics_channel"></a></h2>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v19.2.0, v18.13.0</td>
+<td><p>diagnostics_channel is now Stable.</p></td></tr>
+<tr><td>v15.1.0, v14.17.0</td>
+<td><p><span>Added in: v15.1.0, v14.17.0</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+
+<p></p><div class="api_stability api_stability_2"><a href="documentation.html#stability-index">Stability: 2</a> - Stable</div><p></p>
+<p><strong>Source Code:</strong> <a href="https://github.com/nodejs/node/blob/v24.23.0/lib/diagnostics_channel.js">lib/diagnostics_channel.js</a></p>
+<p>The <code>node:diagnostics_channel</code> module provides an API to create named channels
+to report arbitrary message data for diagnostics purposes.</p>
+<p>It can be accessed using:</p>
+
+<pre class="with-64-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> diagnostics_channel <span class="hljs-keyword">from</span> <span class="hljs-string">'node:diagnostics_channel'</span>;</code><code class="language-js cjs"><span class="hljs-keyword">const</span> diagnostics_channel = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:diagnostics_channel'</span>);</code><button class="copy-button">copy</button></pre>
+<p>It is intended that a module writer wanting to report diagnostics messages
+will create one or many top-level channels to report messages through.
+Channels may also be acquired at runtime but it is not encouraged
+due to the additional overhead of doing so. Channels may be exported for
+convenience, but as long as the name is known it can be acquired anywhere.</p>
+<p>If you intend for your module to produce diagnostics data for others to
+consume it is recommended that you include documentation of what named
+channels are used along with the shape of the message data. Channel names
+should generally include the module name to avoid collisions with data from
+other modules.</p>
+<section><h3>Public API<span><a class="mark" href="#public-api" id="public-api">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_public_api"></a></h3>
+<div>
+<h4>Overview<span><a class="mark" href="#overview" id="overview">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_overview"></a></h4>
+<p>Following is a simple overview of the public API.</p>
+
+<pre class="with-64-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> diagnostics_channel <span class="hljs-keyword">from</span> <span class="hljs-string">'node:diagnostics_channel'</span>;
+
+<span class="hljs-comment">// Get a reusable channel object</span>
+<span class="hljs-keyword">const</span> channel = diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'my-channel'</span>);
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">onMessage</span>(<span class="hljs-params">message, name</span>) {
+  <span class="hljs-comment">// Received data</span>
+}
+
+<span class="hljs-comment">// Subscribe to the channel</span>
+diagnostics_channel.<span class="hljs-title function_">subscribe</span>(<span class="hljs-string">'my-channel'</span>, onMessage);
+
+<span class="hljs-comment">// Check if the channel has an active subscriber</span>
+<span class="hljs-keyword">if</span> (channel.<span class="hljs-property">hasSubscribers</span>) {
+  <span class="hljs-comment">// Publish data to the channel</span>
+  channel.<span class="hljs-title function_">publish</span>({
+    <span class="hljs-attr">some</span>: <span class="hljs-string">'data'</span>,
+  });
+}
+
+<span class="hljs-comment">// Unsubscribe from the channel</span>
+diagnostics_channel.<span class="hljs-title function_">unsubscribe</span>(<span class="hljs-string">'my-channel'</span>, onMessage);</code><code class="language-js cjs"><span class="hljs-keyword">const</span> diagnostics_channel = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:diagnostics_channel'</span>);
+
+<span class="hljs-comment">// Get a reusable channel object</span>
+<span class="hljs-keyword">const</span> channel = diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'my-channel'</span>);
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">onMessage</span>(<span class="hljs-params">message, name</span>) {
+  <span class="hljs-comment">// Received data</span>
+}
+
+<span class="hljs-comment">// Subscribe to the channel</span>
+diagnostics_channel.<span class="hljs-title function_">subscribe</span>(<span class="hljs-string">'my-channel'</span>, onMessage);
+
+<span class="hljs-comment">// Check if the channel has an active subscriber</span>
+<span class="hljs-keyword">if</span> (channel.<span class="hljs-property">hasSubscribers</span>) {
+  <span class="hljs-comment">// Publish data to the channel</span>
+  channel.<span class="hljs-title function_">publish</span>({
+    <span class="hljs-attr">some</span>: <span class="hljs-string">'data'</span>,
+  });
+}
+
+<span class="hljs-comment">// Unsubscribe from the channel</span>
+diagnostics_channel.<span class="hljs-title function_">unsubscribe</span>(<span class="hljs-string">'my-channel'</span>, onMessage);</code><button class="copy-button">copy</button></pre>
+<div>
+<h5><code>diagnostics_channel.hasSubscribers(name)</code><span><a class="mark" href="#diagnostics_channelhassubscribersname" id="diagnostics_channelhassubscribersname">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_diagnostics_channel_hassubscribers_name"></a></h5>
+<div class="api_metadata">
+<span>Added in: v15.1.0, v14.17.0</span>
+</div>
+<ul>
+<li><code>name</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#symbol_type" class="type">&#x3C;symbol></a> The channel name</li>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type" class="type">&#x3C;boolean></a> If there are active subscribers</li>
+</ul>
+<p>Check if there are active subscribers to the named channel. This is helpful if
+the message you want to send might be expensive to prepare.</p>
+<p>This API is optional but helpful when trying to publish messages from very
+performance-sensitive code.</p>
+
+<pre class="with-64-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> diagnostics_channel <span class="hljs-keyword">from</span> <span class="hljs-string">'node:diagnostics_channel'</span>;
+
+<span class="hljs-keyword">if</span> (diagnostics_channel.<span class="hljs-title function_">hasSubscribers</span>(<span class="hljs-string">'my-channel'</span>)) {
+  <span class="hljs-comment">// There are subscribers, prepare and publish message</span>
+}</code><code class="language-js cjs"><span class="hljs-keyword">const</span> diagnostics_channel = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:diagnostics_channel'</span>);
+
+<span class="hljs-keyword">if</span> (diagnostics_channel.<span class="hljs-title function_">hasSubscribers</span>(<span class="hljs-string">'my-channel'</span>)) {
+  <span class="hljs-comment">// There are subscribers, prepare and publish message</span>
+}</code><button class="copy-button">copy</button></pre>
+</div><div>
+<h5><code>diagnostics_channel.channel(name)</code><span><a class="mark" href="#diagnostics_channelchannelname" id="diagnostics_channelchannelname">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_diagnostics_channel_channel_name"></a></h5>
+<div class="api_metadata">
+<span>Added in: v15.1.0, v14.17.0</span>
+</div>
+<ul>
+<li><code>name</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#symbol_type" class="type">&#x3C;symbol></a> The channel name</li>
+<li>Returns: <a href="diagnostics_channel.html#class-channel" class="type">&#x3C;Channel></a> The named channel object</li>
+</ul>
+<p>This is the primary entry-point for anyone wanting to publish to a named
+channel. It produces a channel object which is optimized to reduce overhead at
+publish time as much as possible.</p>
+
+<pre class="with-64-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> diagnostics_channel <span class="hljs-keyword">from</span> <span class="hljs-string">'node:diagnostics_channel'</span>;
+
+<span class="hljs-keyword">const</span> channel = diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'my-channel'</span>);</code><code class="language-js cjs"><span class="hljs-keyword">const</span> diagnostics_channel = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:diagnostics_channel'</span>);
+
+<span class="hljs-keyword">const</span> channel = diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'my-channel'</span>);</code><button class="copy-button">copy</button></pre>
+</div><div>
+<h5><code>diagnostics_channel.subscribe(name, onMessage)</code><span><a class="mark" href="#diagnostics_channelsubscribename-onmessage" id="diagnostics_channelsubscribename-onmessage">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_diagnostics_channel_subscribe_name_onmessage"></a></h5>
+<div class="api_metadata">
+<span>Added in: v18.7.0, v16.17.0</span>
+</div>
+<ul>
+<li><code>name</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#symbol_type" class="type">&#x3C;symbol></a> The channel name</li>
+<li><code>onMessage</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> The handler to receive channel messages
+<ul>
+<li><code>message</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Data_types" class="type">&#x3C;any></a> The message data</li>
+<li><code>name</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#symbol_type" class="type">&#x3C;symbol></a> The name of the channel</li>
+</ul>
+</li>
+</ul>
+<p>Register a message handler to subscribe to this channel. This message handler
+will be run synchronously whenever a message is published to the channel. Any
+errors thrown in the message handler will trigger an <a href="process.html#event-uncaughtexception"><code>'uncaughtException'</code></a>.</p>
+
+<pre class="with-64-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> diagnostics_channel <span class="hljs-keyword">from</span> <span class="hljs-string">'node:diagnostics_channel'</span>;
+
+diagnostics_channel.<span class="hljs-title function_">subscribe</span>(<span class="hljs-string">'my-channel'</span>, <span class="hljs-function">(<span class="hljs-params">message, name</span>) =></span> {
+  <span class="hljs-comment">// Received data</span>
+});</code><code class="language-js cjs"><span class="hljs-keyword">const</span> diagnostics_channel = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:diagnostics_channel'</span>);
+
+diagnostics_channel.<span class="hljs-title function_">subscribe</span>(<span class="hljs-string">'my-channel'</span>, <span class="hljs-function">(<span class="hljs-params">message, name</span>) =></span> {
+  <span class="hljs-comment">// Received data</span>
+});</code><button class="copy-button">copy</button></pre>
+</div><div>
+<h5><code>diagnostics_channel.unsubscribe(name, onMessage)</code><span><a class="mark" href="#diagnostics_channelunsubscribename-onmessage" id="diagnostics_channelunsubscribename-onmessage">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_diagnostics_channel_unsubscribe_name_onmessage"></a></h5>
+<div class="api_metadata">
+<span>Added in: v18.7.0, v16.17.0</span>
+</div>
+<ul>
+<li><code>name</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#symbol_type" class="type">&#x3C;symbol></a> The channel name</li>
+<li><code>onMessage</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> The previous subscribed handler to remove</li>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type" class="type">&#x3C;boolean></a> <code>true</code> if the handler was found, <code>false</code> otherwise.</li>
+</ul>
+<p>Remove a message handler previously registered to this channel with
+<a href="#diagnostics_channelsubscribename-onmessage"><code>diagnostics_channel.subscribe(name, onMessage)</code></a>.</p>
+
+<pre class="with-64-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> diagnostics_channel <span class="hljs-keyword">from</span> <span class="hljs-string">'node:diagnostics_channel'</span>;
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">onMessage</span>(<span class="hljs-params">message, name</span>) {
+  <span class="hljs-comment">// Received data</span>
+}
+
+diagnostics_channel.<span class="hljs-title function_">subscribe</span>(<span class="hljs-string">'my-channel'</span>, onMessage);
+
+diagnostics_channel.<span class="hljs-title function_">unsubscribe</span>(<span class="hljs-string">'my-channel'</span>, onMessage);</code><code class="language-js cjs"><span class="hljs-keyword">const</span> diagnostics_channel = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:diagnostics_channel'</span>);
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">onMessage</span>(<span class="hljs-params">message, name</span>) {
+  <span class="hljs-comment">// Received data</span>
+}
+
+diagnostics_channel.<span class="hljs-title function_">subscribe</span>(<span class="hljs-string">'my-channel'</span>, onMessage);
+
+diagnostics_channel.<span class="hljs-title function_">unsubscribe</span>(<span class="hljs-string">'my-channel'</span>, onMessage);</code><button class="copy-button">copy</button></pre>
+</div><div>
+<h5><code>diagnostics_channel.tracingChannel(nameOrChannels)</code><span><a class="mark" href="#diagnostics_channeltracingchannelnameorchannels" id="diagnostics_channeltracingchannelnameorchannels">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_diagnostics_channel_tracingchannel_nameorchannels"></a></h5>
+<div class="api_metadata">
+<span>Added in: v19.9.0, v18.19.0</span>
+</div>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<ul>
+<li><code>nameOrChannels</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a> | <a href="diagnostics_channel.html#class-tracingchannel" class="type">&#x3C;TracingChannel></a> Channel name or
+object containing all the <a href="#tracingchannel-channels">TracingChannel Channels</a></li>
+<li>Returns: <a href="diagnostics_channel.html#class-tracingchannel" class="type">&#x3C;TracingChannel></a> Collection of channels to trace with</li>
+</ul>
+<p>Creates a <a href="#class-tracingchannel"><code>TracingChannel</code></a> wrapper for the given
+<a href="#tracingchannel-channels">TracingChannel Channels</a>. If a name is given, the corresponding tracing
+channels will be created in the form of <code>tracing:${name}:${eventType}</code> where
+<code>eventType</code> corresponds to the types of <a href="#tracingchannel-channels">TracingChannel Channels</a>.</p>
+
+<pre class="with-64-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> diagnostics_channel <span class="hljs-keyword">from</span> <span class="hljs-string">'node:diagnostics_channel'</span>;
+
+<span class="hljs-keyword">const</span> channelsByName = diagnostics_channel.<span class="hljs-title function_">tracingChannel</span>(<span class="hljs-string">'my-channel'</span>);
+
+<span class="hljs-comment">// or...</span>
+
+<span class="hljs-keyword">const</span> channelsByCollection = diagnostics_channel.<span class="hljs-title function_">tracingChannel</span>({
+  <span class="hljs-attr">start</span>: diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'tracing:my-channel:start'</span>),
+  <span class="hljs-attr">end</span>: diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'tracing:my-channel:end'</span>),
+  <span class="hljs-attr">asyncStart</span>: diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'tracing:my-channel:asyncStart'</span>),
+  <span class="hljs-attr">asyncEnd</span>: diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'tracing:my-channel:asyncEnd'</span>),
+  <span class="hljs-attr">error</span>: diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'tracing:my-channel:error'</span>),
+});</code><code class="language-js cjs"><span class="hljs-keyword">const</span> diagnostics_channel = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:diagnostics_channel'</span>);
+
+<span class="hljs-keyword">const</span> channelsByName = diagnostics_channel.<span class="hljs-title function_">tracingChannel</span>(<span class="hljs-string">'my-channel'</span>);
+
+<span class="hljs-comment">// or...</span>
+
+<span class="hljs-keyword">const</span> channelsByCollection = diagnostics_channel.<span class="hljs-title function_">tracingChannel</span>({
+  <span class="hljs-attr">start</span>: diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'tracing:my-channel:start'</span>),
+  <span class="hljs-attr">end</span>: diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'tracing:my-channel:end'</span>),
+  <span class="hljs-attr">asyncStart</span>: diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'tracing:my-channel:asyncStart'</span>),
+  <span class="hljs-attr">asyncEnd</span>: diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'tracing:my-channel:asyncEnd'</span>),
+  <span class="hljs-attr">error</span>: diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'tracing:my-channel:error'</span>),
+});</code><button class="copy-button">copy</button></pre>
+</div></div><div>
+<h4>Class: <code>Channel</code><span><a class="mark" href="#class-channel" id="class-channel">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_class_channel"></a></h4>
+<div class="api_metadata">
+<span>Added in: v15.1.0, v14.17.0</span>
+</div>
+<p>The class <code>Channel</code> represents an individual named channel within the data
+pipeline. It is used to track subscribers and to publish messages when there
+are subscribers present. It exists as a separate object to avoid channel
+lookups at publish time, enabling very fast publish speeds and allowing
+for heavy use while incurring very minimal cost. Channels are created with
+<a href="#diagnostics_channelchannelname"><code>diagnostics_channel.channel(name)</code></a>, constructing a channel directly
+with <code>new Channel(name)</code> is not supported.</p>
+<div>
+<h5><code>channel.hasSubscribers</code><span><a class="mark" href="#channelhassubscribers" id="channelhassubscribers">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_channel_hassubscribers"></a></h5>
+<div class="api_metadata">
+<span>Added in: v15.1.0, v14.17.0</span>
+</div>
+<ul>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type" class="type">&#x3C;boolean></a> If there are active subscribers</li>
+</ul>
+<p>Check if there are active subscribers to this channel. This is helpful if
+the message you want to send might be expensive to prepare.</p>
+<p>This API is optional but helpful when trying to publish messages from very
+performance-sensitive code.</p>
+
+<pre class="with-64-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> diagnostics_channel <span class="hljs-keyword">from</span> <span class="hljs-string">'node:diagnostics_channel'</span>;
+
+<span class="hljs-keyword">const</span> channel = diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'my-channel'</span>);
+
+<span class="hljs-keyword">if</span> (channel.<span class="hljs-property">hasSubscribers</span>) {
+  <span class="hljs-comment">// There are subscribers, prepare and publish message</span>
+}</code><code class="language-js cjs"><span class="hljs-keyword">const</span> diagnostics_channel = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:diagnostics_channel'</span>);
+
+<span class="hljs-keyword">const</span> channel = diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'my-channel'</span>);
+
+<span class="hljs-keyword">if</span> (channel.<span class="hljs-property">hasSubscribers</span>) {
+  <span class="hljs-comment">// There are subscribers, prepare and publish message</span>
+}</code><button class="copy-button">copy</button></pre>
+</div><div>
+<h5><code>channel.publish(message)</code><span><a class="mark" href="#channelpublishmessage" id="channelpublishmessage">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_channel_publish_message"></a></h5>
+<div class="api_metadata">
+<span>Added in: v15.1.0, v14.17.0</span>
+</div>
+<ul>
+<li><code>message</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Data_types" class="type">&#x3C;any></a> The message to send to the channel subscribers</li>
+</ul>
+<p>Publish a message to any subscribers to the channel. This will trigger
+message handlers synchronously so they will execute within the same context.</p>
+
+<pre class="with-64-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> diagnostics_channel <span class="hljs-keyword">from</span> <span class="hljs-string">'node:diagnostics_channel'</span>;
+
+<span class="hljs-keyword">const</span> channel = diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'my-channel'</span>);
+
+channel.<span class="hljs-title function_">publish</span>({
+  <span class="hljs-attr">some</span>: <span class="hljs-string">'message'</span>,
+});</code><code class="language-js cjs"><span class="hljs-keyword">const</span> diagnostics_channel = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:diagnostics_channel'</span>);
+
+<span class="hljs-keyword">const</span> channel = diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'my-channel'</span>);
+
+channel.<span class="hljs-title function_">publish</span>({
+  <span class="hljs-attr">some</span>: <span class="hljs-string">'message'</span>,
+});</code><button class="copy-button">copy</button></pre>
+</div><div>
+<h5><code>channel.subscribe(onMessage)</code><span><a class="mark" href="#channelsubscribeonmessage" id="channelsubscribeonmessage">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_channel_subscribe_onmessage"></a></h5>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v24.8.0</td>
+<td><p>Deprecation revoked.</p></td></tr>
+<tr><td>v18.7.0, v16.17.0</td>
+<td><p>Documentation-only deprecation.</p></td></tr>
+<tr><td>v15.1.0, v14.17.0</td>
+<td><p><span>Added in: v15.1.0, v14.17.0</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li><code>onMessage</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> The handler to receive channel messages
+<ul>
+<li><code>message</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Data_types" class="type">&#x3C;any></a> The message data</li>
+<li><code>name</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#symbol_type" class="type">&#x3C;symbol></a> The name of the channel</li>
+</ul>
+</li>
+</ul>
+<p>Register a message handler to subscribe to this channel. This message handler
+will be run synchronously whenever a message is published to the channel. Any
+errors thrown in the message handler will trigger an <a href="process.html#event-uncaughtexception"><code>'uncaughtException'</code></a>.</p>
+
+<pre class="with-64-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> diagnostics_channel <span class="hljs-keyword">from</span> <span class="hljs-string">'node:diagnostics_channel'</span>;
+
+<span class="hljs-keyword">const</span> channel = diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'my-channel'</span>);
+
+channel.<span class="hljs-title function_">subscribe</span>(<span class="hljs-function">(<span class="hljs-params">message, name</span>) =></span> {
+  <span class="hljs-comment">// Received data</span>
+});</code><code class="language-js cjs"><span class="hljs-keyword">const</span> diagnostics_channel = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:diagnostics_channel'</span>);
+
+<span class="hljs-keyword">const</span> channel = diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'my-channel'</span>);
+
+channel.<span class="hljs-title function_">subscribe</span>(<span class="hljs-function">(<span class="hljs-params">message, name</span>) =></span> {
+  <span class="hljs-comment">// Received data</span>
+});</code><button class="copy-button">copy</button></pre>
+</div><div>
+<h5><code>channel.unsubscribe(onMessage)</code><span><a class="mark" href="#channelunsubscribeonmessage" id="channelunsubscribeonmessage">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_channel_unsubscribe_onmessage"></a></h5>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v24.8.0</td>
+<td><p>Deprecation revoked.</p></td></tr>
+<tr><td>v18.7.0, v16.17.0</td>
+<td><p>Documentation-only deprecation.</p></td></tr>
+<tr><td>v17.1.0, v16.14.0, v14.19.0</td>
+<td><p>Added return value. Added to channels without subscribers.</p></td></tr>
+<tr><td>v15.1.0, v14.17.0</td>
+<td><p><span>Added in: v15.1.0, v14.17.0</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li><code>onMessage</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> The previous subscribed handler to remove</li>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type" class="type">&#x3C;boolean></a> <code>true</code> if the handler was found, <code>false</code> otherwise.</li>
+</ul>
+<p>Remove a message handler previously registered to this channel with
+<a href="#channelsubscribeonmessage"><code>channel.subscribe(onMessage)</code></a>.</p>
+
+<pre class="with-64-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> diagnostics_channel <span class="hljs-keyword">from</span> <span class="hljs-string">'node:diagnostics_channel'</span>;
+
+<span class="hljs-keyword">const</span> channel = diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'my-channel'</span>);
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">onMessage</span>(<span class="hljs-params">message, name</span>) {
+  <span class="hljs-comment">// Received data</span>
+}
+
+channel.<span class="hljs-title function_">subscribe</span>(onMessage);
+
+channel.<span class="hljs-title function_">unsubscribe</span>(onMessage);</code><code class="language-js cjs"><span class="hljs-keyword">const</span> diagnostics_channel = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:diagnostics_channel'</span>);
+
+<span class="hljs-keyword">const</span> channel = diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'my-channel'</span>);
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">onMessage</span>(<span class="hljs-params">message, name</span>) {
+  <span class="hljs-comment">// Received data</span>
+}
+
+channel.<span class="hljs-title function_">subscribe</span>(onMessage);
+
+channel.<span class="hljs-title function_">unsubscribe</span>(onMessage);</code><button class="copy-button">copy</button></pre>
+</div><div>
+<h5><code>channel.bindStore(store[, transform])</code><span><a class="mark" href="#channelbindstorestore-transform" id="channelbindstorestore-transform">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_channel_bindstore_store_transform"></a></h5>
+<div class="api_metadata">
+<span>Added in: v19.9.0, v18.19.0</span>
+</div>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<ul>
+<li><code>store</code> <a href="async_context.html#class-asynclocalstorage" class="type">&#x3C;AsyncLocalStorage></a> The store to which to bind the context data</li>
+<li><code>transform</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> Transform context data before setting the store context</li>
+</ul>
+<p>When <a href="#channelrunstorescontext-fn-thisarg-args"><code>channel.runStores(context, ...)</code></a> is called, the given context data
+will be applied to any store bound to the channel. If the store has already been
+bound the previous <code>transform</code> function will be replaced with the new one.
+The <code>transform</code> function may be omitted to set the given context data as the
+context directly.</p>
+
+<pre class="with-64-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> diagnostics_channel <span class="hljs-keyword">from</span> <span class="hljs-string">'node:diagnostics_channel'</span>;
+<span class="hljs-keyword">import</span> { <span class="hljs-title class_">AsyncLocalStorage</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:async_hooks'</span>;
+
+<span class="hljs-keyword">const</span> store = <span class="hljs-keyword">new</span> <span class="hljs-title class_">AsyncLocalStorage</span>();
+
+<span class="hljs-keyword">const</span> channel = diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'my-channel'</span>);
+
+channel.<span class="hljs-title function_">bindStore</span>(store, <span class="hljs-function">(<span class="hljs-params">data</span>) =></span> {
+  <span class="hljs-keyword">return</span> { data };
+});</code><code class="language-js cjs"><span class="hljs-keyword">const</span> diagnostics_channel = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:diagnostics_channel'</span>);
+<span class="hljs-keyword">const</span> { <span class="hljs-title class_">AsyncLocalStorage</span> } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:async_hooks'</span>);
+
+<span class="hljs-keyword">const</span> store = <span class="hljs-keyword">new</span> <span class="hljs-title class_">AsyncLocalStorage</span>();
+
+<span class="hljs-keyword">const</span> channel = diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'my-channel'</span>);
+
+channel.<span class="hljs-title function_">bindStore</span>(store, <span class="hljs-function">(<span class="hljs-params">data</span>) =></span> {
+  <span class="hljs-keyword">return</span> { data };
+});</code><button class="copy-button">copy</button></pre>
+</div><div>
+<h5><code>channel.unbindStore(store)</code><span><a class="mark" href="#channelunbindstorestore" id="channelunbindstorestore">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_channel_unbindstore_store"></a></h5>
+<div class="api_metadata">
+<span>Added in: v19.9.0, v18.19.0</span>
+</div>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<ul>
+<li><code>store</code> <a href="async_context.html#class-asynclocalstorage" class="type">&#x3C;AsyncLocalStorage></a> The store to unbind from the channel.</li>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type" class="type">&#x3C;boolean></a> <code>true</code> if the store was found, <code>false</code> otherwise.</li>
+</ul>
+<p>Remove a message handler previously registered to this channel with
+<a href="#channelbindstorestore-transform"><code>channel.bindStore(store)</code></a>.</p>
+
+<pre class="with-64-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> diagnostics_channel <span class="hljs-keyword">from</span> <span class="hljs-string">'node:diagnostics_channel'</span>;
+<span class="hljs-keyword">import</span> { <span class="hljs-title class_">AsyncLocalStorage</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:async_hooks'</span>;
+
+<span class="hljs-keyword">const</span> store = <span class="hljs-keyword">new</span> <span class="hljs-title class_">AsyncLocalStorage</span>();
+
+<span class="hljs-keyword">const</span> channel = diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'my-channel'</span>);
+
+channel.<span class="hljs-title function_">bindStore</span>(store);
+channel.<span class="hljs-title function_">unbindStore</span>(store);</code><code class="language-js cjs"><span class="hljs-keyword">const</span> diagnostics_channel = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:diagnostics_channel'</span>);
+<span class="hljs-keyword">const</span> { <span class="hljs-title class_">AsyncLocalStorage</span> } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:async_hooks'</span>);
+
+<span class="hljs-keyword">const</span> store = <span class="hljs-keyword">new</span> <span class="hljs-title class_">AsyncLocalStorage</span>();
+
+<span class="hljs-keyword">const</span> channel = diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'my-channel'</span>);
+
+channel.<span class="hljs-title function_">bindStore</span>(store);
+channel.<span class="hljs-title function_">unbindStore</span>(store);</code><button class="copy-button">copy</button></pre>
+</div><div>
+<h5><code>channel.runStores(context, fn[, thisArg[, ...args]])</code><span><a class="mark" href="#channelrunstorescontext-fn-thisarg-args" id="channelrunstorescontext-fn-thisarg-args">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_channel_runstores_context_fn_thisarg_args"></a></h5>
+<div class="api_metadata">
+<span>Added in: v19.9.0, v18.19.0</span>
+</div>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<ul>
+<li><code>context</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Data_types" class="type">&#x3C;any></a> Message to send to subscribers and bind to stores</li>
+<li><code>fn</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> Handler to run within the entered storage context</li>
+<li><code>thisArg</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Data_types" class="type">&#x3C;any></a> The receiver to be used for the function call.</li>
+<li><code>...args</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Data_types" class="type">&#x3C;any></a> Optional arguments to pass to the function.</li>
+</ul>
+<p>Applies the given data to any AsyncLocalStorage instances bound to the channel
+for the duration of the given function, then publishes to the channel within
+the scope of that data is applied to the stores.</p>
+<p>If a transform function was given to <a href="#channelbindstorestore-transform"><code>channel.bindStore(store)</code></a> it will be
+applied to transform the message data before it becomes the context value for
+the store. The prior storage context is accessible from within the transform
+function in cases where context linking is required.</p>
+<p>The context applied to the store should be accessible in any async code which
+continues from execution which began during the given function, however
+there are some situations in which <a href="async_context.html#troubleshooting-context-loss">context loss</a> may occur.</p>
+
+<pre class="with-64-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> diagnostics_channel <span class="hljs-keyword">from</span> <span class="hljs-string">'node:diagnostics_channel'</span>;
+<span class="hljs-keyword">import</span> { <span class="hljs-title class_">AsyncLocalStorage</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:async_hooks'</span>;
+
+<span class="hljs-keyword">const</span> store = <span class="hljs-keyword">new</span> <span class="hljs-title class_">AsyncLocalStorage</span>();
+
+<span class="hljs-keyword">const</span> channel = diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'my-channel'</span>);
+
+channel.<span class="hljs-title function_">bindStore</span>(store, <span class="hljs-function">(<span class="hljs-params">message</span>) =></span> {
+  <span class="hljs-keyword">const</span> parent = store.<span class="hljs-title function_">getStore</span>();
+  <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Span</span>(message, parent);
+});
+channel.<span class="hljs-title function_">runStores</span>({ <span class="hljs-attr">some</span>: <span class="hljs-string">'message'</span> }, <span class="hljs-function">() =></span> {
+  store.<span class="hljs-title function_">getStore</span>(); <span class="hljs-comment">// Span({ some: 'message' })</span>
+});</code><code class="language-js cjs"><span class="hljs-keyword">const</span> diagnostics_channel = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:diagnostics_channel'</span>);
+<span class="hljs-keyword">const</span> { <span class="hljs-title class_">AsyncLocalStorage</span> } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:async_hooks'</span>);
+
+<span class="hljs-keyword">const</span> store = <span class="hljs-keyword">new</span> <span class="hljs-title class_">AsyncLocalStorage</span>();
+
+<span class="hljs-keyword">const</span> channel = diagnostics_channel.<span class="hljs-title function_">channel</span>(<span class="hljs-string">'my-channel'</span>);
+
+channel.<span class="hljs-title function_">bindStore</span>(store, <span class="hljs-function">(<span class="hljs-params">message</span>) =></span> {
+  <span class="hljs-keyword">const</span> parent = store.<span class="hljs-title function_">getStore</span>();
+  <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Span</span>(message, parent);
+});
+channel.<span class="hljs-title function_">runStores</span>({ <span class="hljs-attr">some</span>: <span class="hljs-string">'message'</span> }, <span class="hljs-function">() =></span> {
+  store.<span class="hljs-title function_">getStore</span>(); <span class="hljs-comment">// Span({ some: 'message' })</span>
+});</code><button class="copy-button">copy</button></pre>
+</div></div><div>
+<h4>Class: <code>TracingChannel</code><span><a class="mark" href="#class-tracingchannel" id="class-tracingchannel">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_class_tracingchannel"></a></h4>
+<div class="api_metadata">
+<span>Added in: v19.9.0, v18.19.0</span>
+</div>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<p>The class <code>TracingChannel</code> is a collection of <a href="#tracingchannel-channels">TracingChannel Channels</a> which
+together express a single traceable action. It is used to formalize and
+simplify the process of producing events for tracing application flow.
+<a href="#diagnostics_channeltracingchannelnameorchannels"><code>diagnostics_channel.tracingChannel()</code></a> is used to construct a
+<code>TracingChannel</code>. As with <code>Channel</code> it is recommended to create and reuse a
+single <code>TracingChannel</code> at the top-level of the file rather than creating them
+dynamically.</p>
+<div>
+<h5><code>tracingChannel.subscribe(subscribers)</code><span><a class="mark" href="#tracingchannelsubscribesubscribers" id="tracingchannelsubscribesubscribers">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_tracingchannel_subscribe_subscribers"></a></h5>
+<div class="api_metadata">
+<span>Added in: v19.9.0, v18.19.0</span>
+</div>
+<ul>
+<li><code>subscribers</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> Set of <a href="#tracingchannel-channels">TracingChannel Channels</a> subscribers
+<ul>
+<li><code>start</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> The <a href="#startevent"><code>start</code> event</a> subscriber</li>
+<li><code>end</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> The <a href="#endevent"><code>end</code> event</a> subscriber</li>
+<li><code>asyncStart</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> The <a href="#asyncstartevent"><code>asyncStart</code> event</a> subscriber</li>
+<li><code>asyncEnd</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> The <a href="#asyncendevent"><code>asyncEnd</code> event</a> subscriber</li>
+<li><code>error</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> The <a href="#errorevent"><code>error</code> event</a> subscriber</li>
+</ul>
+</li>
+</ul>
+<p>Helper to subscribe a collection of functions to the corresponding channels.
+This is the same as calling <a href="#channelsubscribeonmessage"><code>channel.subscribe(onMessage)</code></a> on each channel
+individually.</p>
+
+<pre class="with-64-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> diagnostics_channel <span class="hljs-keyword">from</span> <span class="hljs-string">'node:diagnostics_channel'</span>;
+
+<span class="hljs-keyword">const</span> channels = diagnostics_channel.<span class="hljs-title function_">tracingChannel</span>(<span class="hljs-string">'my-channel'</span>);
+
+channels.<span class="hljs-title function_">subscribe</span>({
+  <span class="hljs-title function_">start</span>(<span class="hljs-params">message</span>) {
+    <span class="hljs-comment">// Handle start message</span>
+  },
+  <span class="hljs-title function_">end</span>(<span class="hljs-params">message</span>) {
+    <span class="hljs-comment">// Handle end message</span>
+  },
+  <span class="hljs-title function_">asyncStart</span>(<span class="hljs-params">message</span>) {
+    <span class="hljs-comment">// Handle asyncStart message</span>
+  },
+  <span class="hljs-title function_">asyncEnd</span>(<span class="hljs-params">message</span>) {
+    <span class="hljs-comment">// Handle asyncEnd message</span>
+  },
+  <span class="hljs-title function_">error</span>(<span class="hljs-params">message</span>) {
+    <span class="hljs-comment">// Handle error message</span>
+  },
+});</code><code class="language-js cjs"><span class="hljs-keyword">const</span> diagnostics_channel = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:diagnostics_channel'</span>);
+
+<span class="hljs-keyword">const</span> channels = diagnostics_channel.<span class="hljs-title function_">tracingChannel</span>(<span class="hljs-string">'my-channel'</span>);
+
+channels.<span class="hljs-title function_">subscribe</span>({
+  <span class="hljs-title function_">start</span>(<span class="hljs-params">message</span>) {
+    <span class="hljs-comment">// Handle start message</span>
+  },
+  <span class="hljs-title function_">end</span>(<span class="hljs-params">message</span>) {
+    <span class="hljs-comment">// Handle end message</span>
+  },
+  <span class="hljs-title function_">asyncStart</span>(<span class="hljs-params">message</span>) {
+    <span class="hljs-comment">// Handle asyncStart message</span>
+  },
+  <span class="hljs-title function_">asyncEnd</span>(<span class="hljs-params">message</span>) {
+    <span class="hljs-comment">// Handle asyncEnd message</span>
+  },
+  <span class="hljs-title function_">error</span>(<span class="hljs-params">message</span>) {
+    <span class="hljs-comment">// Handle error message</span>
+  },
+});</code><button class="copy-button">copy</button></pre>
+</div><div>
+<h5><code>tracingChannel.unsubscribe(subscribers)</code><span><a class="mark" href="#tracingchannelunsubscribesubscribers" id="tracingchannelunsubscribesubscribers">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_tracingchannel_unsubscribe_subscribers"></a></h5>
+<div class="api_metadata">
+<span>Added in: v19.9.0, v18.19.0</span>
+</div>
+<ul>
+<li><code>subscribers</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> Set of <a href="#tracingchannel-channels">TracingChannel Channels</a> subscribers
+<ul>
+<li><code>start</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> The <a href="#startevent"><code>start</code> event</a> subscriber</li>
+<li><code>end</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> The <a href="#endevent"><code>end</code> event</a> subscriber</li>
+<li><code>asyncStart</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> The <a href="#asyncstartevent"><code>asyncStart</code> event</a> subscriber</li>
+<li><code>asyncEnd</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> The <a href="#asyncendevent"><code>asyncEnd</code> event</a> subscriber</li>
+<li><code>error</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> The <a href="#errorevent"><code>error</code> event</a> subscriber</li>
+</ul>
+</li>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type" class="type">&#x3C;boolean></a> <code>true</code> if all handlers were successfully unsubscribed,
+and <code>false</code> otherwise.</li>
+</ul>
+<p>Helper to unsubscribe a collection of functions from the corresponding channels.
+This is the same as calling <a href="#channelunsubscribeonmessage"><code>channel.unsubscribe(onMessage)</code></a> on each channel
+individually.</p>
+
+<pre class="with-64-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> diagnostics_channel <span class="hljs-keyword">from</span> <span class="hljs-string">'node:diagnostics_channel'</span>;
+
+<span class="hljs-keyword">const</span> channels = diagnostics_channel.<span class="hljs-title function_">tracingChannel</span>(<span class="hljs-string">'my-channel'</span>);
+
+channels.<span class="hljs-title function_">unsubscribe</span>({
+  <span class="hljs-title function_">start</span>(<span class="hljs-params">message</span>) {
+    <span class="hljs-comment">// Handle start message</span>
+  },
+  <span class="hljs-title function_">end</span>(<span class="hljs-params">message</span>) {
+    <span class="hljs-comment">// Handle end message</span>
+  },
+  <span class="hljs-title function_">asyncStart</span>(<span class="hljs-params">message</span>) {
+    <span class="hljs-comment">// Handle asyncStart message</span>
+  },
+  <span class="hljs-title function_">asyncEnd</span>(<span class="hljs-params">message</span>) {
+    <span class="hljs-comment">// Handle asyncEnd message</span>
+  },
+  <span class="hljs-title function_">error</span>(<span class="hljs-params">message</span>) {
+    <span class="hljs-comment">// Handle error message</span>
+  },
+});</code><code class="language-js cjs"><span class="hljs-keyword">const</span> diagnostics_channel = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:diagnostics_channel'</span>);
+
+<span class="hljs-keyword">const</span> channels = diagnostics_channel.<span class="hljs-title function_">tracingChannel</span>(<span class="hljs-string">'my-channel'</span>);
+
+channels.<span class="hljs-title function_">unsubscribe</span>({
+  <span class="hljs-title function_">start</span>(<span class="hljs-params">message</span>) {
+    <span class="hljs-comment">// Handle start message</span>
+  },
+  <span class="hljs-title function_">end</span>(<span class="hljs-params">message</span>) {
+    <span class="hljs-comment">// Handle end message</span>
+  },
+  <span class="hljs-title function_">asyncStart</span>(<span class="hljs-params">message</span>) {
+    <span class="hljs-comment">// Handle asyncStart message</span>
+  },
+  <span class="hljs-title function_">asyncEnd</span>(<span class="hljs-params">message</span>) {
+    <span class="hljs-comment">// Handle asyncEnd message</span>
+  },
+  <span class="hljs-title function_">error</span>(<span class="hljs-params">message</span>) {
+    <span class="hljs-comment">// Handle error message</span>
+  },
+});</code><button class="copy-button">copy</button></pre>
+</div><div>
+<h5><code>tracingChannel.traceSync(fn[, context[, thisArg[, ...args]]])</code><span><a class="mark" href="#tracingchanneltracesyncfn-context-thisarg-args" id="tracingchanneltracesyncfn-context-thisarg-args">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_tracingchannel_tracesync_fn_context_thisarg_args"></a></h5>
+<div class="api_metadata">
+<span>Added in: v19.9.0, v18.19.0</span>
+</div>
+<ul>
+<li><code>fn</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> Function to wrap a trace around</li>
+<li><code>context</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> Shared object to correlate events through</li>
+<li><code>thisArg</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Data_types" class="type">&#x3C;any></a> The receiver to be used for the function call</li>
+<li><code>...args</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Data_types" class="type">&#x3C;any></a> Optional arguments to pass to the function</li>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Data_types" class="type">&#x3C;any></a> The return value of the given function</li>
+</ul>
+<p>Trace a synchronous function call. This will always produce a <a href="#startevent"><code>start</code> event</a>
+and <a href="#endevent"><code>end</code> event</a> around the execution and may produce an <a href="#errorevent"><code>error</code> event</a>
+if the given function throws an error. This will run the given function using
+<a href="#channelrunstorescontext-fn-thisarg-args"><code>channel.runStores(context, ...)</code></a> on the <code>start</code> channel which ensures all
+events should have any bound stores set to match this trace context.</p>
+<p>To ensure only correct trace graphs are formed, events will only be published
+if subscribers are present prior to starting the trace. Subscriptions which are
+added after the trace begins will not receive future events from that trace,
+only future traces will be seen.</p>
+
+<pre class="with-64-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> diagnostics_channel <span class="hljs-keyword">from</span> <span class="hljs-string">'node:diagnostics_channel'</span>;
+
+<span class="hljs-keyword">const</span> channels = diagnostics_channel.<span class="hljs-title function_">tracingChannel</span>(<span class="hljs-string">'my-channel'</span>);
+
+channels.<span class="hljs-title function_">traceSync</span>(<span class="hljs-function">() =></span> {
+  <span class="hljs-comment">// Do something</span>
+}, {
+  <span class="hljs-attr">some</span>: <span class="hljs-string">'thing'</span>,
+});</code><code class="language-js cjs"><span class="hljs-keyword">const</span> diagnostics_channel = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:diagnostics_channel'</span>);
+
+<span class="hljs-keyword">const</span> channels = diagnostics_channel.<span class="hljs-title function_">tracingChannel</span>(<span class="hljs-string">'my-channel'</span>);
+
+channels.<span class="hljs-title function_">traceSync</span>(<span class="hljs-function">() =></span> {
+  <span class="hljs-comment">// Do something</span>
+}, {
+  <span class="hljs-attr">some</span>: <span class="hljs-string">'thing'</span>,
+});</code><button class="copy-button">copy</button></pre>
+</div><div>
+<h5><code>tracingChannel.tracePromise(fn[, context[, thisArg[, ...args]]])</code><span><a class="mark" href="#tracingchanneltracepromisefn-context-thisarg-args" id="tracingchanneltracepromisefn-context-thisarg-args">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_tracingchannel_tracepromise_fn_context_thisarg_args"></a></h5>
+<div class="api_metadata">
+<span>Added in: v19.9.0, v18.19.0</span>
+</div>
+<ul>
+<li><code>fn</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> Promise-returning function to wrap a trace around</li>
+<li><code>context</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> Shared object to correlate trace events through</li>
+<li><code>thisArg</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Data_types" class="type">&#x3C;any></a> The receiver to be used for the function call</li>
+<li><code>...args</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Data_types" class="type">&#x3C;any></a> Optional arguments to pass to the function</li>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="type">&#x3C;Promise></a> Chained from promise returned by the given function</li>
+</ul>
+<p>Trace a promise-returning function call. This will always produce a
+<a href="#startevent"><code>start</code> event</a> and <a href="#endevent"><code>end</code> event</a> around the synchronous portion of the
+function execution, and will produce an <a href="#asyncstartevent"><code>asyncStart</code> event</a> and
+<a href="#asyncendevent"><code>asyncEnd</code> event</a> when a promise continuation is reached. It may also
+produce an <a href="#errorevent"><code>error</code> event</a> if the given function throws an error or the
+returned promise rejects. This will run the given function using
+<a href="#channelrunstorescontext-fn-thisarg-args"><code>channel.runStores(context, ...)</code></a> on the <code>start</code> channel which ensures all
+events should have any bound stores set to match this trace context.</p>
+<p>To ensure only correct trace graphs are formed, events will only be published
+if subscribers are present prior to starting the trace. Subscriptions which are
+added after the trace begins will not receive future events from that trace,
+only future traces will be seen.</p>
+
+<pre class="with-64-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> diagnostics_channel <span class="hljs-keyword">from</span> <span class="hljs-string">'node:diagnostics_channel'</span>;
+
+<span class="hljs-keyword">const</span> channels = diagnostics_channel.<span class="hljs-title function_">tracingChannel</span>(<span class="hljs-string">'my-channel'</span>);
+
+channels.<span class="hljs-title function_">tracePromise</span>(<span class="hljs-title function_">async</span> () => {
+  <span class="hljs-comment">// Do something</span>
+}, {
+  <span class="hljs-attr">some</span>: <span class="hljs-string">'thing'</span>,
+});</code><code class="language-js cjs"><span class="hljs-keyword">const</span> diagnostics_channel = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:diagnostics_channel'</span>);
+
+<span class="hljs-keyword">const</span> channels = diagnostics_channel.<span class="hljs-title function_">tracingChannel</span>(<span class="hljs-string">'my-channel'</span>);
+
+channels.<span class="hljs-title function_">tracePromise</span>(<span class="hljs-title function_">async</span> () => {
+  <span class="hljs-comment">// Do something</span>
+}, {
+  <span class="hljs-attr">some</span>: <span class="hljs-string">'thing'</span>,
+});</code><button class="copy-button">copy</button></pre>
+</div><div>
+<h5><code>tracingChannel.traceCallback(fn[, position[, context[, thisArg[, ...args]]]])</code><span><a class="mark" href="#tracingchanneltracecallbackfn-position-context-thisarg-args" id="tracingchanneltracecallbackfn-position-context-thisarg-args">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_tracingchannel_tracecallback_fn_position_context_thisarg_args"></a></h5>
+<div class="api_metadata">
+<span>Added in: v19.9.0, v18.19.0</span>
+</div>
+<ul>
+<li><code>fn</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> callback using function to wrap a trace around</li>
+<li><code>position</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a> Zero-indexed argument position of expected callback
+(defaults to last argument if <code>undefined</code> is passed)</li>
+<li><code>context</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> Shared object to correlate trace events through (defaults
+to <code>{}</code> if <code>undefined</code> is passed)</li>
+<li><code>thisArg</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Data_types" class="type">&#x3C;any></a> The receiver to be used for the function call</li>
+<li><code>...args</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Data_types" class="type">&#x3C;any></a> arguments to pass to the function (must include the callback)</li>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Data_types" class="type">&#x3C;any></a> The return value of the given function</li>
+</ul>
+<p>Trace a callback-receiving function call. The callback is expected to follow
+the error as first arg convention typically used. This will always produce a
+<a href="#startevent"><code>start</code> event</a> and <a href="#endevent"><code>end</code> event</a> around the synchronous portion of the
+function execution, and will produce a <a href="#asyncstartevent"><code>asyncStart</code> event</a> and
+<a href="#asyncendevent"><code>asyncEnd</code> event</a> around the callback execution. It may also produce an
+<a href="#errorevent"><code>error</code> event</a> if the given function throws or the first argument passed to
+the callback is set. This will run the given function using
+<a href="#channelrunstorescontext-fn-thisarg-args"><code>channel.runStores(context, ...)</code></a> on the <code>start</code> channel which ensures all
+events should have any bound stores set to match this trace context.</p>
+<p>To ensure only correct trace graphs are formed, events will only be published
+if subscribers are present prior to starting the trace. Subscriptions which are
+added after the trace begins will not receive future events from that trace,
+only future traces will be seen.</p>
+
+<pre class="with-64-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> diagnostics_channel <span class="hljs-keyword">from</span> <span class="hljs-string">'node:diagnostics_channel'</span>;
+
+<span class="hljs-keyword">const</span> channels = diagnostics_channel.<span class="hljs-title function_">tracingChannel</span>(<span class="hljs-string">'my-channel'</span>);
+
+channels.<span class="hljs-title function_">traceCallback</span>(<span class="hljs-function">(<span class="hljs-params">arg1, callback</span>) =></span> {
+  <span class="hljs-comment">// Do something</span>
+  <span class="hljs-title function_">callback</span>(<span class="hljs-literal">null</span>, <span class="hljs-string">'result'</span>);
+}, <span class="hljs-number">1</span>, {
+  <span class="hljs-attr">some</span>: <span class="hljs-string">'thing'</span>,
+}, thisArg, arg1, callback);</code><code class="language-js cjs"><span class="hljs-keyword">const</span> diagnostics_channel = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:diagnostics_channel'</span>);
+
+<span class="hljs-keyword">const</span> channels = diagnostics_channel.<span class="hljs-title function_">tracingChannel</span>(<span class="hljs-string">'my-channel'</span>);
+
+channels.<span class="hljs-title function_">traceCallback</span>(<span class="hljs-function">(<span class="hljs-params">arg1, callback</span>) =></span> {
+  <span class="hljs-comment">// Do something</span>
+  <span class="hljs-title function_">callback</span>(<span class="hljs-literal">null</span>, <span class="hljs-string">'result'</span>);
+}, <span class="hljs-number">1</span>, {
+  <span class="hljs-attr">some</span>: <span class="hljs-string">'thing'</span>,
+}, thisArg, arg1, callback);</code><button class="copy-button">copy</button></pre>
+<p>The callback will also be run with <a href="#channelrunstorescontext-fn-thisarg-args"><code>channel.runStores(context, ...)</code></a> which
+enables context loss recovery in some cases.</p>
+
+<pre class="with-64-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> diagnostics_channel <span class="hljs-keyword">from</span> <span class="hljs-string">'node:diagnostics_channel'</span>;
+<span class="hljs-keyword">import</span> { <span class="hljs-title class_">AsyncLocalStorage</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:async_hooks'</span>;
+
+<span class="hljs-keyword">const</span> channels = diagnostics_channel.<span class="hljs-title function_">tracingChannel</span>(<span class="hljs-string">'my-channel'</span>);
+<span class="hljs-keyword">const</span> myStore = <span class="hljs-keyword">new</span> <span class="hljs-title class_">AsyncLocalStorage</span>();
+
+<span class="hljs-comment">// The start channel sets the initial store data to something</span>
+<span class="hljs-comment">// and stores that store data value on the trace context object</span>
+channels.<span class="hljs-property">start</span>.<span class="hljs-title function_">bindStore</span>(myStore, <span class="hljs-function">(<span class="hljs-params">data</span>) =></span> {
+  <span class="hljs-keyword">const</span> span = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Span</span>(data);
+  data.<span class="hljs-property">span</span> = span;
+  <span class="hljs-keyword">return</span> span;
+});
+
+<span class="hljs-comment">// Then asyncStart can restore from that data it stored previously</span>
+channels.<span class="hljs-property">asyncStart</span>.<span class="hljs-title function_">bindStore</span>(myStore, <span class="hljs-function">(<span class="hljs-params">data</span>) =></span> {
+  <span class="hljs-keyword">return</span> data.<span class="hljs-property">span</span>;
+});</code><code class="language-js cjs"><span class="hljs-keyword">const</span> diagnostics_channel = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:diagnostics_channel'</span>);
+<span class="hljs-keyword">const</span> { <span class="hljs-title class_">AsyncLocalStorage</span> } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:async_hooks'</span>);
+
+<span class="hljs-keyword">const</span> channels = diagnostics_channel.<span class="hljs-title function_">tracingChannel</span>(<span class="hljs-string">'my-channel'</span>);
+<span class="hljs-keyword">const</span> myStore = <span class="hljs-keyword">new</span> <span class="hljs-title class_">AsyncLocalStorage</span>();
+
+<span class="hljs-comment">// The start channel sets the initial store data to something</span>
+<span class="hljs-comment">// and stores that store data value on the trace context object</span>
+channels.<span class="hljs-property">start</span>.<span class="hljs-title function_">bindStore</span>(myStore, <span class="hljs-function">(<span class="hljs-params">data</span>) =></span> {
+  <span class="hljs-keyword">const</span> span = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Span</span>(data);
+  data.<span class="hljs-property">span</span> = span;
+  <span class="hljs-keyword">return</span> span;
+});
+
+<span class="hljs-comment">// Then asyncStart can restore from that data it stored previously</span>
+channels.<span class="hljs-property">asyncStart</span>.<span class="hljs-title function_">bindStore</span>(myStore, <span class="hljs-function">(<span class="hljs-params">data</span>) =></span> {
+  <span class="hljs-keyword">return</span> data.<span class="hljs-property">span</span>;
+});</code><button class="copy-button">copy</button></pre>
+</div><div>
+<h5><code>tracingChannel.hasSubscribers</code><span><a class="mark" href="#tracingchannelhassubscribers" id="tracingchannelhassubscribers">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_tracingchannel_hassubscribers"></a></h5>
+<div class="api_metadata">
+<span>Added in: v22.0.0, v20.13.0</span>
+</div>
+<ul>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type" class="type">&#x3C;boolean></a> <code>true</code> if any of the individual channels has a subscriber,
+<code>false</code> if not.</li>
+</ul>
+<p>This is a helper method available on a <a href="#class-tracingchannel"><code>TracingChannel</code></a> instance to check if
+any of the <a href="#tracingchannel-channels">TracingChannel Channels</a> have subscribers. A <code>true</code> is returned if
+any of them have at least one subscriber, a <code>false</code> is returned otherwise.</p>
+
+<pre class="with-64-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> diagnostics_channel <span class="hljs-keyword">from</span> <span class="hljs-string">'node:diagnostics_channel'</span>;
+
+<span class="hljs-keyword">const</span> channels = diagnostics_channel.<span class="hljs-title function_">tracingChannel</span>(<span class="hljs-string">'my-channel'</span>);
+
+<span class="hljs-keyword">if</span> (channels.<span class="hljs-property">hasSubscribers</span>) {
+  <span class="hljs-comment">// Do something</span>
+}</code><code class="language-js cjs"><span class="hljs-keyword">const</span> diagnostics_channel = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:diagnostics_channel'</span>);
+
+<span class="hljs-keyword">const</span> channels = diagnostics_channel.<span class="hljs-title function_">tracingChannel</span>(<span class="hljs-string">'my-channel'</span>);
+
+<span class="hljs-keyword">if</span> (channels.<span class="hljs-property">hasSubscribers</span>) {
+  <span class="hljs-comment">// Do something</span>
+}</code><button class="copy-button">copy</button></pre>
+</div></div><div>
+<h4>TracingChannel Channels<span><a class="mark" href="#tracingchannel-channels" id="tracingchannel-channels">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_tracingchannel_channels"></a></h4>
+<p>A TracingChannel is a collection of several diagnostics_channels representing
+specific points in the execution lifecycle of a single traceable action. The
+behavior is split into five diagnostics_channels consisting of <code>start</code>,
+<code>end</code>, <code>asyncStart</code>, <code>asyncEnd</code>, and <code>error</code>. A single traceable action will
+share the same event object between all events, this can be helpful for
+managing correlation through a weakmap.</p>
+<p>These event objects will be extended with <code>result</code> or <code>error</code> values when
+the task "completes". In the case of a synchronous task the <code>result</code> will be
+the return value and the <code>error</code> will be anything thrown from the function.
+With callback-based async functions the <code>result</code> will be the second argument
+of the callback while the <code>error</code> will either be a thrown error visible in the
+<code>end</code> event or the first callback argument in either of the <code>asyncStart</code> or
+<code>asyncEnd</code> events.</p>
+<p>To ensure only correct trace graphs are formed, events should only be published
+if subscribers are present prior to starting the trace. Subscriptions which are
+added after the trace begins should not receive future events from that trace,
+only future traces will be seen.</p>
+<p>Tracing channels should follow a naming pattern of:</p>
+<ul>
+<li><code>tracing:module.class.method:start</code> or <code>tracing:module.function:start</code></li>
+<li><code>tracing:module.class.method:end</code> or <code>tracing:module.function:end</code></li>
+<li><code>tracing:module.class.method:asyncStart</code> or <code>tracing:module.function:asyncStart</code></li>
+<li><code>tracing:module.class.method:asyncEnd</code> or <code>tracing:module.function:asyncEnd</code></li>
+<li><code>tracing:module.class.method:error</code> or <code>tracing:module.function:error</code></li>
+</ul>
+<div>
+<h5><code>start(event)</code><span><a class="mark" href="#startevent" id="startevent">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_start_event"></a></h5>
+<ul>
+<li>Name: <code>tracing:${name}:start</code></li>
+</ul>
+<p>The <code>start</code> event represents the point at which a function is called. At this
+point the event data may contain function arguments or anything else available
+at the very start of the execution of the function.</p>
+</div><div>
+<h5><code>end(event)</code><span><a class="mark" href="#endevent" id="endevent">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_end_event"></a></h5>
+<ul>
+<li>Name: <code>tracing:${name}:end</code></li>
+</ul>
+<p>The <code>end</code> event represents the point at which a function call returns a value.
+In the case of an async function this is when the promise returned not when the
+function itself makes a return statement internally. At this point, if the
+traced function was synchronous the <code>result</code> field will be set to the return
+value of the function. Alternatively, the <code>error</code> field may be present to
+represent any thrown errors.</p>
+<p>It is recommended to listen specifically to the <code>error</code> event to track errors
+as it may be possible for a traceable action to produce multiple errors. For
+example, an async task which fails may be started internally before the sync
+part of the task then throws an error.</p>
+</div><div>
+<h5><code>asyncStart(event)</code><span><a class="mark" href="#asyncstartevent" id="asyncstartevent">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_asyncstart_event"></a></h5>
+<ul>
+<li>Name: <code>tracing:${name}:asyncStart</code></li>
+</ul>
+<p>The <code>asyncStart</code> event represents the callback or continuation of a traceable
+function being reached. At this point things like callback arguments may be
+available, or anything else expressing the "result" of the action.</p>
+<p>For callbacks-based functions, the first argument of the callback will be
+assigned to the <code>error</code> field, if not <code>undefined</code> or <code>null</code>, and the second
+argument will be assigned to the <code>result</code> field.</p>
+<p>For promises, the argument to the <code>resolve</code> path will be assigned to <code>result</code>
+or the argument to the <code>reject</code> path will be assign to <code>error</code>.</p>
+<p>It is recommended to listen specifically to the <code>error</code> event to track errors
+as it may be possible for a traceable action to produce multiple errors. For
+example, an async task which fails may be started internally before the sync
+part of the task then throws an error.</p>
+</div><div>
+<h5><code>asyncEnd(event)</code><span><a class="mark" href="#asyncendevent" id="asyncendevent">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_asyncend_event"></a></h5>
+<ul>
+<li>Name: <code>tracing:${name}:asyncEnd</code></li>
+</ul>
+<p>The <code>asyncEnd</code> event represents the callback of an asynchronous function
+returning. It's not likely event data will change after the <code>asyncStart</code> event,
+however it may be useful to see the point where the callback completes.</p>
+</div><div>
+<h5><code>error(event)</code><span><a class="mark" href="#errorevent" id="errorevent">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_error_event"></a></h5>
+<ul>
+<li>Name: <code>tracing:${name}:error</code></li>
+</ul>
+<p>The <code>error</code> event represents any error produced by the traceable function
+either synchronously or asynchronously. If an error is thrown in the
+synchronous portion of the traced function the error will be assigned to the
+<code>error</code> field of the event and the <code>error</code> event will be triggered. If an error
+is received asynchronously through a callback or promise rejection it will also
+be assigned to the <code>error</code> field of the event and trigger the <code>error</code> event.</p>
+<p>It is possible for a single traceable function call to produce errors multiple
+times so this should be considered when consuming this event. For example, if
+another async task is triggered internally which fails and then the sync part
+of the function then throws and error two <code>error</code> events will be emitted, one
+for the sync error and one for the async error.</p>
+</div></div><div>
+<h4>Built-in Channels<span><a class="mark" href="#built-in-channels" id="built-in-channels">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_built_in_channels"></a></h4>
+<div>
+<h5>Console<span><a class="mark" href="#console" id="console">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_console"></a></h5>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<div>
+<h6>Event: <code>'console.log'</code><span><a class="mark" href="#event-consolelog" id="event-consolelog">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_console_log"></a></h6>
+<ul>
+<li><code>args</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Data_types" class="type">&#x3C;any[]></a></li>
+</ul>
+<p>Emitted when <code>console.log()</code> is called. Receives and array of the arguments
+passed to <code>console.log()</code>.</p>
+</div><div>
+<h6>Event: <code>'console.info'</code><span><a class="mark" href="#event-consoleinfo" id="event-consoleinfo">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_console_info"></a></h6>
+<ul>
+<li><code>args</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Data_types" class="type">&#x3C;any[]></a></li>
+</ul>
+<p>Emitted when <code>console.info()</code> is called. Receives and array of the arguments
+passed to <code>console.info()</code>.</p>
+</div><div>
+<h6>Event: <code>'console.debug'</code><span><a class="mark" href="#event-consoledebug" id="event-consoledebug">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_console_debug"></a></h6>
+<ul>
+<li><code>args</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Data_types" class="type">&#x3C;any[]></a></li>
+</ul>
+<p>Emitted when <code>console.debug()</code> is called. Receives and array of the arguments
+passed to <code>console.debug()</code>.</p>
+</div><div>
+<h6>Event: <code>'console.warn'</code><span><a class="mark" href="#event-consolewarn" id="event-consolewarn">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_console_warn"></a></h6>
+<ul>
+<li><code>args</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Data_types" class="type">&#x3C;any[]></a></li>
+</ul>
+<p>Emitted when <code>console.warn()</code> is called. Receives and array of the arguments
+passed to <code>console.warn()</code>.</p>
+</div><div>
+<h6>Event: <code>'console.error'</code><span><a class="mark" href="#event-consoleerror" id="event-consoleerror">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_console_error"></a></h6>
+<ul>
+<li><code>args</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Data_types" class="type">&#x3C;any[]></a></li>
+</ul>
+<p>Emitted when <code>console.error()</code> is called. Receives and array of the arguments
+passed to <code>console.error()</code>.</p>
+</div></div><div>
+<h5>Crypto<span><a class="mark" href="#crypto" id="crypto">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_crypto"></a></h5>
+<div class="api_metadata">
+<span>Added in: v24.22.0</span>
+</div>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<div>
+<h6>Event: <code>'crypto.fips.indicator'</code><span><a class="mark" href="#event-cryptofipsindicator" id="event-cryptofipsindicator">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_crypto_fips_indicator"></a></h6>
+<ul>
+<li><code>operation</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a> The provider-defined operation type.</li>
+<li><code>reason</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a> The provider-defined description of why the operation is
+not approved.</li>
+<li><code>blocked</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type" class="type">&#x3C;boolean></a> Whether an indicator callback blocked the operation.</li>
+<li><code>count</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a> The number of matching pending indicator invocations
+represented by this message.</li>
+<li><code>dropped</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a> The number of additional indicator invocations dropped
+before this message was delivered.</li>
+</ul>
+<p>Emitted when the OpenSSL FIPS provider used by Node.js detects an operation that
+is not FIPS approved after the corresponding provider check was relaxed. Such
+operations are possible when the provider is configured for backwards
+compatibility. The <code>operation</code> and <code>reason</code> values come from the provider and
+should be treated as opaque strings rather than stable enumerations.</p>
+<p>Start Node.js with <a href="cli.html#--enable-fips-indicator-events"><code>--enable-fips-indicator-events</code></a> to enable this channel.
+Without the option, subscribing does not install the OpenSSL callback and no
+messages are published.</p>
+<p>Subscribing to the channel is observation-only and never changes the result of
+an operation. Node.js preserves the result from any native indicator callback
+installed before Node.js initializes its crypto support. When
+<a href="cli.html#--force-fipsmode"><code>--force-fips=strict</code></a> is used, Node.js rejects callback-indicated
+non-approved operations whether or not indicator events are enabled or the
+channel has subscribers.</p>
+<p>Messages are published asynchronously on the main thread because OpenSSL
+indicators can originate from Workers or other threads. Only subscriptions on
+the main thread receive messages. Delivery order relative to the originating
+operation is not defined, and a message cannot be correlated with a particular
+call or Worker.</p>
+<p>One cryptographic operation can invoke the OpenSSL indicator more than once.
+Matching pending invocations are coalesced and reflected in <code>count</code>, which does
+not necessarily represent a number of cryptographic operations. At most 256
+distinct messages are queued. Additional invocations are reported in <code>dropped</code>
+on the first queued message. Queued messages do not keep the event loop active,
+so this channel is best-effort diagnostics rather than an authoritative audit
+log.</p>
+<p>This channel observes the default OpenSSL library context used by Node.js. It
+does not observe native addons or other code that uses another <code>OSSL_LIB_CTX</code>
+or another copy of <code>libcrypto</code>. It is active with OpenSSL 3.4 and later and is
+not available with BoringSSL. A provider configured to reject a check directly,
+including a pedantic OpenSSL FIPS provider, can reject an operation without
+emitting an indicator. Receiving or not receiving a message does not establish
+that Node.js or a cryptographic operation is FIPS validated.</p>
+<pre><code class="language-js mjs"><span class="hljs-keyword">import</span> diagnosticsChannel <span class="hljs-keyword">from</span> <span class="hljs-string">'node:diagnostics_channel'</span>;
+
+diagnosticsChannel.<span class="hljs-title function_">subscribe</span>(<span class="hljs-string">'crypto.fips.indicator'</span>, <span class="hljs-function">(<span class="hljs-params">message</span>) =></span> {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(<span class="hljs-string">'Non-approved cryptographic operation'</span>, message);
+});</code> <button class="copy-button">copy</button></pre>
+</div></div><div>
+<h5>HTTP<span><a class="mark" href="#http" id="http">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_http"></a></h5>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<div>
+<h6>Event: <code>'http.client.request.created'</code><span><a class="mark" href="#event-httpclientrequestcreated" id="event-httpclientrequestcreated">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_http_client_request_created"></a></h6>
+<ul>
+<li><code>request</code> <a href="http.html#class-httpclientrequest" class="type">&#x3C;http.ClientRequest></a></li>
+</ul>
+<p>Emitted when client creates a request object.
+Unlike <code>http.client.request.start</code>, this event is emitted before the request has been sent.</p>
+</div><div>
+<h6>Event: <code>'http.client.request.start'</code><span><a class="mark" href="#event-httpclientrequeststart" id="event-httpclientrequeststart">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_http_client_request_start"></a></h6>
+<ul>
+<li><code>request</code> <a href="http.html#class-httpclientrequest" class="type">&#x3C;http.ClientRequest></a></li>
+</ul>
+<p>Emitted when client starts a request.</p>
+</div><div>
+<h6>Event: <code>'http.client.request.error'</code><span><a class="mark" href="#event-httpclientrequesterror" id="event-httpclientrequesterror">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_http_client_request_error"></a></h6>
+<ul>
+<li><code>request</code> <a href="http.html#class-httpclientrequest" class="type">&#x3C;http.ClientRequest></a></li>
+<li><code>error</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" class="type">&#x3C;Error></a></li>
+</ul>
+<p>Emitted when an error occurs during a client request.</p>
+</div><div>
+<h6>Event: <code>'http.client.response.finish'</code><span><a class="mark" href="#event-httpclientresponsefinish" id="event-httpclientresponsefinish">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_http_client_response_finish"></a></h6>
+<ul>
+<li><code>request</code> <a href="http.html#class-httpclientrequest" class="type">&#x3C;http.ClientRequest></a></li>
+<li><code>response</code> <a href="http.html#class-httpincomingmessage" class="type">&#x3C;http.IncomingMessage></a></li>
+</ul>
+<p>Emitted when client receives a response.</p>
+</div><div>
+<h6>Event: <code>'http.server.request.start'</code><span><a class="mark" href="#event-httpserverrequeststart" id="event-httpserverrequeststart">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_http_server_request_start"></a></h6>
+<ul>
+<li><code>request</code> <a href="http.html#class-httpincomingmessage" class="type">&#x3C;http.IncomingMessage></a></li>
+<li><code>response</code> <a href="http.html#class-httpserverresponse" class="type">&#x3C;http.ServerResponse></a></li>
+<li><code>socket</code> <a href="net.html#class-netsocket" class="type">&#x3C;net.Socket></a></li>
+<li><code>server</code> <a href="http.html#class-httpserver" class="type">&#x3C;http.Server></a></li>
+</ul>
+<p>Emitted when server receives a request.</p>
+</div><div>
+<h6>Event: <code>'http.server.response.created'</code><span><a class="mark" href="#event-httpserverresponsecreated" id="event-httpserverresponsecreated">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_http_server_response_created"></a></h6>
+<ul>
+<li><code>request</code> <a href="http.html#class-httpincomingmessage" class="type">&#x3C;http.IncomingMessage></a></li>
+<li><code>response</code> <a href="http.html#class-httpserverresponse" class="type">&#x3C;http.ServerResponse></a></li>
+</ul>
+<p>Emitted when server creates a response.
+The event is emitted before the response is sent.</p>
+</div><div>
+<h6>Event: <code>'http.server.response.finish'</code><span><a class="mark" href="#event-httpserverresponsefinish" id="event-httpserverresponsefinish">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_http_server_response_finish"></a></h6>
+<ul>
+<li><code>request</code> <a href="http.html#class-httpincomingmessage" class="type">&#x3C;http.IncomingMessage></a></li>
+<li><code>response</code> <a href="http.html#class-httpserverresponse" class="type">&#x3C;http.ServerResponse></a></li>
+<li><code>socket</code> <a href="net.html#class-netsocket" class="type">&#x3C;net.Socket></a></li>
+<li><code>server</code> <a href="http.html#class-httpserver" class="type">&#x3C;http.Server></a></li>
+</ul>
+<p>Emitted when server sends a response.</p>
+</div></div><div>
+<h5>HTTP/2<span><a class="mark" href="#http2" id="http2">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_http_2"></a></h5>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<div>
+<h6>Event: <code>'http2.client.stream.created'</code><span><a class="mark" href="#event-http2clientstreamcreated" id="event-http2clientstreamcreated">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_http2_client_stream_created"></a></h6>
+<ul>
+<li><code>stream</code> <a href="http2.html#class-clienthttp2stream" class="type">&#x3C;ClientHttp2Stream></a></li>
+<li><code>headers</code> <a href="http2.html#headers-object" class="type">&#x3C;HTTP/2 Headers Object></a></li>
+</ul>
+<p>Emitted when a stream is created on the client.</p>
+</div><div>
+<h6>Event: <code>'http2.client.stream.start'</code><span><a class="mark" href="#event-http2clientstreamstart" id="event-http2clientstreamstart">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_http2_client_stream_start"></a></h6>
+<ul>
+<li><code>stream</code> <a href="http2.html#class-clienthttp2stream" class="type">&#x3C;ClientHttp2Stream></a></li>
+<li><code>headers</code> <a href="http2.html#headers-object" class="type">&#x3C;HTTP/2 Headers Object></a></li>
+</ul>
+<p>Emitted when a stream is started on the client.</p>
+</div><div>
+<h6>Event: <code>'http2.client.stream.error'</code><span><a class="mark" href="#event-http2clientstreamerror" id="event-http2clientstreamerror">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_http2_client_stream_error"></a></h6>
+<ul>
+<li><code>stream</code> <a href="http2.html#class-clienthttp2stream" class="type">&#x3C;ClientHttp2Stream></a></li>
+<li><code>error</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" class="type">&#x3C;Error></a></li>
+</ul>
+<p>Emitted when an error occurs during the processing of a stream on the client.</p>
+</div><div>
+<h6>Event: <code>'http2.client.stream.finish'</code><span><a class="mark" href="#event-http2clientstreamfinish" id="event-http2clientstreamfinish">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_http2_client_stream_finish"></a></h6>
+<ul>
+<li><code>stream</code> <a href="http2.html#class-clienthttp2stream" class="type">&#x3C;ClientHttp2Stream></a></li>
+<li><code>headers</code> <a href="http2.html#headers-object" class="type">&#x3C;HTTP/2 Headers Object></a></li>
+<li><code>flags</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+</ul>
+<p>Emitted when a stream is received on the client.</p>
+</div><div>
+<h6>Event: <code>'http2.client.stream.bodyChunkSent'</code><span><a class="mark" href="#event-http2clientstreambodychunksent" id="event-http2clientstreambodychunksent">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_http2_client_stream_bodychunksent"></a></h6>
+<ul>
+<li><code>stream</code> <a href="http2.html#class-clienthttp2stream" class="type">&#x3C;ClientHttp2Stream></a></li>
+<li><code>writev</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type" class="type">&#x3C;boolean></a></li>
+<li><code>data</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a> | <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer[]></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object[]></a>
+<ul>
+<li><code>chunk</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li><code>encoding</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+</ul>
+</li>
+<li><code>encoding</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+</ul>
+<p>Emitted when a chunk of the client stream body is being sent.</p>
+</div><div>
+<h6>Event: <code>'http2.client.stream.bodySent'</code><span><a class="mark" href="#event-http2clientstreambodysent" id="event-http2clientstreambodysent">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_http2_client_stream_bodysent"></a></h6>
+<ul>
+<li><code>stream</code> <a href="http2.html#class-clienthttp2stream" class="type">&#x3C;ClientHttp2Stream></a></li>
+</ul>
+<p>Emitted after the client stream body has been fully sent.</p>
+</div><div>
+<h6>Event: <code>'http2.client.stream.close'</code><span><a class="mark" href="#event-http2clientstreamclose" id="event-http2clientstreamclose">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_http2_client_stream_close"></a></h6>
+<ul>
+<li><code>stream</code> <a href="http2.html#class-clienthttp2stream" class="type">&#x3C;ClientHttp2Stream></a></li>
+</ul>
+<p>Emitted when a stream is closed on the client. The HTTP/2 error code used when
+closing the stream can be retrieved using the <code>stream.rstCode</code> property.</p>
+</div><div>
+<h6>Event: <code>'http2.server.stream.created'</code><span><a class="mark" href="#event-http2serverstreamcreated" id="event-http2serverstreamcreated">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_http2_server_stream_created"></a></h6>
+<ul>
+<li><code>stream</code> <a href="http2.html#class-serverhttp2stream" class="type">&#x3C;ServerHttp2Stream></a></li>
+<li><code>headers</code> <a href="http2.html#headers-object" class="type">&#x3C;HTTP/2 Headers Object></a></li>
+</ul>
+<p>Emitted when a stream is created on the server.</p>
+</div><div>
+<h6>Event: <code>'http2.server.stream.start'</code><span><a class="mark" href="#event-http2serverstreamstart" id="event-http2serverstreamstart">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_http2_server_stream_start"></a></h6>
+<ul>
+<li><code>stream</code> <a href="http2.html#class-serverhttp2stream" class="type">&#x3C;ServerHttp2Stream></a></li>
+<li><code>headers</code> <a href="http2.html#headers-object" class="type">&#x3C;HTTP/2 Headers Object></a></li>
+</ul>
+<p>Emitted when a stream is started on the server.</p>
+</div><div>
+<h6>Event: <code>'http2.server.stream.error'</code><span><a class="mark" href="#event-http2serverstreamerror" id="event-http2serverstreamerror">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_http2_server_stream_error"></a></h6>
+<ul>
+<li><code>stream</code> <a href="http2.html#class-serverhttp2stream" class="type">&#x3C;ServerHttp2Stream></a></li>
+<li><code>error</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" class="type">&#x3C;Error></a></li>
+</ul>
+<p>Emitted when an error occurs during the processing of a stream on the server.</p>
+</div><div>
+<h6>Event: <code>'http2.server.stream.finish'</code><span><a class="mark" href="#event-http2serverstreamfinish" id="event-http2serverstreamfinish">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_http2_server_stream_finish"></a></h6>
+<ul>
+<li><code>stream</code> <a href="http2.html#class-serverhttp2stream" class="type">&#x3C;ServerHttp2Stream></a></li>
+<li><code>headers</code> <a href="http2.html#headers-object" class="type">&#x3C;HTTP/2 Headers Object></a></li>
+<li><code>flags</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+</ul>
+<p>Emitted when a stream is sent on the server.</p>
+</div><div>
+<h6>Event: <code>'http2.server.stream.close'</code><span><a class="mark" href="#event-http2serverstreamclose" id="event-http2serverstreamclose">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_http2_server_stream_close"></a></h6>
+<ul>
+<li><code>stream</code> <a href="http2.html#class-serverhttp2stream" class="type">&#x3C;ServerHttp2Stream></a></li>
+</ul>
+<p>Emitted when a stream is closed on the server. The HTTP/2 error code used when
+closing the stream can be retrieved using the <code>stream.rstCode</code> property.</p>
+</div></div><div>
+<h5>Modules<span><a class="mark" href="#modules" id="modules">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_modules"></a></h5>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<div>
+<h6>Event: <code>'tracing:module.require:start'</code><span><a class="mark" href="#event-tracingmodulerequirestart" id="event-tracingmodulerequirestart">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_tracing_module_require_start"></a></h6>
+<ul>
+<li><code>event</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> containing the following properties
+<ul>
+<li><code>id</code> Argument passed to <code>require()</code>. Module name.</li>
+<li><code>parentFilename</code> Name of the module that attempted to require(id).</li>
+</ul>
+</li>
+</ul>
+<p>Emitted when <code>require()</code> is executed. See <a href="#startevent"><code>start</code> event</a>.</p>
+</div><div>
+<h6>Event: <code>'tracing:module.require:end'</code><span><a class="mark" href="#event-tracingmodulerequireend" id="event-tracingmodulerequireend">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_tracing_module_require_end"></a></h6>
+<ul>
+<li><code>event</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> containing the following properties
+<ul>
+<li><code>id</code> Argument passed to <code>require()</code>. Module name.</li>
+<li><code>parentFilename</code> Name of the module that attempted to require(id).</li>
+</ul>
+</li>
+</ul>
+<p>Emitted when a <code>require()</code> call returns. See <a href="#endevent"><code>end</code> event</a>.</p>
+</div><div>
+<h6>Event: <code>'tracing:module.require:error'</code><span><a class="mark" href="#event-tracingmodulerequireerror" id="event-tracingmodulerequireerror">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_tracing_module_require_error"></a></h6>
+<ul>
+<li><code>event</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> containing the following properties
+<ul>
+<li><code>id</code> Argument passed to <code>require()</code>. Module name.</li>
+<li><code>parentFilename</code> Name of the module that attempted to require(id).</li>
+</ul>
+</li>
+<li><code>error</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" class="type">&#x3C;Error></a></li>
+</ul>
+<p>Emitted when a <code>require()</code> throws an error. See <a href="#errorevent"><code>error</code> event</a>.</p>
+</div><div>
+<h6>Event: <code>'tracing:module.import:asyncStart'</code><span><a class="mark" href="#event-tracingmoduleimportasyncstart" id="event-tracingmoduleimportasyncstart">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_tracing_module_import_asyncstart"></a></h6>
+<ul>
+<li><code>event</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> containing the following properties
+<ul>
+<li><code>id</code> Argument passed to <code>import()</code>. Module name.</li>
+<li><code>parentURL</code> URL object of the module that attempted to import(id).</li>
+</ul>
+</li>
+</ul>
+<p>Emitted when <code>import()</code> is invoked. See <a href="#asyncstartevent"><code>asyncStart</code> event</a>.</p>
+</div><div>
+<h6>Event: <code>'tracing:module.import:asyncEnd'</code><span><a class="mark" href="#event-tracingmoduleimportasyncend" id="event-tracingmoduleimportasyncend">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_tracing_module_import_asyncend"></a></h6>
+<ul>
+<li><code>event</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> containing the following properties
+<ul>
+<li><code>id</code> Argument passed to <code>import()</code>. Module name.</li>
+<li><code>parentURL</code> URL object of the module that attempted to import(id).</li>
+</ul>
+</li>
+</ul>
+<p>Emitted when <code>import()</code> has completed. See <a href="#asyncendevent"><code>asyncEnd</code> event</a>.</p>
+</div><div>
+<h6>Event: <code>'tracing:module.import:error'</code><span><a class="mark" href="#event-tracingmoduleimporterror" id="event-tracingmoduleimporterror">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_tracing_module_import_error"></a></h6>
+<ul>
+<li><code>event</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> containing the following properties
+<ul>
+<li><code>id</code> Argument passed to <code>import()</code>. Module name.</li>
+<li><code>parentURL</code> URL object of the module that attempted to import(id).</li>
+</ul>
+</li>
+<li><code>error</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" class="type">&#x3C;Error></a></li>
+</ul>
+<p>Emitted when a <code>import()</code> throws an error. See <a href="#errorevent"><code>error</code> event</a>.</p>
+</div></div><div>
+<h5>NET<span><a class="mark" href="#net" id="net">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_net"></a></h5>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<div>
+<h6>Event: <code>'net.client.socket'</code><span><a class="mark" href="#event-netclientsocket" id="event-netclientsocket">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_net_client_socket"></a></h6>
+<ul>
+<li><code>socket</code> <a href="net.html#class-netsocket" class="type">&#x3C;net.Socket></a> | <a href="tls.html#class-tlstlssocket" class="type">&#x3C;tls.TLSSocket></a></li>
+</ul>
+<p>Emitted when a new TCP or pipe client socket connection is created.</p>
+</div><div>
+<h6>Event: <code>'net.server.socket'</code><span><a class="mark" href="#event-netserversocket" id="event-netserversocket">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_net_server_socket"></a></h6>
+<ul>
+<li><code>socket</code> <a href="net.html#class-netsocket" class="type">&#x3C;net.Socket></a></li>
+</ul>
+<p>Emitted when a new TCP or pipe connection is received.</p>
+</div><div>
+<h6>Event: <code>'tracing:net.server.listen:asyncStart'</code><span><a class="mark" href="#event-tracingnetserverlistenasyncstart" id="event-tracingnetserverlistenasyncstart">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_tracing_net_server_listen_asyncstart"></a></h6>
+<ul>
+<li><code>server</code> <a href="net.html#class-netserver" class="type">&#x3C;net.Server></a></li>
+<li><code>options</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a></li>
+</ul>
+<p>Emitted when <a href="net.html#serverlisten"><code>net.Server.listen()</code></a> is invoked, before the port or pipe is actually setup.</p>
+</div><div>
+<h6>Event: <code>'tracing:net.server.listen:asyncEnd'</code><span><a class="mark" href="#event-tracingnetserverlistenasyncend" id="event-tracingnetserverlistenasyncend">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_tracing_net_server_listen_asyncend"></a></h6>
+<ul>
+<li><code>server</code> <a href="net.html#class-netserver" class="type">&#x3C;net.Server></a></li>
+</ul>
+<p>Emitted when <a href="net.html#serverlisten"><code>net.Server.listen()</code></a> has completed and thus the server is ready to accept connection.</p>
+</div><div>
+<h6>Event: <code>'tracing:net.server.listen:error'</code><span><a class="mark" href="#event-tracingnetserverlistenerror" id="event-tracingnetserverlistenerror">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_tracing_net_server_listen_error"></a></h6>
+<ul>
+<li><code>server</code> <a href="net.html#class-netserver" class="type">&#x3C;net.Server></a></li>
+<li><code>error</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" class="type">&#x3C;Error></a></li>
+</ul>
+<p>Emitted when <a href="net.html#serverlisten"><code>net.Server.listen()</code></a> is returning an error.</p>
+</div></div><div>
+<h5>UDP<span><a class="mark" href="#udp" id="udp">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_udp"></a></h5>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<div>
+<h6>Event: <code>'udp.socket'</code><span><a class="mark" href="#event-udpsocket" id="event-udpsocket">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_udp_socket"></a></h6>
+<ul>
+<li><code>socket</code> <a href="dgram.html#class-dgramsocket" class="type">&#x3C;dgram.Socket></a></li>
+</ul>
+<p>Emitted when a new UDP socket is created.</p>
+</div></div><div>
+<h5>Process<span><a class="mark" href="#process" id="process">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_process"></a></h5>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<div class="api_metadata">
+<span>Added in: v16.18.0</span>
+</div>
+<div>
+<h6>Event: <code>'child_process'</code><span><a class="mark" href="#event-child_process" id="event-child_process">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_child_process"></a></h6>
+<ul>
+<li><code>process</code> <a href="child_process.html#class-childprocess" class="type">&#x3C;ChildProcess></a></li>
+</ul>
+<p>Emitted when a new process is created.</p>
+<p><code>tracing:child_process.spawn:start</code></p>
+<ul>
+<li><code>process</code> <a href="child_process.html#class-childprocess" class="type">&#x3C;ChildProcess></a></li>
+<li><code>options</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a></li>
+</ul>
+<p>Emitted when <a href="child_process.html#child_processspawncommand-args-options"><code>child_process.spawn()</code></a> is invoked, before the process is
+actually spawned.</p>
+<p><code>tracing:child_process.spawn:end</code></p>
+<ul>
+<li><code>process</code> <a href="child_process.html#class-childprocess" class="type">&#x3C;ChildProcess></a></li>
+</ul>
+<p>Emitted when <a href="child_process.html#child_processspawncommand-args-options"><code>child_process.spawn()</code></a> has completed successfully and the
+process has been created.</p>
+<p><code>tracing:child_process.spawn:error</code></p>
+<ul>
+<li><code>process</code> <a href="child_process.html#class-childprocess" class="type">&#x3C;ChildProcess></a></li>
+<li><code>error</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" class="type">&#x3C;Error></a></li>
+</ul>
+<p>Emitted when <a href="child_process.html#child_processspawncommand-args-options"><code>child_process.spawn()</code></a> encounters an error.</p>
+</div><div>
+<h6>Event: <code>'process.execve'</code><span><a class="mark" href="#event-processexecve" id="event-processexecve">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_process_execve"></a></h6>
+<ul>
+<li><code>execPath</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li><code>args</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string[]></a></li>
+<li><code>env</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string[]></a></li>
+</ul>
+<p>Emitted when <a href="process.html#processexecvefile-args-env"><code>process.execve()</code></a> is invoked.</p>
+</div></div><div>
+<h5>Web Locks<span><a class="mark" href="#web-locks" id="web-locks">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_web_locks"></a></h5>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<div class="api_metadata">
+<span>Added in: v24.15.0</span>
+</div>
+<p>These channels are emitted for each <a href="worker_threads.html#locksrequestname-options-callback"><code>locks.request()</code></a> call. See
+<a href="worker_threads.html#worker_threadslocks"><code>worker_threads.locks</code></a> for details on Web Locks.</p>
+<div>
+<h6>Event: <code>'locks.request.start'</code><span><a class="mark" href="#event-locksrequeststart" id="event-locksrequeststart">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_locks_request_start"></a></h6>
+<ul>
+<li><code>name</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a> The name of the requested lock resource.</li>
+<li><code>mode</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a> The lock mode: <code>'exclusive'</code> or <code>'shared'</code>.</li>
+</ul>
+<p>Emitted when a lock request is initiated, before the lock is granted.</p>
+</div><div>
+<h6>Event: <code>'locks.request.grant'</code><span><a class="mark" href="#event-locksrequestgrant" id="event-locksrequestgrant">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_locks_request_grant"></a></h6>
+<ul>
+<li><code>name</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a> The name of the requested lock resource.</li>
+<li><code>mode</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a> The lock mode: <code>'exclusive'</code> or <code>'shared'</code>.</li>
+</ul>
+<p>Emitted when a lock is successfully granted and the callback is about to run.</p>
+</div><div>
+<h6>Event: <code>'locks.request.miss'</code><span><a class="mark" href="#event-locksrequestmiss" id="event-locksrequestmiss">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_locks_request_miss"></a></h6>
+<ul>
+<li><code>name</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a> The name of the requested lock resource.</li>
+<li><code>mode</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a> The lock mode: <code>'exclusive'</code> or <code>'shared'</code>.</li>
+</ul>
+<p>Emitted when <code>ifAvailable</code> is <code>true</code> and the lock is not immediately available,
+and the request callback is invoked with <code>null</code> instead of a <code>Lock</code> object.</p>
+</div><div>
+<h6>Event: <code>'locks.request.end'</code><span><a class="mark" href="#event-locksrequestend" id="event-locksrequestend">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_locks_request_end"></a></h6>
+<ul>
+<li><code>name</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a> The name of the requested lock resource.</li>
+<li><code>mode</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a> The lock mode: <code>'exclusive'</code> or <code>'shared'</code>.</li>
+<li><code>steal</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type" class="type">&#x3C;boolean></a> Whether the request uses steal semantics.</li>
+<li><code>ifAvailable</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type" class="type">&#x3C;boolean></a> Whether the request uses ifAvailable semantics.</li>
+<li><code>error</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" class="type">&#x3C;Error></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#undefined_type" class="type">&#x3C;undefined></a> The error thrown by the callback, if any.</li>
+</ul>
+<p>Emitted when a lock request has finished, whether the callback succeeded,
+threw an error, or the lock was stolen.</p>
+</div></div><div>
+<h5>Worker Thread<span><a class="mark" href="#worker-thread" id="worker-thread">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_worker_thread"></a></h5>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<div class="api_metadata">
+<span>Added in: v16.18.0</span>
+</div>
+<div>
+<h6>Event: <code>'worker_threads'</code><span><a class="mark" href="#event-worker_threads" id="event-worker_threads">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_worker_threads"></a></h6>
+<ul>
+<li><code>worker</code> <a href="worker_threads.html#class-worker" class="type">&#x3C;Worker></a></li>
+</ul>
+<p>Emitted when a new thread is created.</p>
+</div></div><div>
+<h5>SQLite<span><a class="mark" href="#sqlite" id="sqlite">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_sqlite"></a></h5>
+<div class="api_metadata">
+<span>Added in: v24.22.0</span>
+</div>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<div>
+<h6>Event: <code>'sqlite.db.query'</code><span><a class="mark" href="#event-sqlitedbquery" id="event-sqlitedbquery">#</a></span><a aria-hidden="true" class="legacy" id="diagnostics_channel_event_sqlite_db_query"></a></h6>
+<ul>
+<li><code>sql</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a> The expanded SQL with bound parameter values substituted.
+If expansion fails, the source SQL with unsubstituted placeholders is used
+instead.</li>
+<li><code>database</code> <a href="sqlite.html#class-databasesync" class="type">&#x3C;DatabaseSync></a> The <a href="sqlite.html#class-databasesync"><code>DatabaseSync</code></a> instance that executed the
+statement.</li>
+<li><code>duration</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a> SQLite's internal estimate of the statement run time in
+nanoseconds. This reflects C-layer execution time only and does not include
+JavaScript binding overhead such as argument marshaling or result-row
+construction.</li>
+</ul>
+<p>Emitted after a SQL statement finishes executing against a <a href="sqlite.html#class-databasesync"><code>DatabaseSync</code></a>
+instance. This is a <strong>profiling</strong> event: it fires once per statement upon
+completion and reports an estimated duration from SQLite's internal profiler.
+It is not a distributed-tracing span. There is no corresponding start event,
+no async context propagation, and no parent-span linkage. If you need
+OpenTelemetry-compatible spans or async context propagation, wrap your SQLite
+calls with a <a href="#class-tracingchannel"><code>TracingChannel</code></a> at the JavaScript layer instead.</p>
+<p>Publishing is zero-overhead when there are no subscribers.</p>
+<p>No event is emitted for a statement that is abandoned mid-iteration and later
+finalized, either explicitly through <a href="sqlite.html#statementclose"><code>statement.close()</code></a> or when the
+statement is garbage collected. Subscribers must not close the database or the
+statement, since both are still in use while the event is being delivered; see
+<a href="sqlite.html#databaseclose"><code>database.close()</code></a> and <a href="sqlite.html#statementclose"><code>statement.close()</code></a>.</p></div></div></div></section>
+        <!-- API END -->
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -5,8 +5,10 @@
 * [Issues and pull requests](#issues-and-pull-requests)
   * [Welcoming first-time contributors](#welcoming-first-time-contributors)
   * [Closing issues and pull requests](#closing-issues-and-pull-requests)
+  * [Stale issues and pull requests](#stale-issues-and-pull-requests)
   * [Author ready pull requests](#author-ready-pull-requests)
   * [Handling own pull requests](#handling-own-pull-requests)
+  * [Repository triage views](#repository-triage-views)
   * [Security issues](#managing-security-issues)
 * [Accepting modifications](#accepting-modifications)
   * [Code reviews](#code-reviews)
@@ -66,6 +68,18 @@ request open for several days to allow for discussion. Where this does not yield
 evidence that the issue or pull request has relevance, close it. Remember that
 issues and pull requests can always be re-opened if necessary.
 
+### Stale issues and pull requests
+
+The [stale workflow](../../.github/workflows/stale.yml) runs on all open issues
+and pull requests. It adds the `stale` label after 90 days without activity and
+closes the item after another 30 days without activity. New activity removes
+the `stale` label automatically.
+
+The `never-stale` label exempts both issues and pull requests from this
+automation. The `confirmed-bug` label also exempts issues. Reserve
+`never-stale` for items that need a permanent exemption. Otherwise, leave an
+update when an item remains relevant or close it when it does not.
+
 ### Author ready pull requests
 
 A pull request is _author ready_ when:
@@ -73,9 +87,15 @@ A pull request is _author ready_ when:
 * There is a CI run in progress or completed.
 * There is at least one collaborator approval.
 * There are no outstanding review comments.
+* There are no conflicts with the base branch.
 
 Please always add the `author ready` label to the pull request in that case.
 Please always remove it again as soon as the conditions are not met anymore.
+
+When approving a pull request that qualifies, add `author ready` and, if a
+Jenkins CI run is required but has not started, `request-ci`. When the pull
+request author is not a collaborator, it is helpful to follow the CI run through
+completion and add `commit-queue` after the required CI is green.
 
 ### Handling own pull requests
 
@@ -87,6 +107,28 @@ collaborators to focus on other pull requests. If your pull request is not ready
 to land but is [author ready](#author-ready-pull-requests), add the
 `author ready` label. If you wish to land the pull request yourself, use the
 "assign yourself" link to self-assign it.
+
+### Repository triage views
+
+The repository has several pinned
+[triage views](https://github.com/nodejs/node/issues/views) for managing pull
+requests:
+
+* [PR action queue](https://github.com/nodejs/node/issues/views/15196):
+  Non-stale, human-authored pull requests labeled `author ready` or
+  `review wanted` that are not yet in the commit queue.
+* [PR attention queue](https://github.com/nodejs/node/issues/views/15058):
+  Non-stale pull requests awaiting a second approval, requesting fast-track, or
+  addressing flaky tests.
+* [Bot PRs queue](https://github.com/nodejs/node/issues/views/15198): Open,
+  non-stale Node.js GitHub Bot and Dependabot pull requests that are not yet in
+  the commit queue.
+* [My Active PRs](https://github.com/nodejs/node/issues/views/15142): Open pull
+  requests authored by the signed-in viewer that are not yet in the commit
+  queue.
+
+Keep `author ready`, `review wanted`, `commit-queue`, and `stale` accurate so
+these views remain useful.
 
 ### Managing security issues
 
@@ -132,6 +174,9 @@ Pay special attention to pull requests for dependencies which have not
 been automatically generated and follow the guidance in
 [Maintaining Dependencies](https://github.com/nodejs/node/blob/main/doc/contributing/maintaining/maintaining-dependencies.md#updating-dependencies).
 
+Pull requests that exceed 5000 lines of changes have additional requirements.
+See the [large pull requests][] guide.
+
 In some cases, it might be necessary to summon a GitHub team to a pull request
 for review by @-mention.
 See [Who to CC in the issue tracker](#who-to-cc-in-the-issue-tracker).
@@ -154,10 +199,13 @@ requirements. If a pull request meets all requirements except the
 
 Collaborators can object to a pull request by using the "Request
 Changes" GitHub feature. Dissent comments alone don't constitute an
-objection. Any pull request objection must include a clear reason for that
-objection, and the objector must remain responsive for further discussion
-towards consensus about the direction of the pull request. Where possible,
-provide a set of actionable steps alongside the objection.
+objection, nor do dissenting comments made in any associated issue.
+A blocking objection to a change must be made in the pull request that
+specifically proposes that change. Any pull request objection must include
+a clear reason for that objection, and the objector must remain responsive
+for further discussion towards consensus about the direction of the pull
+request. Where possible, provide a set of actionable steps alongside the
+objection.
 
 If the objection is not clear to others, another collaborator can ask an
 objecting collaborator to explain their objection or to provide actionable
@@ -168,7 +216,22 @@ dismiss the objection.
 Pull requests with outstanding objections must remain open until all
 objections are satisfied. If reaching consensus is not possible, a
 collaborator can escalate the issue to the TSC by pinging `@nodejs/tsc` and
-adding the `tsc-agenda` label to the issue.
+adding the `tsc-agenda` label to the issue. The change cannot proceed without
+either reaching consensus or a TSC decision to dismiss the objection(s). If the
+TSC does choose to dismiss any objections, a clear explanation of the reasoning
+or a link to the public vote must be given in the pull request before it lands.
+
+All Collaborator objections are considered equal. There is no greater weight given to
+objections from TSC members than from any other Collaborator.
+
+Mistakes do happen. If a pull request is merged with an unresolved objection,
+submit a fix. Simple issues may be fixed with a follow-up PR that addresses
+the concern. More difficult issues may require a full revert. Most corrections
+can be fast-tracked. If deemed necessary take a slower route to ensure stability
+and consensus.
+
+Collaborators objecting to a pull request can best ensure their objections
+are addressed by remaining engaged and responsive in the discussion.
 
 #### Helpful resources
 
@@ -189,15 +252,18 @@ delay. For example:
   * Regressions that break the workflow (red CI or broken compilation).
   * Regressions that happen right before a release, or reported soon after.
 
-To propose fast-tracking a pull request, apply the `fast-track` label. Then a
-GitHub Actions workflow will add a comment that collaborators can upvote.
+To propose fast-tracking a pull request, apply the `fast-track` label. A GitHub
+Actions workflow then adds a comment. Collaborators approve the fast-track
+request by adding a 👍 reaction to that comment. Reactions elsewhere on the pull
+request do not count.
 
 If someone disagrees with the fast-tracking request, remove the label. Do not
 fast-track the pull request in that case.
 
 The pull request can be fast-tracked if two collaborators approve the
-fast-tracking request. To land, the pull request itself still needs two
-collaborator approvals and a passing CI.
+fast-tracking request. Fast-track approval is additional to code-review
+approval, not a replacement for it. To land, the pull request itself still
+needs two collaborator approvals and a passing CI.
 
 Collaborators can request fast-tracking of pull requests they did not author.
 In that case only, the request itself is also one fast-track approval. Upvote
@@ -213,6 +279,13 @@ A passing (green) GitHub Actions CI result is required. A passing (green or
 yellow) [Jenkins CI](https://ci.nodejs.org/) is also required if the pull
 request contains changes that will affect the `node` binary. This is because
 GitHub Actions CI does not cover all the environments supported by Node.js.
+
+The `needs-ci` label identifies pull requests that require a full Jenkins CI
+run. It is a classification, not an indication that CI is still pending. Leave
+it in place after CI completes. Removing it does not waive the underlying CI
+requirement or make a pull request eligible to land without the required
+checks. Removing it also makes it harder for releasers to identify the scope of
+a change when working on a release proposal.
 
 <details>
 <summary>Changes that affect the `node` binary</summary>
@@ -249,12 +322,14 @@ If there are GitHub Actions CI failures unrelated to the change in the pull
 request, try the "🔄 Re-run all jobs" button, on the right-hand side of the
 "Checks" tab.
 
-If there are Jenkins CI failures unrelated to the change in the pull request,
-try "Resume Build". It is in the left navigation of the relevant
-`node-test-pull-request` job. It will preserve all the green results from the
-current job but re-run everything else. Start a fresh CI by pressing "Retry"
-if more than seven days have elapsed since the original failing CI as the
-compiled binaries for the Windows and ARM platforms are only kept for seven days.
+If there are Jenkins CI failures unrelated to the change in the pull
+request, try "Resume Build".  It is in the left navigation of the relevant
+`node-test-pull-request` job. (Do not be tempted to do this on the lower
+level `node-test-commit` job as it will not report the updated result back
+to the PR.)  It will preserve all the green results from the current job but
+re-run everything else.  Start a fresh CI by pressing "Retry" if more than
+seven days have elapsed since the original failing CI as the compiled
+binaries for the Windows and ARM platforms are only kept for seven days.
 
 If new commits are pushed to the pull request branch after the latest Jenkins
 CI run, a fresh CI run is required. It can be started by adding the `request-ci`
@@ -273,7 +348,7 @@ label to the pull request.
 
 * [`node-stress-single-test`](https://ci.nodejs.org/job/node-stress-single-test/)
   can run a group of tests over and over on a specific platform. Use it to check
-  that the tests are reliable.
+  that the tests are reliable (i.e. not flaky).
 
 * [`node-test-commit-v8-linux`](https://ci.nodejs.org/job/node-test-commit-v8-linux/)
   runs the standard V8 tests. Run it when updating V8 in Node.js or floating new
@@ -315,6 +390,21 @@ CI job can be started by adding the `request-ci` label into the pull request.
 Once this label is added, `github-actions bot` will start
 the `node-test-pull-request` automatically. If the `github-actions bot`
 is unable to start the job, it will update the label with `request-ci-failed`.
+
+To resume an existing CI run, add the `resume-ci` label to the pull request.
+As with `request-ci`, the pull request must have an approving review. The bot
+removes `resume-ci` when processing the request. If it cannot resume the job, it
+adds `resume-ci-failed` and posts the command output with a link to the workflow
+run.
+
+Do not combine `request-ci` and `resume-ci`. If both labels are present, the bot
+removes both, adds `request-ci-failed` and `resume-ci-failed`, and reports the
+conflict once without starting or resuming CI.
+
+The job must be failed or aborted and resumable, and its CI-approved commit must
+still match the pull request's HEAD. Resuming is refused when available failure
+diagnostics reference files changed by the pull request. Use `request-ci` when a
+fresh CI run is needed instead.
 
 ### Internal vs. public API
 
@@ -367,6 +457,12 @@ undergo deprecation. The exceptions to this rule are:
 * Changes to errors thrown by dependencies of Node.js, such as V8.
 * One-time exceptions granted by the TSC.
 
+Experimental and undocumented APIs are not considered stable, therefore are
+typically removed without a deprecation cycle. However, if such API has gotten
+some non-trivial adoption in the ecosystem, it (or a subset of it) can undergo
+deprecation – at which point, changes to that API (or at least, its deprecated
+subset) should follow [semantic versioning][] rules.
+
 For more information, see [Deprecations](#deprecations).
 
 #### Breaking changes to internal elements
@@ -410,14 +506,21 @@ generated commit message will not have a subsystem and might violate line length
 rules. That is OK. Append the reason for the revert and any `Refs` or `Fixes`
 metadata. Raise a pull request like any other change.
 
+Apply `dont-land-on-v?.x` labels to the revert pull request and to its
+corresponding original pull request, remove `semver-*` and `notable-change` labels,
+unless the original pull request has already been backported.
+This avoids cluttering CHANGELOGs with information irrelevant for end users.
+
 ### Introducing new modules
 
 Treat commits that introduce new core modules with extra care.
 
-New modules must only be added with the `node:` prefix.
+New modules must only be added with the `node:` prefix, as `semver-minor`.
 
-When adding promises to an existing API, add `/promises`
-(`inspector/promises`, etc.). Apply the `semver-major` label to the addition.
+When adding a "sub-module", e.g. a promise variant of an existing API (e.g.
+`node:inspector/promises`) that is available without the `node:` prefix, making
+the sub-module available without the prefix is possible behind a runtime flag,
+or as a `semver-major` change.
 
 If the new module name is free in npm, register
 a placeholder in the module registry as soon as possible. Link to the pull
@@ -436,6 +539,14 @@ For pull requests introducing new core modules:
 * Land only after sign-off from at least two TSC voting members.
 * Land with a [Stability Index][] of Experimental. The module must remain
   Experimental until a semver-major release.
+* Introducing an Experimental feature means taking ownership of the experiment
+  and committing to a clear outcome: either promoting it to stable or removing
+  it in a timely manner. Because experimental features can be vulnerable to
+  security issues, the author is also expected to help assess and patch
+  vulnerabilities. If an experimental feature has reached mainstream adoption such
+  that breaking changes are not realistically possible without ecosystem breakage,
+  it should be considered stable and either be promoted or be removed after a
+  deprecation cycle.
 
 ### Introducing new APIs on the global scope
 
@@ -506,8 +617,8 @@ the three Deprecation levels. Documentation-Only Deprecations can land in a
 minor release. They can not change to a Runtime Deprecation until the next major
 release.
 
-No API can change to End-of-Life without going through a Runtime Deprecation
-cycle. There is no rule that deprecated code must progress to End-of-Life.
+No deprecated APIs can change to End-of-Life without going through a Runtime
+Deprecation cycle. There is no rule that deprecated code must progress to End-of-Life.
 Documentation-Only and Runtime Deprecations can remain in place for an unlimited
 duration.
 
@@ -851,50 +962,48 @@ might impact an LTS release.
 
 ## Who to CC in the issue tracker
 
-| Subsystem                                                                  | Maintainers                                                                   |
-| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `benchmark/*`                                                              | @nodejs/benchmarking, @mscdex                                                 |
-| `doc/*`, `*.md`                                                            | @nodejs/documentation                                                         |
-| `lib/assert`                                                               | @nodejs/assert                                                                |
-| `lib/async_hooks`                                                          | @nodejs/async\_hooks for bugs/reviews (+ @nodejs/diagnostics for API)         |
-| `lib/buffer`                                                               | @nodejs/buffer                                                                |
-| `lib/child_process`                                                        | @nodejs/child\_process                                                        |
-| `lib/cluster`                                                              | @nodejs/cluster                                                               |
-| `lib/{crypto,tls,https}`                                                   | @nodejs/crypto                                                                |
-| `lib/dgram`                                                                | @nodejs/dgram                                                                 |
-| `lib/domains`                                                              | @nodejs/domains                                                               |
-| `lib/fs`, `src/{fs,file}`                                                  | @nodejs/fs                                                                    |
-| `lib/{_}http{*}`                                                           | @nodejs/http                                                                  |
-| `lib/inspector.js`, `src/inspector_*`                                      | @nodejs/v8-inspector                                                          |
-| `lib/internal/bootstrap/*`                                                 | @nodejs/process                                                               |
-| `lib/internal/url`, `src/node_url`                                         | @nodejs/url                                                                   |
-| `lib/net`                                                                  | @bnoordhuis, @indutny, @nodejs/streams                                        |
-| `lib/repl`                                                                 | @nodejs/repl                                                                  |
-| `lib/{_}stream{*}`                                                         | @nodejs/streams                                                               |
-| `lib/internal/test_runner`                                                 | @nodejs/test\_runner                                                          |
-| `lib/timers`                                                               | @nodejs/timers                                                                |
-| `lib/util`                                                                 | @nodejs/util                                                                  |
-| `lib/zlib`                                                                 | @nodejs/zlib                                                                  |
-| `src/async_wrap.*`                                                         | @nodejs/async\_hooks                                                          |
-| `src/node_api.*`                                                           | @nodejs/node-api                                                              |
-| `src/node_crypto.*`, `src/crypto`                                          | @nodejs/crypto                                                                |
-| `test/*`                                                                   | @nodejs/testing                                                               |
-| `tools/eslint`, `eslint.config.mjs`                                        | @nodejs/linting                                                               |
-| build                                                                      | @nodejs/build                                                                 |
-| `src/module_wrap.*`, `lib/internal/modules/*`, `lib/internal/vm/module.js` | @nodejs/modules                                                               |
-| GYP                                                                        | @nodejs/gyp                                                                   |
-| performance                                                                | @nodejs/performance                                                           |
-| platform specific                                                          | @nodejs/platform-{aix,arm,freebsd,macos,ppc,smartos,s390,windows,windows-arm} |
-| python code                                                                | @nodejs/python                                                                |
-| upgrading c-ares                                                           | @rvagg                                                                        |
-| upgrading http-parser                                                      | @nodejs/http, @nodejs/http2                                                   |
-| upgrading libuv                                                            | @nodejs/libuv                                                                 |
-| upgrading npm                                                              | @nodejs/npm                                                                   |
-| upgrading V8                                                               | @nodejs/V8, @nodejs/post-mortem                                               |
-| Embedded use or delivery of Node.js                                        | @nodejs/delivery-channels                                                     |
+| Subsystem                             | Maintainers                                                                                                               |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `benchmark/*`                         | [@nodejs/benchmarking][]                                                                                                  |
+| `doc/*`, `*.md`                       | [@nodejs/documentation][]                                                                                                 |
+| `lib/assert`                          | [@nodejs/assert][]                                                                                                        |
+| `lib/async_hooks`                     | [@nodejs/async\_hooks][@nodejs/async_hooks] for bugs/reviews (+ [@nodejs/diagnostics][] for API)                          |
+| `lib/buffer`                          | [@nodejs/buffer][]                                                                                                        |
+| `lib/child_process`                   | [@nodejs/child\_process][@nodejs/child_process]                                                                           |
+| `lib/cluster`                         | [@nodejs/cluster][]                                                                                                       |
+| `lib/{crypto,tls,https}`              | [@nodejs/crypto][]                                                                                                        |
+| `lib/dgram`                           | [@nodejs/dgram][]                                                                                                         |
+| `lib/domains`                         | [@nodejs/domains][]                                                                                                       |
+| `lib/fs`, `src/{fs,file}`             | [@nodejs/fs][]                                                                                                            |
+| `lib/{_}http{*}`                      | [@nodejs/http][]                                                                                                          |
+| `lib/inspector.js`, `src/inspector_*` | [@nodejs/v8-inspector][]                                                                                                  |
+| `lib/internal/bootstrap/*`            | [@nodejs/process][]                                                                                                       |
+| `lib/internal/url`, `src/node_url`    | [@nodejs/url][]                                                                                                           |
+| `lib/net`                             | [@nodejs/streams][]                                                                                                       |
+| `lib/repl`                            | [@nodejs/repl][]                                                                                                          |
+| `lib/{_}stream{*}`                    | [@nodejs/streams][]                                                                                                       |
+| `lib/internal/test_runner`            | [@nodejs/test\_runner][@nodejs/test_runner]                                                                               |
+| `lib/timers`                          | [@nodejs/timers][]                                                                                                        |
+| `lib/zlib`                            | [@nodejs/zlib][]                                                                                                          |
+| `src/async_wrap.*`                    | [@nodejs/async\_hooks][@nodejs/async_hooks]                                                                               |
+| `src/node_api.*`                      | [@nodejs/node-api][]                                                                                                      |
+| `src/node_crypto.*`, `src/crypto`     | [@nodejs/crypto][]                                                                                                        |
+| `src/node_sqlite.*`                   | [@nodejs/sqlite][]                                                                                                        |
+| `test/*`                              | [@nodejs/testing][]                                                                                                       |
+| `tools/eslint`, `eslint.config.mjs`   | [@nodejs/linting][]                                                                                                       |
+| build                                 | [@nodejs/build][]                                                                                                         |
+| GYP                                   | [@nodejs/gyp][]                                                                                                           |
+| performance                           | [@nodejs/performance][]                                                                                                   |
+| platform specific                     | @nodejs/platform-{[aix][], [arm][], [freebsd][], [macos][], [ppc][], [smartos][], [s390][], [windows][], [windows-arm][]} |
+| python code                           | [@nodejs/python][]                                                                                                        |
+| upgrading http-parser                 | [@nodejs/http][], [@nodejs/http2][]                                                                                       |
+| upgrading libuv                       | [@nodejs/libuv][]                                                                                                         |
+| upgrading npm                         | [@nodejs/npm][]                                                                                                           |
+| upgrading V8                          | [@nodejs/V8][], [@nodejs/post-mortem][]                                                                                   |
+| Embedded use or delivery of Node.js   | [@nodejs/delivery-channels][]                                                                                             |
 
 When things need extra attention, are controversial, or `semver-major`:
-@nodejs/tsc
+[@nodejs/tsc][]
 
 If you cannot find who to cc for a file, `git shortlog -n -s <file>` can help.
 
@@ -903,20 +1012,31 @@ If you cannot find who to cc for a file, `git shortlog -n -s <file>` can help.
 ### General labels
 
 * `confirmed-bug`: Bugs you have verified
+* `commit-queue`: Pull requests queued for automated landing. See the
+  [commit queue guide][commit-queue.md]
 * `discuss`: Things that need larger discussion
 * `fast-track`: PRs that need to land faster - see
   [Waiting for approvals](#waiting-for-approvals)
 * `feature request`: Any issue that requests a new feature
 * `good first issue`: Issues suitable for newcomers to fix
+* `lacks-second-approval`: An automatically managed label for queued pull
+  requests awaiting another approval or completion of the required wait
 * `meta`: Governance, policies, procedures, etc.
+* `needs-ci`: Pull requests that require a full Jenkins CI run. See
+  [Testing and CI](#testing-and-ci)
+* `never-stale`: Issues and pull requests exempt from automatic stale handling
 * `request-ci`: When this label is added to a PR, CI will be started
   automatically. See [Starting a Jenkins CI job](#starting-a-jenkins-ci-job)
+* `resume-ci`: When this label is added to a PR, the latest linked CI run will be
+  resumed if eligible. See [Starting a Jenkins CI job](#starting-a-jenkins-ci-job)
+* `stale`: Issues and pull requests with no activity for 90 days. See
+  [Stale issues and pull requests](#stale-issues-and-pull-requests)
 * `tsc-agenda`: Open issues and pull requests with this label will be added to
   the Technical Steering Committee meeting agenda
 
 ***
 
-* `author-ready` - A pull request is _author ready_ when:
+* `author ready` - A pull request is _author ready_ when:
   * There is a CI run in progress or completed.
   * There is at least one collaborator approval (or two TSC approvals for
     semver-major pull requests).
@@ -982,6 +1102,42 @@ need to be attached anymore, as only important bugfixes will be included.
   * No `x86{_64}` label because it is the implied default
 
 ["Merge pull request"]: https://help.github.com/articles/merging-a-pull-request/#merging-a-pull-request-on-github
+[@nodejs/V8]: https://github.com/orgs/nodejs/teams/V8
+[@nodejs/assert]: https://github.com/orgs/nodejs/teams/assert
+[@nodejs/async_hooks]: https://github.com/orgs/nodejs/teams/async_hooks
+[@nodejs/benchmarking]: https://github.com/orgs/nodejs/teams/benchmarking
+[@nodejs/buffer]: https://github.com/orgs/nodejs/teams/buffer
+[@nodejs/build]: https://github.com/orgs/nodejs/teams/build
+[@nodejs/child_process]: https://github.com/orgs/nodejs/teams/child_process
+[@nodejs/cluster]: https://github.com/orgs/nodejs/teams/cluster
+[@nodejs/crypto]: https://github.com/orgs/nodejs/teams/crypto
+[@nodejs/delivery-channels]: https://github.com/orgs/nodejs/teams/delivery-channels
+[@nodejs/dgram]: https://github.com/orgs/nodejs/teams/dgram
+[@nodejs/diagnostics]: https://github.com/orgs/nodejs/teams/diagnostics
+[@nodejs/documentation]: https://github.com/orgs/nodejs/teams/documentation
+[@nodejs/domains]: https://github.com/orgs/nodejs/teams/domains
+[@nodejs/fs]: https://github.com/orgs/nodejs/teams/fs
+[@nodejs/gyp]: https://github.com/orgs/nodejs/teams/gyp
+[@nodejs/http]: https://github.com/orgs/nodejs/teams/http
+[@nodejs/http2]: https://github.com/orgs/nodejs/teams/http2
+[@nodejs/libuv]: https://github.com/orgs/nodejs/teams/libuv
+[@nodejs/linting]: https://github.com/orgs/nodejs/teams/linting
+[@nodejs/node-api]: https://github.com/orgs/nodejs/teams/node-api
+[@nodejs/npm]: https://github.com/orgs/nodejs/teams/npm
+[@nodejs/performance]: https://github.com/orgs/nodejs/teams/performance
+[@nodejs/post-mortem]: https://github.com/orgs/nodejs/teams/post-mortem
+[@nodejs/process]: https://github.com/orgs/nodejs/teams/process
+[@nodejs/python]: https://github.com/orgs/nodejs/teams/python
+[@nodejs/repl]: https://github.com/orgs/nodejs/teams/repl
+[@nodejs/sqlite]: https://github.com/orgs/nodejs/teams/sqlite
+[@nodejs/streams]: https://github.com/orgs/nodejs/teams/streams
+[@nodejs/test_runner]: https://github.com/orgs/nodejs/teams/test_runner
+[@nodejs/testing]: https://github.com/orgs/nodejs/teams/testing
+[@nodejs/timers]: https://github.com/orgs/nodejs/teams/timers
+[@nodejs/tsc]: https://github.com/orgs/nodejs/teams/tsc
+[@nodejs/url]: https://github.com/orgs/nodejs/teams/url
+[@nodejs/v8-inspector]: https://github.com/orgs/nodejs/teams/v8-inspector
+[@nodejs/zlib]: https://github.com/orgs/nodejs/teams/zlib
 [Deprecation]: https://en.wikipedia.org/wiki/Deprecation
 [SECURITY.md]: https://github.com/nodejs/node/blob/HEAD/SECURITY.md
 [Stability Index]: ../api/documentation.md#stability-index
@@ -989,14 +1145,25 @@ need to be attached anymore, as only important bugfixes will be included.
 [`--pending-deprecation`]: ../api/cli.md#--pending-deprecation
 [`--throw-deprecation`]: ../api/cli.md#--throw-deprecation
 [`@node-core/utils`]: https://github.com/nodejs/node-core-utils
+[aix]: https://github.com/orgs/nodejs/teams/platform-aix
+[arm]: https://github.com/orgs/nodejs/teams/platform-arm
 [backporting guide]: backporting-to-release-lines.md
 [commit message guidelines]: pull-requests.md#commit-message-guidelines
 [commit-example]: https://github.com/nodejs/node/commit/b636ba8186
 [commit-queue.md]: ./commit-queue.md
+[freebsd]: https://github.com/orgs/nodejs/teams/platform-freebsd
 [git-email]: https://help.github.com/articles/setting-your-commit-email-address-in-git/
 [git-node]: https://github.com/nodejs/node-core-utils/blob/HEAD/docs/git-node.md
 [git-node-metadata]: https://github.com/nodejs/node-core-utils/blob/HEAD/docs/git-node.md#git-node-metadata
 [git-username]: https://help.github.com/articles/setting-your-username-in-git/
+[large pull requests]: large-pull-requests.md
+[macos]: https://github.com/orgs/nodejs/teams/platform-macos
 [node-core-utils-credentials]: https://github.com/nodejs/node-core-utils#setting-up-credentials
 [node-core-utils-issues]: https://github.com/nodejs/node-core-utils/issues
+[ppc]: https://github.com/orgs/nodejs/teams/platform-ppc
+[s390]: https://github.com/orgs/nodejs/teams/platform-s390
+[semantic versioning]: https://semver.org/
+[smartos]: https://github.com/orgs/nodejs/teams/platform-smartos
 [unreliable tests]: https://github.com/nodejs/node/issues?q=is%3Aopen+is%3Aissue+label%3A%22CI+%2F+flaky+test%22
+[windows]: https://github.com/orgs/nodejs/teams/platform-windows
+[windows-arm]: https://github.com/orgs/nodejs/teams/platform-windows-arm

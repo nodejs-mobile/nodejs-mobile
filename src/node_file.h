@@ -44,6 +44,7 @@ constexpr size_t kFsStatsBufferLength =
 enum class FsStatFsOffset {
   kType = 0,
   kBSize,
+  kFrSize,
   kBlocks,
   kBFree,
   kBAvail,
@@ -80,8 +81,7 @@ class BindingData : public SnapshotableObject {
   AliasedFloat64Array statfs_field_array;
   AliasedBigInt64Array statfs_field_bigint_array;
 
-  std::vector<BaseObjectPtr<FileHandleReadWrap>>
-      file_handle_read_wrap_freelist;
+  std::vector<BaseObjectPtr<FileHandleReadWrap>> file_handle_read_wrap_freelist;
 
   SERIALIZABLE_OBJECT_METHODS()
   SET_BINDING_ID(fs_binding_data)
@@ -114,6 +114,9 @@ class FSContinuationData : public MemoryRetainer {
   inline std::string PopPath();
   // Used by mkdirp to track the first path created:
   inline void MaybeSetFirstPath(const std::string& path);
+  // Used by mkdirp to retry a path that failed with ENOENT only once: its
+  // parent has been created or checked by then, so retrying again cannot help.
+  inline bool ShouldRetryENOENT(const std::string& path);
   inline void Done(int result);
 
   int mode() const { return mode_; }
@@ -129,6 +132,7 @@ class FSContinuationData : public MemoryRetainer {
   uv_fs_t* req_;
   int mode_;
   std::vector<std::string> paths_;
+  std::vector<std::string> enoent_paths_;
   std::string first_path_;
 };
 
@@ -146,7 +150,8 @@ class FSReqBase : public ReqWrap<uv_fs_t> {
                    const char* data,
                    size_t len,
                    enum encoding encoding);
-  inline FSReqBuffer& Init(const char* syscall, size_t len,
+  inline FSReqBuffer& Init(const char* syscall,
+                           size_t len,
                            enum encoding encoding);
 
   virtual void Reject(v8::Local<v8::Value> reject) = 0;
@@ -240,8 +245,7 @@ inline v8::Local<v8::Value> FillGlobalStatFsArray(BindingData* binding_data,
 template <typename AliasedBufferT>
 class FSReqPromise final : public FSReqBase {
  public:
-  static inline FSReqPromise* New(BindingData* binding_data,
-                                  bool use_bigint);
+  static inline FSReqPromise* New(BindingData* binding_data, bool use_bigint);
   inline ~FSReqPromise() override;
 
   inline void Reject(v8::Local<v8::Value> reject) override;
@@ -266,8 +270,11 @@ class FSReqPromise final : public FSReqBase {
                       bool use_bigint);
 
   bool finished_ = false;
-  AliasedBufferT stats_field_array_;
-  AliasedBufferT statfs_field_array_;
+  // Constructed lazily in ResolveStat()/ResolveStatFs(): most operations
+  // never resolve with stats, and eagerly allocating the backing stores
+  // for every request is a significant per-request cost.
+  std::optional<AliasedBufferT> stats_field_array_;
+  std::optional<AliasedBufferT> statfs_field_array_;
 };
 
 class FSReqAfterScope final {
@@ -321,7 +328,8 @@ class FileHandleReadWrap final : public ReqWrap<uv_fs_t> {
 class FileHandle final : public AsyncWrap, public StreamBase {
  public:
   enum InternalFields {
-    kFileHandleBaseField = StreamBase::kInternalFieldCount,
+    kFileHandleBaseField = std::max<uint32_t>(AsyncWrap::kInternalFieldCount,
+                                              StreamBase::kInternalFieldCount),
     kClosingPromiseSlot,
     kInternalFieldCount
   };
@@ -329,6 +337,7 @@ class FileHandle final : public AsyncWrap, public StreamBase {
   static FileHandle* New(BindingData* binding_data,
                          int fd,
                          v8::Local<v8::Object> obj = v8::Local<v8::Object>(),
+                         std::string original_name = {},
                          std::optional<int64_t> maybeOffset = std::nullopt,
                          std::optional<int64_t> maybeLength = std::nullopt);
   ~FileHandle() override;
@@ -336,12 +345,16 @@ class FileHandle final : public AsyncWrap, public StreamBase {
   static void New(const v8::FunctionCallbackInfo<v8::Value>& args);
 
   int GetFD() override { return fd_; }
+  const std::string& original_name() const { return original_name_; }
 
   int Release();
 
   // Will asynchronously close the FD and return a Promise that will
   // be resolved once closing is complete.
   static void Close(const v8::FunctionCallbackInfo<v8::Value>& args);
+
+  // Synchronously closes the FD. Throws on error.
+  static void CloseSync(const v8::FunctionCallbackInfo<v8::Value>& args);
 
   // Releases ownership of the FD.
   static void ReleaseFD(const v8::FunctionCallbackInfo<v8::Value>& args);
@@ -395,7 +408,10 @@ class FileHandle final : public AsyncWrap, public StreamBase {
     int fd_;
   };
 
-  FileHandle(BindingData* binding_data, v8::Local<v8::Object> obj, int fd);
+  FileHandle(BindingData* binding_data,
+             v8::Local<v8::Object> obj,
+             int fd,
+             std::string original_name);
 
   // Synchronous close that emits a warning
   void Close();
@@ -437,6 +453,7 @@ class FileHandle final : public AsyncWrap, public StreamBase {
   // Asynchronous close
   v8::MaybeLocal<v8::Promise> ClosePromise();
 
+  std::string original_name_;
   int fd_;
   bool closing_ = false;
   bool closed_ = false;
@@ -493,19 +510,27 @@ inline FSReqBase* GetReqWrap(const v8::FunctionCallbackInfo<v8::Value>& args,
 
 // Returns nullptr if the operation fails from the start.
 template <typename Func, typename... Args>
-inline FSReqBase* AsyncDestCall(Environment* env, FSReqBase* req_wrap,
+inline FSReqBase* AsyncDestCall(Environment* env,
+                                FSReqBase* req_wrap,
                                 const v8::FunctionCallbackInfo<v8::Value>& args,
-                                const char* syscall, const char* dest,
-                                size_t len, enum encoding enc, uv_fs_cb after,
-                                Func fn, Args... fn_args);
+                                const char* syscall,
+                                const char* dest,
+                                size_t len,
+                                enum encoding enc,
+                                uv_fs_cb after,
+                                Func fn,
+                                Args... fn_args);
 
 // Returns nullptr if the operation fails from the start.
 template <typename Func, typename... Args>
 inline FSReqBase* AsyncCall(Environment* env,
                             FSReqBase* req_wrap,
                             const v8::FunctionCallbackInfo<v8::Value>& args,
-                            const char* syscall, enum encoding enc,
-                            uv_fs_cb after, Func fn, Args... fn_args);
+                            const char* syscall,
+                            enum encoding enc,
+                            uv_fs_cb after,
+                            Func fn,
+                            Args... fn_args);
 
 // Template counterpart of SYNC_CALL, except that it only puts
 // the error number and the syscall in the context instead of

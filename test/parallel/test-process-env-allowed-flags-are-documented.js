@@ -5,17 +5,17 @@ const common = require('../common');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const { hasOpenSSL3 } = require('../common/crypto');
+const { hasOpenSSL } = require('../common/crypto');
 
 const rootDir = path.resolve(__dirname, '..', '..');
 const cliMd = path.join(rootDir, 'doc', 'api', 'cli.md');
 const cliText = fs.readFileSync(cliMd, { encoding: 'utf8' });
 
 const parseSection = (text, startMarker, endMarker) => {
-  const regExp = new RegExp(`${startMarker}\r?\n([^]*)\r?\n${endMarker}`);
+  const regExp = new RegExp(`${RegExp.escape(startMarker)}\r?\n([^]*)\r?\n${RegExp.escape(endMarker)}`);
   const match = text.match(regExp);
-  assert(match,
-         `Unable to locate text between '${startMarker}' and '${endMarker}'.`);
+  if (!match)
+    assert.fail(`Unable to locate text between '${startMarker}' and '${endMarker}'.`);
   return match[1]
          .split(/\r?\n/)
          .filter((val) => val.trim() !== '');
@@ -44,10 +44,12 @@ for (const line of [...nodeOptionsLines, ...v8OptionsLines]) {
   }
 }
 
-if (!hasOpenSSL3) {
+if (!hasOpenSSL(3)) {
   documented.delete('--openssl-legacy-provider');
   documented.delete('--openssl-shared-config');
 }
+
+const isV8Sandboxed = process.config.variables.v8_enable_sandbox;
 
 // Filter out options that are conditionally present.
 const conditionalOpts = [
@@ -56,8 +58,8 @@ const conditionalOpts = [
     filter: (opt) => {
       return [
         '--openssl-config',
-        hasOpenSSL3 ? '--openssl-legacy-provider' : '',
-        hasOpenSSL3 ? '--openssl-shared-config' : '',
+        hasOpenSSL(3) ? '--openssl-legacy-provider' : '',
+        hasOpenSSL(3) ? '--openssl-shared-config' : '',
         '--tls-cipher-list',
         '--use-bundled-ca',
         '--use-openssl-ca',
@@ -65,6 +67,7 @@ const conditionalOpts = [
         '--secure-heap',
         '--secure-heap-min',
         '--enable-fips',
+        '--enable-fips-indicator-events',
         '--force-fips',
       ].includes(opt);
     }
@@ -74,6 +77,9 @@ const conditionalOpts = [
   }, {
     include: process.features.inspector,
     filter: (opt) => opt.startsWith('--inspect') || opt === '--debug-port'
+  }, {
+    include: !isV8Sandboxed,
+    filter: (opt) => ['--secure-heap', '--secure-heap-min'].includes(opt)
   },
 ];
 documented.forEach((opt) => {
@@ -123,6 +129,7 @@ assert(undocumented.delete('--experimental-global-customevent'));
 assert(undocumented.delete('--experimental-global-webcrypto'));
 assert(undocumented.delete('--experimental-report'));
 assert(undocumented.delete('--experimental-worker'));
+assert(undocumented.delete('--napi-modules'));
 assert(undocumented.delete('--node-snapshot'));
 assert(undocumented.delete('--no-node-snapshot'));
 assert(undocumented.delete('--loader'));
@@ -130,10 +137,6 @@ assert(undocumented.delete('--verify-base-objects'));
 assert(undocumented.delete('--no-verify-base-objects'));
 assert(undocumented.delete('--trace-promises'));
 assert(undocumented.delete('--no-trace-promises'));
-assert(undocumented.delete('--experimental-quic'));
-if (common.hasQuic) {
-  assert(undocumented.delete('--no-experimental-quic'));
-}
 
 // Remove negated versions of the flags.
 for (const flag of undocumented) {

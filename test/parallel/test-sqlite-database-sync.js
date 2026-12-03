@@ -2,7 +2,7 @@
 const { skipIfSQLiteMissing } = require('../common');
 skipIfSQLiteMissing();
 const tmpdir = require('../common/tmpdir');
-const { existsSync } = require('node:fs');
+const { existsSync, mkdirSync } = require('node:fs');
 const { join } = require('node:path');
 const { DatabaseSync, StatementSync } = require('node:sqlite');
 const { suite, test } = require('node:test');
@@ -51,6 +51,12 @@ suite('DatabaseSync() constructor', () => {
     });
   });
 
+  test('throws if the URL-like path has an unparsable href', (t) => {
+    t.assert.throws(() => {
+      new DatabaseSync({ href: 'not a url' });
+    }, { code: 'ERR_INVALID_URL' });
+  });
+
   test('throws if options is provided but is not an object', (t) => {
     t.assert.throws(() => {
       new DatabaseSync('foo', null);
@@ -89,19 +95,18 @@ suite('DatabaseSync() constructor', () => {
 
   test('is not read-only by default', (t) => {
     const dbPath = nextDb();
-    const db = new DatabaseSync(dbPath);
+    using db = new DatabaseSync(dbPath);
     db.exec('CREATE TABLE foo (id INTEGER PRIMARY KEY)');
   });
 
   test('is read-only if readOnly is set', (t) => {
     const dbPath = nextDb();
     {
-      const db = new DatabaseSync(dbPath);
+      using db = new DatabaseSync(dbPath);
       db.exec('CREATE TABLE foo (id INTEGER PRIMARY KEY)');
-      db.close();
     }
     {
-      const db = new DatabaseSync(dbPath, { readOnly: true });
+      using db = new DatabaseSync(dbPath, { readOnly: true });
       t.assert.throws(() => {
         db.exec('CREATE TABLE bar (id INTEGER PRIMARY KEY)');
       }, {
@@ -122,12 +127,11 @@ suite('DatabaseSync() constructor', () => {
 
   test('enables foreign key constraints by default', (t) => {
     const dbPath = nextDb();
-    const db = new DatabaseSync(dbPath);
+    using db = new DatabaseSync(dbPath);
     db.exec(`
       CREATE TABLE foo (id INTEGER PRIMARY KEY);
       CREATE TABLE bar (foo_id INTEGER REFERENCES foo(id));
     `);
-    t.after(() => { db.close(); });
     t.assert.throws(() => {
       db.exec('INSERT INTO bar (foo_id) VALUES (1)');
     }, {
@@ -138,12 +142,11 @@ suite('DatabaseSync() constructor', () => {
 
   test('allows disabling foreign key constraints', (t) => {
     const dbPath = nextDb();
-    const db = new DatabaseSync(dbPath, { enableForeignKeyConstraints: false });
+    using db = new DatabaseSync(dbPath, { enableForeignKeyConstraints: false });
     db.exec(`
       CREATE TABLE foo (id INTEGER PRIMARY KEY);
       CREATE TABLE bar (foo_id INTEGER REFERENCES foo(id));
     `);
-    t.after(() => { db.close(); });
     db.exec('INSERT INTO bar (foo_id) VALUES (1)');
   });
 
@@ -158,8 +161,7 @@ suite('DatabaseSync() constructor', () => {
 
   test('disables double-quoted string literals by default', (t) => {
     const dbPath = nextDb();
-    const db = new DatabaseSync(dbPath);
-    t.after(() => { db.close(); });
+    using db = new DatabaseSync(dbPath);
     t.assert.throws(() => {
       db.exec('SELECT "foo";');
     }, {
@@ -170,8 +172,7 @@ suite('DatabaseSync() constructor', () => {
 
   test('allows enabling double-quoted string literals', (t) => {
     const dbPath = nextDb();
-    const db = new DatabaseSync(dbPath, { enableDoubleQuotedStringLiterals: true });
-    t.after(() => { db.close(); });
+    using db = new DatabaseSync(dbPath, { enableDoubleQuotedStringLiterals: true });
     db.exec('SELECT "foo";');
   });
 
@@ -186,8 +187,7 @@ suite('DatabaseSync() constructor', () => {
 
   test('allows reading big integers', (t) => {
     const dbPath = nextDb();
-    const db = new DatabaseSync(dbPath, { readBigInts: true });
-    t.after(() => { db.close(); });
+    using db = new DatabaseSync(dbPath, { readBigInts: true });
 
     const setup = db.exec(`
       CREATE TABLE data(key INTEGER PRIMARY KEY, val INTEGER) STRICT;
@@ -216,8 +216,7 @@ suite('DatabaseSync() constructor', () => {
 
   test('allows returning arrays', (t) => {
     const dbPath = nextDb();
-    const db = new DatabaseSync(dbPath, { returnArrays: true });
-    t.after(() => { db.close(); });
+    using db = new DatabaseSync(dbPath, { returnArrays: true });
     const setup = db.exec(`
       CREATE TABLE data(key INTEGER PRIMARY KEY, val TEXT) STRICT;
       INSERT INTO data (key, val) VALUES (1, 'one');
@@ -240,8 +239,7 @@ suite('DatabaseSync() constructor', () => {
 
   test('throws if bare named parameters are used when option is false', (t) => {
     const dbPath = nextDb();
-    const db = new DatabaseSync(dbPath, { allowBareNamedParameters: false });
-    t.after(() => { db.close(); });
+    using db = new DatabaseSync(dbPath, { allowBareNamedParameters: false });
     const setup = db.exec(
       'CREATE TABLE data(key INTEGER PRIMARY KEY, val INTEGER) STRICT;'
     );
@@ -267,8 +265,7 @@ suite('DatabaseSync() constructor', () => {
 
   test('allows unknown named parameters', (t) => {
     const dbPath = nextDb();
-    const db = new DatabaseSync(dbPath, { allowUnknownNamedParameters: true });
-    t.after(() => { db.close(); });
+    using db = new DatabaseSync(dbPath, { allowUnknownNamedParameters: true });
     const setup = db.exec(
       'CREATE TABLE data(key INTEGER, val INTEGER) STRICT;'
     );
@@ -281,13 +278,20 @@ suite('DatabaseSync() constructor', () => {
       { changes: 1, lastInsertRowid: 1 },
     );
   });
+
+  test('has sqlite-type symbol property', (t) => {
+    const dbPath = nextDb();
+    using db = new DatabaseSync(dbPath);
+
+    const sqliteTypeSymbol = Symbol.for('sqlite-type');
+    t.assert.strictEqual(db[sqliteTypeSymbol], 'node:sqlite');
+  });
 });
 
 suite('DatabaseSync.prototype.open()', () => {
   test('opens a database connection', (t) => {
     const dbPath = nextDb();
-    const db = new DatabaseSync(dbPath, { open: false });
-    t.after(() => { db.close(); });
+    using db = new DatabaseSync(dbPath, { open: false });
 
     t.assert.strictEqual(db.isOpen, false);
     t.assert.strictEqual(existsSync(dbPath), false);
@@ -297,8 +301,7 @@ suite('DatabaseSync.prototype.open()', () => {
   });
 
   test('throws if database is already open', (t) => {
-    const db = new DatabaseSync(nextDb(), { open: false });
-    t.after(() => { db.close(); });
+    using db = new DatabaseSync(nextDb(), { open: false });
 
     t.assert.strictEqual(db.isOpen, false);
     db.open();
@@ -311,11 +314,47 @@ suite('DatabaseSync.prototype.open()', () => {
     });
     t.assert.strictEqual(db.isOpen, true);
   });
+
+  test('does not leave the database open after a failed open', (t) => {
+    // Regression test for https://github.com/nodejs/node/issues/63831
+    const dbDir = join(tmpdir.path, `database-dir-${cnt++}`);
+    const dbPath = join(dbDir, 'failed-open.db');
+    using db = new DatabaseSync(dbPath, { open: false });
+
+    // The directory does not exist, so opening the database fails.
+    t.assert.throws(() => {
+      db.open();
+    }, {
+      code: 'ERR_SQLITE_ERROR',
+      message: /unable to open database file/,
+    });
+    t.assert.strictEqual(db.isOpen, false);
+
+    // The connection must not be usable after a failed open.
+    t.assert.throws(() => {
+      db.exec('SELECT 1');
+    }, {
+      code: 'ERR_INVALID_STATE',
+      message: /database is not open/,
+    });
+    t.assert.throws(() => {
+      db.function('fn', () => {});
+    }, {
+      code: 'ERR_INVALID_STATE',
+      message: /database is not open/,
+    });
+
+    // The database can be opened once the underlying problem is resolved.
+    mkdirSync(dbDir);
+    t.assert.strictEqual(db.open(), undefined);
+    t.assert.strictEqual(db.isOpen, true);
+    db.exec('CREATE TABLE foo (id INTEGER PRIMARY KEY)');
+  });
 });
 
 suite('DatabaseSync.prototype.close()', () => {
   test('closes an open database connection', (t) => {
-    const db = new DatabaseSync(nextDb());
+    using db = new DatabaseSync(nextDb());
 
     t.assert.strictEqual(db.isOpen, true);
     t.assert.strictEqual(db.close(), undefined);
@@ -323,7 +362,7 @@ suite('DatabaseSync.prototype.close()', () => {
   });
 
   test('throws if database is not open', (t) => {
-    const db = new DatabaseSync(nextDb(), { open: false });
+    using db = new DatabaseSync(nextDb(), { open: false });
 
     t.assert.strictEqual(db.isOpen, false);
     t.assert.throws(() => {
@@ -338,14 +377,13 @@ suite('DatabaseSync.prototype.close()', () => {
 
 suite('DatabaseSync.prototype.prepare()', () => {
   test('returns a prepared statement', (t) => {
-    const db = new DatabaseSync(nextDb());
-    t.after(() => { db.close(); });
+    using db = new DatabaseSync(nextDb());
     const stmt = db.prepare('CREATE TABLE webstorage(key TEXT)');
     t.assert.ok(stmt instanceof StatementSync);
   });
 
   test('throws if database is not open', (t) => {
-    const db = new DatabaseSync(nextDb(), { open: false });
+    using db = new DatabaseSync(nextDb(), { open: false });
 
     t.assert.throws(() => {
       db.prepare();
@@ -356,8 +394,7 @@ suite('DatabaseSync.prototype.prepare()', () => {
   });
 
   test('throws if sql is not a string', (t) => {
-    const db = new DatabaseSync(nextDb());
-    t.after(() => { db.close(); });
+    using db = new DatabaseSync(nextDb());
 
     t.assert.throws(() => {
       db.prepare();
@@ -366,12 +403,37 @@ suite('DatabaseSync.prototype.prepare()', () => {
       message: /The "sql" argument must be a string/,
     });
   });
+
+  test('throws if sql contains no statements', (t) => {
+    using db = new DatabaseSync(nextDb());
+
+    for (const sql of ['', '   ', ';', '-- comment', '/* comment */']) {
+      t.assert.throws(() => {
+        db.prepare(sql);
+      }, {
+        code: 'ERR_INVALID_ARG_VALUE',
+        message: /contains no statements/,
+      });
+    }
+  });
+
+  test('prepares statements that contain comments', (t) => {
+    using db = new DatabaseSync(nextDb());
+    const queries = [
+      '-- lead\nSELECT 1 AS v',
+      'SELECT 1 AS v -- trail',
+      'SELECT /* mid */ 1 AS v',
+    ];
+
+    for (const sql of queries) {
+      t.assert.strictEqual(db.prepare(sql).get().v, 1);
+    }
+  });
 });
 
 suite('DatabaseSync.prototype.exec()', () => {
   test('executes SQL', (t) => {
-    const db = new DatabaseSync(nextDb());
-    t.after(() => { db.close(); });
+    using db = new DatabaseSync(nextDb());
     const result = db.exec(`
       CREATE TABLE data(
         key INTEGER PRIMARY KEY,
@@ -389,8 +451,7 @@ suite('DatabaseSync.prototype.exec()', () => {
   });
 
   test('reports errors from SQLite', (t) => {
-    const db = new DatabaseSync(nextDb());
-    t.after(() => { db.close(); });
+    using db = new DatabaseSync(nextDb());
 
     t.assert.throws(() => {
       db.exec('CREATE TABLEEEE');
@@ -410,7 +471,7 @@ suite('DatabaseSync.prototype.exec()', () => {
   });
 
   test('throws if database is not open', (t) => {
-    const db = new DatabaseSync(nextDb(), { open: false });
+    using db = new DatabaseSync(nextDb(), { open: false });
 
     t.assert.throws(() => {
       db.exec();
@@ -421,8 +482,7 @@ suite('DatabaseSync.prototype.exec()', () => {
   });
 
   test('throws if sql is not a string', (t) => {
-    const db = new DatabaseSync(nextDb());
-    t.after(() => { db.close(); });
+    using db = new DatabaseSync(nextDb());
 
     t.assert.throws(() => {
       db.exec();
@@ -435,7 +495,7 @@ suite('DatabaseSync.prototype.exec()', () => {
 
 suite('DatabaseSync.prototype.isTransaction', () => {
   test('correctly detects a committed transaction', (t) => {
-    const db = new DatabaseSync(':memory:');
+    using db = new DatabaseSync(':memory:');
 
     t.assert.strictEqual(db.isTransaction, false);
     db.exec('BEGIN');
@@ -447,7 +507,7 @@ suite('DatabaseSync.prototype.isTransaction', () => {
   });
 
   test('correctly detects a rolled back transaction', (t) => {
-    const db = new DatabaseSync(':memory:');
+    using db = new DatabaseSync(':memory:');
 
     t.assert.strictEqual(db.isTransaction, false);
     db.exec('BEGIN');
@@ -459,7 +519,7 @@ suite('DatabaseSync.prototype.isTransaction', () => {
   });
 
   test('throws if database is not open', (t) => {
-    const db = new DatabaseSync(nextDb(), { open: false });
+    using db = new DatabaseSync(nextDb(), { open: false });
 
     t.assert.throws(() => {
       return db.isTransaction;
@@ -472,7 +532,7 @@ suite('DatabaseSync.prototype.isTransaction', () => {
 
 suite('DatabaseSync.prototype.location()', () => {
   test('throws if database is not open', (t) => {
-    const db = new DatabaseSync(nextDb(), { open: false });
+    using db = new DatabaseSync(nextDb(), { open: false });
 
     t.assert.throws(() => {
       db.location();
@@ -483,8 +543,7 @@ suite('DatabaseSync.prototype.location()', () => {
   });
 
   test('throws if provided dbName is not string', (t) => {
-    const db = new DatabaseSync(nextDb());
-    t.after(() => { db.close(); });
+    using db = new DatabaseSync(nextDb());
 
     t.assert.throws(() => {
       db.location(null);
@@ -495,29 +554,40 @@ suite('DatabaseSync.prototype.location()', () => {
   });
 
   test('returns null when connected to in-memory database', (t) => {
-    const db = new DatabaseSync(':memory:');
+    using db = new DatabaseSync(':memory:');
     t.assert.strictEqual(db.location(), null);
   });
 
   test('returns db path when connected to a persistent database', (t) => {
     const dbPath = nextDb();
-    const db = new DatabaseSync(dbPath);
-    t.after(() => { db.close(); });
+    using db = new DatabaseSync(dbPath);
     t.assert.strictEqual(db.location(), dbPath);
   });
 
   test('returns that specific db path when attached', (t) => {
     const dbPath = nextDb();
     const otherPath = nextDb();
-    const db = new DatabaseSync(dbPath);
-    t.after(() => { db.close(); });
-    const other = new DatabaseSync(dbPath);
-    t.after(() => { other.close(); });
+    using db = new DatabaseSync(dbPath);
 
     // Adding this escape because the test with unusual chars have a single quote which breaks the query
     const escapedPath = otherPath.replace("'", "''");
     db.exec(`ATTACH DATABASE '${escapedPath}' AS other`);
 
     t.assert.strictEqual(db.location('other'), otherPath);
+  });
+});
+
+suite('DatabaseSync.prototype[Symbol.dispose]', () => {
+  test('closes an open database', (t) => {
+    const db = new DatabaseSync(nextDb());
+    t.assert.strictEqual(db.isOpen, true);
+    db[Symbol.dispose]();
+    t.assert.strictEqual(db.isOpen, false);
+  });
+
+  test('does not throw on databases that are not open', (t) => {
+    const db = new DatabaseSync(nextDb(), { open: false });
+    t.assert.strictEqual(db.isOpen, false);
+    db[Symbol.dispose]();
   });
 });

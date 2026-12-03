@@ -1,6 +1,5 @@
-#if HAVE_OPENSSL && NODE_OPENSSL_HAS_QUIC
-
-#include "endpoint.h"
+#include "guard.h"
+#ifndef OPENSSL_NO_QUIC
 #include <aliased_struct-inl.h>
 #include <async_wrap-inl.h>
 #include <debug_utils-inl.h>
@@ -11,7 +10,7 @@
 #include <node_external_reference.h>
 #include <node_process-inl.h>
 #include <node_sockaddr-inl.h>
-#include <req_wrap-inl.h>
+#include <timer_wrap-inl.h>
 #include <util-inl.h>
 #include <uv.h>
 #include <v8.h>
@@ -19,15 +18,15 @@
 #include "application.h"
 #include "bindingdata.h"
 #include "defs.h"
+#include "endpoint.h"
 #include "http3.h"
 #include "ncrypto.h"
+#include "session_manager.h"
 
 namespace node {
 
+using v8::Array;
 using v8::ArrayBufferView;
-using v8::BackingStore;
-using v8::FunctionCallbackInfo;
-using v8::FunctionTemplate;
 using v8::HandleScope;
 using v8::Integer;
 using v8::Just;
@@ -37,7 +36,6 @@ using v8::Nothing;
 using v8::Number;
 using v8::Object;
 using v8::ObjectTemplate;
-using v8::PropertyAttribute;
 using v8::String;
 using v8::Uint32;
 using v8::Value;
@@ -55,6 +53,10 @@ namespace quic {
   V(CLOSING, closing, uint8_t)                                                 \
   /* Temporarily paused serving new initial requests */                        \
   V(BUSY, busy, uint8_t)                                                       \
+  /* Max concurrent connections per IP (0 = unlimited) */                      \
+  V(MAX_CONNECTIONS_PER_HOST, max_connections_per_host, uint16_t)              \
+  /* Max total concurrent connections (0 = unlimited) */                       \
+  V(MAX_CONNECTIONS_TOTAL, max_connections_total, uint16_t)                    \
   /* The number of pending send callbacks */                                   \
   V(PENDING_CALLBACKS, pending_callbacks, uint64_t)
 
@@ -69,9 +71,15 @@ namespace quic {
   V(CLIENT_SESSIONS, client_sessions)                                          \
   V(SERVER_BUSY_COUNT, server_busy_count)                                      \
   V(RETRY_COUNT, retry_count)                                                  \
+  V(RETRY_RATE_LIMITED, retry_rate_limited)                                    \
   V(VERSION_NEGOTIATION_COUNT, version_negotiation_count)                      \
+  V(VERSION_NEGOTIATION_RATE_LIMITED, version_negotiation_rate_limited)        \
   V(STATELESS_RESET_COUNT, stateless_reset_count)                              \
-  V(IMMEDIATE_CLOSE_COUNT, immediate_close_count)
+  V(STATELESS_RESET_RATE_LIMITED, stateless_reset_rate_limited)                \
+  V(IMMEDIATE_CLOSE_COUNT, immediate_close_count)                              \
+  V(IMMEDIATE_CLOSE_RATE_LIMITED, immediate_close_rate_limited)                \
+  V(SESSION_CREATION_RATE_LIMITED, session_creation_rate_limited)              \
+  V(PACKETS_BLOCKED, packets_blocked)
 
 struct Endpoint::State {
 #define V(_, name, type) type name;
@@ -80,6 +88,31 @@ struct Endpoint::State {
 };
 
 STAT_STRUCT(Endpoint, ENDPOINT)
+
+TokenBucket::TokenBucket(double rate, double burst)
+    : rate(rate), burst(burst), tokens(burst), last_ts(uv_hrtime()) {}
+
+void TokenBucket::InitOnce(double r, double b, uint64_t now) {
+  if (last_ts == 0) {
+    rate = r;
+    burst = b;
+    tokens = b;
+    last_ts = now;
+  }
+}
+
+// Try to consume one token. Refills based on elapsed time, then
+// attempts to consume. Returns true if the request is allowed.
+bool TokenBucket::consume(uint64_t now) {
+  double elapsed = static_cast<double>(now - last_ts) / 1e9;  // seconds
+  last_ts = now;
+  tokens = std::min(burst, tokens + elapsed * rate);
+  if (tokens >= 1.0) {
+    tokens -= 1.0;
+    return true;
+  }
+  return false;
+}
 
 // ============================================================================
 // Endpoint::Options
@@ -93,6 +126,7 @@ bool is_diagnostic_packet_loss(double probability) {
   CHECK(ncrypto::CSPRNG(&c, 1));
   return (static_cast<double>(c) / 255) < probability;
 }
+#endif  // DEBUG
 
 template <typename Opt, double Opt::*member>
 bool SetOption(Environment* env,
@@ -102,18 +136,24 @@ bool SetOption(Environment* env,
   Local<Value> value;
   if (!object->Get(env->context(), name).ToLocal(&value)) return false;
   if (!value->IsUndefined()) {
-    Local<Number> num;
-    if (!value->ToNumber(env->context()).ToLocal(&num)) {
+    if (!value->IsNumber()) {
       Utf8Value nameStr(env->isolate(), name);
       THROW_ERR_INVALID_ARG_VALUE(
-          env, "The %s option must be a number", *nameStr);
+          env, "The %s option must be a number", nameStr);
       return false;
     }
-    options->*member = num->Value();
+    Local<Number> num = value.As<Number>();
+    double dbl = num->Value();
+    if (dbl < 0) {
+      Utf8Value nameStr(env->isolate(), name);
+      THROW_ERR_INVALID_ARG_VALUE(
+          env, "The %s option must be a non-negative number", nameStr);
+      return false;
+    }
+    options->*member = dbl;
   }
   return true;
 }
-#endif  // DEBUG
 
 template <typename Opt, uint8_t Opt::*member>
 bool SetOption(Environment* env,
@@ -126,18 +166,18 @@ bool SetOption(Environment* env,
     if (!value->IsUint32()) {
       Utf8Value nameStr(env->isolate(), name);
       THROW_ERR_INVALID_ARG_VALUE(
-          env, "The %s option must be an uint8", *nameStr);
+          env, "The %s option must be an uint8", nameStr);
       return false;
     }
-    Local<Uint32> num;
-    if (!value->ToUint32(env->context()).ToLocal(&num) ||
-        num->Value() > std::numeric_limits<uint8_t>::max()) {
+    Local<Uint32> num = value.As<Uint32>();
+    uint32_t val = num->Value();
+    if (val > std::numeric_limits<uint8_t>::max()) {
       Utf8Value nameStr(env->isolate(), name);
       THROW_ERR_INVALID_ARG_VALUE(
-          env, "The %s option must be an uint8", *nameStr);
+          env, "The %s option must be an uint8", nameStr);
       return false;
     }
-    options->*member = num->Value();
+    options->*member = val;
   }
   return true;
 }
@@ -153,16 +193,16 @@ bool SetOption(Environment* env,
     if (!value->IsArrayBufferView()) {
       Utf8Value nameStr(env->isolate(), name);
       THROW_ERR_INVALID_ARG_VALUE(
-          env, "The %s option must be an ArrayBufferView", *nameStr);
+          env, "The %s option must be an ArrayBufferView", nameStr);
       return false;
     }
-    Store store(value.As<ArrayBufferView>());
+    Store store = Store::CopyFrom(value.As<ArrayBufferView>());
     if (store.length() != TokenSecret::QUIC_TOKENSECRET_LEN) {
       Utf8Value nameStr(env->isolate(), name);
       THROW_ERR_INVALID_ARG_VALUE(
           env,
           "The %s option must be an ArrayBufferView of length %d",
-          *nameStr,
+          nameStr,
           TokenSecret::QUIC_TOKENSECRET_LEN);
       return false;
     }
@@ -191,15 +231,30 @@ Maybe<Endpoint::Options> Endpoint::Options::From(Environment* env,
       env, &options, params, state.name##_string())
 
   if (!SET(retry_token_expiration) || !SET(token_expiration) ||
-      !SET(max_connections_per_host) || !SET(max_connections_total) ||
-      !SET(max_stateless_resets) || !SET(address_lru_size) ||
-      !SET(max_retries) || !SET(validate_address) ||
-      !SET(disable_stateless_reset) || !SET(ipv6_only) ||
+      !SET(address_lru_size) || !SET(validate_address) ||
+      !SET(disable_stateless_reset) || !SET(ipv6_only) || !SET(reuse_port) ||
+      !SET(retry_rate) || !SET(retry_burst) || !SET(stateless_reset_rate) ||
+      !SET(stateless_reset_burst) || !SET(version_negotiation_rate) ||
+      !SET(version_negotiation_burst) || !SET(immediate_close_rate) ||
+      !SET(immediate_close_burst) || !SET(session_creation_rate) ||
+      !SET(session_creation_burst) ||
 #ifdef DEBUG
       !SET(rx_loss) || !SET(tx_loss) ||
 #endif
       !SET(udp_receive_buffer_size) || !SET(udp_send_buffer_size) ||
-      !SET(udp_ttl) || !SET(reset_token_secret) || !SET(token_secret)) {
+      !SET(udp_ttl) || !SET(idle_timeout) || !SET(reset_token_secret) ||
+      !SET(token_secret)) {
+    return Nothing<Options>();
+  }
+
+  // SocketAddressLRU::Upsert requires a positive capacity. With max_size_ ==
+  // 0, the newly inserted entry is immediately evicted, and the final
+  // map_[address] creates a default list iterator that is then
+  // dereferenced, causing UB (observed as a SIGSEGV in Endpoint::Receive on
+  // the first accepted connection).
+  if (options.address_lru_size == 0) {
+    THROW_ERR_INVALID_ARG_VALUE(
+        env, "The addressLRUSize option must be greater than 0");
     return Nothing<Options>();
   }
 
@@ -219,6 +274,42 @@ Maybe<Endpoint::Options> Endpoint::Options::From(Environment* env,
     options.local_address = std::make_shared<SocketAddress>();
     if (!SocketAddress::New("127.0.0.1", 0, options.local_address.get())) {
       THROW_ERR_INVALID_ADDRESS(env);
+      return Nothing<Options>();
+    }
+  }
+
+  // Parse block list option. Expects the C++ SocketAddressBlockListWrap handle
+  // (the JS side extracts [kHandle] before passing it through).
+  Local<Value> block_list_val;
+  if (!params->Get(env->context(), state.block_list_string())
+           .ToLocal(&block_list_val)) {
+    return Nothing<Options>();
+  }
+  if (!block_list_val->IsUndefined()) {
+    if (!SocketAddressBlockListWrap::HasInstance(env, block_list_val)) {
+      THROW_ERR_INVALID_ARG_TYPE(
+          env, "The blockList option must be a BlockList handle");
+      return Nothing<Options>();
+    }
+    auto* wrap =
+        FromJSObject<SocketAddressBlockListWrap>(block_list_val.As<Object>());
+    options.block_list = wrap->blocklist();
+  }
+
+  // Parse block list policy.
+  Local<Value> policy_val;
+  if (!params->Get(env->context(), state.block_list_policy_string())
+           .ToLocal(&policy_val)) {
+    return Nothing<Options>();
+  }
+  if (!policy_val->IsUndefined()) {
+    if (policy_val->StrictEquals(state.allow_string())) {
+      options.block_list_policy = Options::BlockListPolicy::ALLOW;
+    } else if (policy_val->StrictEquals(state.deny_string())) {
+      options.block_list_policy = Options::BlockListPolicy::DENY;
+    } else {
+      THROW_ERR_INVALID_ARG_VALUE(
+          env, "The blockListPolicy option must be 'deny' or 'allow'");
       return Nothing<Options>();
     }
   }
@@ -247,14 +338,26 @@ std::string Endpoint::Options::ToString() const {
          " seconds";
   res += prefix + "token expiration: " + std::to_string(token_expiration) +
          " seconds";
-  res += prefix + "max connections per host: " +
-         std::to_string(max_connections_per_host);
-  res += prefix +
-         "max connections total: " + std::to_string(max_connections_total);
-  res +=
-      prefix + "max stateless resets: " + std::to_string(max_stateless_resets);
   res += prefix + "address lru size: " + std::to_string(address_lru_size);
-  res += prefix + "max retries: " + std::to_string(max_retries);
+  res += prefix + "retry rate: " + std::to_string(retry_rate) + "/s";
+  res += prefix + "retry burst: " + std::to_string(retry_burst);
+  res += prefix +
+         "stateless reset rate: " + std::to_string(stateless_reset_rate) + "/s";
+  res += prefix +
+         "stateless reset burst: " + std::to_string(stateless_reset_burst);
+  res += prefix + "version negotiation rate: " +
+         std::to_string(version_negotiation_rate) + "/s";
+  res += prefix + "version negotiation burst: " +
+         std::to_string(version_negotiation_burst);
+  res += prefix +
+         "immediate close rate: " + std::to_string(immediate_close_rate) + "/s";
+  res += prefix +
+         "immediate close burst: " + std::to_string(immediate_close_burst);
+  res += prefix +
+         "session creation rate: " + std::to_string(session_creation_rate) +
+         "/s";
+  res += prefix +
+         "session creation burst: " + std::to_string(session_creation_burst);
   res += prefix + "validate address: " + boolToString(validate_address);
   res += prefix +
          "disable stateless reset: " + boolToString(disable_stateless_reset);
@@ -265,11 +368,13 @@ std::string Endpoint::Options::ToString() const {
   res += prefix + "reset token secret: " + reset_token_secret.ToString();
   res += prefix + "token secret: " + token_secret.ToString();
   res += prefix + "ipv6 only: " + boolToString(ipv6_only);
+  res += prefix + "reuse port: " + boolToString(reuse_port);
   res += prefix +
          "udp receive buffer size: " + std::to_string(udp_receive_buffer_size);
   res +=
       prefix + "udp send buffer size: " + std::to_string(udp_send_buffer_size);
   res += prefix + "udp ttl: " + std::to_string(udp_ttl);
+  res += prefix + "idle timeout: " + std::to_string(idle_timeout) + " seconds";
 
   res += indent.Close();
   return res;
@@ -280,27 +385,10 @@ std::string Endpoint::Options::ToString() const {
 
 class Endpoint::UDP::Impl final : public HandleWrap {
  public:
-  static Local<FunctionTemplate> GetConstructorTemplate(Environment* env) {
-    auto& state = BindingData::Get(env);
-    auto tmpl = state.udp_constructor_template();
-    if (tmpl.IsEmpty()) {
-      tmpl = NewFunctionTemplate(env->isolate(), IllegalConstructor);
-      tmpl->Inherit(HandleWrap::GetConstructorTemplate(env));
-      tmpl->InstanceTemplate()->SetInternalFieldCount(kInternalFieldCount);
-      tmpl->SetClassName(state.endpoint_udp_string());
-      state.set_udp_constructor_template(tmpl);
-    }
-    return tmpl;
-  }
+  JS_CONSTRUCTOR(Impl);
 
   static Impl* Create(Endpoint* endpoint) {
-    Local<Object> obj;
-    if (!GetConstructorTemplate(endpoint->env())
-             ->InstanceTemplate()
-             ->NewInstance(endpoint->env()->context())
-             .ToLocal(&obj)) {
-      return nullptr;
-    }
+    JS_NEW_INSTANCE_OR_RETURN(endpoint->env(), obj, nullptr);
     return new Impl(endpoint, obj);
   }
 
@@ -318,7 +406,10 @@ class Endpoint::UDP::Impl final : public HandleWrap {
                    reinterpret_cast<uv_handle_t*>(&handle_),
                    PROVIDER_QUIC_UDP),
         endpoint_(endpoint) {
-    CHECK_EQ(uv_udp_init(endpoint->env()->event_loop(), &handle_), 0);
+    CHECK_EQ(uv_udp_init_ex(endpoint->env()->event_loop(),
+                            &handle_,
+                            AF_UNSPEC | UV_UDP_RECVMMSG),
+             0);
     handle_.data = this;
   }
 
@@ -327,10 +418,26 @@ class Endpoint::UDP::Impl final : public HandleWrap {
   SET_SELF_SIZE(Impl)
 
  private:
+  // Pre-allocated receive buffer sized for recvmmsg batching. libuv's
+  // recvmmsg path partitions the alloc buffer into 64KB chunks (one per
+  // datagram). With kRecvBatchSize chunks we can receive up to that many
+  // packets in a single recvmmsg syscall. ngtcp2_conn_read_pkt is
+  // synchronous — it copies what it needs — so the buffer is safely
+  // reused across batches.
+  // libuv's recvmmsg partitions the buffer into UV__UDP_DGRAM_MAXSIZE (64KB)
+  // chunks regardless of actual packet size. QUIC packets are ~1200 bytes,
+  // so most of each 64KB chunk is wasted. We use a modest batch size to
+  // balance syscall reduction against memory usage.
+  static constexpr size_t kDgramMaxSize = 65536;  // UV__UDP_DGRAM_MAXSIZE
+  static constexpr size_t kRecvBatchSize = 5;
+  static constexpr size_t kRecvBufferSize = kDgramMaxSize * kRecvBatchSize;
+  std::array<char, kRecvBufferSize> recv_buf_ = {};
+
   static void OnAlloc(uv_handle_t* handle,
                       size_t suggested_size,
                       uv_buf_t* buf) {
-    *buf = From(handle)->env()->allocate_managed_buffer(suggested_size);
+    auto* impl = From(handle);
+    *buf = uv_buf_init(impl->recv_buf_.data(), kRecvBufferSize);
   }
 
   static void OnReceive(uv_udp_t* handle,
@@ -338,14 +445,24 @@ class Endpoint::UDP::Impl final : public HandleWrap {
                         const uv_buf_t* buf,
                         const sockaddr* addr,
                         unsigned int flags) {
-    // Nothing to do in these cases. Specifically, if the nread
-    // is zero or we've received a partial packet, we're just
-    // going to ignore it.
-    if (nread == 0 || flags & UV_UDP_PARTIAL) return;
-
     auto impl = From(handle);
     DCHECK_NOT_NULL(impl);
     DCHECK_NOT_NULL(impl->endpoint_);
+
+    // UV_UDP_MMSG_FREE signals the end of a recvmmsg batch — the
+    // buffer can be reused. Since our buffer is pre-allocated and
+    // persistent, there is nothing to free.
+    if (flags & UV_UDP_MMSG_FREE) {
+      return;
+    }
+
+    // Nothing to do in these cases. Specifically, if the nread
+    // is zero or we have received a partial packet, we are just
+    // going to ignore it. No buffer release needed — recv_buf_
+    // is pre-allocated and reused.
+    if (nread == 0 || flags & UV_UDP_PARTIAL) {
+      return;
+    }
 
     if (nread < 0) {
       impl->endpoint_->Destroy(CloseContext::RECEIVE_FAILURE,
@@ -353,7 +470,11 @@ class Endpoint::UDP::Impl final : public HandleWrap {
       return;
     }
 
-    impl->endpoint_->Receive(uv_buf_init(buf->base, static_cast<size_t>(nread)),
+    // UV_UDP_MMSG_CHUNK is set for each packet in a recvmmsg batch.
+    // Processing is the same as for a single-message receive — ngtcp2
+    // copies what it needs synchronously from the buf slice.
+    impl->endpoint_->Receive(reinterpret_cast<const uint8_t*>(buf->base),
+                             static_cast<size_t>(nread),
                              SocketAddress(addr));
   }
 
@@ -362,6 +483,12 @@ class Endpoint::UDP::Impl final : public HandleWrap {
 
   friend class UDP;
 };
+
+JS_CONSTRUCTOR_IMPL(Endpoint::UDP::Impl, udp_constructor_template, {
+  JS_ILLEGAL_CONSTRUCTOR();
+  JS_INHERIT(HandleWrap);
+  JS_CLASS(endpoint_udp);
+})
 
 Endpoint::UDP::UDP(Endpoint* endpoint) : impl_(Impl::Create(endpoint)) {
   DCHECK(impl_);
@@ -376,17 +503,18 @@ Endpoint::UDP::~UDP() {
 }
 
 int Endpoint::UDP::Bind(const Options& options) {
-  if (is_bound_) return UV_EALREADY;
+  if (flags_.is_bound) return UV_EALREADY;
   if (is_closed_or_closing()) return UV_EBADF;
 
   int flags = 0;
   if (options.local_address->family() == AF_INET6 && options.ipv6_only)
     flags |= UV_UDP_IPV6ONLY;
+  if (options.reuse_port) flags |= UV_UDP_REUSEPORT;
   int err = uv_udp_bind(&impl_->handle_, options.local_address->data(), flags);
   int size;
 
   if (!err) {
-    is_bound_ = true;
+    flags_.is_bound = true;
     size = static_cast<int>(options.udp_receive_buffer_size);
     if (size > 0) {
       err = uv_recv_buffer_size(reinterpret_cast<uv_handle_t*>(&impl_->handle_),
@@ -425,34 +553,34 @@ void Endpoint::UDP::Unref() {
 
 int Endpoint::UDP::Start() {
   if (is_closed_or_closing()) return UV_EBADF;
-  if (is_started_) return 0;
+  if (flags_.is_started) return 0;
   int err = uv_udp_recv_start(&impl_->handle_, Impl::OnAlloc, Impl::OnReceive);
-  is_started_ = (err == 0);
+  flags_.is_started = (err == 0);
   return err;
 }
 
 void Endpoint::UDP::Stop() {
-  if (is_closed_or_closing() || !is_started_) return;
+  if (is_closed_or_closing() || !flags_.is_started) return;
   USE(uv_udp_recv_stop(&impl_->handle_));
-  is_started_ = false;
+  flags_.is_started = false;
 }
 
 void Endpoint::UDP::Close() {
   if (is_closed_or_closing()) return;
   DCHECK(impl_);
   Stop();
-  is_bound_ = false;
-  is_closed_ = true;
+  flags_.is_bound = false;
+  flags_.is_closed = true;
   impl_->Close();
   impl_.reset();
 }
 
 bool Endpoint::UDP::is_bound() const {
-  return is_bound_;
+  return flags_.is_bound;
 }
 
 bool Endpoint::UDP::is_closed() const {
-  return is_closed_;
+  return flags_.is_closed;
 }
 
 bool Endpoint::UDP::is_closed_or_closing() const {
@@ -469,37 +597,46 @@ SocketAddress Endpoint::UDP::local_address() const {
   return SocketAddress::FromSockName(impl_->handle_);
 }
 
-int Endpoint::UDP::Send(const BaseObjectPtr<Packet>& packet) {
+int Endpoint::UDP::Send(Packet::Ptr packet) {
   DCHECK(packet);
-  DCHECK(!packet->IsDispatched());
   if (is_closed_or_closing()) return UV_EBADF;
-  uv_buf_t buf = *packet;
 
-  // We don't use the default implementation of Dispatch because the packet
-  // itself is going to be reset and added to a freelist to be reused. The
-  // default implementation of Dispatch will cause the packet to be deleted,
-  // which we don't want.
-  packet->ClearWeak();
-  packet->Dispatched();
-  int err = uv_udp_send(packet->req(),
+  // Detach from the Ptr — libuv takes ownership until the callback fires.
+  Packet* raw = packet.release();
+  uv_buf_t buf = *raw;
+  int err = uv_udp_send(raw->req(),
                         &impl_->handle_,
                         &buf,
                         1,
-                        packet->destination().data(),
-                        uv_udp_send_cb{[](uv_udp_send_t* req, int status) {
-                          auto ptr = BaseObjectPtr<Packet>(static_cast<Packet*>(
-                              ReqWrap<uv_udp_send_t>::from_req(req)));
-                          ptr->env()->DecreaseWaitingRequestCounter();
-                          ptr->Done(status);
-                        }});
+                        raw->destination().data(),
+                        [](uv_udp_send_t* req, int status) {
+                          Packet* p = Packet::FromReq(req);
+                          p->listener()->PacketDone(status);
+                          ArenaPool<Packet>::Release(p);
+                        });
   if (err < 0) {
-    // The packet failed.
-    packet->Done(err);
-    packet->MakeWeak();
-  } else {
-    packet->env()->IncreaseWaitingRequestCounter();
+    // Send failed — release the packet back to the pool immediately.
+    ArenaPool<Packet>::Release(raw);
   }
   return err;
+}
+
+int Endpoint::UDP::TrySend(const Packet::Ptr& packet) {
+  DCHECK(packet);
+  if (is_closed_or_closing()) return UV_EBADF;
+  uv_buf_t buf = *packet;
+  return uv_udp_try_send(
+      &impl_->handle_, &buf, 1, packet->destination().data());
+}
+
+int Endpoint::UDP::TrySendBatch(uv_buf_t* bufs[],
+                                unsigned int nbufs[],
+                                struct sockaddr* addrs[],
+                                size_t count) {
+  DCHECK_GT(count, 0);
+  if (is_closed_or_closing()) return UV_EBADF;
+  return uv_udp_try_send2(
+      &impl_->handle_, static_cast<unsigned int>(count), bufs, nbufs, addrs, 0);
 }
 
 void Endpoint::UDP::MemoryInfo(MemoryTracker* tracker) const {
@@ -508,33 +645,22 @@ void Endpoint::UDP::MemoryInfo(MemoryTracker* tracker) const {
 
 // ============================================================================
 
-bool Endpoint::HasInstance(Environment* env, Local<Value> value) {
-  return GetConstructorTemplate(env)->HasInstance(value);
-}
-
-Local<FunctionTemplate> Endpoint::GetConstructorTemplate(Environment* env) {
-  auto& state = BindingData::Get(env);
-  auto tmpl = state.endpoint_constructor_template();
-  if (tmpl.IsEmpty()) {
-    auto isolate = env->isolate();
-    tmpl = NewFunctionTemplate(isolate, New);
-    tmpl->Inherit(AsyncWrap::GetConstructorTemplate(env));
-    tmpl->SetClassName(state.endpoint_string());
-    tmpl->InstanceTemplate()->SetInternalFieldCount(kInternalFieldCount);
-    SetProtoMethod(isolate, tmpl, "listen", DoListen);
-    SetProtoMethod(isolate, tmpl, "closeGracefully", DoCloseGracefully);
-    SetProtoMethod(isolate, tmpl, "connect", DoConnect);
-    SetProtoMethod(isolate, tmpl, "markBusy", MarkBusy);
-    SetProtoMethod(isolate, tmpl, "ref", Ref);
-    SetProtoMethodNoSideEffect(isolate, tmpl, "address", LocalAddress);
-    state.set_endpoint_constructor_template(tmpl);
-  }
-  return tmpl;
-}
+JS_CONSTRUCTOR_IMPL(Endpoint, endpoint_constructor_template, {
+  auto isolate = env->isolate();
+  JS_NEW_CONSTRUCTOR();
+  JS_INHERIT(AsyncWrap);
+  JS_CLASS(endpoint);
+  SetProtoMethod(isolate, tmpl, "listen", DoListen);
+  SetProtoMethod(isolate, tmpl, "closeGracefully", DoCloseGracefully);
+  SetProtoMethod(isolate, tmpl, "connect", DoConnect);
+  SetProtoMethod(isolate, tmpl, "markBusy", MarkBusy);
+  SetProtoMethod(isolate, tmpl, "ref", Ref);
+  SetProtoMethod(isolate, tmpl, "setSNIContexts", DoSetSNIContexts);
+  SetProtoMethodNoSideEffect(isolate, tmpl, "address", LocalAddress);
+})
 
 void Endpoint::InitPerIsolate(IsolateData* data, Local<ObjectTemplate> target) {
   // TODO(@jasnell): Implement the per-isolate state
-  Http3Application::InitPerIsolate(data, target);
 }
 
 void Endpoint::InitPerContext(Realm* realm, Local<Object> target) {
@@ -556,11 +682,7 @@ void Endpoint::InitPerContext(Realm* realm, Local<Object> target) {
   ENDPOINT_STATE(V)
 #undef V
 
-  NODE_DEFINE_CONSTANT(target, DEFAULT_MAX_CONNECTIONS);
-  NODE_DEFINE_CONSTANT(target, DEFAULT_MAX_CONNECTIONS_PER_HOST);
   NODE_DEFINE_CONSTANT(target, DEFAULT_MAX_SOCKETADDRESS_LRU_SIZE);
-  NODE_DEFINE_CONSTANT(target, DEFAULT_MAX_STATELESS_RESETS);
-  NODE_DEFINE_CONSTANT(target, DEFAULT_MAX_RETRY_LIMIT);
 
   static constexpr auto DEFAULT_RETRYTOKEN_EXPIRATION =
       RetryToken::QUIC_DEFAULT_RETRYTOKEN_EXPIRATION / NGTCP2_SECONDS;
@@ -572,25 +694,23 @@ void Endpoint::InitPerContext(Realm* realm, Local<Object> target) {
   NODE_DEFINE_CONSTANT(target, DEFAULT_MAX_PACKET_LENGTH);
 
   static constexpr auto CLOSECONTEXT_CLOSE =
-      static_cast<int>(CloseContext::CLOSE);
+      static_cast<uint8_t>(CloseContext::CLOSE);
   static constexpr auto CLOSECONTEXT_BIND_FAILURE =
-      static_cast<int>(CloseContext::BIND_FAILURE);
+      static_cast<uint8_t>(CloseContext::BIND_FAILURE);
   static constexpr auto CLOSECONTEXT_LISTEN_FAILURE =
-      static_cast<int>(CloseContext::LISTEN_FAILURE);
+      static_cast<uint8_t>(CloseContext::LISTEN_FAILURE);
   static constexpr auto CLOSECONTEXT_RECEIVE_FAILURE =
-      static_cast<int>(CloseContext::RECEIVE_FAILURE);
+      static_cast<uint8_t>(CloseContext::RECEIVE_FAILURE);
   static constexpr auto CLOSECONTEXT_SEND_FAILURE =
-      static_cast<int>(CloseContext::SEND_FAILURE);
+      static_cast<uint8_t>(CloseContext::SEND_FAILURE);
   static constexpr auto CLOSECONTEXT_START_FAILURE =
-      static_cast<int>(CloseContext::START_FAILURE);
+      static_cast<uint8_t>(CloseContext::START_FAILURE);
   NODE_DEFINE_CONSTANT(target, CLOSECONTEXT_CLOSE);
   NODE_DEFINE_CONSTANT(target, CLOSECONTEXT_BIND_FAILURE);
   NODE_DEFINE_CONSTANT(target, CLOSECONTEXT_LISTEN_FAILURE);
   NODE_DEFINE_CONSTANT(target, CLOSECONTEXT_RECEIVE_FAILURE);
   NODE_DEFINE_CONSTANT(target, CLOSECONTEXT_SEND_FAILURE);
   NODE_DEFINE_CONSTANT(target, CLOSECONTEXT_START_FAILURE);
-
-  Http3Application::InitPerContext(realm, target);
 
   SetConstructorFunction(realm->context(),
                          target,
@@ -603,6 +723,7 @@ void Endpoint::RegisterExternalReferences(ExternalReferenceRegistry* registry) {
   registry->Register(DoConnect);
   registry->Register(DoListen);
   registry->Register(DoCloseGracefully);
+  registry->Register(DoSetSNIContexts);
   registry->Register(LocalAddress);
   registry->Register(Ref);
   registry->Register(MarkBusy);
@@ -615,24 +736,46 @@ Endpoint::Endpoint(Environment* env,
       stats_(env->isolate()),
       state_(env->isolate()),
       options_(options),
+      packet_pool_(kDefaultMaxPacketLength,
+                   ArenaPool<Packet>::kDefaultSlotsPerBlock),
       udp_(this),
-      addrLRU_(options_.address_lru_size) {
+      idle_timer_(env,
+                  [this] {
+                    HandleScope scope(this->env()->isolate());
+                    Destroy();
+                  }),
+      addr_validation_lru_(options_.address_lru_size),
+      retry_bucket_(options_.retry_rate, options_.retry_burst),
+      stateless_reset_bucket_(options_.stateless_reset_rate,
+                              options_.stateless_reset_burst),
+      version_negotiation_bucket_(options_.version_negotiation_rate,
+                                  options_.version_negotiation_burst),
+      immediate_close_bucket_(options_.immediate_close_rate,
+                              options_.immediate_close_burst) {
   MakeWeak();
   udp_.Unref();
+  idle_timer_.Unref();
   STAT_RECORD_TIMESTAMP(Stats, created_at);
   IF_QUIC_DEBUG(env) {
     Debug(this, "Endpoint created. Options %s", options.ToString());
   }
 
-  const auto defineProperty = [&](auto name, auto value) {
-    object
-        ->DefineOwnProperty(
-            env->context(), name, value, PropertyAttribute::ReadOnly)
-        .Check();
-  };
+  JS_DEFINE_READONLY_PROPERTY(
+      env, object, env->state_string(), state_.GetArrayBuffer());
+  JS_DEFINE_READONLY_PROPERTY(
+      env, object, env->stats_string(), stats_.GetArrayBuffer());
+}
 
-  defineProperty(env->state_string(), state_.GetArrayBuffer());
-  defineProperty(env->stats_string(), stats_.GetArrayBuffer());
+Packet::Ptr Endpoint::CreatePacket(const SocketAddress& destination,
+                                   size_t length,
+                                   const char* diagnostic_label) {
+  auto ptr = packet_pool_.AcquireExtra(static_cast<Packet::Listener*>(this),
+                                       destination);
+  if (ptr) {
+    ptr->Truncate(std::min(length, ptr->capacity()));
+    ptr->set_diagnostic_label(diagnostic_label);
+  }
+  return ptr;
 }
 
 SocketAddress Endpoint::local_address() const {
@@ -656,11 +799,12 @@ RegularToken Endpoint::GenerateNewToken(uint32_t version,
   return RegularToken(version, remote_address, options_.token_secret);
 }
 
+SessionManager& Endpoint::session_manager() const {
+  return BindingData::Get(env()).session_manager();
+}
+
 StatelessResetToken Endpoint::GenerateNewStatelessResetToken(
     uint8_t* token, const CID& cid) const {
-  Debug(const_cast<Endpoint*>(this),
-        "Generating new stateless reset token for CID %s",
-        cid);
   DCHECK(!is_closed() && !is_closing());
   return StatelessResetToken(token, options_.reset_token_secret, cid);
 }
@@ -668,58 +812,101 @@ StatelessResetToken Endpoint::GenerateNewStatelessResetToken(
 void Endpoint::AddSession(const CID& cid, BaseObjectPtr<Session> session) {
   DCHECK(!is_closed() && !is_closing());
   Debug(this, "Adding session for CID %s", cid);
-  IncrementSocketAddressCounter(session->remote_address());
+  if (state_->max_connections_per_host > 0) {
+    conn_counts_per_host_[session->remote_address()]++;
+  }
+  auto& mgr = session_manager();
+  // Associate peer-chosen CIDs in the local dcid_to_scid_ map.
   AssociateCID(session->config().dcid, session->config().scid);
-  sessions_[cid] = session;
+  mgr.AddSession(cid, session);
+  mgr.SetPrimaryEndpoint(session.get(), this);
+  // For server sessions, associate the client's original DCID (ocid) so
+  // that 0-RTT packets arriving in a separate UDP datagram can be routed
+  // to this session. This must happen after the session is added (so
+  // FindSession can resolve the mapping) and before any JS runs (which
+  // may yield to libuv, allowing the 0-RTT packet to arrive).
+  if (session->is_server() && session->config().ocid) {
+    AssociateCID(session->config().ocid, session->config().scid);
+  }
+  // After Retry, the client continues to use the Retry SCID as its DCID
+  // until the handshake completes. Register it so retransmitted Initials
+  // and subsequent handshake packets can be routed to this session.
+  if (session->is_server() && session->config().retry_scid) {
+    AssociateCID(session->config().retry_scid, session->config().scid);
+  }
+  // Increment the primary session count and ref the handle BEFORE any
+  // JS can run for this session (the deferred EmitNewSession, or packet
+  // processing callbacks). JS may close/destroy the session
+  // synchronously; the session's ~Impl calls RemoveSession which
+  // decrements the count. If we incremented after, RemoveSession would
+  // see count=0 and the count would be permanently off by one.
+  if (primary_session_count_++ == 0) {
+    idle_timer_.Stop();
+    udp_.Ref();
+  }
   if (session->is_server()) {
     STAT_INCREMENT(Stats, server_sessions);
-    // We only emit the new session event for server sessions.
-    EmitNewSession(session);
-    // It is important to note that the session may be closed/destroyed
-    // when it is emitted here.
+    // Note that we don't emit new sessions here - that's deferred until the
+    // ClientHello has been processed (see Session::ReadPacket), so the
+    // session is exposed to JS only once its SNI/ALPN are known and invalid
+    // handshakes never surface.
   } else {
     STAT_INCREMENT(Stats, client_sessions);
   }
-  udp_.Ref();
 }
 
 void Endpoint::RemoveSession(const CID& cid,
                              const SocketAddress& remote_address) {
   if (is_closed()) return;
   Debug(this, "Removing session for CID %s", cid);
-  if (sessions_.erase(cid)) {
-    DecrementSocketAddressCounter(remote_address);
+  auto it = conn_counts_per_host_.find(remote_address);
+  if (it != conn_counts_per_host_.end()) {
+    if (--it->second == 0) {
+      conn_counts_per_host_.erase(it);
+    }
   }
-  if (sessions_.empty()) {
-    udp_.Unref();
+  if (primary_session_count_ > 0 && --primary_session_count_ == 0) {
+    if (!is_listening()) {
+      udp_.Unref();
+    }
+    session_manager().RemoveSession(cid);
+    // The endpoint may be idle (no sessions, not listening). MaybeDestroy
+    // handles both closing (immediate destroy) and idle timeout (start
+    // timer or destroy based on idle_timeout setting).
+    MaybeDestroy();
+    return;
   }
+  session_manager().RemoveSession(cid);
   if (state_->closing == 1) MaybeDestroy();
 }
 
 BaseObjectPtr<Session> Endpoint::FindSession(const CID& cid) {
-  auto session_it = sessions_.find(cid);
-  if (session_it == std::end(sessions_)) {
-    // If our given cid is not a match that doesn't mean we
-    // give up. A session might be identified by multiple
-    // CIDs. Let's see if our secondary map has a match!
-    auto scid_it = dcid_to_scid_.find(cid);
-    if (scid_it != std::end(dcid_to_scid_)) {
-      session_it = sessions_.find(scid_it->second);
-      CHECK_NE(session_it, std::end(sessions_));
-      return session_it->second;
-    }
-    // No match found.
-    return {};
+  // First, try the SessionManager's primary sessions_ map directly.
+  // This handles the common case where the CID is a locally-generated SCID.
+  auto session = session_manager().FindSession(cid);
+  if (session) return session;
+
+  // If not found, check this endpoint's local dcid_to_scid_ map for a
+  // secondary CID mapping. This map contains peer-chosen CID values that
+  // are only meaningful in the context of this endpoint's sessions.
+  auto scid_it = dcid_to_scid_.find(cid);
+  if (scid_it != dcid_to_scid_.end()) {
+    session = session_manager().FindSession(scid_it->second);
+    if (session) return session;
+    // Stale mapping — clean up.
+    dcid_to_scid_.erase(scid_it);
   }
-  // Match found!
-  return session_it->second;
+
+  return {};
 }
 
 void Endpoint::AssociateCID(const CID& cid, const CID& scid) {
-  if (!is_closed() && !is_closing() && cid && scid && cid != scid &&
-      dcid_to_scid_[cid] != scid) {
-    Debug(this, "Associating CID %s with SCID %s", cid, scid);
-    dcid_to_scid_.emplace(cid, scid);
+  if (!is_closed() && !is_closing() && cid && scid && cid != scid) {
+    auto it = dcid_to_scid_.find(cid);
+    if (it == dcid_to_scid_.end() || it->second != scid) {
+      Debug(this, "Associating CID %s with SCID %s", cid, scid);
+      dcid_to_scid_[cid] = scid;
+    }
   }
 }
 
@@ -734,95 +921,191 @@ void Endpoint::AssociateStatelessResetToken(const StatelessResetToken& token,
                                             Session* session) {
   if (is_closed() || is_closing()) return;
   Debug(this, "Associating stateless reset token %s with session", token);
-  token_map_[token] = session;
+  session_manager().AssociateStatelessResetToken(token, session);
 }
 
 void Endpoint::DisassociateStatelessResetToken(
     const StatelessResetToken& token) {
   if (!is_closed()) {
     Debug(this, "Disassociating stateless reset token %s", token);
-    token_map_.erase(token);
+    session_manager().DisassociateStatelessResetToken(token);
   }
 }
 
-void Endpoint::Send(const BaseObjectPtr<Packet>& packet) {
+void Endpoint::Send(Packet::Ptr packet) {
 #ifdef DEBUG
   // When diagnostic packet loss is enabled, the packet will be randomly
   // dropped. This can happen to any type of packet. We use this only in
   // testing to test various reliability issues.
   if (is_diagnostic_packet_loss(options_.tx_loss)) [[unlikely]] {
-    packet->Done(0);
-    // Simulating tx packet loss
+    // Simulating tx packet loss. Ptr destructor releases the packet.
     return;
   }
 #endif  // DEBUG
 
   if (is_closed() || is_closing() || packet->length() == 0) {
-    packet->Done(UV_ECANCELED);
+    // Ptr destructor releases the packet back to the pool.
     return;
   }
   Debug(this, "Sending %s", packet->ToString());
+  size_t packet_length = packet->length();
+
   state_->pending_callbacks++;
-  int err = udp_.Send(packet);
+  env()->IncreaseWaitingRequestCounter();
+
+  int err = udp_.Send(std::move(packet));
   if (err != 0) {
     Debug(this, "Sending packet failed with error %d", err);
-    packet->Done(err);
+    // The packet was already released in UDP::Send on error.
+    state_->pending_callbacks--;
+    env()->DecreaseWaitingRequestCounter();
     Destroy(CloseContext::SEND_FAILURE, err);
+    return;
   }
-  STAT_INCREMENT_N(Stats, bytes_sent, packet->length());
+  STAT_INCREMENT_N(Stats, bytes_sent, packet_length);
   STAT_INCREMENT(Stats, packets_sent);
 }
 
-void Endpoint::SendRetry(const PathDescriptor& options) {
-  // Generating and sending retry packets does consume some system resources,
-  // and it is possible for a malicious peer to trigger sending a large number
-  // of retry packets, resulting in a potential DOS vector. To help ward that
-  // off, we track how many retry packets we send to a particular host and
-  // enforce limits. Note that since we are using an LRU cache these limits
-  // aren't strict. If a retry is sent, we increment the retry_count statistic
-  // to give application code a means of detecting and responding to abuse on
-  // its own. What this count does not give is the rate of retry, so it is still
-  // somewhat limited.
-  Debug(this, "Sending retry on path %s", options);
-  auto info = addrLRU_.Upsert(options.remote_address);
-  if (++(info->retry_count) <= options_.max_retries) {
-    auto packet =
-        Packet::CreateRetryPacket(env(), this, options, options_.token_secret);
-    if (packet) {
-      STAT_INCREMENT(Stats, retry_count);
-      Send(std::move(packet));
-      packet.reset();
-    }
+void Endpoint::SendOrTrySend(Packet::Ptr packet) {
+#ifdef DEBUG
+  if (is_diagnostic_packet_loss(options_.tx_loss)) [[unlikely]] {
+    return;
+  }
+#endif
 
-    // If creating the retry is unsuccessful, we just drop things on the floor.
-    // It's not worth committing any further resources to this one packet. We
-    // might want to log the failure at some point tho.
+  if (is_closed() || is_closing() || !packet || packet->length() == 0) {
+    return;
+  }
+
+  Debug(this, "TrySend %s", packet->ToString());
+
+  // Attempt synchronous send. On success (returns number of bytes sent),
+  // the packet is delivered immediately — no callback overhead, no
+  // waiting for the next poll cycle.
+  int err = udp_.TrySend(packet);
+  if (err >= 0) {
+    // Synchronous send succeeded.
+    STAT_INCREMENT_N(Stats, bytes_sent, packet->length());
+    STAT_INCREMENT(Stats, packets_sent);
+    // Ptr destructor releases back to arena pool.
+    return;
+  }
+
+  if (err == UV_EAGAIN) {
+    // Socket not writable or async sends are queued. Fall back to the
+    // async path — the packet will be queued and flushed on the next
+    // POLLOUT cycle.
+    Debug(this, "TrySend got EAGAIN, falling back to async Send");
+    return Send(std::move(packet));
+  }
+
+  // Other errors are fatal.
+  Debug(this, "TrySend failed with error %d", err);
+  Destroy(CloseContext::SEND_FAILURE, err);
+}
+
+void Endpoint::SendBatch(Packet::Ptr* packets, size_t count) {
+  if (count == 0) return;
+
+#ifdef DEBUG
+  if (is_diagnostic_packet_loss(options_.tx_loss)) [[unlikely]] {
+    for (size_t i = 0; i < count; i++) packets[i].reset();
+    return;
+  }
+#endif
+
+  if (is_closed() || is_closing()) {
+    for (size_t i = 0; i < count; i++) packets[i].reset();
+    return;
+  }
+
+  static constexpr size_t kMaxBatch = 64;
+  DCHECK_LE(count, kMaxBatch);
+
+  // Build libuv argument arrays directly from the Ptr array.
+  // Packets with zero length are released and skipped.
+  uv_buf_t bufs[kMaxBatch];
+  uv_buf_t* buf_ptrs[kMaxBatch];
+  unsigned int nbufs[kMaxBatch];
+  struct sockaddr* addrs[kMaxBatch];
+  // Map from valid-index back to the original packets[] index.
+  size_t index_map[kMaxBatch];
+  size_t valid_count = 0;
+
+  for (size_t i = 0; i < count; i++) {
+    if (!packets[i] || packets[i]->length() == 0) {
+      packets[i].reset();
+      continue;
+    }
+    bufs[valid_count] = *packets[i];
+    buf_ptrs[valid_count] = &bufs[valid_count];
+    nbufs[valid_count] = 1;
+    addrs[valid_count] =
+        const_cast<struct sockaddr*>(packets[i]->destination().data());
+    index_map[valid_count] = i;
+    valid_count++;
+  }
+
+  if (valid_count == 0) return;
+
+  // Attempt synchronous batched send via sendmmsg.
+  int sent = udp_.TrySendBatch(buf_ptrs, nbufs, addrs, valid_count);
+
+  if (sent > 0) {
+    // Packets [0, sent) were delivered synchronously.
+    // Release them immediately — no async callback needed.
+    for (size_t i = 0; i < static_cast<size_t>(sent); i++) {
+      size_t idx = index_map[i];
+      STAT_INCREMENT_N(Stats, bytes_sent, packets[idx]->length());
+      STAT_INCREMENT(Stats, packets_sent);
+      packets[idx].reset();
+    }
+  }
+
+  // Any unsent packets (EAGAIN, partial send, or total failure) fall
+  // back to async uv_udp_send.
+  size_t start = (sent > 0) ? static_cast<size_t>(sent) : 0;
+  for (size_t i = start; i < valid_count; i++) {
+    size_t idx = index_map[i];
+    Send(std::move(packets[idx]));
   }
 }
 
-void Endpoint::SendVersionNegotiation(const PathDescriptor& options) {
+void Endpoint::SendRetry(const PathDescriptor& options, uint64_t now) {
+  Debug(this, "Sending retry on path %s", options);
+  if (!retry_bucket_.consume(now)) {
+    Debug(this, "Retry rate limit exceeded (global)");
+    STAT_INCREMENT(Stats, retry_rate_limited);
+    return;
+  }
+
+  auto packet =
+      Packet::CreateRetryPacket(*this, options, options_.token_secret);
+  if (packet) {
+    STAT_INCREMENT(Stats, retry_count);
+    Send(std::move(packet));
+  }
+}
+
+void Endpoint::SendVersionNegotiation(const PathDescriptor& options,
+                                      uint64_t now) {
   Debug(this, "Sending version negotiation on path %s", options);
-  // While creating and sending a version negotiation packet does consume a
-  // small amount of system resources, and while it is fairly trivial for a
-  // malicious peer to force a version negotiation to be sent, these are more
-  // trivial to create than the cryptographically generated retry and stateless
-  // reset packets. If the packet is sent, then we'll at least increment the
-  // version_negotiation_count statistic so that application code can keep an
-  // eye on it.
-  auto packet = Packet::CreateVersionNegotiationPacket(env(), this, options);
+  if (!version_negotiation_bucket_.consume(now)) {
+    Debug(this, "Version negotiation rate limit exceeded (global)");
+    STAT_INCREMENT(Stats, version_negotiation_rate_limited);
+    return;
+  }
+
+  auto packet = Packet::CreateVersionNegotiationPacket(*this, options);
   if (packet) {
     STAT_INCREMENT(Stats, version_negotiation_count);
     Send(std::move(packet));
-    packet.reset();
   }
-
-  // If creating the packet is unsuccessful, we just drop things on the floor.
-  // It's not worth committing any further resources to this one packet. We
-  // might want to log the failure at some point tho.
 }
 
 bool Endpoint::SendStatelessReset(const PathDescriptor& options,
-                                  size_t source_len) {
+                                  size_t source_len,
+                                  uint64_t now) {
   if (options_.disable_stateless_reset) [[unlikely]] {
     return false;
   }
@@ -831,44 +1114,43 @@ bool Endpoint::SendStatelessReset(const PathDescriptor& options,
         options,
         source_len);
 
-  const auto exceeds_limits = [&] {
-    SocketAddressInfoTraits::Type* counts =
-        addrLRU_.Peek(options.remote_address);
-    auto count = counts != nullptr ? counts->reset_count : 0;
-    return count >= options_.max_stateless_resets;
-  };
-
-  // Per the QUIC spec, we need to protect against sending too many stateless
-  // reset tokens to an endpoint to prevent endless looping.
-  if (exceeds_limits()) return false;
+  if (!stateless_reset_bucket_.consume(now)) {
+    Debug(this, "Stateless reset rate limit exceeded (global)");
+    STAT_INCREMENT(Stats, stateless_reset_rate_limited);
+    return false;
+  }
 
   auto packet = Packet::CreateStatelessResetPacket(
-      env(), this, options, options_.reset_token_secret, source_len);
+      *this, options, options_.reset_token_secret, source_len);
 
   if (packet) {
-    addrLRU_.Upsert(options.remote_address)->reset_count++;
+    Debug(this, "Sending stateless reset packet (%zu bytes)", packet->length());
     STAT_INCREMENT(Stats, stateless_reset_count);
     Send(std::move(packet));
-    packet.reset();
     return true;
   }
+  Debug(this, "Failed to create stateless reset packet");
   return false;
 }
 
 void Endpoint::SendImmediateConnectionClose(const PathDescriptor& options,
-                                            QuicError reason) {
+                                            QuicError reason,
+                                            uint64_t now) {
   Debug(this,
         "Sending immediate connection close on path %s with reason %s",
         options,
         reason);
-  // While it is possible for a malicious peer to cause us to create a large
-  // number of these, generating them is fairly trivial.
-  auto packet = Packet::CreateImmediateConnectionClosePacket(
-      env(), this, options, reason);
+  if (!immediate_close_bucket_.consume(now)) {
+    Debug(this, "Immediate connection close rate limit exceeded (global)");
+    STAT_INCREMENT(Stats, immediate_close_rate_limited);
+    return;
+  }
+
+  auto packet =
+      Packet::CreateImmediateConnectionClosePacket(*this, options, reason);
   if (packet) {
     STAT_INCREMENT(Stats, immediate_close_count);
     Send(std::move(packet));
-    packet.reset();
   }
 }
 
@@ -900,8 +1182,9 @@ bool Endpoint::Start() {
     return false;
   }
 
-  BindingData::Get(env()).listening_endpoints[this] =
-      BaseObjectPtr<Endpoint>(this);
+  auto& binding = BindingData::Get(env());
+  binding.listening_endpoints[this] = BaseObjectPtr<Endpoint>(this);
+  binding.session_manager().RegisterEndpoint(this, udp_.local_address());
   state_->receiving = 1;
   return true;
 }
@@ -921,11 +1204,20 @@ void Endpoint::Listen(const Session::Options& options) {
                        "not what you want.");
   }
 
-  auto context = TLSContext::CreateServer(options.tls_options);
+  auto context = TLSContext::CreateServer(env(), options.tls_options);
   if (!*context) {
     THROW_ERR_INVALID_STATE(
         env(), "Failed to create TLS context: %s", context->validation_error());
     return;
+  }
+
+  // Create additional TLS contexts for SNI entries (virtual hosts).
+  for (const auto& [hostname, sni_options] : options.sni) {
+    if (!context->AddSNIContext(env(), hostname, sni_options)) {
+      THROW_ERR_INVALID_STATE(
+          env(), "Failed to create TLS context for SNI host '%s'", hostname);
+      return;
+    }
   }
 
   server_state_ = {
@@ -934,6 +1226,7 @@ void Endpoint::Listen(const Session::Options& options) {
   };
   if (Start()) {
     Debug(this, "Listening with options %s", server_state_->options);
+    idle_timer_.Stop();
     state_->listening = 1;
   }
 }
@@ -954,7 +1247,7 @@ BaseObjectPtr<Session> Endpoint::Connect(
         config,
         session_ticket.has_value() ? "yes" : "no");
 
-  auto tls_context = TLSContext::CreateClient(options.tls_options);
+  auto tls_context = TLSContext::CreateClient(env(), options.tls_options);
   if (!*tls_context) {
     THROW_ERR_INVALID_STATE(env(),
                             "Failed to create TLS context: %s",
@@ -983,13 +1276,25 @@ BaseObjectPtr<Session> Endpoint::Connect(
 }
 
 void Endpoint::MaybeDestroy() {
-  if (!is_closed() && sessions_.empty() && state_->pending_callbacks == 0 &&
-      state_->listening == 0) {
-    // Destroy potentially creates v8 handles so let's make sure
-    // we have a HandleScope on the stack.
-    HandleScope scope(env()->isolate());
-    Destroy();
+  if (is_closed() || primary_session_count_ > 0 ||
+      state_->pending_callbacks > 0 || state_->listening == 1) {
+    return;
   }
+  if (options_.idle_timeout > 0) {
+    // Start the idle timer. If it fires before a new session or listen
+    // call reactivates this endpoint, the endpoint will be destroyed.
+    idle_timer_.Update(options_.idle_timeout * 1000);
+    return;
+  }
+  // With idle_timeout == 0, only destroy if the endpoint is actively
+  // closing (via close() or CloseGracefully). An idle endpoint that
+  // is not closing stays alive with an unref'd handle so the process
+  // can still exit.
+  if (state_->closing != 1) return;
+  // Destroy potentially creates v8 handles so let's make sure
+  // we have a HandleScope on the stack.
+  HandleScope scope(env()->isolate());
+  Destroy();
 }
 
 void Endpoint::Destroy(CloseContext context, int status) {
@@ -1017,8 +1322,6 @@ void Endpoint::Destroy(CloseContext context, int status) {
         this, "Destroying endpoint due to \"%s\" with status %d", ctx, status);
   }
 
-  STAT_RECORD_TIMESTAMP(Stats, destroyed_at);
-
   state_->listening = 0;
 
   close_context_ = context;
@@ -1027,21 +1330,19 @@ void Endpoint::Destroy(CloseContext context, int status) {
   // If there are open sessions still, shut them down. As those clean themselves
   // up, they will remove themselves. The cleanup here will be synchronous and
   // no attempt will be made to communicate further with the peer.
-  // Intentionally copy the sessions map so that we can safely iterate over it
-  // while those clean themselves up.
-  auto sessions = sessions_;
-  for (auto& session : sessions)
-    session.second->Close(Session::CloseMethod::SILENT);
-  sessions.clear();
-  DCHECK(sessions_.empty());
-  token_map_.clear();
+  idle_timer_.Close();
+  session_manager().CloseAllSessionsFor(this);
+  DCHECK_EQ(primary_session_count_, 0);
   dcid_to_scid_.clear();
+  server_state_.reset();
 
   udp_.Close();
   state_->closing = 0;
   state_->bound = 0;
   state_->receiving = 0;
-  BindingData::Get(env()).listening_endpoints.erase(this);
+  auto& binding = BindingData::Get(env());
+  binding.listening_endpoints.erase(this);
+  binding.session_manager().UnregisterEndpoint(this);
   STAT_RECORD_TIMESTAMP(Stats, destroyed_at);
 
   EmitClose(close_context_, close_status_);
@@ -1051,7 +1352,6 @@ void Endpoint::CloseGracefully() {
   if (is_closed() || is_closing()) return;
 
   Debug(this, "Closing gracefully");
-
   state_->listening = 0;
   state_->closing = 1;
 
@@ -1059,27 +1359,76 @@ void Endpoint::CloseGracefully() {
   MaybeDestroy();
 }
 
-void Endpoint::Receive(const uv_buf_t& buf,
+void Endpoint::Receive(const uint8_t* data,
+                       size_t len,
                        const SocketAddress& remote_address) {
+  const uint64_t now = uv_hrtime();
+
+  // Block list filtering — applied before any packet processing to
+  // minimize resource expenditure on blocked sources.
+  if (options_.block_list) {
+    bool matched = options_.block_list->Apply(remote_address);
+    bool drop = (options_.block_list_policy == Options::BlockListPolicy::DENY)
+                    ? matched    // deny list: drop if address matches
+                    : !matched;  // allow list: drop if address doesn't match
+    if (drop) {
+      Debug(this, "Packet from %s blocked by block list", remote_address);
+      STAT_INCREMENT(Stats, packets_blocked);
+      return;
+    }
+  }
+
   const auto receive = [&](Session* session,
-                           Store&& store,
+                           const uint8_t* pkt_data,
+                           size_t pkt_len,
                            const SocketAddress& local_address,
                            const SocketAddress& remote_address,
                            const CID& dcid,
                            const CID& scid) {
     DCHECK_NOT_NULL(session);
-    DCHECK(!session->is_destroyed());
-    size_t len = store.length();
-    if (session->Receive(std::move(store), local_address, remote_address)) {
-      STAT_INCREMENT_N(Stats, bytes_received, len);
+    if (session->is_destroyed()) return;
+    // Use ReadPacket (no SendPendingDataScope) so that multiple packets
+    // received in the same I/O burst are processed before any responses
+    // are generated. The deferred flush via BindingData's uv_check
+    // callback calls SendPendingData once per dirty session after all
+    // packets in the burst have been read.
+    if (session->ReadPacket(pkt_data,
+                            pkt_len,
+                            local_address,
+                            remote_address,
+                            PacketInfo(),
+                            now)) {
+      STAT_INCREMENT_N(Stats, bytes_received, pkt_len);
       STAT_INCREMENT(Stats, packets_received);
+    }
+    // Schedule the session for deferred SendPendingData if it hasn't
+    // been scheduled already in this burst.
+    if (!session->is_destroyed() && !session->flags_.pending_flush) {
+      session->flags_.pending_flush = true;
+      BindingData::Get(env()).ScheduleSessionFlush(
+          BaseObjectPtr<Session>(session));
     }
   };
 
-  const auto accept = [&](const Session::Config& config, Store&& store) {
+  const auto accept = [&](const Session::Config& config,
+                          const uint8_t* pkt_data,
+                          size_t pkt_len) {
     // One final check. If the endpoint is closed, closing, or is not listening
     // as a server, then we cannot accept the initial packet.
     if (is_closed() || is_closing() || !is_listening()) return;
+
+    // Per-host session creation rate limit. The bucket is initialized
+    // on first access with the configured rate/burst from options.
+    auto info = addr_validation_lru_.Upsert(config.remote_address, now);
+    info->session_creation_bucket.InitOnce(
+        options_.session_creation_rate, options_.session_creation_burst, now);
+    if (!info->session_creation_bucket.consume(now)) {
+      Debug(this,
+            "Session creation rate limit exceeded for %s",
+            config.remote_address);
+      STAT_INCREMENT(Stats, session_creation_rate_limited);
+      return;
+    }
 
     Debug(this, "Creating new session for %s", config.dcid);
 
@@ -1106,7 +1455,8 @@ void Endpoint::Receive(const uv_buf_t& buf,
       return;
 
     receive(session.get(),
-            std::move(store),
+            pkt_data,
+            pkt_len,
             config.local_address,
             config.remote_address,
             config.dcid,
@@ -1116,7 +1466,8 @@ void Endpoint::Receive(const uv_buf_t& buf,
   const auto acceptInitialPacket = [&](const uint32_t version,
                                        const CID& dcid,
                                        const CID& scid,
-                                       Store&& store,
+                                       const uint8_t* pkt_data,
+                                       size_t pkt_len,
                                        const SocketAddress& local_address,
                                        const SocketAddress& remote_address) {
     // If we're not listening as a server, do not accept an initial packet.
@@ -1126,8 +1477,7 @@ void Endpoint::Receive(const uv_buf_t& buf,
 
     // This is our first condition check... A minimal check to see if ngtcp2 can
     // even recognize this packet as a quic packet.
-    ngtcp2_vec vec = store;
-    if (ngtcp2_accept(&hd, vec.base, vec.len) != NGTCP2_SUCCESS) {
+    if (ngtcp2_accept(&hd, pkt_data, pkt_len) != NGTCP2_SUCCESS) {
       // Per the ngtcp2 docs, ngtcp2_accept returns 0 if the check was
       // successful, or an error code if it was not. Currently there's only one
       // documented error code (NGTCP2_ERR_INVALID_ARGUMENT) but we'll handle
@@ -1135,32 +1485,28 @@ void Endpoint::Receive(const uv_buf_t& buf,
       return;
     }
 
-    // If ngtcp2_is_supported_version returns a non-zero value, the version is
-    // recognized and supported. If it returns 0, we'll go ahead and send a
-    // version negotiation packet in response.
-    if (ngtcp2_is_supported_version(hd.version) == 0) {
-      Debug(this,
-            "Packet not acceptable because the version (%d) is not supported. "
-            "Will attempt to send version negotiation",
-            hd.version);
-      SendVersionNegotiation(
-          PathDescriptor{version, dcid, scid, local_address, remote_address});
-      // The packet was successfully processed, even if we did refuse the
-      // connection.
-      STAT_INCREMENT(Stats, packets_received);
-      return;
-    }
+    // Unsupported versions are handled earlier in Receive() via the
+    // NGTCP2_ERR_VERSION_NEGOTIATION return from ngtcp2_pkt_decode_version_cid.
+    // If we reach here, the version must be supported.
+    CHECK_NE(ngtcp2_is_supported_version(hd.version), 0);
 
     // This is the next important condition check... If the server has been
     // marked busy or the remote peer has exceeded their maximum number of
     // concurrent connections, any new connections will be shut down
     // immediately.
     const auto limits_exceeded = ([&] {
-      if (sessions_.size() >= options_.max_connections_total) return true;
-
-      SocketAddressInfoTraits::Type* counts = addrLRU_.Peek(remote_address);
-      auto count = counts != nullptr ? counts->active_connections : 0;
-      return count >= options_.max_connections_per_host;
+      if (state_->max_connections_total > 0 &&
+          primary_session_count_ >= state_->max_connections_total) {
+        return true;
+      }
+      if (state_->max_connections_per_host > 0) {
+        auto it = conn_counts_per_host_.find(remote_address);
+        if (it != conn_counts_per_host_.end() &&
+            it->second >= state_->max_connections_per_host) {
+          return true;
+        }
+      }
+      return false;
     })();
 
     if (state_->busy || limits_exceeded) {
@@ -1174,8 +1520,9 @@ void Endpoint::Receive(const uv_buf_t& buf,
       // the same.
       if (state_->busy) STAT_INCREMENT(Stats, server_busy_count);
       SendImmediateConnectionClose(
-          PathDescriptor{version, scid, dcid, local_address, remote_address},
-          QuicError::ForTransport(NGTCP2_CONNECTION_REFUSED));
+          PathDescriptor{version, dcid, scid, local_address, remote_address},
+          QuicError::ForTransport(NGTCP2_CONNECTION_REFUSED),
+          now);
       // The packet was successfully processed, even if we did refuse the
       // connection.
       STAT_INCREMENT(Stats, packets_received);
@@ -1184,6 +1531,12 @@ void Endpoint::Receive(const uv_buf_t& buf,
 
     Debug(
         this, "Accepting initial packet for %s from %s", dcid, remote_address);
+
+    // Generate a fresh server SCID rather than reusing the client's original
+    // DCID. The client's original DCID is typically short (8 bytes) and we
+    // need a 20-byte SCID to properly match short_dcidlen passed to
+    // ngtcp2_pkt_decode_version_cid.
+    auto server_scid = server_state_->options.cid_factory->Generate();
 
     // At this point, we start to set up the configuration for our local
     // session. We pass the received scid here as the dcid argument value
@@ -1195,109 +1548,102 @@ void Endpoint::Receive(const uv_buf_t& buf,
                            local_address,
                            remote_address,
                            scid,
-                           dcid,
+                           server_scid,
                            dcid);
 
     Debug(this, "Using session config %s", config);
 
     // The this point, the config.scid and config.dcid represent *our* views of
     // the CIDs. Specifically, config.dcid identifies the peer and config.scid
-    // identifies us. config.dcid should equal scid, and config.scid should
-    // equal dcid.
+    // identifies us. config.dcid should equal scid (peer's SCID is our DCID),
+    // and config.ocid should equal dcid (peer's original DCID).
     DCHECK(config.dcid == scid);
-    DCHECK(config.scid == dcid);
+    DCHECK(config.ocid == dcid);
 
     const auto is_remote_address_validated = ([&] {
-      auto info = addrLRU_.Peek(remote_address);
+      auto info = addr_validation_lru_.Peek(remote_address);
       return info != nullptr ? info->validated : false;
     })();
 
-    // QUIC has address validation built in to the handshake but allows for
-    // an additional explicit validation request using RETRY frames. If we
-    // are using explicit validation, we check for the existence of a valid
-    // token in the packet. If one does not exist, we send a retry with
-    // a new token. If it does exist, and if it is valid, we grab the original
-    // cid and continue.
-    if (!is_remote_address_validated) {
+    // Retry token processing and address validation are two separate
+    // concerns. A retry token MUST always be parsed when present because
+    // it carries the original_destination_connection_id (ODCID) that the
+    // server must echo in its transport parameters. Without it, the peer
+    // will reject the connection with PROTOCOL_VIOLATION.
+    //
+    // The address validation LRU cache determines whether we need to
+    // *send* a Retry, but must NOT skip *processing* an incoming retry
+    // token — a concurrent connection may have already validated the
+    // address (populating the LRU) while this connection's Retry was
+    // still in flight.
+
+    // Step 1: Always process a retry token if present, to extract the
+    // ODCID regardless of address validation state.
+    if (hd.type == NGTCP2_PKT_INITIAL && hd.tokenlen > 0 &&
+        hd.token[0] == RetryToken::kTokenMagic) {
+      RetryToken token(hd.token, hd.tokenlen);
+      Debug(this,
+            "Initial packet from %s has retry token %s",
+            remote_address,
+            token);
+      auto ocid =
+          token.Validate(version,
+                         remote_address,
+                         dcid,
+                         options_.token_secret,
+                         options_.retry_token_expiration * NGTCP2_SECONDS);
+      if (!ocid.has_value()) {
+        Debug(this, "Retry token from %s is invalid.", remote_address);
+        SendImmediateConnectionClose(
+            PathDescriptor{version, scid, dcid, local_address, remote_address},
+            QuicError::ForTransport(NGTCP2_CONNECTION_REFUSED),
+            now);
+        STAT_INCREMENT(Stats, packets_received);
+        return;
+      }
+
+      Debug(this,
+            "Retry token from %s is valid. Original dcid %s",
+            remote_address,
+            ocid.value());
+      config.ocid = ocid.value();
+      config.retry_scid = dcid;
+      config.set_token(token);
+
+      // Mark the address as validated since the retry round-trip proves
+      // reachability.
+      Debug(this, "Remote address %s is validated", remote_address);
+      addr_validation_lru_.Upsert(remote_address, now)->validated = true;
+    }
+
+    // Step 2: Address validation — decide whether to send a Retry or
+    // accept the packet. This only applies when the address has not
+    // been validated yet (no LRU hit and no retry token above).
+    if (!is_remote_address_validated && !config.retry_scid) {
       Debug(this, "Remote address %s is not validated", remote_address);
       switch (hd.type) {
         case NGTCP2_PKT_INITIAL:
-          // First, let's see if we need to do anything here.
-
           if (options_.validate_address) {
-            // If there is no token, generate and send one.
             if (hd.tokenlen == 0) {
               Debug(this,
                     "Initial packet has no token. Sending retry to %s to start "
                     "validation",
                     remote_address);
-              // In this case we sent a retry to the remote peer and return
-              // without creating a session. What we expect to happen next is
-              // that the remote peer will try again with a new initial packet
-              // that includes the retry token we are sending them. It's
-              // possible, however, that they just give up and go away or send
-              // us another initial packet that does not have the token. In that
-              // case we'll end up right back here asking them to validate
-              // again.
-              //
-              // It is possible that the SendRetry(...) won't actually send a
-              // retry if the remote address has exceeded the maximum number of
-              // retry attempts it is allowed as tracked by the addressLRU
-              // cache. In that case, we'll just drop the packet on the floor.
-              SendRetry(PathDescriptor{
-                  version,
-                  dcid,
-                  scid,
-                  local_address,
-                  remote_address,
-              });
-              // We still consider this a successfully handled packet even
-              // if we send a retry.
+              SendRetry(
+                  PathDescriptor{
+                      version,
+                      dcid,
+                      scid,
+                      local_address,
+                      remote_address,
+                  },
+                  now);
               STAT_INCREMENT(Stats, packets_received);
               return;
             }
 
-            // We have two kinds of tokens, each prefixed with a different
-            // magic byte.
+            // Non-retry tokens (regular tokens).
             switch (hd.token[0]) {
-              case RetryToken::kTokenMagic: {
-                RetryToken token(hd.token, hd.tokenlen);
-                Debug(this,
-                      "Initial packet from %s has retry token %s",
-                      remote_address,
-                      token);
-                auto ocid = token.Validate(
-                    version,
-                    remote_address,
-                    dcid,
-                    options_.token_secret,
-                    options_.retry_token_expiration * NGTCP2_SECONDS);
-                if (!ocid.has_value()) {
-                  Debug(
-                      this, "Retry token from %s is invalid.", remote_address);
-                  // Invalid retry token was detected. Close the connection.
-                  SendImmediateConnectionClose(
-                      PathDescriptor{
-                          version, scid, dcid, local_address, remote_address},
-                      QuicError::ForTransport(NGTCP2_CONNECTION_REFUSED));
-                  // We still consider this a successfully handled packet even
-                  // if we send a connection close.
-                  STAT_INCREMENT(Stats, packets_received);
-                  return;
-                }
-
-                // The ocid is the original dcid that was encoded into the
-                // original retry packet sent to the client. We use it for
-                // validation.
-                Debug(this,
-                      "Retry token from %s is valid. Original dcid %s",
-                      remote_address,
-                      ocid.value());
-                config.ocid = ocid.value();
-                config.retry_scid = dcid;
-                config.set_token(token);
-                break;
-              }
               case RegularToken::kTokenMagic: {
                 RegularToken token(hd.token, hd.tokenlen);
                 Debug(this,
@@ -1312,19 +1658,15 @@ void Endpoint::Receive(const uv_buf_t& buf,
                   Debug(this,
                         "Regular token from %s is invalid.",
                         remote_address);
-                  // If the regular token is invalid, let's send a retry to be
-                  // lenient. There's a small risk that a malicious peer is
-                  // trying to make us do some work but the risk is fairly low
-                  // here.
-                  SendRetry(PathDescriptor{
-                      version,
-                      dcid,
-                      scid,
-                      local_address,
-                      remote_address,
-                  });
-                  // We still consider this to be a successfully handled packet
-                  // if a retry is sent.
+                  SendRetry(
+                      PathDescriptor{
+                          version,
+                          dcid,
+                          scid,
+                          local_address,
+                          remote_address,
+                      },
+                      now);
                   STAT_INCREMENT(Stats, packets_received);
                   return;
                 }
@@ -1336,71 +1678,54 @@ void Endpoint::Receive(const uv_buf_t& buf,
                 Debug(this,
                       "Initial packet from %s has unknown token type",
                       remote_address);
-                // If our prefix bit does not match anything we know about,
-                // let's send a retry to be lenient. There's a small risk that a
-                // malicious peer is trying to make us do some work but the risk
-                // is fairly low here. The SendRetry will avoid sending a retry
-                // if the remote address has exceeded the maximum number of
-                // retry attempts it is allowed as tracked by the addressLRU
-                // cache.
-                SendRetry(PathDescriptor{
-                    version,
-                    dcid,
-                    scid,
-                    local_address,
-                    remote_address,
-                });
+                SendRetry(
+                    PathDescriptor{
+                        version,
+                        dcid,
+                        scid,
+                        local_address,
+                        remote_address,
+                    },
+                    now);
                 STAT_INCREMENT(Stats, packets_received);
                 return;
               }
             }
 
-            // Ok! If we've got this far, our token is valid! Which means our
-            // path to the remote address is valid (for now). Let's record that
-            // so we don't have to do this dance again for this endpoint
-            // instance.
             Debug(this, "Remote address %s is validated", remote_address);
-            addrLRU_.Upsert(remote_address)->validated = true;
+            addr_validation_lru_.Upsert(remote_address, now)->validated = true;
           } else if (hd.tokenlen > 0) {
             Debug(this,
                   "Ignoring initial packet from %s with unexpected token",
                   remote_address);
-            // If validation is turned off and there is a token, that's weird.
-            // The peer should only have a token if we sent it to them and we
-            // wouldn't have sent it unless validation was turned on. Let's
-            // assume the peer is buggy or malicious and drop the packet on the
-            // floor.
             return;
           }
           break;
         case NGTCP2_PKT_0RTT:
+          if (options_.validate_address) {
+            Debug(
+                this, "Sending retry to %s due to 0RTT packet", remote_address);
+            SendRetry(
+                PathDescriptor{
+                    version,
+                    dcid,
+                    scid,
+                    local_address,
+                    remote_address,
+                },
+                now);
+            STAT_INCREMENT(Stats, packets_received);
+            return;
+          }
           Debug(this,
-                "Sending retry to %s due to initial 0RTT packet",
+                "Accepting 0RTT packet from %s without "
+                "address validation",
                 remote_address);
-          // If it's a 0RTT packet, we're always going to perform path
-          // validation no matter what. This is a bit unfortunate since
-          // ORTT is supposed to be, you know, 0RTT, but sending a retry
-          // forces a round trip... but if the remote address is not
-          // validated, there's a possibility that this 0RTT is forged
-          // or otherwise suspicious. Before we can do anything with it,
-          // we have to validate it. Keep in mind that this means the
-          // client needs to respond with a proper initial packet in
-          // order to proceed.
-          // TODO(@jasnell): Validate this further to ensure this is
-          // the correct behavior.
-          SendRetry(PathDescriptor{
-              version,
-              dcid,
-              scid,
-              local_address,
-              remote_address,
-          });
-          STAT_INCREMENT(Stats, packets_received);
-          return;
+          break;
       }
     }
 
-    accept(config, std::move(store));
+    accept(config, pkt_data, pkt_len);
   };
 
   // When a received packet contains a QUIC short header but cannot be matched
@@ -1416,14 +1741,15 @@ void Endpoint::Receive(const uv_buf_t& buf,
   // possible to avoid a DOS vector.
   const auto maybeStatelessReset = [&](const CID& dcid,
                                        const CID& scid,
-                                       Store& store,
+                                       const uint8_t* pkt_data,
+                                       size_t pkt_len,
                                        const SocketAddress& local_address,
                                        const SocketAddress& remote_address) {
     // Support for stateless resets can be disabled by the application. If that
     // case, or if the packet is too short to contain a reset token, then we
     // skip the remaining checks.
     if (options_.disable_stateless_reset ||
-        store.length() < NGTCP2_STATELESS_RESET_TOKENLEN) {
+        pkt_len < NGTCP2_STATELESS_RESET_TOKENLEN) {
       return false;
     }
 
@@ -1431,19 +1757,21 @@ void Endpoint::Receive(const uv_buf_t& buf,
     // NGTCP2_STATELESS_RESET_TOKENLEN bytes in the received packet. If it is a
     // stateless reset then then rest of the bytes in the packet are garbage
     // that we'll ignore.
-    ngtcp2_vec vec = store;
-    vec.base += (vec.len - NGTCP2_STATELESS_RESET_TOKENLEN);
+    const uint8_t* token_pos =
+        pkt_data + (pkt_len - NGTCP2_STATELESS_RESET_TOKENLEN);
 
     // If a Session has been associated with the token, then it is a valid
     // stateless reset token. We need to dispatch it to the session to be
     // processed.
-    auto it = token_map_.find(StatelessResetToken(vec.base));
-    if (it != token_map_.end()) {
+    auto* session = session_manager().FindSessionByStatelessResetToken(
+        StatelessResetToken(token_pos));
+    if (session != nullptr) {
       // If the session happens to have been destroyed already, we'll
       // just ignore the packet.
-      if (!it->second->is_destroyed()) [[likely]] {
-        receive(it->second,
-                std::move(store),
+      if (!session->is_destroyed()) [[likely]] {
+        receive(session,
+                pkt_data,
+                pkt_len,
                 local_address,
                 remote_address,
                 dcid,
@@ -1465,28 +1793,8 @@ void Endpoint::Receive(const uv_buf_t& buf,
   }
 #endif  // DEBUG
 
-  // TODO(@jasnell): Implement blocklist support
-  // if (block_list_->Apply(remote_address)) [[unlikely]] {
-  //   Debug(this, "Ignoring blocked remote address: %s", remote_address);
-  //   return;
-  // }
+  Debug(this, "Received %zu-byte packet from %s", len, remote_address);
 
-  Debug(this, "Received %zu-byte packet from %s", buf.len, remote_address);
-
-  // The managed buffer here contains the received packet. We do not yet know
-  // at this point if it is a valid QUIC packet. We need to do some basic
-  // checks. It is critical at this point that we do as little work as possible
-  // to avoid a DOS vector.
-  std::shared_ptr<BackingStore> backing = env()->release_managed_buffer(buf);
-  if (!backing) [[unlikely]] {
-    // At this point something bad happened and we need to treat this as a fatal
-    // case. There's likely no way to test this specific condition reliably.
-    return Destroy(CloseContext::RECEIVE_FAILURE, UV_ENOMEM);
-  }
-
-  Store store(std::move(backing), buf.len, 0);
-
-  ngtcp2_vec vec = store;
   ngtcp2_version_cid pversion_cid;
 
   // This is our first check to see if the received data can be processed as a
@@ -1494,10 +1802,51 @@ void Endpoint::Receive(const uv_buf_t& buf,
   // cannot be processed; all we can do is ignore it. If it succeeds, we have a
   // valid QUIC header but there is still no guarantee that the packet can be
   // successfully processed.
-  if (ngtcp2_pkt_decode_version_cid(
-          &pversion_cid, vec.base, vec.len, NGTCP2_MAX_CIDLEN) < 0) {
-    Debug(this, "Failed to decode packet header, ignoring");
-    return;  // Ignore the packet!
+  switch (ngtcp2_pkt_decode_version_cid(
+      &pversion_cid, data, len, NGTCP2_MAX_CIDLEN)) {
+    case 0:
+      break;  // Supported version, continue processing.
+    case NGTCP2_ERR_VERSION_NEGOTIATION: {
+      // The packet has an unsupported version but the CIDs were
+      // successfully decoded. Send a Version Negotiation response
+      // per RFC 9000 Section 6. The VN packet's DCID is the client's
+      // SCID and vice versa (mirrored back to the client).
+      //
+      // ngtcp2_pkt_decode_version_cid() only enforces the
+      // NGTCP2_MAX_CIDLEN limit for *supported* versions; for an
+      // unsupported version it returns the raw connection ID lengths
+      // taken from the single-byte length fields on the wire, which can
+      // be up to 255. Constructing a CID -- backed by a fixed
+      // NGTCP2_MAX_CIDLEN-byte buffer -- from such a length writes past
+      // the buffer (an assertion abort in release builds). A single
+      // unauthenticated UDP datagram could therefore crash the endpoint
+      // before any handshake. Drop these packets, mirroring the
+      // CID-length policy applied below for supported versions.
+      if (pversion_cid.dcidlen > NGTCP2_MAX_CIDLEN ||
+          pversion_cid.scidlen > NGTCP2_MAX_CIDLEN) {
+        Debug(this,
+              "Version negotiation packet had incorrectly sized CIDs, "
+              "ignoring");
+        return;
+      }
+      Debug(this,
+            "Packet version %d is not supported, sending version negotiation",
+            pversion_cid.version);
+      CID dcid(pversion_cid.dcid, pversion_cid.dcidlen);
+      CID scid(pversion_cid.scid, pversion_cid.scidlen);
+      SendVersionNegotiation(PathDescriptor{pversion_cid.version,
+                                            dcid,
+                                            scid,
+                                            local_address(),
+                                            remote_address},
+                             now);
+      STAT_INCREMENT(Stats, packets_received);
+      return;
+    }
+    default:
+      // Truly invalid packet — cannot be decoded at all.
+      Debug(this, "Failed to decode packet header, ignoring");
+      return;
   }
 
   // QUIC currently requires CID lengths of max NGTCP2_MAX_CIDLEN. Ignore any
@@ -1553,18 +1902,30 @@ void Endpoint::Receive(const uv_buf_t& buf,
     // stateless reset, the packet will be handled with no additional action
     // necessary here. We want to return immediately without committing any
     // further resources.
-    if (!scid && maybeStatelessReset(dcid, scid, store, addr, remote_address)) {
+    if (pversion_cid.version == 0 &&
+        maybeStatelessReset(dcid, scid, data, len, addr, remote_address)) {
       Debug(this, "Packet was a stateless reset");
       return;  // Stateless reset! Don't do any further processing.
     }
 
+    // If this is a short header packet for an unknown DCID, send a
+    // stateless reset so the peer knows the session is gone. Short header
+    // packets are identified by version == 0 (set by ngtcp2_pkt_decode_
+    // version_cid). We must NOT use !scid here because long header Initial
+    // packets can have a 0-length SCID (valid per RFC 9000 Section 7.2).
+    if (pversion_cid.version == 0) {
+      Debug(this, "Sending stateless reset for unknown short header packet");
+      SendStatelessReset(
+          PathDescriptor{
+              pversion_cid.version, dcid, scid, addr, remote_address},
+          len,
+          now);
+      return;
+    }
+
     // Process the packet as an initial packet...
-    return acceptInitialPacket(pversion_cid.version,
-                               dcid,
-                               scid,
-                               std::move(store),
-                               addr,
-                               remote_address);
+    return acceptInitialPacket(
+        pversion_cid.version, dcid, scid, data, len, addr, remote_address);
   }
 
   if (session->is_destroyed()) [[unlikely]] {
@@ -1576,7 +1937,7 @@ void Endpoint::Receive(const uv_buf_t& buf,
   // If we got here, the dcid matched the scid of a known local session. Yay!
   // The session will take over any further processing of the packet.
   Debug(this, "Dispatching packet to known session");
-  receive(session.get(), std::move(store), addr, remote_address, dcid, scid);
+  receive(session.get(), data, len, addr, remote_address, dcid, scid);
 
   // It is important to note that the session may have been destroyed during
   // the call to receive(...). If that's the case, the session object still
@@ -1589,18 +1950,10 @@ void Endpoint::PacketDone(int status) {
   // At this point we should be waiting on at least one packet.
   DCHECK_GE(state_->pending_callbacks, 1);
   state_->pending_callbacks--;
-  // Can we go ahead and close now?
-  if (state_->closing == 1) MaybeDestroy();
-}
-
-void Endpoint::IncrementSocketAddressCounter(const SocketAddress& addr) {
-  addrLRU_.Upsert(addr)->active_connections++;
-}
-
-void Endpoint::DecrementSocketAddressCounter(const SocketAddress& addr) {
-  auto* counts = addrLRU_.Peek(addr);
-  if (counts != nullptr && counts->active_connections > 0)
-    counts->active_connections--;
+  env()->DecreaseWaitingRequestCounter();
+  // Check if we can close or start the idle timer now that this
+  // pending callback has completed.
+  if (state_->closing == 1 || primary_session_count_ == 0) MaybeDestroy();
 }
 
 bool Endpoint::is_closed() const {
@@ -1615,28 +1968,27 @@ bool Endpoint::is_listening() const {
 
 void Endpoint::MemoryInfo(MemoryTracker* tracker) const {
   tracker->TrackField("options", options_);
+  tracker->TrackField("packet_pool", packet_pool_);
   tracker->TrackField("udp", udp_);
   if (server_state_.has_value()) {
     tracker->TrackField("server_options", server_state_->options);
     tracker->TrackField("server_tls_context", server_state_->tls_context);
   }
-  tracker->TrackField("token_map", token_map_);
-  tracker->TrackField("sessions", sessions_);
-  tracker->TrackField("cid_map", dcid_to_scid_);
-  tracker->TrackField("address LRU", addrLRU_);
+  tracker->TrackField("address LRU", addr_validation_lru_);
 }
 
 // ======================================================================================
 // Endpoint::SocketAddressInfoTraits
 
 bool Endpoint::SocketAddressInfoTraits::CheckExpired(
-    const SocketAddress& address, const Type& type) {
-  return (uv_hrtime() - type.timestamp) > kSocketAddressInfoTimeout;
+    const SocketAddress& address, const Type& type, uint64_t now) {
+  return (now - type.timestamp) > kSocketAddressInfoTimeout;
 }
 
 void Endpoint::SocketAddressInfoTraits::Touch(const SocketAddress& address,
-                                              Type* type) {
-  type->timestamp = uv_hrtime();
+                                              Type* type,
+                                              uint64_t now) {
+  type->timestamp = now;
 }
 
 // ======================================================================================
@@ -1655,6 +2007,12 @@ void Endpoint::EmitNewSession(const BaseObjectPtr<Session>& session) {
   // the call to MakeCallback. If that's the case, the session object still
   // exists but it is in a destroyed state. Care should be taken accessing
   // session after this point.
+
+  // Deliver any stream events that were held until the stream was setup,
+  // e.g. 0-RTT streams from the first flight.
+  if (!session->is_destroyed()) {
+    session->ReplayDeferredEmits();
+  }
 }
 
 void Endpoint::EmitClose(CloseContext context, int status) {
@@ -1672,7 +2030,7 @@ void Endpoint::EmitClose(CloseContext context, int status) {
 // ======================================================================================
 // Endpoint JavaScript API
 
-void Endpoint::New(const FunctionCallbackInfo<Value>& args) {
+JS_METHOD_IMPL(Endpoint::New) {
   DCHECK(args.IsConstructCall());
   auto env = Environment::GetCurrent(args);
   Options options;
@@ -1685,7 +2043,7 @@ void Endpoint::New(const FunctionCallbackInfo<Value>& args) {
   new Endpoint(env, args.This(), options);
 }
 
-void Endpoint::DoConnect(const FunctionCallbackInfo<Value>& args) {
+JS_METHOD_IMPL(Endpoint::DoConnect) {
   auto env = Environment::GetCurrent(args);
   Endpoint* endpoint;
   ASSIGN_OR_RETURN_UNWRAP(&endpoint, args.This());
@@ -1719,7 +2077,7 @@ void Endpoint::DoConnect(const FunctionCallbackInfo<Value>& args) {
   if (session) args.GetReturnValue().Set(session->object());
 }
 
-void Endpoint::DoListen(const FunctionCallbackInfo<Value>& args) {
+JS_METHOD_IMPL(Endpoint::DoListen) {
   Endpoint* endpoint;
   ASSIGN_OR_RETURN_UNWRAP(&endpoint, args.This());
   auto env = Environment::GetCurrent(args);
@@ -1730,19 +2088,19 @@ void Endpoint::DoListen(const FunctionCallbackInfo<Value>& args) {
   }
 }
 
-void Endpoint::MarkBusy(const FunctionCallbackInfo<Value>& args) {
+JS_METHOD_IMPL(Endpoint::MarkBusy) {
   Endpoint* endpoint;
   ASSIGN_OR_RETURN_UNWRAP(&endpoint, args.This());
   endpoint->MarkAsBusy(args[0]->IsTrue());
 }
 
-void Endpoint::DoCloseGracefully(const FunctionCallbackInfo<Value>& args) {
+JS_METHOD_IMPL(Endpoint::DoCloseGracefully) {
   Endpoint* endpoint;
   ASSIGN_OR_RETURN_UNWRAP(&endpoint, args.This());
   endpoint->CloseGracefully();
 }
 
-void Endpoint::LocalAddress(const FunctionCallbackInfo<Value>& args) {
+JS_METHOD_IMPL(Endpoint::LocalAddress) {
   auto env = Environment::GetCurrent(args);
   Endpoint* endpoint;
   ASSIGN_OR_RETURN_UNWRAP(&endpoint, args.This());
@@ -1752,7 +2110,7 @@ void Endpoint::LocalAddress(const FunctionCallbackInfo<Value>& args) {
   if (addr) args.GetReturnValue().Set(addr->object());
 }
 
-void Endpoint::Ref(const FunctionCallbackInfo<Value>& args) {
+JS_METHOD_IMPL(Endpoint::Ref) {
   Endpoint* endpoint;
   ASSIGN_OR_RETURN_UNWRAP(&endpoint, args.This());
   auto env = Environment::GetCurrent(args);
@@ -1763,7 +2121,75 @@ void Endpoint::Ref(const FunctionCallbackInfo<Value>& args) {
   }
 }
 
+JS_METHOD_IMPL(Endpoint::DoSetSNIContexts) {
+  auto env = Environment::GetCurrent(args);
+  Endpoint* endpoint;
+  ASSIGN_OR_RETURN_UNWRAP(&endpoint, args.This());
+
+  if (!endpoint->server_state_.has_value()) {
+    THROW_ERR_INVALID_STATE(env, "Endpoint is not listening");
+    return;
+  }
+
+  if (args.Length() < 1 || !args[0]->IsObject()) {
+    THROW_ERR_INVALID_ARG_TYPE(env, "entries must be an object");
+    return;
+  }
+
+  bool replace = args.Length() > 1 && args[1]->IsTrue();
+
+  auto entries_obj = args[0].As<Object>();
+  Local<Array> hostnames;
+  if (!entries_obj->GetOwnPropertyNames(env->context()).ToLocal(&hostnames)) {
+    return;
+  }
+
+  if (replace) {
+    std::unordered_map<std::string, TLSContext::Options> entries;
+    for (uint32_t i = 0; i < hostnames->Length(); i++) {
+      Local<Value> key;
+      Local<Value> entry_val;
+      if (!hostnames->Get(env->context(), i).ToLocal(&key) ||
+          !key->IsString() ||
+          !entries_obj->Get(env->context(), key).ToLocal(&entry_val)) {
+        return;
+      }
+      Utf8Value hostname(env->isolate(), key);
+      auto entry_options = TLSContext::Options::From(env, entry_val);
+      if (entry_options.IsNothing()) return;
+      entries[std::string(*hostname, hostname.length())] =
+          entry_options.FromJust();
+    }
+
+    if (!endpoint->server_state_->tls_context->SetSNIContexts(env, entries)) {
+      THROW_ERR_INVALID_STATE(env, "Failed to set SNI contexts");
+      return;
+    }
+  } else {
+    for (uint32_t i = 0; i < hostnames->Length(); i++) {
+      Local<Value> key;
+      Local<Value> entry_val;
+      if (!hostnames->Get(env->context(), i).ToLocal(&key) ||
+          !key->IsString() ||
+          !entries_obj->Get(env->context(), key).ToLocal(&entry_val)) {
+        return;
+      }
+      Utf8Value hostname(env->isolate(), key);
+      auto entry_options = TLSContext::Options::From(env, entry_val);
+      if (entry_options.IsNothing()) return;
+
+      if (!endpoint->server_state_->tls_context->AddSNIContext(
+              env,
+              std::string(*hostname, hostname.length()),
+              entry_options.FromJust())) {
+        THROW_ERR_INVALID_STATE(
+            env, "Failed to add SNI context for '%s'", *hostname);
+        return;
+      }
+    }
+  }
+}
+
 }  // namespace quic
 }  // namespace node
-
-#endif  // HAVE_OPENSSL && NODE_OPENSSL_HAS_QUIC
+#endif  // OPENSSL_NO_QUIC

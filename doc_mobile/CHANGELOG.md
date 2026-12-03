@@ -6,6 +6,7 @@
 </tr>
 <tr>
 <td>
+<a href="#24.23.0">24.23.0</a><br/>
 <a href="#24.5.0+16kb-fix">24.5.0+16kb-fix</a><br/>
 <a href="#18.20.4">18.20.4</a><br/>
 <a href="#18.17.3">18.17.3</a><br/>
@@ -34,8 +35,17 @@
 </tr>
 </table>
 
+<a id="24.23.0"></a>
+## 2026-12-02, Version 24.23.0 (Current)
+
+### Notable Changes
+
+* Updates the node engine version to 24.23.0
+* Android builds use 16KB page size ([#154](https://github.com/nodejs-mobile/nodejs-mobile/pull/154))
+
+
 <a id="24.5.0+16kb-fix"></a>
-## 2026-12-02, Version 24.5.0+16kb-fix (Current)
+## 2026-12-02, Version 24.5.0+16kb-fix
 
 ### Notable Changes
 

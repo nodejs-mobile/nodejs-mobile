@@ -3,6 +3,7 @@ const npmFetch = require('npm-registry-fetch')
 const semver = require('semver')
 const { log, output } = require('proc-log')
 const { otplease } = require('../utils/auth.js')
+const { oidc } = require('../utils/oidc.js')
 const pkgJson = require('@npmcli/package-json')
 const BaseCommand = require('../base-cmd.js')
 
@@ -49,8 +50,7 @@ class DistTag extends BaseCommand {
     }
 
     if (!pkg) {
-      // when only using the pkg name the default behavior
-      // should be listing the existing tags
+      // when only using the pkg name the default behavior should be listing the existing tags
       return this.list(cmdName, opts)
     } else {
       throw this.usageError()
@@ -77,7 +77,7 @@ class DistTag extends BaseCommand {
     }
 
     // anything else is just a regular dist-tag command
-    // so we fallback to the non-workspaces implementation
+    // so we fall back to the non-workspaces implementation
     log.warn('dist-tag', 'Ignoring workspaces for specified package')
     return this.exec([cmdName, pkg, tag])
   }
@@ -102,6 +102,7 @@ class DistTag extends BaseCommand {
       throw new Error('Tag name must not be a valid SemVer range: ' + t)
     }
 
+    await this.#oidc(spec, opts)
     const tags = await this.fetchTags(spec, opts)
     if (tags[t] === version) {
       log.warn('dist-tag add', t, 'is already set to version', version)
@@ -131,6 +132,7 @@ class DistTag extends BaseCommand {
       throw this.usageError()
     }
 
+    await this.#oidc(spec, opts)
     const tags = await this.fetchTags(spec, opts)
     if (!tags[tag]) {
       log.info('dist-tag del', tag, 'is not a dist-tag on', spec.name)
@@ -164,6 +166,7 @@ class DistTag extends BaseCommand {
     spec = npa(spec)
 
     try {
+      await this.#oidc(spec, opts)
       const tags = await this.fetchTags(spec, opts)
       const msg =
         Object.keys(tags).map(k => `${k}: ${tags[k]}`).sort().join('\n')
@@ -183,8 +186,7 @@ class DistTag extends BaseCommand {
         output.standard(`${name}:`)
         await this.list(npa(name), this.npm.flatOptions)
       } catch {
-        // set the exitCode directly, but ignore the error
-        // since it will have already been logged by this.list()
+        // set the exitCode directly, but ignore the error since it will have already been logged by this.list()
         process.exitCode = 1
       }
     }
@@ -203,6 +205,16 @@ class DistTag extends BaseCommand {
     }
 
     return data
+  }
+
+  async #oidc (spec, opts) {
+    const registry = npmFetch.pickRegistry(spec, opts)
+    await oidc({
+      packageName: spec.name,
+      registry,
+      opts,
+      config: this.npm.config,
+    })
   }
 }
 

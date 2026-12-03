@@ -2,9 +2,9 @@
 
 Select a Node.js version below to view the changelog history:
 
-* [Node.js 24](doc/changelogs/CHANGELOG_V24.md) **Current**
+* [Node.js 24](doc/changelogs/CHANGELOG_V24.md) **Long Term Support**
 * [Node.js 23](doc/changelogs/CHANGELOG_V23.md) **Current**
-* [Node.js 22](doc/changelogs/CHANGELOG_V22.md) **Long Term Support**
+* [Node.js 22](doc/changelogs/CHANGELOG_V22.md) Long Term Support
 * [Node.js 21](doc/changelogs/CHANGELOG_V21.md) End-of-Life
 * [Node.js 20](doc/changelogs/CHANGELOG_V20.md) Long Term Support
 * [Node.js 19](doc/changelogs/CHANGELOG_V19.md) End-of-Life
@@ -33,14 +33,39 @@ release.
 
 <table>
 <tr>
-  <th title="Current"><a href="doc/changelogs/CHANGELOG_V24.md">24</a> (Current)</th>
+  <th title="LTS Until 2028-04"><a href="doc/changelogs/CHANGELOG_V24.md">24</a> (LTS)</th>
   <th title="Current"><a href="doc/changelogs/CHANGELOG_V23.md">23</a> (Current)</th>
   <th title="LTS Until 2027-04"><a href="doc/changelogs/CHANGELOG_V22.md">22</a> (LTS)</th>
   <th title="LTS Until 2026-04"><a href="doc/changelogs/CHANGELOG_V20.md">20</a> (LTS)</th>
 </tr>
 <tr>
   <td valign="top">
-<b><a href="doc/changelogs/CHANGELOG_V24.md#24.5.0">24.5.0</a></b><br/>
+<b><a href="doc/changelogs/CHANGELOG_V24.md#24.23.0">24.23.0</a></b><br/>
+<a href="doc/changelogs/CHANGELOG_V24.md#24.22.3">24.22.3</a><br/>
+<a href="doc/changelogs/CHANGELOG_V24.md#24.22.2">24.22.2</a><br/>
+<a href="doc/changelogs/CHANGELOG_V24.md#24.22.1">24.22.1</a><br/>
+<a href="doc/changelogs/CHANGELOG_V24.md#24.22.0">24.22.0</a><br/>
+<a href="doc/changelogs/CHANGELOG_V24.md#24.21.0">24.21.0</a><br/>
+<a href="doc/changelogs/CHANGELOG_V24.md#24.20.0">24.20.0</a><br/>
+<a href="doc/changelogs/CHANGELOG_V24.md#24.19.0">24.19.0</a><br/>
+<a href="doc/changelogs/CHANGELOG_V24.md#24.18.1">24.18.1</a><br/>
+<a href="doc/changelogs/CHANGELOG_V24.md#24.18.0">24.18.0</a><br/>
+<a href="doc/changelogs/CHANGELOG_V24.md#24.17.0">24.17.0</a><br/>
+<a href="doc/changelogs/CHANGELOG_V24.md#24.16.0">24.16.0</a><br/>
+<a href="doc/changelogs/CHANGELOG_V24.md#24.15.0">24.15.0</a><br/>
+<a href="doc/changelogs/CHANGELOG_V24.md#24.14.1">24.14.1</a><br/>
+<a href="doc/changelogs/CHANGELOG_V24.md#24.14.0">24.14.0</a><br/>
+<a href="doc/changelogs/CHANGELOG_V24.md#24.13.1">24.13.1</a><br/>
+<a href="doc/changelogs/CHANGELOG_V24.md#24.13.0">24.13.0</a><br/>
+<a href="doc/changelogs/CHANGELOG_V24.md#24.12.0">24.12.0</a><br/>
+<a href="doc/changelogs/CHANGELOG_V24.md#24.11.1">24.11.1</a><br/>
+<a href="doc/changelogs/CHANGELOG_V24.md#24.11.0">24.11.0</a><br/>
+<a href="doc/changelogs/CHANGELOG_V24.md#24.10.0">24.10.0</a><br/>
+<a href="doc/changelogs/CHANGELOG_V24.md#24.9.0">24.9.0</a><br/>
+<a href="doc/changelogs/CHANGELOG_V24.md#24.8.0">24.8.0</a><br/>
+<a href="doc/changelogs/CHANGELOG_V24.md#24.7.0">24.7.0</a><br/>
+<a href="doc/changelogs/CHANGELOG_V24.md#24.6.0">24.6.0</a><br/>
+<a href="doc/changelogs/CHANGELOG_V24.md#24.5.0">24.5.0</a><br/>
 <a href="doc/changelogs/CHANGELOG_V24.md#24.4.1">24.4.1</a><br/>
 <a href="doc/changelogs/CHANGELOG_V24.md#24.4.0">24.4.0</a><br/>
 <a href="doc/changelogs/CHANGELOG_V24.md#24.3.0">24.3.0</a><br/>
