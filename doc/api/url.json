@@ -1,0 +1,1597 @@
+{
+  "type": "module",
+  "source": "doc/api/url.md",
+  "modules": [
+    {
+      "textRaw": "URL",
+      "name": "url",
+      "introduced_in": "v0.10.0",
+      "stability": 2,
+      "stabilityText": "Stable",
+      "desc": "<p><strong>Source Code:</strong> <a href=\"https://github.com/nodejs/node/blob/v24.23.0/lib/url.js\">lib/url.js</a></p>\n<p>The <code>node:url</code> module provides utilities for URL resolution and parsing. It can\nbe accessed using:</p>\n<pre><code class=\"language-mjs\">import url from 'node:url';\n</code></pre>\n<pre><code class=\"language-cjs\">const url = require('node:url');\n</code></pre>",
+      "modules": [
+        {
+          "textRaw": "URL strings and URL objects",
+          "name": "url_strings_and_url_objects",
+          "desc": "<p>A URL string is a structured string containing multiple meaningful components.\nWhen parsed, a URL object is returned containing properties for each of these\ncomponents.</p>\n<p>The <code>node:url</code> module provides two APIs for working with URLs: a legacy API that\nis Node.js specific, and a newer API that implements the same\n<a href=\"https://url.spec.whatwg.org/\">WHATWG URL Standard</a> used by web browsers.</p>\n<p>A comparison between the WHATWG and legacy APIs is provided below. Above the URL\n<code>'https://user:pass@sub.example.com:8080/p/a/t/h?query=string#hash'</code>, properties\nof an object returned by the legacy <code>url.parse()</code> are shown. Below it are\nproperties of a WHATWG <code>URL</code> object.</p>\n<p>WHATWG URL's <code>origin</code> property includes <code>protocol</code> and <code>host</code>, but not\n<code>username</code> or <code>password</code>.</p>\n<pre><code class=\"language-text\">┌────────────────────────────────────────────────────────────────────────────────────────────────┐\n│                                              href                                              │\n├──────────┬──┬─────────────────────┬────────────────────────┬───────────────────────────┬───────┤\n│ protocol │  │        auth         │          host          │           path            │ hash  │\n│          │  │                     ├─────────────────┬──────┼──────────┬────────────────┤       │\n│          │  │                     │    hostname     │ port │ pathname │     search     │       │\n│          │  │                     │                 │      │          ├─┬──────────────┤       │\n│          │  │                     │                 │      │          │ │    query     │       │\n\"  https:   //    user   :   pass   @ sub.example.com : 8080   /p/a/t/h  ?  query=string   #hash \"\n│          │  │          │          │    hostname     │ port │          │                │       │\n│          │  │          │          ├─────────────────┴──────┤          │                │       │\n│ protocol │  │ username │ password │          host          │          │                │       │\n├──────────┴──┼──────────┴──────────┼────────────────────────┤          │                │       │\n│   origin    │                     │         origin         │ pathname │     search     │ hash  │\n├─────────────┴─────────────────────┴────────────────────────┴──────────┴────────────────┴───────┤\n│                                              href                                              │\n└────────────────────────────────────────────────────────────────────────────────────────────────┘\n(All spaces in the \"\" line should be ignored. They are purely for formatting.)\n</code></pre>\n<p>Parsing the URL string using the WHATWG API:</p>\n<pre><code class=\"language-js\">const myURL =\n  new URL('https://user:pass@sub.example.com:8080/p/a/t/h?query=string#hash');\n</code></pre>\n<p>Parsing the URL string using the legacy API:</p>\n<pre><code class=\"language-mjs\">import url from 'node:url';\nconst myURL =\n  url.parse('https://user:pass@sub.example.com:8080/p/a/t/h?query=string#hash');\n</code></pre>\n<pre><code class=\"language-cjs\">const url = require('node:url');\nconst myURL =\n  url.parse('https://user:pass@sub.example.com:8080/p/a/t/h?query=string#hash');\n</code></pre>",
+          "modules": [
+            {
+              "textRaw": "Constructing a URL from component parts and getting the constructed string",
+              "name": "constructing_a_url_from_component_parts_and_getting_the_constructed_string",
+              "desc": "<p>It is possible to construct a WHATWG URL from component parts using either the\nproperty setters or a template literal string:</p>\n<pre><code class=\"language-js\">const myURL = new URL('https://example.org');\nmyURL.pathname = '/a/b/c';\nmyURL.search = '?d=e';\nmyURL.hash = '#fgh';\n</code></pre>\n<pre><code class=\"language-js\">const pathname = '/a/b/c';\nconst search = '?d=e';\nconst hash = '#fgh';\nconst myURL = new URL(`https://example.org${pathname}${search}${hash}`);\n</code></pre>\n<p>To get the constructed URL string, use the <code>href</code> property accessor:</p>\n<pre><code class=\"language-js\">console.log(myURL.href);\n</code></pre>",
+              "type": "module",
+              "displayName": "Constructing a URL from component parts and getting the constructed string"
+            }
+          ],
+          "type": "module",
+          "displayName": "URL strings and URL objects"
+        },
+        {
+          "textRaw": "The WHATWG URL API",
+          "name": "the_whatwg_url_api",
+          "classes": [
+            {
+              "textRaw": "Class: `URL`",
+              "type": "class",
+              "name": "URL",
+              "meta": {
+                "added": [
+                  "v7.0.0",
+                  "v6.13.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v10.0.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/18281",
+                    "description": "The class is now available on the global object."
+                  }
+                ]
+              },
+              "desc": "<p>Browser-compatible <code>URL</code> class, implemented by following the WHATWG URL\nStandard. <a href=\"https://url.spec.whatwg.org/#example-url-parsing\">Examples of parsed URLs</a> may be found in the Standard itself.\nThe <code>URL</code> class is also available on the global object.</p>\n<p>In accordance with browser conventions, all properties of <code>URL</code> objects\nare implemented as getters and setters on the class prototype, rather than as\ndata properties on the object itself. Thus, unlike <a href=\"#legacy-urlobject\">legacy <code>urlObject</code></a>s,\nusing the <code>delete</code> keyword on any properties of <code>URL</code> objects (e.g. <code>delete myURL.protocol</code>, <code>delete myURL.pathname</code>, etc) has no effect but will still\nreturn <code>true</code>.</p>",
+              "properties": [
+                {
+                  "textRaw": "`hash` Type: {string}",
+                  "type": "string",
+                  "name": "Type",
+                  "desc": "<p>Gets and sets the fragment portion of the URL.</p>\n<pre><code class=\"language-js\">const myURL = new URL('https://example.org/foo#bar');\nconsole.log(myURL.hash);\n// Prints #bar\n\nmyURL.hash = 'baz';\nconsole.log(myURL.href);\n// Prints https://example.org/foo#baz\n</code></pre>\n<p>Invalid URL characters included in the value assigned to the <code>hash</code> property\nare <a href=\"#percent-encoding-in-urls\">percent-encoded</a>. The selection of which characters to\npercent-encode may vary somewhat from what the <a href=\"#urlparseurlstring-parsequerystring-slashesdenotehost\"><code>url.parse()</code></a> and\n<a href=\"#urlformaturlobject\"><code>url.format()</code></a> methods would produce.</p>"
+                },
+                {
+                  "textRaw": "`host` Type: {string}",
+                  "type": "string",
+                  "name": "Type",
+                  "desc": "<p>Gets and sets the host portion of the URL.</p>\n<pre><code class=\"language-js\">const myURL = new URL('https://example.org:81/foo');\nconsole.log(myURL.host);\n// Prints example.org:81\n\nmyURL.host = 'example.com:82';\nconsole.log(myURL.href);\n// Prints https://example.com:82/foo\n</code></pre>\n<p>Invalid host values assigned to the <code>host</code> property are ignored.</p>"
+                },
+                {
+                  "textRaw": "`hostname` Type: {string}",
+                  "type": "string",
+                  "name": "Type",
+                  "desc": "<p>Gets and sets the host name portion of the URL. The key difference between\n<code>url.host</code> and <code>url.hostname</code> is that <code>url.hostname</code> does <em>not</em> include the\nport.</p>\n<pre><code class=\"language-js\">const myURL = new URL('https://example.org:81/foo');\nconsole.log(myURL.hostname);\n// Prints example.org\n\n// Setting the hostname does not change the port\nmyURL.hostname = 'example.com';\nconsole.log(myURL.href);\n// Prints https://example.com:81/foo\n\n// Use myURL.host to change the hostname and port\nmyURL.host = 'example.org:82';\nconsole.log(myURL.href);\n// Prints https://example.org:82/foo\n</code></pre>\n<p>Invalid host name values assigned to the <code>hostname</code> property are ignored.</p>"
+                },
+                {
+                  "textRaw": "`href` Type: {string}",
+                  "type": "string",
+                  "name": "Type",
+                  "desc": "<p>Gets and sets the serialized URL.</p>\n<pre><code class=\"language-js\">const myURL = new URL('https://example.org/foo');\nconsole.log(myURL.href);\n// Prints https://example.org/foo\n\nmyURL.href = 'https://example.com/bar';\nconsole.log(myURL.href);\n// Prints https://example.com/bar\n</code></pre>\n<p>Getting the value of the <code>href</code> property is equivalent to calling\n<a href=\"#urltostring\"><code>url.toString()</code></a>.</p>\n<p>Setting the value of this property to a new value is equivalent to creating a\nnew <code>URL</code> object using <a href=\"#new-urlinput-base\"><code>new URL(value)</code></a>. Each of the <code>URL</code>\nobject's properties will be modified.</p>\n<p>If the value assigned to the <code>href</code> property is not a valid URL, a <code>TypeError</code>\nwill be thrown.</p>"
+                },
+                {
+                  "textRaw": "`origin` Type: {string}",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "changes": [
+                      {
+                        "version": "v15.0.0",
+                        "pr-url": "https://github.com/nodejs/node/pull/33325",
+                        "description": "The scheme \"gopher\" is no longer special and `url.origin` now returns `'null'` for it."
+                      }
+                    ]
+                  },
+                  "desc": "<p>Gets the read-only serialization of the URL's origin.</p>\n<pre><code class=\"language-js\">const myURL = new URL('https://example.org/foo/bar?baz');\nconsole.log(myURL.origin);\n// Prints https://example.org\n</code></pre>\n<pre><code class=\"language-js\">const idnURL = new URL('https://測試');\nconsole.log(idnURL.origin);\n// Prints https://xn--g6w251d\n\nconsole.log(idnURL.hostname);\n// Prints xn--g6w251d\n</code></pre>"
+                },
+                {
+                  "textRaw": "`password` Type: {string}",
+                  "type": "string",
+                  "name": "Type",
+                  "desc": "<p>Gets and sets the password portion of the URL.</p>\n<pre><code class=\"language-js\">const myURL = new URL('https://abc:xyz@example.com');\nconsole.log(myURL.password);\n// Prints xyz\n\nmyURL.password = '123';\nconsole.log(myURL.href);\n// Prints https://abc:123@example.com/\n</code></pre>\n<p>Invalid URL characters included in the value assigned to the <code>password</code> property\nare <a href=\"#percent-encoding-in-urls\">percent-encoded</a>. The selection of which characters to\npercent-encode may vary somewhat from what the <a href=\"#urlparseurlstring-parsequerystring-slashesdenotehost\"><code>url.parse()</code></a> and\n<a href=\"#urlformaturlobject\"><code>url.format()</code></a> methods would produce.</p>"
+                },
+                {
+                  "textRaw": "`pathname` Type: {string}",
+                  "type": "string",
+                  "name": "Type",
+                  "desc": "<p>Gets and sets the path portion of the URL.</p>\n<pre><code class=\"language-js\">const myURL = new URL('https://example.org/abc/xyz?123');\nconsole.log(myURL.pathname);\n// Prints /abc/xyz\n\nmyURL.pathname = '/abcdef';\nconsole.log(myURL.href);\n// Prints https://example.org/abcdef?123\n</code></pre>\n<p>Invalid URL characters included in the value assigned to the <code>pathname</code>\nproperty are <a href=\"#percent-encoding-in-urls\">percent-encoded</a>. The selection of which characters\nto percent-encode may vary somewhat from what the <a href=\"#urlparseurlstring-parsequerystring-slashesdenotehost\"><code>url.parse()</code></a> and\n<a href=\"#urlformaturlobject\"><code>url.format()</code></a> methods would produce.</p>"
+                },
+                {
+                  "textRaw": "`port` Type: {string}",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "changes": [
+                      {
+                        "version": "v15.0.0",
+                        "pr-url": "https://github.com/nodejs/node/pull/33325",
+                        "description": "The scheme \"gopher\" is no longer special."
+                      }
+                    ]
+                  },
+                  "desc": "<p>Gets and sets the port portion of the URL.</p>\n<p>The port value may be a number or a string containing a number in the range\n<code>0</code> to <code>65535</code> (inclusive). Setting the value to the default port of the\n<code>URL</code> objects given <code>protocol</code> will result in the <code>port</code> value becoming\nthe empty string (<code>''</code>).</p>\n<p>The port value can be an empty string in which case the port depends on\nthe protocol/scheme:</p>\n<table>\n<thead>\n<tr>\n<th>protocol</th>\n<th>port</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>\"ftp\"</td>\n<td>21</td>\n</tr>\n<tr>\n<td>\"file\"</td>\n<td></td>\n</tr>\n<tr>\n<td>\"http\"</td>\n<td>80</td>\n</tr>\n<tr>\n<td>\"https\"</td>\n<td>443</td>\n</tr>\n<tr>\n<td>\"ws\"</td>\n<td>80</td>\n</tr>\n<tr>\n<td>\"wss\"</td>\n<td>443</td>\n</tr>\n</tbody>\n</table>\n<p>Upon assigning a value to the port, the value will first be converted to a\nstring using <code>.toString()</code>.</p>\n<p>If that string is invalid but it begins with a number, the leading number is\nassigned to <code>port</code>.\nIf the number lies outside the range denoted above, it is ignored.</p>\n<pre><code class=\"language-js\">const myURL = new URL('https://example.org:8888');\nconsole.log(myURL.port);\n// Prints 8888\n\n// Default ports are automatically transformed to the empty string\n// (HTTPS protocol's default port is 443)\nmyURL.port = '443';\nconsole.log(myURL.port);\n// Prints the empty string\nconsole.log(myURL.href);\n// Prints https://example.org/\n\nmyURL.port = 1234;\nconsole.log(myURL.port);\n// Prints 1234\nconsole.log(myURL.href);\n// Prints https://example.org:1234/\n\n// Completely invalid port strings are ignored\nmyURL.port = 'abcd';\nconsole.log(myURL.port);\n// Prints 1234\n\n// Leading numbers are treated as a port number\nmyURL.port = '5678abcd';\nconsole.log(myURL.port);\n// Prints 5678\n\n// Non-integers are truncated\nmyURL.port = 1234.5678;\nconsole.log(myURL.port);\n// Prints 1234\n\n// Out-of-range numbers which are not represented in scientific notation\n// will be ignored.\nmyURL.port = 1e10; // 10000000000, will be range-checked as described below\nconsole.log(myURL.port);\n// Prints 1234\n</code></pre>\n<p>Numbers which contain a decimal point,\nsuch as floating-point numbers or numbers in scientific notation,\nare not an exception to this rule.\nLeading numbers up to the decimal point will be set as the URL's port,\nassuming they are valid:</p>\n<pre><code class=\"language-js\">myURL.port = 4.567e21;\nconsole.log(myURL.port);\n// Prints 4 (because it is the leading number in the string '4.567e21')\n</code></pre>"
+                },
+                {
+                  "textRaw": "`protocol` Type: {string}",
+                  "type": "string",
+                  "name": "Type",
+                  "desc": "<p>Gets and sets the protocol portion of the URL.</p>\n<pre><code class=\"language-js\">const myURL = new URL('https://example.org');\nconsole.log(myURL.protocol);\n// Prints https:\n\nmyURL.protocol = 'ftp';\nconsole.log(myURL.href);\n// Prints ftp://example.org/\n</code></pre>\n<p>Invalid URL protocol values assigned to the <code>protocol</code> property are ignored.</p>",
+                  "modules": [
+                    {
+                      "textRaw": "Special schemes",
+                      "name": "special_schemes",
+                      "meta": {
+                        "changes": [
+                          {
+                            "version": "v15.0.0",
+                            "pr-url": "https://github.com/nodejs/node/pull/33325",
+                            "description": "The scheme \"gopher\" is no longer special."
+                          }
+                        ]
+                      },
+                      "desc": "<p>The <a href=\"https://url.spec.whatwg.org/\">WHATWG URL Standard</a> considers a handful of URL protocol schemes to be\n<em>special</em> in terms of how they are parsed and serialized. When a URL is\nparsed using one of these special protocols, the <code>url.protocol</code> property\nmay be changed to another special protocol but cannot be changed to a\nnon-special protocol, and vice versa.</p>\n<p>For instance, changing from <code>http</code> to <code>https</code> works:</p>\n<pre><code class=\"language-js\">const u = new URL('http://example.org');\nu.protocol = 'https';\nconsole.log(u.href);\n// https://example.org/\n</code></pre>\n<p>However, changing from <code>http</code> to a hypothetical <code>fish</code> protocol does not\nbecause the new protocol is not special.</p>\n<pre><code class=\"language-js\">const u = new URL('http://example.org');\nu.protocol = 'fish';\nconsole.log(u.href);\n// http://example.org/\n</code></pre>\n<p>Likewise, changing from a non-special protocol to a special protocol is also\nnot permitted:</p>\n<pre><code class=\"language-js\">const u = new URL('fish://example.org');\nu.protocol = 'http';\nconsole.log(u.href);\n// fish://example.org\n</code></pre>\n<p>According to the WHATWG URL Standard, special protocol schemes are <code>ftp</code>,\n<code>file</code>, <code>http</code>, <code>https</code>, <code>ws</code>, and <code>wss</code>.</p>",
+                      "type": "module",
+                      "displayName": "Special schemes"
+                    }
+                  ]
+                },
+                {
+                  "textRaw": "`search` Type: {string}",
+                  "type": "string",
+                  "name": "Type",
+                  "desc": "<p>Gets and sets the serialized query portion of the URL.</p>\n<pre><code class=\"language-js\">const myURL = new URL('https://example.org/abc?123');\nconsole.log(myURL.search);\n// Prints ?123\n\nmyURL.search = 'abc=xyz';\nconsole.log(myURL.href);\n// Prints https://example.org/abc?abc=xyz\n</code></pre>\n<p>Any invalid URL characters appearing in the value assigned the <code>search</code>\nproperty will be <a href=\"#percent-encoding-in-urls\">percent-encoded</a>. The selection of which\ncharacters to percent-encode may vary somewhat from what the <a href=\"#urlparseurlstring-parsequerystring-slashesdenotehost\"><code>url.parse()</code></a>\nand <a href=\"#urlformaturlobject\"><code>url.format()</code></a> methods would produce.</p>"
+                },
+                {
+                  "textRaw": "`searchParams` Type: {URLSearchParams}",
+                  "type": "URLSearchParams",
+                  "name": "Type",
+                  "desc": "<p>Gets the <a href=\"#class-urlsearchparams\"><code>URLSearchParams</code></a> object representing the query parameters of the\nURL. This property is read-only but the <code>URLSearchParams</code> object it provides\ncan be used to mutate the URL instance; to replace the entirety of query\nparameters of the URL, use the <a href=\"#urlsearch\"><code>url.search</code></a> setter. See\n<a href=\"#class-urlsearchparams\"><code>URLSearchParams</code></a> documentation for details.</p>\n<p>Use care when using <code>.searchParams</code> to modify the <code>URL</code> because,\nper the WHATWG specification, the <code>URLSearchParams</code> object uses\ndifferent rules to determine which characters to percent-encode. For\ninstance, the <code>URL</code> object will not percent encode the ASCII tilde (<code>~</code>)\ncharacter, while <code>URLSearchParams</code> will always encode it:</p>\n<pre><code class=\"language-js\">const myURL = new URL('https://example.org/abc?foo=~bar');\n\nconsole.log(myURL.search);  // prints ?foo=~bar\n\n// Modify the URL via searchParams...\nmyURL.searchParams.sort();\n\nconsole.log(myURL.search);  // prints ?foo=%7Ebar\n</code></pre>"
+                },
+                {
+                  "textRaw": "`username` Type: {string}",
+                  "type": "string",
+                  "name": "Type",
+                  "desc": "<p>Gets and sets the username portion of the URL.</p>\n<pre><code class=\"language-js\">const myURL = new URL('https://abc:xyz@example.com');\nconsole.log(myURL.username);\n// Prints abc\n\nmyURL.username = '123';\nconsole.log(myURL.href);\n// Prints https://123:xyz@example.com/\n</code></pre>\n<p>Any invalid URL characters appearing in the value assigned the <code>username</code>\nproperty will be <a href=\"#percent-encoding-in-urls\">percent-encoded</a>. The selection of which\ncharacters to percent-encode may vary somewhat from what the <a href=\"#urlparseurlstring-parsequerystring-slashesdenotehost\"><code>url.parse()</code></a>\nand <a href=\"#urlformaturlobject\"><code>url.format()</code></a> methods would produce.</p>"
+                }
+              ],
+              "methods": [
+                {
+                  "textRaw": "`url.toString()`",
+                  "type": "method",
+                  "name": "toString",
+                  "signatures": [
+                    {
+                      "return": {
+                        "textRaw": "Returns: {string}",
+                        "name": "return",
+                        "type": "string"
+                      },
+                      "params": []
+                    }
+                  ],
+                  "desc": "<p>The <code>toString()</code> method on the <code>URL</code> object returns the serialized URL. The\nvalue returned is equivalent to that of <a href=\"#urlhref\"><code>url.href</code></a> and <a href=\"#urltojson\"><code>url.toJSON()</code></a>.</p>"
+                },
+                {
+                  "textRaw": "`url.toJSON()`",
+                  "type": "method",
+                  "name": "toJSON",
+                  "meta": {
+                    "added": [
+                      "v7.7.0",
+                      "v6.13.0"
+                    ],
+                    "changes": []
+                  },
+                  "signatures": [
+                    {
+                      "return": {
+                        "textRaw": "Returns: {string}",
+                        "name": "return",
+                        "type": "string"
+                      },
+                      "params": []
+                    }
+                  ],
+                  "desc": "<p>The <code>toJSON()</code> method on the <code>URL</code> object returns the serialized URL. The\nvalue returned is equivalent to that of <a href=\"#urlhref\"><code>url.href</code></a> and\n<a href=\"#urltostring\"><code>url.toString()</code></a>.</p>\n<p>This method is automatically called when an <code>URL</code> object is serialized\nwith <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify\"><code>JSON.stringify()</code></a>.</p>\n<pre><code class=\"language-js\">const myURLs = [\n  new URL('https://www.example.com'),\n  new URL('https://test.example.org'),\n];\nconsole.log(JSON.stringify(myURLs));\n// Prints [\"https://www.example.com/\",\"https://test.example.org/\"]\n</code></pre>"
+                },
+                {
+                  "textRaw": "`URL.createObjectURL(blob)`",
+                  "type": "method",
+                  "name": "createObjectURL",
+                  "meta": {
+                    "added": [
+                      "v16.7.0"
+                    ],
+                    "changes": [
+                      {
+                        "version": "v24.0.0",
+                        "pr-url": "https://github.com/nodejs/node/pull/57513",
+                        "description": "Marking the API stable."
+                      }
+                    ]
+                  },
+                  "signatures": [
+                    {
+                      "return": {
+                        "textRaw": "Returns: {string}",
+                        "name": "return",
+                        "type": "string"
+                      },
+                      "params": [
+                        {
+                          "textRaw": "`blob` {Blob}",
+                          "name": "blob",
+                          "type": "Blob"
+                        }
+                      ]
+                    }
+                  ],
+                  "desc": "<p>Creates a <code>'blob:nodedata:...'</code> URL string that represents the given <a href=\"buffer.html#class-blob\" class=\"type\">&lt;Blob&gt;</a>\nobject and can be used to retrieve the <code>Blob</code> later.</p>\n<pre><code class=\"language-js\">const {\n  Blob,\n  resolveObjectURL,\n} = require('node:buffer');\n\nconst blob = new Blob(['hello']);\nconst id = URL.createObjectURL(blob);\n\n// later...\n\nconst otherBlob = resolveObjectURL(id);\nconsole.log(otherBlob.size);\n</code></pre>\n<p>The data stored by the registered <a href=\"buffer.html#class-blob\" class=\"type\">&lt;Blob&gt;</a> will be retained in memory until\n<code>URL.revokeObjectURL()</code> is called to remove it.</p>\n<p><code>Blob</code> objects are registered within the current thread. If using Worker\nThreads, <code>Blob</code> objects registered within one Worker will not be available\nto other workers or the main thread.</p>"
+                },
+                {
+                  "textRaw": "`URL.revokeObjectURL(id)`",
+                  "type": "method",
+                  "name": "revokeObjectURL",
+                  "meta": {
+                    "added": [
+                      "v16.7.0"
+                    ],
+                    "changes": [
+                      {
+                        "version": "v24.0.0",
+                        "pr-url": "https://github.com/nodejs/node/pull/57513",
+                        "description": "Marking the API stable."
+                      }
+                    ]
+                  },
+                  "signatures": [
+                    {
+                      "params": [
+                        {
+                          "textRaw": "`id` {string} A `'blob:nodedata:...` URL string returned by a prior call to `URL.createObjectURL()`.",
+                          "name": "id",
+                          "type": "string",
+                          "desc": "A `'blob:nodedata:...` URL string returned by a prior call to `URL.createObjectURL()`."
+                        }
+                      ]
+                    }
+                  ],
+                  "desc": "<p>Removes the stored <a href=\"buffer.html#class-blob\" class=\"type\">&lt;Blob&gt;</a> identified by the given ID. Attempting to revoke a\nID that isn't registered will silently fail.</p>"
+                },
+                {
+                  "textRaw": "`URL.canParse(input[, base])`",
+                  "type": "method",
+                  "name": "canParse",
+                  "meta": {
+                    "added": [
+                      "v19.9.0",
+                      "v18.17.0"
+                    ],
+                    "changes": []
+                  },
+                  "signatures": [
+                    {
+                      "return": {
+                        "textRaw": "Returns: {boolean}",
+                        "name": "return",
+                        "type": "boolean"
+                      },
+                      "params": [
+                        {
+                          "textRaw": "`input` {string} The absolute or relative input URL to parse. If `input` is relative, then `base` is required. If `input` is absolute, the `base` is ignored. If `input` is not a string, it is [converted to a string][] first.",
+                          "name": "input",
+                          "type": "string",
+                          "desc": "The absolute or relative input URL to parse. If `input` is relative, then `base` is required. If `input` is absolute, the `base` is ignored. If `input` is not a string, it is [converted to a string][] first."
+                        },
+                        {
+                          "textRaw": "`base` {string} The base URL to resolve against if the `input` is not absolute. If `base` is not a string, it is [converted to a string][] first.",
+                          "name": "base",
+                          "type": "string",
+                          "desc": "The base URL to resolve against if the `input` is not absolute. If `base` is not a string, it is [converted to a string][] first."
+                        }
+                      ]
+                    }
+                  ],
+                  "desc": "<p>Checks if an <code>input</code> relative to the <code>base</code> can be parsed to a <code>URL</code>.</p>\n<pre><code class=\"language-js\">const isValid = URL.canParse('/foo', 'https://example.org/'); // true\n\nconst isNotValid = URL.canParse('/foo'); // false\n</code></pre>"
+                },
+                {
+                  "textRaw": "`URL.parse(input[, base])`",
+                  "type": "method",
+                  "name": "parse",
+                  "meta": {
+                    "added": [
+                      "v22.1.0"
+                    ],
+                    "changes": []
+                  },
+                  "signatures": [
+                    {
+                      "return": {
+                        "textRaw": "Returns: {URL|null}",
+                        "name": "return",
+                        "type": "URL|null"
+                      },
+                      "params": [
+                        {
+                          "textRaw": "`input` {string} The absolute or relative input URL to parse. If `input` is relative, then `base` is required. If `input` is absolute, the `base` is ignored. If `input` is not a string, it is [converted to a string][] first.",
+                          "name": "input",
+                          "type": "string",
+                          "desc": "The absolute or relative input URL to parse. If `input` is relative, then `base` is required. If `input` is absolute, the `base` is ignored. If `input` is not a string, it is [converted to a string][] first."
+                        },
+                        {
+                          "textRaw": "`base` {string} The base URL to resolve against if the `input` is not absolute. If `base` is not a string, it is [converted to a string][] first.",
+                          "name": "base",
+                          "type": "string",
+                          "desc": "The base URL to resolve against if the `input` is not absolute. If `base` is not a string, it is [converted to a string][] first."
+                        }
+                      ]
+                    }
+                  ],
+                  "desc": "<p>Parses a string as a URL. If <code>base</code> is provided, it will be used as the base\nURL for the purpose of resolving non-absolute <code>input</code> URLs. Returns <code>null</code>\nif the parameters can't be resolved to a valid URL.</p>"
+                }
+              ],
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "textRaw": "`input` {string} The absolute or relative input URL to parse. If `input` is relative, then `base` is required. If `input` is absolute, the `base` is ignored. If `input` is not a string, it is [converted to a string][] first.",
+                      "name": "input",
+                      "type": "string",
+                      "desc": "The absolute or relative input URL to parse. If `input` is relative, then `base` is required. If `input` is absolute, the `base` is ignored. If `input` is not a string, it is [converted to a string][] first."
+                    },
+                    {
+                      "textRaw": "`base` {string} The base URL to resolve against if the `input` is not absolute. If `base` is not a string, it is [converted to a string][] first.",
+                      "name": "base",
+                      "type": "string",
+                      "desc": "The base URL to resolve against if the `input` is not absolute. If `base` is not a string, it is [converted to a string][] first."
+                    }
+                  ],
+                  "desc": "<p>Creates a new <code>URL</code> object by parsing the <code>input</code> relative to the <code>base</code>. If\n<code>base</code> is passed as a string, it will be parsed equivalent to <code>new URL(base)</code>.</p>\n<pre><code class=\"language-js\">const myURL = new URL('/foo', 'https://example.org/');\n// https://example.org/foo\n</code></pre>\n<p>The URL constructor is accessible as a property on the global object.\nIt can also be imported from the built-in url module:</p>\n<pre><code class=\"language-mjs\">import { URL } from 'node:url';\nconsole.log(URL === globalThis.URL); // Prints 'true'.\n</code></pre>\n<pre><code class=\"language-cjs\">console.log(URL === require('node:url').URL); // Prints 'true'.\n</code></pre>\n<p>A <code>TypeError</code> will be thrown if the <code>input</code> or <code>base</code> are not valid URLs. Note\nthat an effort will be made to coerce the given values into strings. For\ninstance:</p>\n<pre><code class=\"language-js\">const myURL = new URL({ toString: () => 'https://example.org/' });\n// https://example.org/\n</code></pre>\n<p>Unicode characters appearing within the host name of <code>input</code> will be\nautomatically converted to ASCII using the <a href=\"https://tools.ietf.org/html/rfc5891#section-4.4\">Punycode</a> algorithm.</p>\n<pre><code class=\"language-js\">const myURL = new URL('https://測試');\n// https://xn--g6w251d/\n</code></pre>\n<p>In cases where it is not known in advance if <code>input</code> is an absolute URL\nand a <code>base</code> is provided, it is advised to validate that the <code>origin</code> of\nthe <code>URL</code> object is what is expected.</p>\n<pre><code class=\"language-js\">let myURL = new URL('http://Example.com/', 'https://example.org/');\n// http://example.com/\n\nmyURL = new URL('https://Example.com/', 'https://example.org/');\n// https://example.com/\n\nmyURL = new URL('foo://Example.com/', 'https://example.org/');\n// foo://Example.com/\n\nmyURL = new URL('http:Example.com/', 'https://example.org/');\n// http://example.com/\n\nmyURL = new URL('https:Example.com/', 'https://example.org/');\n// https://example.org/Example.com/\n\nmyURL = new URL('foo:Example.com/', 'https://example.org/');\n// foo:Example.com/\n</code></pre>"
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `URLPattern`",
+              "type": "class",
+              "name": "URLPattern",
+              "meta": {
+                "added": [
+                  "v23.8.0"
+                ],
+                "changes": []
+              },
+              "stability": 1,
+              "stabilityText": "Experimental",
+              "desc": "<p>The <code>URLPattern</code> API provides an interface to match URLs or parts of URLs\nagainst a pattern.</p>\n<pre><code class=\"language-js\">const myPattern = new URLPattern('https://nodejs.org/docs/latest/api/*.html');\nconsole.log(myPattern.exec('https://nodejs.org/docs/latest/api/dns.html'));\n// Prints:\n// {\n//  \"hash\": { \"groups\": {  \"0\": \"\" },  \"input\": \"\" },\n//  \"hostname\": { \"groups\": {}, \"input\": \"nodejs.org\" },\n//  \"inputs\": [\n//    \"https://nodejs.org/docs/latest/api/dns.html\"\n//  ],\n//  \"password\": { \"groups\": { \"0\": \"\" }, \"input\": \"\" },\n//  \"pathname\": { \"groups\": { \"0\": \"dns\" }, \"input\": \"/docs/latest/api/dns.html\" },\n//  \"port\": { \"groups\": {}, \"input\": \"\" },\n//  \"protocol\": { \"groups\": {}, \"input\": \"https\" },\n//  \"search\": { \"groups\": { \"0\": \"\" }, \"input\": \"\" },\n//  \"username\": { \"groups\": { \"0\": \"\" }, \"input\": \"\" }\n// }\n\nconsole.log(myPattern.test('https://nodejs.org/docs/latest/api/dns.html'));\n// Prints: true\n</code></pre>",
+              "methods": [
+                {
+                  "textRaw": "`urlPattern.exec(input[, baseURL])`",
+                  "type": "method",
+                  "name": "exec",
+                  "signatures": [
+                    {
+                      "params": [
+                        {
+                          "textRaw": "`input` {string | Object} A URL or URL parts",
+                          "name": "input",
+                          "type": "string | Object",
+                          "desc": "A URL or URL parts"
+                        },
+                        {
+                          "textRaw": "`baseURL` {string | undefined} A base URL string",
+                          "name": "baseURL",
+                          "type": "string | undefined",
+                          "desc": "A base URL string"
+                        }
+                      ]
+                    }
+                  ],
+                  "desc": "<p>Input can be a string or an object providing the individual URL parts. The\nobject members can be any of <code>protocol</code>, <code>username</code>, <code>password</code>, <code>hostname</code>,\n<code>port</code>, <code>pathname</code>, <code>search</code>, <code>hash</code> or <code>baseURL</code>.</p>\n<p>If <code>baseURL</code> is not specified, it will default to <code>undefined</code>.</p>\n<p>Returns an object with an <code>inputs</code> key containing the array of arguments\npassed into the function and keys of the URL components which contains the\nmatched input and matched groups.</p>\n<pre><code class=\"language-js\">const myPattern = new URLPattern('https://nodejs.org/docs/latest/api/*.html');\nconsole.log(myPattern.exec('https://nodejs.org/docs/latest/api/dns.html'));\n// Prints:\n// {\n//  \"hash\": { \"groups\": {  \"0\": \"\" },  \"input\": \"\" },\n//  \"hostname\": { \"groups\": {}, \"input\": \"nodejs.org\" },\n//  \"inputs\": [\n//    \"https://nodejs.org/docs/latest/api/dns.html\"\n//  ],\n//  \"password\": { \"groups\": { \"0\": \"\" }, \"input\": \"\" },\n//  \"pathname\": { \"groups\": { \"0\": \"dns\" }, \"input\": \"/docs/latest/api/dns.html\" },\n//  \"port\": { \"groups\": {}, \"input\": \"\" },\n//  \"protocol\": { \"groups\": {}, \"input\": \"https\" },\n//  \"search\": { \"groups\": { \"0\": \"\" }, \"input\": \"\" },\n//  \"username\": { \"groups\": { \"0\": \"\" }, \"input\": \"\" }\n// }\n</code></pre>"
+                },
+                {
+                  "textRaw": "`urlPattern.test(input[, baseURL])`",
+                  "type": "method",
+                  "name": "test",
+                  "signatures": [
+                    {
+                      "return": {
+                        "textRaw": "Returns {boolean}",
+                        "name": "return",
+                        "type": "boolean"
+                      },
+                      "params": [
+                        {
+                          "textRaw": "`input` {string | Object} A URL or URL parts",
+                          "name": "input",
+                          "type": "string | Object",
+                          "desc": "A URL or URL parts"
+                        },
+                        {
+                          "textRaw": "`baseURL` {string | undefined} A base URL string",
+                          "name": "baseURL",
+                          "type": "string | undefined",
+                          "desc": "A base URL string"
+                        }
+                      ]
+                    }
+                  ],
+                  "desc": "<p>Input can be a string or an object providing the individual URL parts. The\nobject members can be any of <code>protocol</code>, <code>username</code>, <code>password</code>, <code>hostname</code>,\n<code>port</code>, <code>pathname</code>, <code>search</code>, <code>hash</code> or <code>baseURL</code>.</p>\n<p>If <code>baseURL</code> is not specified, it will default to <code>undefined</code>.</p>\n<p>Returns a boolean indicating if the input matches the current pattern.</p>\n<pre><code class=\"language-js\">const myPattern = new URLPattern('https://nodejs.org/docs/latest/api/*.html');\nconsole.log(myPattern.test('https://nodejs.org/docs/latest/api/dns.html'));\n// Prints: true\n</code></pre>"
+                }
+              ],
+              "signatures": [
+                {
+                  "params": [],
+                  "desc": "<p>Instantiate a new empty <code>URLPattern</code> object.</p>"
+                },
+                {
+                  "params": [
+                    {
+                      "textRaw": "`string` {string} A URL string",
+                      "name": "string",
+                      "type": "string",
+                      "desc": "A URL string"
+                    },
+                    {
+                      "textRaw": "`baseURL` {string | undefined} A base URL string",
+                      "name": "baseURL",
+                      "type": "string | undefined",
+                      "desc": "A base URL string"
+                    },
+                    {
+                      "textRaw": "`options` {Object} Options",
+                      "name": "options",
+                      "type": "Object",
+                      "desc": "Options"
+                    }
+                  ],
+                  "desc": "<p>Parse the <code>string</code> as a URL, and use it to instantiate a new\n<code>URLPattern</code> object.</p>\n<p>If <code>baseURL</code> is not specified, it defaults to <code>undefined</code>.</p>\n<p>An option can have <code>ignoreCase</code> boolean attribute which enables\ncase-insensitive matching if set to true.</p>\n<p>The constructor can throw a <code>TypeError</code> to indicate parsing failure.</p>"
+                },
+                {
+                  "params": [
+                    {
+                      "textRaw": "`obj` {Object} An input pattern",
+                      "name": "obj",
+                      "type": "Object",
+                      "desc": "An input pattern"
+                    },
+                    {
+                      "textRaw": "`baseURL` {string | undefined} A base URL string",
+                      "name": "baseURL",
+                      "type": "string | undefined",
+                      "desc": "A base URL string"
+                    },
+                    {
+                      "textRaw": "`options` {Object} Options",
+                      "name": "options",
+                      "type": "Object",
+                      "desc": "Options"
+                    }
+                  ],
+                  "desc": "<p>Parse the <code>Object</code> as an input pattern, and use it to instantiate a new\n<code>URLPattern</code> object. The object members can be any of <code>protocol</code>, <code>username</code>,\n<code>password</code>, <code>hostname</code>, <code>port</code>, <code>pathname</code>, <code>search</code>, <code>hash</code> or <code>baseURL</code>.</p>\n<p>If <code>baseURL</code> is not specified, it defaults to <code>undefined</code>.</p>\n<p>An option can have <code>ignoreCase</code> boolean attribute which enables\ncase-insensitive matching if set to true.</p>\n<p>The constructor can throw a <code>TypeError</code> to indicate parsing failure.</p>"
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `URLSearchParams`",
+              "type": "class",
+              "name": "URLSearchParams",
+              "meta": {
+                "added": [
+                  "v7.5.0",
+                  "v6.13.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v10.0.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/18281",
+                    "description": "The class is now available on the global object."
+                  }
+                ]
+              },
+              "desc": "<p>The <code>URLSearchParams</code> API provides read and write access to the query of a\n<code>URL</code>. The <code>URLSearchParams</code> class can also be used standalone with one of the\nfour following constructors.\nThe <code>URLSearchParams</code> class is also available on the global object.</p>\n<p>The WHATWG <code>URLSearchParams</code> interface and the <a href=\"querystring.html\"><code>querystring</code></a> module have\nsimilar purpose, but the purpose of the <a href=\"querystring.html\"><code>querystring</code></a> module is more\ngeneral, as it allows the customization of delimiter characters (<code>&#x26;</code> and <code>=</code>).\nOn the other hand, this API is designed purely for URL query strings.</p>\n<pre><code class=\"language-js\">const myURL = new URL('https://example.org/?abc=123');\nconsole.log(myURL.searchParams.get('abc'));\n// Prints 123\n\nmyURL.searchParams.append('abc', 'xyz');\nconsole.log(myURL.href);\n// Prints https://example.org/?abc=123&#x26;abc=xyz\n\nmyURL.searchParams.delete('abc');\nmyURL.searchParams.set('a', 'b');\nconsole.log(myURL.href);\n// Prints https://example.org/?a=b\n\nconst newSearchParams = new URLSearchParams(myURL.searchParams);\n// The above is equivalent to\n// const newSearchParams = new URLSearchParams(myURL.search);\n\nnewSearchParams.append('a', 'c');\nconsole.log(myURL.href);\n// Prints https://example.org/?a=b\nconsole.log(newSearchParams.toString());\n// Prints a=b&#x26;a=c\n\n// newSearchParams.toString() is implicitly called\nmyURL.search = newSearchParams;\nconsole.log(myURL.href);\n// Prints https://example.org/?a=b&#x26;a=c\nnewSearchParams.delete('a');\nconsole.log(myURL.href);\n// Prints https://example.org/?a=b&#x26;a=c\n</code></pre>",
+              "methods": [
+                {
+                  "textRaw": "`urlSearchParams.append(name, value)`",
+                  "type": "method",
+                  "name": "append",
+                  "signatures": [
+                    {
+                      "params": [
+                        {
+                          "textRaw": "`name` {string}",
+                          "name": "name",
+                          "type": "string"
+                        },
+                        {
+                          "textRaw": "`value` {string}",
+                          "name": "value",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  ],
+                  "desc": "<p>Append a new name-value pair to the query string.</p>"
+                },
+                {
+                  "textRaw": "`urlSearchParams.delete(name[, value])`",
+                  "type": "method",
+                  "name": "delete",
+                  "meta": {
+                    "changes": [
+                      {
+                        "version": [
+                          "v20.2.0",
+                          "v18.18.0"
+                        ],
+                        "pr-url": "https://github.com/nodejs/node/pull/47885",
+                        "description": "Add support for optional `value` argument."
+                      }
+                    ]
+                  },
+                  "signatures": [
+                    {
+                      "params": [
+                        {
+                          "textRaw": "`name` {string}",
+                          "name": "name",
+                          "type": "string"
+                        },
+                        {
+                          "textRaw": "`value` {string}",
+                          "name": "value",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  ],
+                  "desc": "<p>If <code>value</code> is provided, removes all name-value pairs\nwhere name is <code>name</code> and value is <code>value</code>..</p>\n<p>If <code>value</code> is not provided, removes all name-value pairs whose name is <code>name</code>.</p>"
+                },
+                {
+                  "textRaw": "`urlSearchParams.entries()`",
+                  "type": "method",
+                  "name": "entries",
+                  "signatures": [
+                    {
+                      "return": {
+                        "textRaw": "Returns: {Iterator}",
+                        "name": "return",
+                        "type": "Iterator"
+                      },
+                      "params": []
+                    }
+                  ],
+                  "desc": "<p>Returns an ES6 <code>Iterator</code> over each of the name-value pairs in the query.\nEach item of the iterator is a JavaScript <code>Array</code>. The first item of the <code>Array</code>\nis the <code>name</code>, the second item of the <code>Array</code> is the <code>value</code>.</p>\n<p>Alias for <a href=\"#urlsearchparamssymboliterator\"><code>urlSearchParams[Symbol.iterator]()</code></a>.</p>"
+                },
+                {
+                  "textRaw": "`urlSearchParams.forEach(fn[, thisArg])`",
+                  "type": "method",
+                  "name": "forEach",
+                  "meta": {
+                    "changes": [
+                      {
+                        "version": "v18.0.0",
+                        "pr-url": "https://github.com/nodejs/node/pull/41678",
+                        "description": "Passing an invalid callback to the `fn` argument now throws `ERR_INVALID_ARG_TYPE` instead of `ERR_INVALID_CALLBACK`."
+                      }
+                    ]
+                  },
+                  "signatures": [
+                    {
+                      "params": [
+                        {
+                          "textRaw": "`fn` {Function} Invoked for each name-value pair in the query",
+                          "name": "fn",
+                          "type": "Function",
+                          "desc": "Invoked for each name-value pair in the query"
+                        },
+                        {
+                          "textRaw": "`thisArg` {Object} To be used as `this` value for when `fn` is called",
+                          "name": "thisArg",
+                          "type": "Object",
+                          "desc": "To be used as `this` value for when `fn` is called"
+                        }
+                      ]
+                    }
+                  ],
+                  "desc": "<p>Iterates over each name-value pair in the query and invokes the given function.</p>\n<pre><code class=\"language-js\">const myURL = new URL('https://example.org/?a=b&#x26;c=d');\nmyURL.searchParams.forEach((value, name, searchParams) => {\n  console.log(name, value, myURL.searchParams === searchParams);\n});\n// Prints:\n//   a b true\n//   c d true\n</code></pre>"
+                },
+                {
+                  "textRaw": "`urlSearchParams.get(name)`",
+                  "type": "method",
+                  "name": "get",
+                  "signatures": [
+                    {
+                      "return": {
+                        "textRaw": "Returns: {string | null} A string or `null` if there is no name-value pair with the given `name`.",
+                        "name": "return",
+                        "type": "string | null",
+                        "desc": "A string or `null` if there is no name-value pair with the given `name`."
+                      },
+                      "params": [
+                        {
+                          "textRaw": "`name` {string}",
+                          "name": "name",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  ],
+                  "desc": "<p>Returns the value of the first name-value pair whose name is <code>name</code>. If there\nare no such pairs, <code>null</code> is returned.</p>"
+                },
+                {
+                  "textRaw": "`urlSearchParams.getAll(name)`",
+                  "type": "method",
+                  "name": "getAll",
+                  "signatures": [
+                    {
+                      "return": {
+                        "textRaw": "Returns: {string\\[]}",
+                        "name": "return",
+                        "type": "string\\[]"
+                      },
+                      "params": [
+                        {
+                          "textRaw": "`name` {string}",
+                          "name": "name",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  ],
+                  "desc": "<p>Returns the values of all name-value pairs whose name is <code>name</code>. If there are\nno such pairs, an empty array is returned.</p>"
+                },
+                {
+                  "textRaw": "`urlSearchParams.has(name[, value])`",
+                  "type": "method",
+                  "name": "has",
+                  "meta": {
+                    "changes": [
+                      {
+                        "version": [
+                          "v20.2.0",
+                          "v18.18.0"
+                        ],
+                        "pr-url": "https://github.com/nodejs/node/pull/47885",
+                        "description": "Add support for optional `value` argument."
+                      }
+                    ]
+                  },
+                  "signatures": [
+                    {
+                      "return": {
+                        "textRaw": "Returns: {boolean}",
+                        "name": "return",
+                        "type": "boolean"
+                      },
+                      "params": [
+                        {
+                          "textRaw": "`name` {string}",
+                          "name": "name",
+                          "type": "string"
+                        },
+                        {
+                          "textRaw": "`value` {string}",
+                          "name": "value",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  ],
+                  "desc": "<p>Checks if the <code>URLSearchParams</code> object contains key-value pair(s) based on\n<code>name</code> and an optional <code>value</code> argument.</p>\n<p>If <code>value</code> is provided, returns <code>true</code> when name-value pair with\nsame <code>name</code> and <code>value</code> exists.</p>\n<p>If <code>value</code> is not provided, returns <code>true</code> if there is at least one name-value\npair whose name is <code>name</code>.</p>"
+                },
+                {
+                  "textRaw": "`urlSearchParams.keys()`",
+                  "type": "method",
+                  "name": "keys",
+                  "signatures": [
+                    {
+                      "return": {
+                        "textRaw": "Returns: {Iterator}",
+                        "name": "return",
+                        "type": "Iterator"
+                      },
+                      "params": []
+                    }
+                  ],
+                  "desc": "<p>Returns an ES6 <code>Iterator</code> over the names of each name-value pair.</p>\n<pre><code class=\"language-js\">const params = new URLSearchParams('foo=bar&#x26;foo=baz');\nfor (const name of params.keys()) {\n  console.log(name);\n}\n// Prints:\n//   foo\n//   foo\n</code></pre>"
+                },
+                {
+                  "textRaw": "`urlSearchParams.set(name, value)`",
+                  "type": "method",
+                  "name": "set",
+                  "signatures": [
+                    {
+                      "params": [
+                        {
+                          "textRaw": "`name` {string}",
+                          "name": "name",
+                          "type": "string"
+                        },
+                        {
+                          "textRaw": "`value` {string}",
+                          "name": "value",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  ],
+                  "desc": "<p>Sets the value in the <code>URLSearchParams</code> object associated with <code>name</code> to\n<code>value</code>. If there are any pre-existing name-value pairs whose names are <code>name</code>,\nset the first such pair's value to <code>value</code> and remove all others. If not,\nappend the name-value pair to the query string.</p>\n<pre><code class=\"language-js\">const params = new URLSearchParams();\nparams.append('foo', 'bar');\nparams.append('foo', 'baz');\nparams.append('abc', 'def');\nconsole.log(params.toString());\n// Prints foo=bar&#x26;foo=baz&#x26;abc=def\n\nparams.set('foo', 'def');\nparams.set('xyz', 'opq');\nconsole.log(params.toString());\n// Prints foo=def&#x26;abc=def&#x26;xyz=opq\n</code></pre>"
+                },
+                {
+                  "textRaw": "`urlSearchParams.sort()`",
+                  "type": "method",
+                  "name": "sort",
+                  "meta": {
+                    "added": [
+                      "v7.7.0",
+                      "v6.13.0"
+                    ],
+                    "changes": []
+                  },
+                  "signatures": [
+                    {
+                      "params": []
+                    }
+                  ],
+                  "desc": "<p>Sort all existing name-value pairs in-place by their names. Sorting is done\nwith a <a href=\"https://en.wikipedia.org/wiki/Sorting_algorithm#Stability\">stable sorting algorithm</a>, so relative order between name-value pairs\nwith the same name is preserved.</p>\n<p>This method can be used, in particular, to increase cache hits.</p>\n<pre><code class=\"language-js\">const params = new URLSearchParams('query[]=abc&#x26;type=search&#x26;query[]=123');\nparams.sort();\nconsole.log(params.toString());\n// Prints query%5B%5D=abc&#x26;query%5B%5D=123&#x26;type=search\n</code></pre>"
+                },
+                {
+                  "textRaw": "`urlSearchParams.toString()`",
+                  "type": "method",
+                  "name": "toString",
+                  "signatures": [
+                    {
+                      "return": {
+                        "textRaw": "Returns: {string}",
+                        "name": "return",
+                        "type": "string"
+                      },
+                      "params": []
+                    }
+                  ],
+                  "desc": "<p>Returns the search parameters serialized as a string, with characters\npercent-encoded where necessary.</p>"
+                },
+                {
+                  "textRaw": "`urlSearchParams.values()`",
+                  "type": "method",
+                  "name": "values",
+                  "signatures": [
+                    {
+                      "return": {
+                        "textRaw": "Returns: {Iterator}",
+                        "name": "return",
+                        "type": "Iterator"
+                      },
+                      "params": []
+                    }
+                  ],
+                  "desc": "<p>Returns an ES6 <code>Iterator</code> over the values of each name-value pair.</p>"
+                },
+                {
+                  "textRaw": "`urlSearchParams[Symbol.iterator]()`",
+                  "type": "method",
+                  "name": "[Symbol.iterator]",
+                  "signatures": [
+                    {
+                      "return": {
+                        "textRaw": "Returns: {Iterator}",
+                        "name": "return",
+                        "type": "Iterator"
+                      },
+                      "params": []
+                    }
+                  ],
+                  "desc": "<p>Returns an ES6 <code>Iterator</code> over each of the name-value pairs in the query string.\nEach item of the iterator is a JavaScript <code>Array</code>. The first item of the <code>Array</code>\nis the <code>name</code>, the second item of the <code>Array</code> is the <code>value</code>.</p>\n<p>Alias for <a href=\"#urlsearchparamsentries\"><code>urlSearchParams.entries()</code></a>.</p>\n<pre><code class=\"language-js\">const params = new URLSearchParams('foo=bar&#x26;xyz=baz');\nfor (const [name, value] of params) {\n  console.log(name, value);\n}\n// Prints:\n//   foo bar\n//   xyz baz\n</code></pre>"
+                }
+              ],
+              "properties": [
+                {
+                  "textRaw": "`urlSearchParams.size`",
+                  "name": "size",
+                  "meta": {
+                    "added": [
+                      "v19.8.0",
+                      "v18.16.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>The total number of parameter entries.</p>"
+                }
+              ],
+              "signatures": [
+                {
+                  "params": [],
+                  "desc": "<p>Instantiate a new empty <code>URLSearchParams</code> object.</p>"
+                },
+                {
+                  "params": [
+                    {
+                      "textRaw": "`string` {string} A query string",
+                      "name": "string",
+                      "type": "string",
+                      "desc": "A query string"
+                    }
+                  ],
+                  "desc": "<p>Parse the <code>string</code> as a query string, and use it to instantiate a new\n<code>URLSearchParams</code> object. A leading <code>'?'</code>, if present, is ignored.</p>\n<pre><code class=\"language-js\">let params;\n\nparams = new URLSearchParams('user=abc&#x26;query=xyz');\nconsole.log(params.get('user'));\n// Prints 'abc'\nconsole.log(params.toString());\n// Prints 'user=abc&#x26;query=xyz'\n\nparams = new URLSearchParams('?user=abc&#x26;query=xyz');\nconsole.log(params.toString());\n// Prints 'user=abc&#x26;query=xyz'\n</code></pre>"
+                },
+                {
+                  "params": [
+                    {
+                      "textRaw": "`obj` {Object} An object representing a collection of key-value pairs",
+                      "name": "obj",
+                      "type": "Object",
+                      "desc": "An object representing a collection of key-value pairs"
+                    }
+                  ],
+                  "desc": "<p>Instantiate a new <code>URLSearchParams</code> object with a query hash map. The key and\nvalue of each property of <code>obj</code> are always coerced to strings.</p>\n<p>Unlike <a href=\"querystring.html\"><code>querystring</code></a> module, duplicate keys in the form of array values are\nnot allowed. Arrays are stringified using <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toString\"><code>array.toString()</code></a>, which simply\njoins all array elements with commas.</p>\n<pre><code class=\"language-js\">const params = new URLSearchParams({\n  user: 'abc',\n  query: ['first', 'second'],\n});\nconsole.log(params.getAll('query'));\n// Prints [ 'first,second' ]\nconsole.log(params.toString());\n// Prints 'user=abc&#x26;query=first%2Csecond'\n</code></pre>"
+                },
+                {
+                  "params": [
+                    {
+                      "textRaw": "`iterable` {Iterable} An iterable object whose elements are key-value pairs",
+                      "name": "iterable",
+                      "type": "Iterable",
+                      "desc": "An iterable object whose elements are key-value pairs"
+                    }
+                  ],
+                  "desc": "<p>Instantiate a new <code>URLSearchParams</code> object with an iterable map in a way that\nis similar to <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map\" class=\"type\">&lt;Map&gt;</a>'s constructor. <code>iterable</code> can be an <code>Array</code> or any\niterable object. That means <code>iterable</code> can be another <code>URLSearchParams</code>, in\nwhich case the constructor will simply create a clone of the provided\n<code>URLSearchParams</code>. Elements of <code>iterable</code> are key-value pairs, and can\nthemselves be any iterable object.</p>\n<p>Duplicate keys are allowed.</p>\n<pre><code class=\"language-js\">let params;\n\n// Using an array\nparams = new URLSearchParams([\n  ['user', 'abc'],\n  ['query', 'first'],\n  ['query', 'second'],\n]);\nconsole.log(params.toString());\n// Prints 'user=abc&#x26;query=first&#x26;query=second'\n\n// Using a Map object\nconst map = new Map();\nmap.set('user', 'abc');\nmap.set('query', 'xyz');\nparams = new URLSearchParams(map);\nconsole.log(params.toString());\n// Prints 'user=abc&#x26;query=xyz'\n\n// Using a generator function\nfunction* getQueryPairs() {\n  yield ['user', 'abc'];\n  yield ['query', 'first'];\n  yield ['query', 'second'];\n}\nparams = new URLSearchParams(getQueryPairs());\nconsole.log(params.toString());\n// Prints 'user=abc&#x26;query=first&#x26;query=second'\n\n// Each key-value pair must have exactly two elements\nnew URLSearchParams([\n  ['user', 'abc', 'error'],\n]);\n// Throws TypeError [ERR_INVALID_TUPLE]:\n//        Each query pair must be an iterable [name, value] tuple\n</code></pre>"
+                }
+              ]
+            }
+          ],
+          "methods": [
+            {
+              "textRaw": "`url.domainToASCII(domain)`",
+              "type": "method",
+              "name": "domainToASCII",
+              "meta": {
+                "added": [
+                  "v7.4.0",
+                  "v6.13.0"
+                ],
+                "changes": [
+                  {
+                    "version": [
+                      "v20.0.0",
+                      "v18.17.0"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/47339",
+                    "description": "ICU requirement is removed."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {string}",
+                    "name": "return",
+                    "type": "string"
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`domain` {string}",
+                      "name": "domain",
+                      "type": "string"
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>Returns the <a href=\"https://tools.ietf.org/html/rfc5891#section-4.4\">Punycode</a> ASCII serialization of the <code>domain</code>. If <code>domain</code> is an\ninvalid domain, the empty string is returned.</p>\n<p>It performs the inverse operation to <a href=\"#urldomaintounicodedomain\"><code>url.domainToUnicode()</code></a>.</p>\n<pre><code class=\"language-mjs\">import url from 'node:url';\n\nconsole.log(url.domainToASCII('español.com'));\n// Prints xn--espaol-zwa.com\nconsole.log(url.domainToASCII('中文.com'));\n// Prints xn--fiq228c.com\nconsole.log(url.domainToASCII('xn--iñvalid.com'));\n// Prints an empty string\n</code></pre>\n<pre><code class=\"language-cjs\">const url = require('node:url');\n\nconsole.log(url.domainToASCII('español.com'));\n// Prints xn--espaol-zwa.com\nconsole.log(url.domainToASCII('中文.com'));\n// Prints xn--fiq228c.com\nconsole.log(url.domainToASCII('xn--iñvalid.com'));\n// Prints an empty string\n</code></pre>"
+            },
+            {
+              "textRaw": "`url.domainToUnicode(domain)`",
+              "type": "method",
+              "name": "domainToUnicode",
+              "meta": {
+                "added": [
+                  "v7.4.0",
+                  "v6.13.0"
+                ],
+                "changes": [
+                  {
+                    "version": [
+                      "v20.0.0",
+                      "v18.17.0"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/47339",
+                    "description": "ICU requirement is removed."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {string}",
+                    "name": "return",
+                    "type": "string"
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`domain` {string}",
+                      "name": "domain",
+                      "type": "string"
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>Returns the Unicode serialization of the <code>domain</code>. If <code>domain</code> is an invalid\ndomain, the empty string is returned.</p>\n<p>It performs the inverse operation to <a href=\"#urldomaintoasciidomain\"><code>url.domainToASCII()</code></a>.</p>\n<pre><code class=\"language-mjs\">import url from 'node:url';\n\nconsole.log(url.domainToUnicode('xn--espaol-zwa.com'));\n// Prints español.com\nconsole.log(url.domainToUnicode('xn--fiq228c.com'));\n// Prints 中文.com\nconsole.log(url.domainToUnicode('xn--iñvalid.com'));\n// Prints an empty string\n</code></pre>\n<pre><code class=\"language-cjs\">const url = require('node:url');\n\nconsole.log(url.domainToUnicode('xn--espaol-zwa.com'));\n// Prints español.com\nconsole.log(url.domainToUnicode('xn--fiq228c.com'));\n// Prints 中文.com\nconsole.log(url.domainToUnicode('xn--iñvalid.com'));\n// Prints an empty string\n</code></pre>"
+            },
+            {
+              "textRaw": "`url.fileURLToPath(url[, options])`",
+              "type": "method",
+              "name": "fileURLToPath",
+              "meta": {
+                "added": [
+                  "v10.12.0"
+                ],
+                "changes": [
+                  {
+                    "version": [
+                      "v22.1.0",
+                      "v20.13.0"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/52509",
+                    "description": "The `options` argument can now be used to determine how to parse the `path` argument."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {string} The fully-resolved platform-specific Node.js file path.",
+                    "name": "return",
+                    "type": "string",
+                    "desc": "The fully-resolved platform-specific Node.js file path."
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`url` {URL | string} The file URL string or URL object to convert to a path.",
+                      "name": "url",
+                      "type": "URL | string",
+                      "desc": "The file URL string or URL object to convert to a path."
+                    },
+                    {
+                      "textRaw": "`options` {Object}",
+                      "name": "options",
+                      "type": "Object",
+                      "options": [
+                        {
+                          "textRaw": "`windows` {boolean|undefined} `true` if the `path` should be return as a windows filepath, `false` for posix, and `undefined` for the system default. **Default:** `undefined`.",
+                          "name": "windows",
+                          "type": "boolean|undefined",
+                          "default": "`undefined`",
+                          "desc": "`true` if the `path` should be return as a windows filepath, `false` for posix, and `undefined` for the system default."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>This function ensures the correct decodings of percent-encoded characters as\nwell as ensuring a cross-platform valid absolute path string.</p>\n<p><strong>Security Considerations:</strong></p>\n<p>This function decodes percent-encoded characters, including encoded dot-segments\n(<code>%2e</code> as <code>.</code> and <code>%2e%2e</code> as <code>..</code>), and then normalizes the resulting path.\nThis means that encoded directory traversal sequences (such as <code>%2e%2e</code>) are\ndecoded and processed as actual path traversal, even though encoded slashes\n(<code>%2F</code>, <code>%5C</code>) are correctly rejected.</p>\n<p><strong>Applications must not rely on <code>fileURLToPath()</code> alone to prevent directory\ntraversal attacks.</strong> Always perform explicit path validation and security checks\non the returned path value to ensure it remains within expected boundaries\nbefore using it for file system operations.</p>\n<pre><code class=\"language-mjs\">import { fileURLToPath } from 'node:url';\n\nconst __filename = fileURLToPath(import.meta.url);\n\nnew URL('file:///C:/path/').pathname;      // Incorrect: /C:/path/\nfileURLToPath('file:///C:/path/');         // Correct:   C:\\path\\ (Windows)\n\nnew URL('file://nas/foo.txt').pathname;    // Incorrect: /foo.txt\nfileURLToPath('file://nas/foo.txt');       // Correct:   \\\\nas\\foo.txt (Windows)\n\nnew URL('file:///你好.txt').pathname;      // Incorrect: /%E4%BD%A0%E5%A5%BD.txt\nfileURLToPath('file:///你好.txt');         // Correct:   /你好.txt (POSIX)\n\nnew URL('file:///hello world').pathname;   // Incorrect: /hello%20world\nfileURLToPath('file:///hello world');      // Correct:   /hello world (POSIX)\n</code></pre>\n<pre><code class=\"language-cjs\">const { fileURLToPath } = require('node:url');\nnew URL('file:///C:/path/').pathname;      // Incorrect: /C:/path/\nfileURLToPath('file:///C:/path/');         // Correct:   C:\\path\\ (Windows)\n\nnew URL('file://nas/foo.txt').pathname;    // Incorrect: /foo.txt\nfileURLToPath('file://nas/foo.txt');       // Correct:   \\\\nas\\foo.txt (Windows)\n\nnew URL('file:///你好.txt').pathname;      // Incorrect: /%E4%BD%A0%E5%A5%BD.txt\nfileURLToPath('file:///你好.txt');         // Correct:   /你好.txt (POSIX)\n\nnew URL('file:///hello world').pathname;   // Incorrect: /hello%20world\nfileURLToPath('file:///hello world');      // Correct:   /hello world (POSIX)\n</code></pre>"
+            },
+            {
+              "textRaw": "`url.fileURLToPathBuffer(url[, options])`",
+              "type": "method",
+              "name": "fileURLToPathBuffer",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ],
+              "desc": "<!--\nadded: v24.3.0\n-->\n<ul>\n<li><code>url</code> <a href=\"url.html#the-whatwg-url-api\" class=\"type\">&lt;URL&gt;</a> | <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a> The file URL string or URL object to convert to a path.</li>\n<li><code>options</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object\" class=\"type\">&lt;Object&gt;</a>\n<ul>\n<li><code>windows</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type\" class=\"type\">&lt;boolean&gt;</a> | <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#undefined_type\" class=\"type\">&lt;undefined&gt;</a> <code>true</code> if the <code>path</code> should be\nreturn as a windows filepath, <code>false</code> for posix, and\n<code>undefined</code> for the system default.\n<strong>Default:</strong> <code>undefined</code>.</li>\n</ul>\n</li>\n<li>Returns: <a href=\"buffer.html#class-buffer\" class=\"type\">&lt;Buffer&gt;</a> The fully-resolved platform-specific Node.js file path\nas a <a href=\"buffer.html#class-buffer\" class=\"type\">&lt;Buffer&gt;</a>.</li>\n</ul>\n<p>Like <code>url.fileURLToPath(...)</code> except that instead of returning a string\nrepresentation of the path, a <code>Buffer</code> is returned. This conversion is\nhelpful when the input URL contains percent-encoded segments that are\nnot valid UTF-8 / Unicode sequences.</p>\n<p><strong>Security Considerations:</strong></p>\n<p>This function has the same security considerations as <a href=\"#urlfileurltopathurl-options\"><code>url.fileURLToPath()</code></a>.\nIt decodes percent-encoded characters, including encoded dot-segments\n(<code>%2e</code> as <code>.</code> and <code>%2e%2e</code> as <code>..</code>), and normalizes the path. <strong>Applications\nmust not rely on this function alone to prevent directory traversal attacks.</strong>\nAlways perform explicit path validation on the returned buffer value before\nusing it for file system operations.</p>"
+            },
+            {
+              "textRaw": "`url.format(URL[, options])`",
+              "type": "method",
+              "name": "format",
+              "meta": {
+                "added": [
+                  "v7.6.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {string}",
+                    "name": "return",
+                    "type": "string"
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`URL` {URL} A [WHATWG URL][] object",
+                      "name": "URL",
+                      "type": "URL",
+                      "desc": "A [WHATWG URL][] object"
+                    },
+                    {
+                      "textRaw": "`options` {Object}",
+                      "name": "options",
+                      "type": "Object",
+                      "options": [
+                        {
+                          "textRaw": "`auth` {boolean} `true` if the serialized URL string should include the username and password, `false` otherwise. **Default:** `true`.",
+                          "name": "auth",
+                          "type": "boolean",
+                          "default": "`true`",
+                          "desc": "`true` if the serialized URL string should include the username and password, `false` otherwise."
+                        },
+                        {
+                          "textRaw": "`fragment` {boolean} `true` if the serialized URL string should include the fragment, `false` otherwise. **Default:** `true`.",
+                          "name": "fragment",
+                          "type": "boolean",
+                          "default": "`true`",
+                          "desc": "`true` if the serialized URL string should include the fragment, `false` otherwise."
+                        },
+                        {
+                          "textRaw": "`search` {boolean} `true` if the serialized URL string should include the search query, `false` otherwise. **Default:** `true`.",
+                          "name": "search",
+                          "type": "boolean",
+                          "default": "`true`",
+                          "desc": "`true` if the serialized URL string should include the search query, `false` otherwise."
+                        },
+                        {
+                          "textRaw": "`unicode` {boolean} `true` if Unicode characters appearing in the host component of the URL string should be encoded directly as opposed to being Punycode encoded. **Default:** `false`.",
+                          "name": "unicode",
+                          "type": "boolean",
+                          "default": "`false`",
+                          "desc": "`true` if Unicode characters appearing in the host component of the URL string should be encoded directly as opposed to being Punycode encoded."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>Returns a customizable serialization of a URL <code>String</code> representation of a\n<a href=\"#the-whatwg-url-api\">WHATWG URL</a> object.</p>\n<p>The URL object has both a <code>toString()</code> method and <code>href</code> property that return\nstring serializations of the URL. These are not, however, customizable in\nany way. The <code>url.format(URL[, options])</code> method allows for basic customization\nof the output.</p>\n<pre><code class=\"language-mjs\">import url from 'node:url';\nconst myURL = new URL('https://a:b@測試?abc#foo');\n\nconsole.log(myURL.href);\n// Prints https://a:b@xn--g6w251d/?abc#foo\n\nconsole.log(myURL.toString());\n// Prints https://a:b@xn--g6w251d/?abc#foo\n\nconsole.log(url.format(myURL, { fragment: false, unicode: true, auth: false }));\n// Prints 'https://測試/?abc'\n</code></pre>\n<pre><code class=\"language-cjs\">const url = require('node:url');\nconst myURL = new URL('https://a:b@測試?abc#foo');\n\nconsole.log(myURL.href);\n// Prints https://a:b@xn--g6w251d/?abc#foo\n\nconsole.log(myURL.toString());\n// Prints https://a:b@xn--g6w251d/?abc#foo\n\nconsole.log(url.format(myURL, { fragment: false, unicode: true, auth: false }));\n// Prints 'https://測試/?abc'\n</code></pre>"
+            },
+            {
+              "textRaw": "`url.pathToFileURL(path[, options])`",
+              "type": "method",
+              "name": "pathToFileURL",
+              "meta": {
+                "added": [
+                  "v10.12.0"
+                ],
+                "changes": [
+                  {
+                    "version": [
+                      "v22.1.0",
+                      "v20.13.0"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/52509",
+                    "description": "The `options` argument can now be used to determine how to return the `path` value."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {URL} The file URL object.",
+                    "name": "return",
+                    "type": "URL",
+                    "desc": "The file URL object."
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`path` {string} The path to convert to a File URL.",
+                      "name": "path",
+                      "type": "string",
+                      "desc": "The path to convert to a File URL."
+                    },
+                    {
+                      "textRaw": "`options` {Object}",
+                      "name": "options",
+                      "type": "Object",
+                      "options": [
+                        {
+                          "textRaw": "`windows` {boolean|undefined} `true` if the `path` should be treated as a windows filepath, `false` for posix, and `undefined` for the system default. **Default:** `undefined`.",
+                          "name": "windows",
+                          "type": "boolean|undefined",
+                          "default": "`undefined`",
+                          "desc": "`true` if the `path` should be treated as a windows filepath, `false` for posix, and `undefined` for the system default."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>This function ensures that <code>path</code> is resolved absolutely, and that the URL\ncontrol characters are correctly encoded when converting into a File URL.</p>\n<pre><code class=\"language-mjs\">import { pathToFileURL } from 'node:url';\n\nnew URL('/foo#1', 'file:');           // Incorrect: file:///foo#1\npathToFileURL('/foo#1');              // Correct:   file:///foo%231 (POSIX)\n\nnew URL('/some/path%.c', 'file:');    // Incorrect: file:///some/path%.c\npathToFileURL('/some/path%.c');       // Correct:   file:///some/path%25.c (POSIX)\n</code></pre>\n<pre><code class=\"language-cjs\">const { pathToFileURL } = require('node:url');\nnew URL(__filename);                  // Incorrect: throws (POSIX)\nnew URL(__filename);                  // Incorrect: C:\\... (Windows)\npathToFileURL(__filename);            // Correct:   file:///... (POSIX)\npathToFileURL(__filename);            // Correct:   file:///C:/... (Windows)\n\nnew URL('/foo#1', 'file:');           // Incorrect: file:///foo#1\npathToFileURL('/foo#1');              // Correct:   file:///foo%231 (POSIX)\n\nnew URL('/some/path%.c', 'file:');    // Incorrect: file:///some/path%.c\npathToFileURL('/some/path%.c');       // Correct:   file:///some/path%25.c (POSIX)\n</code></pre>"
+            },
+            {
+              "textRaw": "`url.urlToHttpOptions(url)`",
+              "type": "method",
+              "name": "urlToHttpOptions",
+              "meta": {
+                "added": [
+                  "v15.7.0",
+                  "v14.18.0"
+                ],
+                "changes": [
+                  {
+                    "version": [
+                      "v19.9.0",
+                      "v18.17.0"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/46989",
+                    "description": "The returned object will also contain all the own enumerable properties of the `url` argument."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {Object} Options object",
+                    "name": "return",
+                    "type": "Object",
+                    "desc": "Options object",
+                    "options": [
+                      {
+                        "textRaw": "`protocol` {string} Protocol to use.",
+                        "name": "protocol",
+                        "type": "string",
+                        "desc": "Protocol to use."
+                      },
+                      {
+                        "textRaw": "`hostname` {string} A domain name or IP address of the server to issue the request to.",
+                        "name": "hostname",
+                        "type": "string",
+                        "desc": "A domain name or IP address of the server to issue the request to."
+                      },
+                      {
+                        "textRaw": "`hash` {string} The fragment portion of the URL.",
+                        "name": "hash",
+                        "type": "string",
+                        "desc": "The fragment portion of the URL."
+                      },
+                      {
+                        "textRaw": "`search` {string} The serialized query portion of the URL.",
+                        "name": "search",
+                        "type": "string",
+                        "desc": "The serialized query portion of the URL."
+                      },
+                      {
+                        "textRaw": "`pathname` {string} The path portion of the URL.",
+                        "name": "pathname",
+                        "type": "string",
+                        "desc": "The path portion of the URL."
+                      },
+                      {
+                        "textRaw": "`path` {string} Request path. Should include query string if any. E.G. `'/index.html?page=12'`. An exception is thrown when the request path contains illegal characters. Currently, only spaces are rejected but that may change in the future.",
+                        "name": "path",
+                        "type": "string",
+                        "desc": "Request path. Should include query string if any. E.G. `'/index.html?page=12'`. An exception is thrown when the request path contains illegal characters. Currently, only spaces are rejected but that may change in the future."
+                      },
+                      {
+                        "textRaw": "`href` {string} The serialized URL.",
+                        "name": "href",
+                        "type": "string",
+                        "desc": "The serialized URL."
+                      },
+                      {
+                        "textRaw": "`port` {number} Port of remote server.",
+                        "name": "port",
+                        "type": "number",
+                        "desc": "Port of remote server."
+                      },
+                      {
+                        "textRaw": "`auth` {string} Basic authentication i.e. `'user:password'` to compute an Authorization header.",
+                        "name": "auth",
+                        "type": "string",
+                        "desc": "Basic authentication i.e. `'user:password'` to compute an Authorization header."
+                      }
+                    ]
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`url` {URL} The [WHATWG URL][] object to convert to an options object.",
+                      "name": "url",
+                      "type": "URL",
+                      "desc": "The [WHATWG URL][] object to convert to an options object."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>This utility function converts a URL object into an ordinary options object as\nexpected by the <a href=\"http.html#httprequestoptions-callback\"><code>http.request()</code></a> and <a href=\"https.html#httpsrequestoptions-callback\"><code>https.request()</code></a> APIs.</p>\n<pre><code class=\"language-mjs\">import { urlToHttpOptions } from 'node:url';\nconst myURL = new URL('https://a:b@測試?abc#foo');\n\nconsole.log(urlToHttpOptions(myURL));\n/*\n{\n  protocol: 'https:',\n  hostname: 'xn--g6w251d',\n  hash: '#foo',\n  search: '?abc',\n  pathname: '/',\n  path: '/?abc',\n  href: 'https://a:b@xn--g6w251d/?abc#foo',\n  auth: 'a:b'\n}\n*/\n</code></pre>\n<pre><code class=\"language-cjs\">const { urlToHttpOptions } = require('node:url');\nconst myURL = new URL('https://a:b@測試?abc#foo');\n\nconsole.log(urlToHttpOptions(myURL));\n/*\n{\n  protocol: 'https:',\n  hostname: 'xn--g6w251d',\n  hash: '#foo',\n  search: '?abc',\n  pathname: '/',\n  path: '/?abc',\n  href: 'https://a:b@xn--g6w251d/?abc#foo',\n  auth: 'a:b'\n}\n*/\n</code></pre>"
+            }
+          ],
+          "type": "module",
+          "displayName": "The WHATWG URL API"
+        },
+        {
+          "textRaw": "Legacy URL API",
+          "name": "legacy_url_api",
+          "meta": {
+            "changes": [
+              {
+                "version": [
+                  "v15.13.0",
+                  "v14.17.0"
+                ],
+                "pr-url": "https://github.com/nodejs/node/pull/37784",
+                "description": "Deprecation revoked. Status changed to \"Legacy\"."
+              },
+              {
+                "version": "v11.0.0",
+                "pr-url": "https://github.com/nodejs/node/pull/22715",
+                "description": "This API is deprecated."
+              }
+            ]
+          },
+          "stability": 3,
+          "stabilityText": "Legacy: Use the WHATWG URL API instead.",
+          "modules": [
+            {
+              "textRaw": "Legacy `urlObject`",
+              "name": "legacy_`urlobject`",
+              "meta": {
+                "changes": [
+                  {
+                    "version": [
+                      "v15.13.0",
+                      "v14.17.0"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/37784",
+                    "description": "Deprecation revoked. Status changed to \"Legacy\"."
+                  },
+                  {
+                    "version": "v11.0.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/22715",
+                    "description": "The Legacy URL API is deprecated. Use the WHATWG URL API."
+                  }
+                ]
+              },
+              "desc": "<p>The legacy <code>urlObject</code> (<code>require('node:url').Url</code> or\n<code>import { Url } from 'node:url'</code>) is\ncreated and returned by the <code>url.parse()</code> function.</p>",
+              "properties": [
+                {
+                  "textRaw": "`urlObject.auth`",
+                  "name": "auth",
+                  "desc": "<p>The <code>auth</code> property is the username and password portion of the URL, also\nreferred to as <em>userinfo</em>. This string subset follows the <code>protocol</code> and\ndouble slashes (if present) and precedes the <code>host</code> component, delimited by <code>@</code>.\nThe string is either the username, or it is the username and password separated\nby <code>:</code>.</p>\n<p>For example: <code>'user:pass'</code>.</p>"
+                },
+                {
+                  "textRaw": "`urlObject.hash`",
+                  "name": "hash",
+                  "desc": "<p>The <code>hash</code> property is the fragment identifier portion of the URL including the\nleading <code>#</code> character.</p>\n<p>For example: <code>'#hash'</code>.</p>"
+                },
+                {
+                  "textRaw": "`urlObject.host`",
+                  "name": "host",
+                  "desc": "<p>The <code>host</code> property is the full lower-cased host portion of the URL, including\nthe <code>port</code> if specified.</p>\n<p>For example: <code>'sub.example.com:8080'</code>.</p>"
+                },
+                {
+                  "textRaw": "`urlObject.hostname`",
+                  "name": "hostname",
+                  "desc": "<p>The <code>hostname</code> property is the lower-cased host name portion of the <code>host</code>\ncomponent <em>without</em> the <code>port</code> included.</p>\n<p>For example: <code>'sub.example.com'</code>.</p>"
+                },
+                {
+                  "textRaw": "`urlObject.href`",
+                  "name": "href",
+                  "desc": "<p>The <code>href</code> property is the full URL string that was parsed with both the\n<code>protocol</code> and <code>host</code> components converted to lower-case.</p>\n<p>For example: <code>'http://user:pass@sub.example.com:8080/p/a/t/h?query=string#hash'</code>.</p>"
+                },
+                {
+                  "textRaw": "`urlObject.path`",
+                  "name": "path",
+                  "desc": "<p>The <code>path</code> property is a concatenation of the <code>pathname</code> and <code>search</code>\ncomponents.</p>\n<p>For example: <code>'/p/a/t/h?query=string'</code>.</p>\n<p>No decoding of the <code>path</code> is performed.</p>"
+                },
+                {
+                  "textRaw": "`urlObject.pathname`",
+                  "name": "pathname",
+                  "desc": "<p>The <code>pathname</code> property consists of the entire path section of the URL. This\nis everything following the <code>host</code> (including the <code>port</code>) and before the start\nof the <code>query</code> or <code>hash</code> components, delimited by either the ASCII question\nmark (<code>?</code>) or hash (<code>#</code>) characters.</p>\n<p>For example: <code>'/p/a/t/h'</code>.</p>\n<p>No decoding of the path string is performed.</p>"
+                },
+                {
+                  "textRaw": "`urlObject.port`",
+                  "name": "port",
+                  "desc": "<p>The <code>port</code> property is the numeric port portion of the <code>host</code> component.</p>\n<p>For example: <code>'8080'</code>.</p>"
+                },
+                {
+                  "textRaw": "`urlObject.protocol`",
+                  "name": "protocol",
+                  "desc": "<p>The <code>protocol</code> property identifies the URL's lower-cased protocol scheme.</p>\n<p>For example: <code>'http:'</code>.</p>"
+                },
+                {
+                  "textRaw": "`urlObject.query`",
+                  "name": "query",
+                  "desc": "<p>The <code>query</code> property is either the query string without the leading ASCII\nquestion mark (<code>?</code>), or an object returned by the <a href=\"querystring.html\"><code>querystring</code></a> module's\n<code>parse()</code> method. Whether the <code>query</code> property is a string or object is\ndetermined by the <code>parseQueryString</code> argument passed to <code>url.parse()</code>.</p>\n<p>For example: <code>'query=string'</code> or <code>{'query': 'string'}</code>.</p>\n<p>If returned as a string, no decoding of the query string is performed. If\nreturned as an object, both keys and values are decoded.</p>"
+                },
+                {
+                  "textRaw": "`urlObject.search`",
+                  "name": "search",
+                  "desc": "<p>The <code>search</code> property consists of the entire \"query string\" portion of the\nURL, including the leading ASCII question mark (<code>?</code>) character.</p>\n<p>For example: <code>'?query=string'</code>.</p>\n<p>No decoding of the query string is performed.</p>"
+                },
+                {
+                  "textRaw": "`urlObject.slashes`",
+                  "name": "slashes",
+                  "desc": "<p>The <code>slashes</code> property is a <code>boolean</code> with a value of <code>true</code> if two ASCII\nforward-slash characters (<code>/</code>) are required following the colon in the\n<code>protocol</code>.</p>"
+                }
+              ],
+              "type": "module",
+              "displayName": "Legacy `urlObject`"
+            }
+          ],
+          "methods": [
+            {
+              "textRaw": "`url.format(urlObject)`",
+              "type": "method",
+              "name": "format",
+              "meta": {
+                "added": [
+                  "v0.1.25"
+                ],
+                "changes": [
+                  {
+                    "version": "v17.0.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/38631",
+                    "description": "Now throws an `ERR_INVALID_URL` exception when Punycode conversion of a hostname introduces changes that could cause the URL to be re-parsed differently."
+                  },
+                  {
+                    "version": [
+                      "v15.13.0",
+                      "v14.17.0"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/37784",
+                    "description": "Deprecation revoked. Status changed to \"Legacy\"."
+                  },
+                  {
+                    "version": "v11.0.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/22715",
+                    "description": "The Legacy URL API is deprecated. Use the WHATWG URL API."
+                  },
+                  {
+                    "version": "v7.0.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/7234",
+                    "description": "URLs with a `file:` scheme will now always use the correct number of slashes regardless of `slashes` option. A falsy `slashes` option with no protocol is now also respected at all times."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {string}",
+                    "name": "return",
+                    "type": "string"
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`urlObject` {Object} A URL object (as returned by `url.parse()` or constructed otherwise).",
+                      "name": "urlObject",
+                      "type": "Object",
+                      "desc": "A URL object (as returned by `url.parse()` or constructed otherwise)."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>The <code>url.format()</code> method returns a formatted URL string derived from\n<code>urlObject</code>.</p>\n<pre><code class=\"language-js\">const url = require('node:url');\nurl.format({\n  protocol: 'https',\n  hostname: 'example.com',\n  pathname: '/some/path',\n  query: {\n    page: 1,\n    format: 'json',\n  },\n});\n\n// => 'https://example.com/some/path?page=1&#x26;format=json'\n</code></pre>\n<p>If <code>urlObject</code> is not an object or a string, <code>url.format()</code> will throw a\n<a href=\"errors.html#class-typeerror\"><code>TypeError</code></a>.</p>\n<p>The formatting process operates as follows:</p>\n<ul>\n<li>A new empty string <code>result</code> is created.</li>\n<li>If <code>urlObject.protocol</code> is a string, it is appended as-is to <code>result</code>.</li>\n<li>Otherwise, if <code>urlObject.protocol</code> is not <code>undefined</code> and is not a string, an\n<a href=\"errors.html#class-error\"><code>Error</code></a> is thrown.</li>\n<li>For all string values of <code>urlObject.protocol</code> that <em>do not end</em> with an ASCII\ncolon (<code>:</code>) character, the literal string <code>:</code> will be appended to <code>result</code>.</li>\n<li>If either of the following conditions is true, then the literal string <code>//</code>\nwill be appended to <code>result</code>:\n<ul>\n<li><code>urlObject.slashes</code> property is true;</li>\n<li><code>urlObject.protocol</code> begins with <code>http</code>, <code>https</code>, <code>ftp</code>, <code>gopher</code>, or\n<code>file</code>;</li>\n</ul>\n</li>\n<li>If the value of the <code>urlObject.auth</code> property is truthy, and either\n<code>urlObject.host</code> or <code>urlObject.hostname</code> are not <code>undefined</code>, the value of\n<code>urlObject.auth</code> will be coerced into a string and appended to <code>result</code>\nfollowed by the literal string <code>@</code>.</li>\n<li>If the <code>urlObject.host</code> property is <code>undefined</code> then:\n<ul>\n<li>If the <code>urlObject.hostname</code> is a string, it is appended to <code>result</code>.</li>\n<li>Otherwise, if <code>urlObject.hostname</code> is not <code>undefined</code> and is not a string,\nan <a href=\"errors.html#class-error\"><code>Error</code></a> is thrown.</li>\n<li>If the <code>urlObject.port</code> property value is truthy, and <code>urlObject.hostname</code>\nis not <code>undefined</code>:\n<ul>\n<li>The literal string <code>:</code> is appended to <code>result</code>, and</li>\n<li>The value of <code>urlObject.port</code> is coerced to a string and appended to\n<code>result</code>.</li>\n</ul>\n</li>\n</ul>\n</li>\n<li>Otherwise, if the <code>urlObject.host</code> property value is truthy, the value of\n<code>urlObject.host</code> is coerced to a string and appended to <code>result</code>.</li>\n<li>If the <code>urlObject.pathname</code> property is a string that is not an empty string:\n<ul>\n<li>If the <code>urlObject.pathname</code> <em>does not start</em> with an ASCII forward slash\n(<code>/</code>), then the literal string <code>'/'</code> is appended to <code>result</code>.</li>\n<li>The value of <code>urlObject.pathname</code> is appended to <code>result</code>.</li>\n</ul>\n</li>\n<li>Otherwise, if <code>urlObject.pathname</code> is not <code>undefined</code> and is not a string, an\n<a href=\"errors.html#class-error\"><code>Error</code></a> is thrown.</li>\n<li>If the <code>urlObject.search</code> property is <code>undefined</code> and if the <code>urlObject.query</code>\nproperty is an <code>Object</code>, the literal string <code>?</code> is appended to <code>result</code>\nfollowed by the output of calling the <a href=\"querystring.html\"><code>querystring</code></a> module's <code>stringify()</code>\nmethod passing the value of <code>urlObject.query</code>.</li>\n<li>Otherwise, if <code>urlObject.search</code> is a string:\n<ul>\n<li>If the value of <code>urlObject.search</code> <em>does not start</em> with the ASCII question\nmark (<code>?</code>) character, the literal string <code>?</code> is appended to <code>result</code>.</li>\n<li>The value of <code>urlObject.search</code> is appended to <code>result</code>.</li>\n</ul>\n</li>\n<li>Otherwise, if <code>urlObject.search</code> is not <code>undefined</code> and is not a string, an\n<a href=\"errors.html#class-error\"><code>Error</code></a> is thrown.</li>\n<li>If the <code>urlObject.hash</code> property is a string:\n<ul>\n<li>If the value of <code>urlObject.hash</code> <em>does not start</em> with the ASCII hash (<code>#</code>)\ncharacter, the literal string <code>#</code> is appended to <code>result</code>.</li>\n<li>The value of <code>urlObject.hash</code> is appended to <code>result</code>.</li>\n</ul>\n</li>\n<li>Otherwise, if the <code>urlObject.hash</code> property is not <code>undefined</code> and is not a\nstring, an <a href=\"errors.html#class-error\"><code>Error</code></a> is thrown.</li>\n<li><code>result</code> is returned.</li>\n</ul>\n<p>An automated migration is available (<a href=\"https://github.com/nodejs/userland-migrations/tree/main/recipes/node-url-to-whatwg-url\">source</a>).</p>\n<pre><code class=\"language-bash\">npx codemod@latest @nodejs/node-url-to-whatwg-url\n</code></pre>"
+            },
+            {
+              "textRaw": "`url.format(urlString)`",
+              "type": "method",
+              "name": "format",
+              "meta": {
+                "added": [
+                  "v0.1.25"
+                ],
+                "changes": [
+                  {
+                    "version": [
+                      "v24.0.0"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/55017",
+                    "description": "Application deprecation."
+                  }
+                ]
+              },
+              "stability": 0,
+              "stabilityText": "Deprecated: Use the WHATWG URL API instead.",
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {string}",
+                    "name": "return",
+                    "type": "string"
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`urlString` {string} A string that will be passed to `url.parse()` and then formatted.",
+                      "name": "urlString",
+                      "type": "string",
+                      "desc": "A string that will be passed to `url.parse()` and then formatted."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p><code>url.format(urlString)</code> is shorthand for <code>url.format(url.parse(urlString))</code>.</p>\n<p>Because it invokes the deprecated <a href=\"#urlparseurlstring-parsequerystring-slashesdenotehost\"><code>url.parse()</code></a> internally, passing a string argument\nto <code>url.format()</code> is itself deprecated.</p>\n<p>Canonicalizing a URL string can be performed using the WHATWG URL API, by\nconstructing a new URL object and calling <a href=\"#urltostring\"><code>url.toString()</code></a>.</p>\n<pre><code class=\"language-mjs\">import { URL } from 'node:url';\n\nconst unformatted = 'http://[fe80:0:0:0:0:0:0:1]:/a/b?a=b#abc';\nconst formatted = new URL(unformatted).toString();\n\nconsole.log(formatted); // Prints: http://[fe80::1]/a/b?a=b#abc\n</code></pre>\n<pre><code class=\"language-cjs\">const { URL } = require('node:url');\n\nconst unformatted = 'http://[fe80:0:0:0:0:0:0:1]:/a/b?a=b#abc';\nconst formatted = new URL(unformatted).toString();\n\nconsole.log(formatted); // Prints: http://[fe80::1]/a/b?a=b#abc\n</code></pre>"
+            },
+            {
+              "textRaw": "`url.parse(urlString[, parseQueryString[, slashesDenoteHost]])`",
+              "type": "method",
+              "name": "parse",
+              "meta": {
+                "added": [
+                  "v0.1.25"
+                ],
+                "changes": [
+                  {
+                    "version": [
+                      "v24.0.0"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/55017",
+                    "description": "Application deprecation."
+                  },
+                  {
+                    "version": [
+                      "v19.9.0",
+                      "v18.17.0"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/47203",
+                    "description": "Added support for `--pending-deprecation`."
+                  },
+                  {
+                    "version": [
+                      "v19.0.0",
+                      "v18.13.0"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/44919",
+                    "description": "Documentation-only deprecation."
+                  },
+                  {
+                    "version": [
+                      "v15.13.0",
+                      "v14.17.0"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/37784",
+                    "description": "Deprecation revoked. Status changed to \"Legacy\"."
+                  },
+                  {
+                    "version": "v11.14.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/26941",
+                    "description": "The `pathname` property on the returned URL object is now `/` when there is no path and the protocol scheme is `ws:` or `wss:`."
+                  },
+                  {
+                    "version": "v11.0.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/22715",
+                    "description": "The Legacy URL API is deprecated. Use the WHATWG URL API."
+                  },
+                  {
+                    "version": "v9.0.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/13606",
+                    "description": "The `search` property on the returned URL object is now `null` when no query string is present."
+                  }
+                ]
+              },
+              "stability": 0,
+              "stabilityText": "Deprecated: Use the WHATWG URL API instead.",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "textRaw": "`urlString` {string} The URL string to parse.",
+                      "name": "urlString",
+                      "type": "string",
+                      "desc": "The URL string to parse."
+                    },
+                    {
+                      "textRaw": "`parseQueryString` {boolean} If `true`, the `query` property will always be set to an object returned by the [`querystring`][] module's `parse()` method. If `false`, the `query` property on the returned URL object will be an unparsed, undecoded string. **Default:** `false`.",
+                      "name": "parseQueryString",
+                      "type": "boolean",
+                      "default": "`false`",
+                      "desc": "If `true`, the `query` property will always be set to an object returned by the [`querystring`][] module's `parse()` method. If `false`, the `query` property on the returned URL object will be an unparsed, undecoded string."
+                    },
+                    {
+                      "textRaw": "`slashesDenoteHost` {boolean} If `true`, the first token after the literal string `//` and preceding the next `/` will be interpreted as the `host`. For instance, given `//foo/bar`, the result would be `{host: 'foo', pathname: '/bar'}` rather than `{pathname: '//foo/bar'}`. **Default:** `false`.",
+                      "name": "slashesDenoteHost",
+                      "type": "boolean",
+                      "default": "`false`",
+                      "desc": "If `true`, the first token after the literal string `//` and preceding the next `/` will be interpreted as the `host`. For instance, given `//foo/bar`, the result would be `{host: 'foo', pathname: '/bar'}` rather than `{pathname: '//foo/bar'}`."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>The <code>url.parse()</code> method takes a URL string, parses it, and returns a URL\nobject.</p>\n<p>A <code>TypeError</code> is thrown if <code>urlString</code> is not a string.</p>\n<p>A <code>URIError</code> is thrown if the <code>auth</code> property is present but cannot be decoded.</p>\n<p><code>url.parse()</code> uses a lenient, non-standard algorithm for parsing URL\nstrings. It is prone to security issues such as <a href=\"https://hackerone.com/reports/678487\">host name spoofing</a>\nand incorrect handling of usernames and passwords. Do not use with untrusted\ninput. CVEs are not issued for <code>url.parse()</code> vulnerabilities. Use the\n<a href=\"#the-whatwg-url-api\">WHATWG URL</a> API instead, for example:</p>\n<pre><code class=\"language-js\">function getURL(req) {\n  const proto = req.headers['x-forwarded-proto'] || 'https';\n  const host = req.headers['x-forwarded-host'] || req.headers.host || 'example.com';\n  return new URL(`${proto}://${host}${req.url || '/'}`);\n}\n</code></pre>\n<p>The example above assumes well-formed headers are forwarded from a reverse\nproxy to your Node.js server. If you are not using a reverse proxy, you should\nuse the example below:</p>\n<pre><code class=\"language-js\">function getURL(req) {\n  return new URL(`https://example.com${req.url || '/'}`);\n}\n</code></pre>\n<p>An automated migration is available (<a href=\"https://github.com/nodejs/userland-migrations/tree/main/recipes/node-url-to-whatwg-url\">source</a>).</p>\n<pre><code class=\"language-bash\">npx codemod@latest @nodejs/node-url-to-whatwg-url\n</code></pre>"
+            },
+            {
+              "textRaw": "`url.resolve(from, to)`",
+              "type": "method",
+              "name": "resolve",
+              "meta": {
+                "added": [
+                  "v0.1.25"
+                ],
+                "changes": [
+                  {
+                    "version": [
+                      "v24.0.0"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/55017",
+                    "description": "Deprecated again through DEP0169."
+                  },
+                  {
+                    "version": [
+                      "v15.13.0",
+                      "v14.17.0"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/37784",
+                    "description": "Deprecation revoked. Status changed to \"Legacy\"."
+                  },
+                  {
+                    "version": "v11.0.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/22715",
+                    "description": "The Legacy URL API is deprecated. Use the WHATWG URL API."
+                  },
+                  {
+                    "version": "v6.6.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/8215",
+                    "description": "The `auth` fields are now kept intact when `from` and `to` refer to the same host."
+                  },
+                  {
+                    "version": [
+                      "v6.5.0",
+                      "v4.6.2"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/8214",
+                    "description": "The `port` field is copied correctly now."
+                  },
+                  {
+                    "version": "v6.0.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/1480",
+                    "description": "The `auth` fields is cleared now the `to` parameter contains a hostname."
+                  }
+                ]
+              },
+              "stability": 0,
+              "stabilityText": "Deprecated: Use the WHATWG URL API instead.",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "textRaw": "`from` {string} The base URL to use if `to` is a relative URL.",
+                      "name": "from",
+                      "type": "string",
+                      "desc": "The base URL to use if `to` is a relative URL."
+                    },
+                    {
+                      "textRaw": "`to` {string} The target URL to resolve.",
+                      "name": "to",
+                      "type": "string",
+                      "desc": "The target URL to resolve."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>The <code>url.resolve()</code> method resolves a target URL relative to a base URL in a\nmanner similar to that of a web browser resolving an anchor tag.</p>\n<pre><code class=\"language-js\">const url = require('node:url');\nurl.resolve('/one/two/three', 'four');         // '/one/two/four'\nurl.resolve('http://example.com/', '/one');    // 'http://example.com/one'\nurl.resolve('http://example.com/one', '/two'); // 'http://example.com/two'\n</code></pre>\n<p>Because it invokes the deprecated <a href=\"#urlparseurlstring-parsequerystring-slashesdenotehost\"><code>url.parse()</code></a> internally, <code>url.resolve()</code> is itself deprecated.</p>\n<p>To achieve the same result using the WHATWG URL API:</p>\n<pre><code class=\"language-js\">function resolve(from, to) {\n  const resolvedUrl = new URL(to, new URL(from, 'resolve://'));\n  if (resolvedUrl.protocol === 'resolve:') {\n    // `from` is a relative URL.\n    const { pathname, search, hash } = resolvedUrl;\n    return pathname + search + hash;\n  }\n  return resolvedUrl.toString();\n}\n\nresolve('/one/two/three', 'four');         // '/one/two/four'\nresolve('http://example.com/', '/one');    // 'http://example.com/one'\nresolve('http://example.com/one', '/two'); // 'http://example.com/two'\n</code></pre>\n<p><a id=\"whatwg-percent-encoding\"></a></p>"
+            }
+          ],
+          "type": "module",
+          "displayName": "Legacy URL API"
+        },
+        {
+          "textRaw": "Percent-encoding in URLs",
+          "name": "percent-encoding_in_urls",
+          "desc": "<p>URLs are permitted to only contain a certain range of characters. Any character\nfalling outside of that range must be encoded. How such characters are encoded,\nand which characters to encode depends entirely on where the character is\nlocated within the structure of the URL.</p>",
+          "modules": [
+            {
+              "textRaw": "Legacy API",
+              "name": "legacy_api",
+              "desc": "<p>Within the Legacy API, spaces (<code>' '</code>) and the following characters will be\nautomatically escaped in the properties of URL objects:</p>\n<pre><code class=\"language-text\">&#x3C; > \" ` \\r \\n \\t { } | \\ ^ '\n</code></pre>\n<p>For example, the ASCII space character (<code>' '</code>) is encoded as <code>%20</code>. The ASCII\nforward slash (<code>/</code>) character is encoded as <code>%3C</code>.</p>",
+              "type": "module",
+              "displayName": "Legacy API"
+            },
+            {
+              "textRaw": "WHATWG API",
+              "name": "whatwg_api",
+              "desc": "<p>The <a href=\"https://url.spec.whatwg.org/\">WHATWG URL Standard</a> uses a more selective and fine grained approach to\nselecting encoded characters than that used by the Legacy API.</p>\n<p>The WHATWG algorithm defines four \"percent-encode sets\" that describe ranges\nof characters that must be percent-encoded:</p>\n<ul>\n<li>\n<p>The <em>C0 control percent-encode set</em> includes code points in range U+0000 to\nU+001F (inclusive) and all code points greater than U+007E (~).</p>\n</li>\n<li>\n<p>The <em>fragment percent-encode set</em> includes the <em>C0 control percent-encode set</em>\nand code points U+0020 SPACE, U+0022 (\"), U+003C (&#x3C;), U+003E (>),\nand U+0060 (`).</p>\n</li>\n<li>\n<p>The <em>path percent-encode set</em> includes the <em>C0 control percent-encode set</em>\nand code points U+0020 SPACE, U+0022 (\"), U+0023 (#), U+003C (&#x3C;), U+003E (>),\nU+003F (?), U+0060 (`), U+007B ({), and U+007D (}).</p>\n</li>\n<li>\n<p>The <em>userinfo encode set</em> includes the <em>path percent-encode set</em> and code\npoints U+002F (/), U+003A (:), U+003B (;), U+003D (=), U+0040 (@),\nU+005B ([) to U+005E(^), and U+007C (|).</p>\n</li>\n</ul>\n<p>The <em>userinfo percent-encode set</em> is used exclusively for username and\npasswords encoded within the URL. The <em>path percent-encode set</em> is used for the\npath of most URLs. The <em>fragment percent-encode set</em> is used for URL fragments.\nThe <em>C0 control percent-encode set</em> is used for host and path under certain\nspecific conditions, in addition to all other cases.</p>\n<p>When non-ASCII characters appear within a host name, the host name is encoded\nusing the <a href=\"https://tools.ietf.org/html/rfc5891#section-4.4\">Punycode</a> algorithm. Note, however, that a host name <em>may</em> contain\n<em>both</em> Punycode encoded and percent-encoded characters:</p>\n<pre><code class=\"language-js\">const myURL = new URL('https://%CF%80.example.com/foo');\nconsole.log(myURL.href);\n// Prints https://xn--1xa.example.com/foo\nconsole.log(myURL.origin);\n// Prints https://xn--1xa.example.com\n</code></pre>",
+              "type": "module",
+              "displayName": "WHATWG API"
+            }
+          ],
+          "type": "module",
+          "displayName": "Percent-encoding in URLs"
+        }
+      ],
+      "type": "module",
+      "displayName": "URL"
+    }
+  ]
+}

@@ -29,11 +29,13 @@
 
 #include "ngtcp2_str.h"
 #include "ngtcp2_conv.h"
+#include "ngtcp2_macro.h"
 
 void ngtcp2_ppe_init(ngtcp2_ppe *ppe, uint8_t *out, size_t outlen,
-                     ngtcp2_crypto_cc *cc) {
+                     size_t dgram_offset, ngtcp2_crypto_cc *cc) {
   ngtcp2_buf_init(&ppe->buf, out, outlen);
 
+  ppe->dgram_offset = dgram_offset;
   ppe->hdlen = 0;
   ppe->len_offset = 0;
   ppe->pkt_num_offset = 0;
@@ -42,37 +44,59 @@ void ngtcp2_ppe_init(ngtcp2_ppe *ppe, uint8_t *out, size_t outlen,
   ppe->cc = cc;
 }
 
+/*
+ * ppe_sample_offset returns the offset to sample for packet number
+ * encryption.
+ */
+static size_t ppe_sample_offset(ngtcp2_ppe *ppe) {
+  return ppe->pkt_num_offset + 4;
+}
+
 int ngtcp2_ppe_encode_hd(ngtcp2_ppe *ppe, const ngtcp2_pkt_hd *hd) {
   ngtcp2_ssize rv;
   ngtcp2_buf *buf = &ppe->buf;
+  size_t buf_left = ngtcp2_buf_left(buf);
   ngtcp2_crypto_cc *cc = ppe->cc;
 
-  if (ngtcp2_buf_left(buf) < cc->aead.max_overhead) {
+  if (buf_left <= cc->aead.max_overhead) {
     return NGTCP2_ERR_NOBUF;
   }
 
   if (hd->flags & NGTCP2_PKT_FLAG_LONG_FORM) {
     ppe->len_offset = 1 + 4 + 1 + hd->dcid.datalen + 1 + hd->scid.datalen;
+
     if (hd->type == NGTCP2_PKT_INITIAL) {
       ppe->len_offset += ngtcp2_put_uvarintlen(hd->tokenlen) + hd->tokenlen;
     }
+
     ppe->pkt_num_offset = ppe->len_offset + NGTCP2_PKT_LENGTHLEN;
-    rv = ngtcp2_pkt_encode_hd_long(
-        buf->last, ngtcp2_buf_left(buf) - cc->aead.max_overhead, hd);
+
+    rv = ngtcp2_pkt_encode_hd_long(buf->last, buf_left - cc->aead.max_overhead,
+                                   hd);
   } else {
     ppe->pkt_num_offset = 1 + hd->dcid.datalen;
-    rv = ngtcp2_pkt_encode_hd_short(
-        buf->last, ngtcp2_buf_left(buf) - cc->aead.max_overhead, hd);
+
+    rv = ngtcp2_pkt_encode_hd_short(buf->last, buf_left - cc->aead.max_overhead,
+                                    hd);
   }
+
   if (rv < 0) {
     return (int)rv;
   }
 
   buf->last += rv;
 
+  /* The space for header protection sample only guarantees 4 -
+     hd->pkt_numlen bytes of payload, which is 0 if packet number is
+     encoded in 4 bytes.  A packet must contain at least one frame, so
+     make sure that at least 1 byte of payload can be written. */
+  if (ngtcp2_buf_cap(buf) < ppe_sample_offset(ppe) + NGTCP2_HP_SAMPLELEN ||
+      ngtcp2_ppe_left(ppe) == 0) {
+    return NGTCP2_ERR_NOBUF;
+  }
+
   ppe->pkt_numlen = hd->pkt_numlen;
   ppe->hdlen = (size_t)rv;
-
   ppe->pkt_num = hd->pkt_num;
 
   return 0;
@@ -81,14 +105,14 @@ int ngtcp2_ppe_encode_hd(ngtcp2_ppe *ppe, const ngtcp2_pkt_hd *hd) {
 int ngtcp2_ppe_encode_frame(ngtcp2_ppe *ppe, ngtcp2_frame *fr) {
   ngtcp2_ssize rv;
   ngtcp2_buf *buf = &ppe->buf;
+  size_t buf_left = ngtcp2_buf_left(buf);
   ngtcp2_crypto_cc *cc = ppe->cc;
 
-  if (ngtcp2_buf_left(buf) < cc->aead.max_overhead) {
+  if (buf_left <= cc->aead.max_overhead) {
     return NGTCP2_ERR_NOBUF;
   }
 
-  rv = ngtcp2_pkt_encode_frame(
-      buf->last, ngtcp2_buf_left(buf) - cc->aead.max_overhead, fr);
+  rv = ngtcp2_pkt_encode_frame(buf->last, buf_left - cc->aead.max_overhead, fr);
   if (rv < 0) {
     return (int)rv;
   }
@@ -96,14 +120,6 @@ int ngtcp2_ppe_encode_frame(ngtcp2_ppe *ppe, ngtcp2_frame *fr) {
   buf->last += rv;
 
   return 0;
-}
-
-/*
- * ppe_sample_offset returns the offset to sample for packet number
- * encryption.
- */
-static size_t ppe_sample_offset(ngtcp2_ppe *ppe) {
-  return ppe->pkt_num_offset + 4;
 }
 
 ngtcp2_ssize ngtcp2_ppe_final(ngtcp2_ppe *ppe, const uint8_t **ppkt) {
@@ -121,8 +137,8 @@ ngtcp2_ssize ngtcp2_ppe_final(ngtcp2_ppe *ppe, const uint8_t **ppkt) {
 
   if (ppe->len_offset) {
     ngtcp2_put_uvarint30(
-        buf->begin + ppe->len_offset,
-        (uint16_t)(payloadlen + ppe->pkt_numlen + cc->aead.max_overhead));
+      buf->begin + ppe->len_offset,
+      (uint16_t)(payloadlen + ppe->pkt_numlen + cc->aead.max_overhead));
   }
 
   ngtcp2_crypto_create_nonce(ppe->nonce, cc->ckm->iv.base, cc->ckm->iv.len,
@@ -136,7 +152,7 @@ ngtcp2_ssize ngtcp2_ppe_final(ngtcp2_ppe *ppe, const uint8_t **ppkt) {
 
   buf->last = payload + payloadlen + cc->aead.max_overhead;
 
-  /* TODO Check that we have enough space to get sample */
+  /* Make sure that we have enough space to get sample */
   assert(ppe_sample_offset(ppe) + NGTCP2_HP_SAMPLELEN <= ngtcp2_buf_len(buf));
 
   rv = cc->hp_mask(mask, &cc->hp, &cc->hp_ctx,
@@ -147,9 +163,9 @@ ngtcp2_ssize ngtcp2_ppe_final(ngtcp2_ppe *ppe, const uint8_t **ppkt) {
 
   p = buf->begin;
   if (*p & NGTCP2_HEADER_FORM_BIT) {
-    *p = (uint8_t)(*p ^ (mask[0] & 0x0f));
+    *p = (uint8_t)(*p ^ (mask[0] & 0x0FU));
   } else {
-    *p = (uint8_t)(*p ^ (mask[0] & 0x1f));
+    *p = (uint8_t)(*p ^ (mask[0] & 0x1FU));
   }
 
   p = buf->begin + ppe->pkt_num_offset;
@@ -164,73 +180,83 @@ ngtcp2_ssize ngtcp2_ppe_final(ngtcp2_ppe *ppe, const uint8_t **ppkt) {
   return (ngtcp2_ssize)ngtcp2_buf_len(buf);
 }
 
-size_t ngtcp2_ppe_left(ngtcp2_ppe *ppe) {
+size_t ngtcp2_ppe_left(const ngtcp2_ppe *ppe) {
   ngtcp2_crypto_cc *cc = ppe->cc;
+  size_t buf_left = ngtcp2_buf_left(&ppe->buf);
 
-  if (ngtcp2_buf_left(&ppe->buf) < cc->aead.max_overhead) {
+  if (buf_left <= cc->aead.max_overhead) {
     return 0;
   }
 
-  return ngtcp2_buf_left(&ppe->buf) - cc->aead.max_overhead;
-}
-
-size_t ngtcp2_ppe_pktlen(ngtcp2_ppe *ppe) {
-  ngtcp2_crypto_cc *cc = ppe->cc;
-
-  return ngtcp2_buf_len(&ppe->buf) + cc->aead.max_overhead;
-}
-
-size_t ngtcp2_ppe_padding(ngtcp2_ppe *ppe) {
-  ngtcp2_crypto_cc *cc = ppe->cc;
-  ngtcp2_buf *buf = &ppe->buf;
-  size_t len;
-
-  assert(ngtcp2_buf_left(buf) >= cc->aead.max_overhead);
-
-  len = ngtcp2_buf_left(buf) - cc->aead.max_overhead;
-  memset(buf->last, 0, len);
-  buf->last += len;
-
-  return len;
-}
-
-size_t ngtcp2_ppe_padding_hp_sample(ngtcp2_ppe *ppe) {
-  ngtcp2_crypto_cc *cc = ppe->cc;
-  ngtcp2_buf *buf = &ppe->buf;
-  size_t max_samplelen;
-  size_t len = 0;
-
-  assert(cc->aead.max_overhead);
-
-  max_samplelen =
-      ngtcp2_buf_len(buf) + cc->aead.max_overhead - ppe_sample_offset(ppe);
-  if (max_samplelen < NGTCP2_HP_SAMPLELEN) {
-    len = NGTCP2_HP_SAMPLELEN - max_samplelen;
-    assert(ngtcp2_ppe_left(ppe) >= len);
-    memset(buf->last, 0, len);
-    buf->last += len;
-  }
-
-  return len;
+  return buf_left - cc->aead.max_overhead;
 }
 
 size_t ngtcp2_ppe_padding_size(ngtcp2_ppe *ppe, size_t n) {
   ngtcp2_crypto_cc *cc = ppe->cc;
   ngtcp2_buf *buf = &ppe->buf;
   size_t pktlen = ngtcp2_buf_len(buf) + cc->aead.max_overhead;
-  size_t len;
+  size_t len = 0;
+  size_t min_pktlen;
 
-  if (pktlen >= n) {
+  n = ngtcp2_min(n, ngtcp2_buf_cap(buf));
+  if (pktlen < n) {
+    len = n - pktlen;
+  }
+
+  /* Ensure header protection sample */
+  min_pktlen = ppe_sample_offset(ppe) + NGTCP2_HP_SAMPLELEN;
+  if (pktlen < min_pktlen) {
+    len = ngtcp2_max(len, min_pktlen - pktlen);
+  }
+
+  /* ngtcp2_ppe_encode_hd ensures that the buffer has enough capacity
+     for the padding required for header protection sample. */
+  assert(ngtcp2_buf_left(buf) >= len + cc->aead.max_overhead);
+
+  if (len == 0) {
     return 0;
   }
 
-  len = n - pktlen;
   buf->last = ngtcp2_setmem(buf->last, 0, len);
 
   return len;
 }
 
-int ngtcp2_ppe_ensure_hp_sample(ngtcp2_ppe *ppe) {
+size_t ngtcp2_ppe_dgram_padding(ngtcp2_ppe *ppe) {
+  return ngtcp2_ppe_dgram_padding_size(ppe, NGTCP2_MAX_UDP_PAYLOAD_SIZE);
+}
+
+size_t ngtcp2_ppe_dgram_padding_size(ngtcp2_ppe *ppe, size_t n) {
+  ngtcp2_crypto_cc *cc = ppe->cc;
   ngtcp2_buf *buf = &ppe->buf;
-  return ngtcp2_buf_left(buf) >= (4 - ppe->pkt_numlen) + NGTCP2_HP_SAMPLELEN;
+  size_t pktlen = ngtcp2_buf_len(buf) + cc->aead.max_overhead;
+  size_t dgramlen = ppe->dgram_offset + pktlen;
+  size_t len;
+  size_t min_pktlen;
+
+  n = ngtcp2_min(n, ppe->dgram_offset + ngtcp2_buf_cap(buf));
+
+  if (dgramlen < n) {
+    len = n - dgramlen;
+  } else {
+    len = 0;
+  }
+
+  /* Ensure header protection sample */
+  min_pktlen = ppe_sample_offset(ppe) + NGTCP2_HP_SAMPLELEN;
+  if (pktlen < min_pktlen) {
+    len = ngtcp2_max(len, min_pktlen - pktlen);
+  }
+
+  /* ngtcp2_ppe_encode_hd ensures that the buffer has enough capacity
+     for the padding required for header protection sample. */
+  assert(ngtcp2_buf_left(buf) >= len + cc->aead.max_overhead);
+
+  if (len == 0) {
+    return 0;
+  }
+
+  buf->last = ngtcp2_setmem(buf->last, 0, len);
+
+  return len;
 }

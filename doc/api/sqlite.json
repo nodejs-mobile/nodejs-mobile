@@ -1,0 +1,1848 @@
+{
+  "type": "module",
+  "source": "doc/api/sqlite.md",
+  "modules": [
+    {
+      "textRaw": "SQLite",
+      "name": "sqlite",
+      "introduced_in": "v22.5.0",
+      "meta": {
+        "added": [
+          "v22.5.0"
+        ],
+        "changes": [
+          {
+            "version": "v24.15.0",
+            "pr-url": "https://github.com/nodejs/node/pull/61262",
+            "description": "SQLite is now a release candidate."
+          },
+          {
+            "version": [
+              "v23.4.0",
+              "v22.13.0"
+            ],
+            "pr-url": "https://github.com/nodejs/node/pull/55890",
+            "description": "SQLite is no longer behind `--experimental-sqlite` but still experimental."
+          }
+        ]
+      },
+      "stability": 1,
+      "stabilityText": ".2 - Release candidate.",
+      "desc": "<p><strong>Source Code:</strong> <a href=\"https://github.com/nodejs/node/blob/v24.23.0/lib/sqlite.js\">lib/sqlite.js</a></p>\n<p>The <code>node:sqlite</code> module facilitates working with SQLite databases.\nTo access it:</p>\n<pre><code class=\"language-mjs\">import sqlite from 'node:sqlite';\n</code></pre>\n<pre><code class=\"language-cjs\">const sqlite = require('node:sqlite');\n</code></pre>\n<p>This module is only available under the <code>node:</code> scheme. SQL trace events can\nbe observed via the <a href=\"diagnostics_channel.html\"><code>diagnostics_channel</code></a> module. See\n<a href=\"diagnostics_channel.html#event-sqlitedbquery\"><code>'sqlite.db.query'</code></a> for details.</p>\n<p>The following example shows the basic usage of the <code>node:sqlite</code> module to open\nan in-memory database, write data to the database, and then read the data back.</p>\n<pre><code class=\"language-mjs\">import { DatabaseSync } from 'node:sqlite';\nconst database = new DatabaseSync(':memory:');\n\n// Execute SQL statements from strings.\ndatabase.exec(`\n  CREATE TABLE data(\n    key INTEGER PRIMARY KEY,\n    value TEXT\n  ) STRICT\n`);\n// Create a prepared statement to insert data into the database.\nconst insert = database.prepare('INSERT INTO data (key, value) VALUES (?, ?)');\n// Execute the prepared statement with bound values.\ninsert.run(1, 'hello');\ninsert.run(2, 'world');\n// Finalize the prepared statement once it is no longer needed.\ninsert.close();\n// Create a prepared statement to read data from the database.\nconst query = database.prepare('SELECT * FROM data ORDER BY key');\n// Execute the prepared statement and log the result set.\nconsole.log(query.all());\n// Prints: [ { key: 1, value: 'hello' }, { key: 2, value: 'world' } ]\nquery.close();\n</code></pre>\n<pre><code class=\"language-cjs\">const { DatabaseSync } = require('node:sqlite');\nconst database = new DatabaseSync(':memory:');\n\n// Execute SQL statements from strings.\ndatabase.exec(`\n  CREATE TABLE data(\n    key INTEGER PRIMARY KEY,\n    value TEXT\n  ) STRICT\n`);\n// Create a prepared statement to insert data into the database.\nconst insert = database.prepare('INSERT INTO data (key, value) VALUES (?, ?)');\n// Execute the prepared statement with bound values.\ninsert.run(1, 'hello');\ninsert.run(2, 'world');\n// Finalize the prepared statement once it is no longer needed.\ninsert.close();\n// Create a prepared statement to read data from the database.\nconst query = database.prepare('SELECT * FROM data ORDER BY key');\n// Execute the prepared statement and log the result set.\nconsole.log(query.all());\n// Prints: [ { key: 1, value: 'hello' }, { key: 2, value: 'world' } ]\nquery.close();\n</code></pre>",
+      "modules": [
+        {
+          "textRaw": "Type conversion between JavaScript and SQLite",
+          "name": "type_conversion_between_javascript_and_sqlite",
+          "desc": "<p>When Node.js writes to or reads from SQLite, it is necessary to convert between\nJavaScript data types and SQLite's <a href=\"https://www.sqlite.org/datatype3.html\">data types</a>. Because JavaScript supports\nmore data types than SQLite, only a subset of JavaScript types are supported.\nAttempting to write an unsupported data type to SQLite will result in an\nexception.</p>\n<table>\n<thead>\n<tr>\n<th>Storage class</th>\n<th>JavaScript to SQLite</th>\n<th>SQLite to JavaScript</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>NULL</code></td>\n<td><a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#null_type\" class=\"type\">&lt;null&gt;</a></td>\n<td><a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#null_type\" class=\"type\">&lt;null&gt;</a></td>\n</tr>\n<tr>\n<td><code>INTEGER</code></td>\n<td><a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type\" class=\"type\">&lt;number&gt;</a>, <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#bigint_type\" class=\"type\">&lt;bigint&gt;</a>, or <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type\" class=\"type\">&lt;boolean&gt;</a></td>\n<td><a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type\" class=\"type\">&lt;number&gt;</a> or <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#bigint_type\" class=\"type\">&lt;bigint&gt;</a> <em>(configurable)</em></td>\n</tr>\n<tr>\n<td><code>REAL</code></td>\n<td><a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type\" class=\"type\">&lt;number&gt;</a></td>\n<td><a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type\" class=\"type\">&lt;number&gt;</a></td>\n</tr>\n<tr>\n<td><code>TEXT</code></td>\n<td><a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a></td>\n<td><a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a></td>\n</tr>\n<tr>\n<td><code>BLOB</code></td>\n<td><a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray\" class=\"type\">&lt;TypedArray&gt;</a>, <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView\" class=\"type\">&lt;DataView&gt;</a>, <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer\" class=\"type\">&lt;ArrayBuffer&gt;</a>, or <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer\" class=\"type\">&lt;SharedArrayBuffer&gt;</a></td>\n<td><a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array\" class=\"type\">&lt;Uint8Array&gt;</a></td>\n</tr>\n</tbody>\n</table>\n<p>Booleans are written as the <code>INTEGER</code> values <code>1</code> and <code>0</code>. Like any other\n<code>INTEGER</code> value, they are read back as <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type\" class=\"type\">&lt;number&gt;</a> by default, or as <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#bigint_type\" class=\"type\">&lt;bigint&gt;</a>\nvalues (<code>1n</code> and <code>0n</code>) when reading BigInts is enabled. Writing a <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#bigint_type\" class=\"type\">&lt;bigint&gt;</a> that\ndoes not fit in a signed 64-bit integer throws an <code>ERR_INVALID_ARG_VALUE</code>\nerror.</p>\n<p>APIs that read values from SQLite have a configuration option that determines\nwhether <code>INTEGER</code> values are converted to <code>number</code> or <code>bigint</code> in JavaScript,\nsuch as the <code>readBigInts</code> option for statements and the <code>useBigIntArguments</code>\noption for user-defined functions. If Node.js reads an <code>INTEGER</code> value from\nSQLite that is outside the JavaScript <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger\">safe integer</a> range, and the option to\nread BigInts is not enabled, then an <code>ERR_OUT_OF_RANGE</code> error will be thrown.</p>",
+          "type": "module",
+          "displayName": "Type conversion between JavaScript and SQLite"
+        }
+      ],
+      "classes": [
+        {
+          "textRaw": "Class: `DatabaseSync`",
+          "type": "class",
+          "name": "DatabaseSync",
+          "meta": {
+            "added": [
+              "v22.5.0"
+            ],
+            "changes": [
+              {
+                "version": "v24.0.0",
+                "pr-url": "https://github.com/nodejs/node/pull/57752",
+                "description": "Add `timeout` option."
+              },
+              {
+                "version": [
+                  "v23.10.0",
+                  "v22.15.0"
+                ],
+                "pr-url": "https://github.com/nodejs/node/pull/56991",
+                "description": "The `path` argument now supports Buffer and URL objects."
+              }
+            ]
+          },
+          "desc": "<p>This class represents a single <a href=\"https://www.sqlite.org/c3ref/sqlite3.html\">connection</a> to a SQLite database. All APIs\nexposed by this class execute synchronously.</p>",
+          "methods": [
+            {
+              "textRaw": "`database.aggregate(name, options)`",
+              "type": "method",
+              "name": "aggregate",
+              "meta": {
+                "added": [
+                  "v24.0.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "params": []
+                }
+              ],
+              "desc": "<p>Registers a new aggregate function with the SQLite database. This method is a wrapper around\n<a href=\"https://www.sqlite.org/c3ref/create_function.html\"><code>sqlite3_create_window_function()</code></a>.</p>\n<ul>\n<li><code>name</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a> The name of the SQLite function to create.</li>\n<li><code>options</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object\" class=\"type\">&lt;Object&gt;</a> Function configuration settings.\n<ul>\n<li><code>deterministic</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type\" class=\"type\">&lt;boolean&gt;</a> If <code>true</code>, the <a href=\"https://www.sqlite.org/c3ref/c_deterministic.html\"><code>SQLITE_DETERMINISTIC</code></a> flag is\nset on the created function. <strong>Default:</strong> <code>false</code>.</li>\n<li><code>directOnly</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type\" class=\"type\">&lt;boolean&gt;</a> If <code>true</code>, the <a href=\"https://www.sqlite.org/c3ref/c_deterministic.html\"><code>SQLITE_DIRECTONLY</code></a> flag is set on\nthe created function. <strong>Default:</strong> <code>false</code>.</li>\n<li><code>useBigIntArguments</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type\" class=\"type\">&lt;boolean&gt;</a> If <code>true</code>, integer arguments to <code>options.step</code> and <code>options.inverse</code>\nare converted to <code>BigInt</code>s. If <code>false</code>, integer arguments are passed as\nJavaScript numbers. <strong>Default:</strong> <code>false</code>.</li>\n<li><code>varargs</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type\" class=\"type\">&lt;boolean&gt;</a> If <code>true</code>, <code>options.step</code> and <code>options.inverse</code> may be invoked with any number of\narguments (between zero and <a href=\"https://www.sqlite.org/limits.html#max_function_arg\"><code>SQLITE_MAX_FUNCTION_ARG</code></a>). If <code>false</code>,\n<code>inverse</code> and <code>step</code> must be invoked with exactly <code>length</code> arguments.\n<strong>Default:</strong> <code>false</code>.</li>\n<li><code>start</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type\" class=\"type\">&lt;number&gt;</a> | <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a> | <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#null_type\" class=\"type\">&lt;null&gt;</a> | <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array\" class=\"type\">&lt;Array&gt;</a> | <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object\" class=\"type\">&lt;Object&gt;</a> | <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function\" class=\"type\">&lt;Function&gt;</a> The identity\nvalue for the aggregation function. This value is used when the aggregation\nfunction is initialized. When a <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function\" class=\"type\">&lt;Function&gt;</a> is passed the identity will be its return value.</li>\n<li><code>step</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function\" class=\"type\">&lt;Function&gt;</a> The function to call for each row in the aggregation. The\nfunction receives the current state and the row value. The return value of\nthis function should be the new state.</li>\n<li><code>result</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function\" class=\"type\">&lt;Function&gt;</a> The function to call to get the result of the\naggregation. The function receives the final state and should return the\nresult of the aggregation.</li>\n<li><code>inverse</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function\" class=\"type\">&lt;Function&gt;</a> When this function is provided, the <code>aggregate</code> method will work as a window function.\nThe function receives the current state and the dropped row value. The return value of this function should be the\nnew state.</li>\n</ul>\n</li>\n</ul>\n<p>When used as a window function, the <code>result</code> function will be called multiple times.</p>\n<pre><code class=\"language-cjs\">const { DatabaseSync } = require('node:sqlite');\n\nconst db = new DatabaseSync(':memory:');\ndb.exec(`\n  CREATE TABLE t3(x, y);\n  INSERT INTO t3 VALUES ('a', 4),\n                        ('b', 5),\n                        ('c', 3),\n                        ('d', 8),\n                        ('e', 1);\n`);\n\ndb.aggregate('sumint', {\n  start: 0,\n  step: (acc, value) => acc + value,\n});\n\nusing query = db.prepare('SELECT sumint(y) as total FROM t3');\nquery.get(); // { total: 21 }\n</code></pre>\n<pre><code class=\"language-mjs\">import { DatabaseSync } from 'node:sqlite';\n\nconst db = new DatabaseSync(':memory:');\ndb.exec(`\n  CREATE TABLE t3(x, y);\n  INSERT INTO t3 VALUES ('a', 4),\n                        ('b', 5),\n                        ('c', 3),\n                        ('d', 8),\n                        ('e', 1);\n`);\n\ndb.aggregate('sumint', {\n  start: 0,\n  step: (acc, value) => acc + value,\n});\n\nusing query = db.prepare('SELECT sumint(y) as total FROM t3');\nquery.get(); // { total: 21 }\n</code></pre>"
+            },
+            {
+              "textRaw": "`database.close()`",
+              "type": "method",
+              "name": "close",
+              "meta": {
+                "added": [
+                  "v22.5.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "params": []
+                }
+              ],
+              "desc": "<p>Closes the database connection. An exception is thrown if the database is not\nopen. An <a href=\"errors.html#err_invalid_state\"><code>ERR_INVALID_STATE</code></a> error is thrown if the method is called while\na statement is executing, such as inside a user-defined function, an aggregate\nfunction, an authorizer callback, or a <a href=\"diagnostics_channel.html#event-sqlitedbquery\"><code>'sqlite.db.query'</code></a> subscriber. This\nmethod is a wrapper around <a href=\"https://www.sqlite.org/c3ref/close.html\"><code>sqlite3_close_v2()</code></a>.</p>"
+            },
+            {
+              "textRaw": "`database.loadExtension(path[, entryPoint])`",
+              "type": "method",
+              "name": "loadExtension",
+              "meta": {
+                "added": [
+                  "v23.5.0",
+                  "v22.13.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "textRaw": "`path` {string} The path to the shared library to load.",
+                      "name": "path",
+                      "type": "string",
+                      "desc": "The path to the shared library to load."
+                    },
+                    {
+                      "textRaw": "`entryPoint` {string} The name of the extension's entry-point function. When omitted, SQLite derives the entry point from the shared library's filename; pass this argument explicitly when the derived name does not match.",
+                      "name": "entryPoint",
+                      "type": "string",
+                      "desc": "The name of the extension's entry-point function. When omitted, SQLite derives the entry point from the shared library's filename; pass this argument explicitly when the derived name does not match."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>Loads a shared library into the database connection. This method is a wrapper\naround <a href=\"https://www.sqlite.org/c3ref/load_extension.html\"><code>sqlite3_load_extension()</code></a>. It is required to enable the\n<code>allowExtension</code> option when constructing the <code>DatabaseSync</code> instance.</p>\n<pre><code class=\"language-mjs\">import { DatabaseSync } from 'node:sqlite';\nconst database = new DatabaseSync(':memory:', { allowExtension: true });\n\n// Load using the entry point derived from the filename.\ndatabase.loadExtension('./decimal.dylib');\n\n// Override the entry point when the derived name does not match.\ndatabase.loadExtension('./base64.dylib', 'sqlite3_base64_init');\n</code></pre>\n<pre><code class=\"language-cjs\">const { DatabaseSync } = require('node:sqlite');\nconst database = new DatabaseSync(':memory:', { allowExtension: true });\n\n// Load using the entry point derived from the filename.\ndatabase.loadExtension('./decimal.dylib');\n\n// Override the entry point when the derived name does not match.\ndatabase.loadExtension('./base64.dylib', 'sqlite3_base64_init');\n</code></pre>"
+            },
+            {
+              "textRaw": "`database.enableLoadExtension(allow)`",
+              "type": "method",
+              "name": "enableLoadExtension",
+              "meta": {
+                "added": [
+                  "v23.5.0",
+                  "v22.13.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "textRaw": "`allow` {boolean} Whether to allow loading extensions.",
+                      "name": "allow",
+                      "type": "boolean",
+                      "desc": "Whether to allow loading extensions."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>Enables or disables the <code>loadExtension</code> SQL function, and the <code>loadExtension()</code>\nmethod. When <code>allowExtension</code> is <code>false</code> when constructing, you cannot enable\nloading extensions for security reasons.</p>"
+            },
+            {
+              "textRaw": "`database.enableDefensive(active)`",
+              "type": "method",
+              "name": "enableDefensive",
+              "meta": {
+                "added": [
+                  "v24.12.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "textRaw": "`active` {boolean} Whether to set the defensive flag.",
+                      "name": "active",
+                      "type": "boolean",
+                      "desc": "Whether to set the defensive flag."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>Enables or disables the defensive flag. When the defensive flag is active,\nlanguage features that allow ordinary SQL to deliberately corrupt the database file are disabled.\nSee <a href=\"https://www.sqlite.org/c3ref/c_dbconfig_defensive.html#sqlitedbconfigdefensive\"><code>SQLITE_DBCONFIG_DEFENSIVE</code></a> in the SQLite documentation for details.</p>"
+            },
+            {
+              "textRaw": "`database.location([dbName])`",
+              "type": "method",
+              "name": "location",
+              "meta": {
+                "added": [
+                  "v24.0.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {string | null} The location of the database file. When using an in-memory database, this method returns null.",
+                    "name": "return",
+                    "type": "string | null",
+                    "desc": "The location of the database file. When using an in-memory database, this method returns null."
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`dbName` {string} Name of the database. This can be `'main'` (the default primary database) or any other database that has been added with [`ATTACH DATABASE`][] **Default:** `'main'`.",
+                      "name": "dbName",
+                      "type": "string",
+                      "default": "`'main'`",
+                      "desc": "Name of the database. This can be `'main'` (the default primary database) or any other database that has been added with [`ATTACH DATABASE`][]"
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>This method is a wrapper around <a href=\"https://sqlite.org/c3ref/db_filename.html\"><code>sqlite3_db_filename()</code></a></p>"
+            },
+            {
+              "textRaw": "`database.exec(sql)`",
+              "type": "method",
+              "name": "exec",
+              "meta": {
+                "added": [
+                  "v22.5.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "textRaw": "`sql` {string} A SQL string to execute.",
+                      "name": "sql",
+                      "type": "string",
+                      "desc": "A SQL string to execute."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>This method allows one or more SQL statements to be executed without returning\nany results. This method is useful when executing SQL statements read from a\nfile. This method is a wrapper around <a href=\"https://www.sqlite.org/c3ref/exec.html\"><code>sqlite3_exec()</code></a>.</p>"
+            },
+            {
+              "textRaw": "`database.function(name[, options], fn)`",
+              "type": "method",
+              "name": "function",
+              "meta": {
+                "added": [
+                  "v23.5.0",
+                  "v22.13.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "textRaw": "`name` {string} The name of the SQLite function to create.",
+                      "name": "name",
+                      "type": "string",
+                      "desc": "The name of the SQLite function to create."
+                    },
+                    {
+                      "textRaw": "`options` {Object} Optional configuration settings for the function. The following properties are supported:",
+                      "name": "options",
+                      "type": "Object",
+                      "desc": "Optional configuration settings for the function. The following properties are supported:",
+                      "options": [
+                        {
+                          "textRaw": "`deterministic` {boolean} If `true`, the [`SQLITE_DETERMINISTIC`][] flag is set on the created function. **Default:** `false`.",
+                          "name": "deterministic",
+                          "type": "boolean",
+                          "default": "`false`",
+                          "desc": "If `true`, the [`SQLITE_DETERMINISTIC`][] flag is set on the created function."
+                        },
+                        {
+                          "textRaw": "`directOnly` {boolean} If `true`, the [`SQLITE_DIRECTONLY`][] flag is set on the created function. **Default:** `false`.",
+                          "name": "directOnly",
+                          "type": "boolean",
+                          "default": "`false`",
+                          "desc": "If `true`, the [`SQLITE_DIRECTONLY`][] flag is set on the created function."
+                        },
+                        {
+                          "textRaw": "`useBigIntArguments` {boolean} If `true`, integer arguments to `function` are converted to `BigInt`s. If `false`, integer arguments are passed as JavaScript numbers. **Default:** `false`.",
+                          "name": "useBigIntArguments",
+                          "type": "boolean",
+                          "default": "`false`",
+                          "desc": "If `true`, integer arguments to `function` are converted to `BigInt`s. If `false`, integer arguments are passed as JavaScript numbers."
+                        },
+                        {
+                          "textRaw": "`varargs` {boolean} If `true`, `function` may be invoked with any number of arguments (between zero and [`SQLITE_MAX_FUNCTION_ARG`][]). If `false`, `function` must be invoked with exactly `function.length` arguments. **Default:** `false`.",
+                          "name": "varargs",
+                          "type": "boolean",
+                          "default": "`false`",
+                          "desc": "If `true`, `function` may be invoked with any number of arguments (between zero and [`SQLITE_MAX_FUNCTION_ARG`][]). If `false`, `function` must be invoked with exactly `function.length` arguments."
+                        }
+                      ]
+                    },
+                    {
+                      "textRaw": "`fn` {Function} The JavaScript function to call when the SQLite function is invoked. The return value of this function should be a valid SQLite data type: see [Type conversion between JavaScript and SQLite][]. The result defaults to `NULL` if the return value is `undefined`.",
+                      "name": "fn",
+                      "type": "Function",
+                      "desc": "The JavaScript function to call when the SQLite function is invoked. The return value of this function should be a valid SQLite data type: see [Type conversion between JavaScript and SQLite][]. The result defaults to `NULL` if the return value is `undefined`."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>This method is used to create SQLite user-defined functions. This method is a\nwrapper around <a href=\"https://www.sqlite.org/c3ref/create_function.html\"><code>sqlite3_create_function_v2()</code></a>.</p>"
+            },
+            {
+              "textRaw": "`database.setAuthorizer(callback)`",
+              "type": "method",
+              "name": "setAuthorizer",
+              "meta": {
+                "added": [
+                  "v24.10.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.22.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/65156",
+                    "description": "Accessing the invoking database connection from the authorizer callback now throws."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "textRaw": "`callback` {Function|null} The authorizer function to set, or `null` to clear the current authorizer.",
+                      "name": "callback",
+                      "type": "Function|null",
+                      "desc": "The authorizer function to set, or `null` to clear the current authorizer."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>Sets an authorizer callback that SQLite will invoke whenever it attempts to\naccess data or modify the database schema through prepared statements.\nThis can be used to implement security policies, audit access, or restrict certain operations.\nThis method is a wrapper around <a href=\"https://sqlite.org/c3ref/set_authorizer.html\"><code>sqlite3_set_authorizer()</code></a>.</p>\n<p>When invoked, the callback receives five arguments:</p>\n<ul>\n<li><code>actionCode</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type\" class=\"type\">&lt;number&gt;</a> The type of operation being performed (e.g.,\n<code>SQLITE_INSERT</code>, <code>SQLITE_UPDATE</code>, <code>SQLITE_SELECT</code>).</li>\n<li><code>arg1</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a> | <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#null_type\" class=\"type\">&lt;null&gt;</a> The first argument (context-dependent, often a table name).</li>\n<li><code>arg2</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a> | <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#null_type\" class=\"type\">&lt;null&gt;</a> The second argument (context-dependent, often a column name).</li>\n<li><code>dbName</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a> | <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#null_type\" class=\"type\">&lt;null&gt;</a> The name of the database.</li>\n<li><code>triggerOrView</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a> | <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#null_type\" class=\"type\">&lt;null&gt;</a> The name of the trigger or view causing the access.</li>\n</ul>\n<p>The callback must return one of the following constants:</p>\n<ul>\n<li><code>SQLITE_OK</code> - Allow the operation.</li>\n<li><code>SQLITE_DENY</code> - Deny the operation (causes an error).</li>\n<li><code>SQLITE_IGNORE</code> - Ignore the operation (silently skip).</li>\n</ul>\n<p>SQLite requires that the authorizer callback not modify the database connection\nthat invoked it, which includes preparing and stepping statements. Methods that\nwould do so throw an error with code <code>ERR_INVALID_STATE</code> while the callback is\non the stack, including <code>database.prepare()</code>, <code>database.exec()</code>, the execution\nmethods of that connection's statements, iterators, and tag stores, and\n<code>database.setAuthorizer()</code> itself. Other connections remain usable.</p>\n<p>The callback can also be invoked from within <code>statement.run()</code>,\n<code>statement.get()</code>, and similar methods, because SQLite may re-prepare a\nstatement during execution after a schema change.</p>\n<p>Separately, a statement that is currently being executed cannot be reentered.\nCalling <code>statement.close()</code> on it would free the virtual machine that is\nrunning, and re-running it through <code>statement.run()</code>, <code>statement.get()</code>,\n<code>statement.all()</code>, <code>statement.iterate()</code>, <code>iterator.next()</code>,\n<code>iterator.return()</code>, or the equivalent tag store methods would reset that\nvirtual machine mid-execution. All of these throw an <code>ERR_INVALID_STATE</code> error\ninstead. This applies to any callback SQLite invokes during execution, such as a\nuser-defined function. Other statements on the connection remain usable.</p>\n<p>Operations that touch no SQLite state stay available from the callback:\n<code>sqlTagStore.clear()</code>, which only drops cached statements, and <code>next()</code> and\n<code>return()</code> on an already-drained iterator, which keep returning\n<code>{ done: true }</code>.</p>\n<pre><code class=\"language-cjs\">const { DatabaseSync, constants } = require('node:sqlite');\nconst db = new DatabaseSync(':memory:');\n\n// Set up an authorizer that denies all table creation\ndb.setAuthorizer((actionCode) => {\n  if (actionCode === constants.SQLITE_CREATE_TABLE) {\n    return constants.SQLITE_DENY;\n  }\n  return constants.SQLITE_OK;\n});\n\n// This will work\nusing query = db.prepare('SELECT 1');\nquery.get();\n\n// This will throw an error due to authorization denial\ntry {\n  db.exec('CREATE TABLE blocked (id INTEGER)');\n} catch (err) {\n  console.log('Operation blocked:', err.message);\n}\n</code></pre>\n<pre><code class=\"language-mjs\">import { DatabaseSync, constants } from 'node:sqlite';\nconst db = new DatabaseSync(':memory:');\n\n// Set up an authorizer that denies all table creation\ndb.setAuthorizer((actionCode) => {\n  if (actionCode === constants.SQLITE_CREATE_TABLE) {\n    return constants.SQLITE_DENY;\n  }\n  return constants.SQLITE_OK;\n});\n\n// This will work\nusing query = db.prepare('SELECT 1');\nquery.get();\n\n// This will throw an error due to authorization denial\ntry {\n  db.exec('CREATE TABLE blocked (id INTEGER)');\n} catch (err) {\n  console.log('Operation blocked:', err.message);\n}\n</code></pre>"
+            },
+            {
+              "textRaw": "`database.open()`",
+              "type": "method",
+              "name": "open",
+              "meta": {
+                "added": [
+                  "v22.5.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "params": []
+                }
+              ],
+              "desc": "<p>Opens the database specified in the <code>path</code> argument of the <code>DatabaseSync</code>\nconstructor. This method should only be used when the database is not opened via\nthe constructor. An exception is thrown if the database is already open.</p>"
+            },
+            {
+              "textRaw": "`database.serialize([dbName])`",
+              "type": "method",
+              "name": "serialize",
+              "meta": {
+                "added": [
+                  "v24.16.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {Uint8Array} A binary representation of the database.",
+                    "name": "return",
+                    "type": "Uint8Array",
+                    "desc": "A binary representation of the database."
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`dbName` {string} Name of the database to serialize. This can be `'main'` (the default primary database) or any other database that has been added with [`ATTACH DATABASE`][]. **Default:** `'main'`.",
+                      "name": "dbName",
+                      "type": "string",
+                      "default": "`'main'`",
+                      "desc": "Name of the database to serialize. This can be `'main'` (the default primary database) or any other database that has been added with [`ATTACH DATABASE`][]."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>Serializes the database into a binary representation, returned as a\n<code>Uint8Array</code>. This is useful for saving, cloning, or transferring an in-memory\ndatabase. This method is a wrapper around <a href=\"https://sqlite.org/c3ref/serialize.html\"><code>sqlite3_serialize()</code></a>.</p>\n<pre><code class=\"language-mjs\">import { DatabaseSync } from 'node:sqlite';\n\nconst db = new DatabaseSync(':memory:');\ndb.exec('CREATE TABLE t(key INTEGER PRIMARY KEY, value TEXT)');\ndb.exec(\"INSERT INTO t VALUES (1, 'hello')\");\nconst buffer = db.serialize();\nconsole.log(buffer.length); // Prints the byte length of the database\n</code></pre>\n<pre><code class=\"language-cjs\">const { DatabaseSync } = require('node:sqlite');\n\nconst db = new DatabaseSync(':memory:');\ndb.exec('CREATE TABLE t(key INTEGER PRIMARY KEY, value TEXT)');\ndb.exec(\"INSERT INTO t VALUES (1, 'hello')\");\nconst buffer = db.serialize();\nconsole.log(buffer.length); // Prints the byte length of the database\n</code></pre>"
+            },
+            {
+              "textRaw": "`database.deserialize(buffer[, options])`",
+              "type": "method",
+              "name": "deserialize",
+              "meta": {
+                "added": [
+                  "v24.16.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "textRaw": "`buffer` {Uint8Array} A binary representation of a database, such as the output of [`database.serialize()`][].",
+                      "name": "buffer",
+                      "type": "Uint8Array",
+                      "desc": "A binary representation of a database, such as the output of [`database.serialize()`][]."
+                    },
+                    {
+                      "textRaw": "`options` {Object} Optional configuration for the deserialization.",
+                      "name": "options",
+                      "type": "Object",
+                      "desc": "Optional configuration for the deserialization.",
+                      "options": [
+                        {
+                          "textRaw": "`dbName` {string} Name of the database to deserialize into. **Default:** `'main'`.",
+                          "name": "dbName",
+                          "type": "string",
+                          "default": "`'main'`",
+                          "desc": "Name of the database to deserialize into."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>Loads a serialized database into this connection, replacing the current\ndatabase. The deserialized database is writable. Existing prepared statements\nare finalized before deserialization is attempted, even if the operation\nsubsequently fails. An <a href=\"errors.html#err_invalid_state\"><code>ERR_INVALID_STATE</code></a> error is thrown if the method is\ncalled while a database callback is on the stack, for example a user-defined\nfunction, an aggregate function, an authorizer, or a changeset filter or conflict\nhandler. This method is a wrapper around <a href=\"https://sqlite.org/c3ref/deserialize.html\"><code>sqlite3_deserialize()</code></a>.</p>\n<pre><code class=\"language-mjs\">import { DatabaseSync } from 'node:sqlite';\n\nconst original = new DatabaseSync(':memory:');\noriginal.exec('CREATE TABLE t(key INTEGER PRIMARY KEY, value TEXT)');\noriginal.exec(\"INSERT INTO t VALUES (1, 'hello')\");\nconst buffer = original.serialize();\noriginal.close();\n\nconst clone = new DatabaseSync(':memory:');\nclone.deserialize(buffer);\nusing query = clone.prepare('SELECT value FROM t');\nconsole.log(query.get());\n// Prints: { value: 'hello' }\n</code></pre>\n<pre><code class=\"language-cjs\">const { DatabaseSync } = require('node:sqlite');\n\nconst original = new DatabaseSync(':memory:');\noriginal.exec('CREATE TABLE t(key INTEGER PRIMARY KEY, value TEXT)');\noriginal.exec(\"INSERT INTO t VALUES (1, 'hello')\");\nconst buffer = original.serialize();\noriginal.close();\n\nconst clone = new DatabaseSync(':memory:');\nclone.deserialize(buffer);\nusing query = clone.prepare('SELECT value FROM t');\nconsole.log(query.get());\n// Prints: { value: 'hello' }\n</code></pre>"
+            },
+            {
+              "textRaw": "`database.prepare(sql[, options])`",
+              "type": "method",
+              "name": "prepare",
+              "meta": {
+                "added": [
+                  "v22.5.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.21.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/65157",
+                    "description": "Throw `ERR_INVALID_ARG_VALUE` if `sql` contains no statements."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {StatementSync} The prepared statement.",
+                    "name": "return",
+                    "type": "StatementSync",
+                    "desc": "The prepared statement."
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`sql` {string} A SQL string to compile to a prepared statement.",
+                      "name": "sql",
+                      "type": "string",
+                      "desc": "A SQL string to compile to a prepared statement."
+                    },
+                    {
+                      "textRaw": "`options` {Object} Optional configuration for the prepared statement.",
+                      "name": "options",
+                      "type": "Object",
+                      "desc": "Optional configuration for the prepared statement.",
+                      "options": [
+                        {
+                          "textRaw": "`readBigInts` {boolean} If `true`, integer fields are read as `BigInt`s. **Default:** inherited from database options or `false`.",
+                          "name": "readBigInts",
+                          "type": "boolean",
+                          "default": "inherited from database options or `false`",
+                          "desc": "If `true`, integer fields are read as `BigInt`s."
+                        },
+                        {
+                          "textRaw": "`returnArrays` {boolean} If `true`, results are returned as arrays. **Default:** inherited from database options or `false`.",
+                          "name": "returnArrays",
+                          "type": "boolean",
+                          "default": "inherited from database options or `false`",
+                          "desc": "If `true`, results are returned as arrays."
+                        },
+                        {
+                          "textRaw": "`allowBareNamedParameters` {boolean} If `true`, allows binding named parameters without the prefix character. **Default:** inherited from database options or `true`.",
+                          "name": "allowBareNamedParameters",
+                          "type": "boolean",
+                          "default": "inherited from database options or `true`",
+                          "desc": "If `true`, allows binding named parameters without the prefix character."
+                        },
+                        {
+                          "textRaw": "`allowUnknownNamedParameters` {boolean} If `true`, unknown named parameters are ignored. **Default:** inherited from database options or `false`.",
+                          "name": "allowUnknownNamedParameters",
+                          "type": "boolean",
+                          "default": "inherited from database options or `false`",
+                          "desc": "If `true`, unknown named parameters are ignored."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>Compiles a SQL statement into a <a href=\"https://www.sqlite.org/c3ref/stmt.html\">prepared statement</a>. This method is a wrapper\naround <a href=\"https://www.sqlite.org/c3ref/prepare.html\"><code>sqlite3_prepare_v2()</code></a>.</p>"
+            },
+            {
+              "textRaw": "`database.createTagStore([maxSize])`",
+              "type": "method",
+              "name": "createTagStore",
+              "meta": {
+                "added": [
+                  "v24.9.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {SQLTagStore} A new SQL tag store for caching prepared statements.",
+                    "name": "return",
+                    "type": "SQLTagStore",
+                    "desc": "A new SQL tag store for caching prepared statements."
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`maxSize` {integer} The maximum number of prepared statements to cache. **Default:** `1000`.",
+                      "name": "maxSize",
+                      "type": "integer",
+                      "default": "`1000`",
+                      "desc": "The maximum number of prepared statements to cache."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>Creates a new <a href=\"#class-sqltagstore\"><code>SQLTagStore</code></a>, which is a Least Recently Used (LRU) cache\nfor storing prepared statements. This allows for the efficient reuse of\nprepared statements by tagging them with a unique identifier.</p>\n<p>When a tagged SQL literal is executed, the <code>SQLTagStore</code> checks if a prepared\nstatement for the corresponding SQL query string already exists in the cache.\nIf it does, the cached statement is used. If not, a new prepared statement is\ncreated, executed, and then stored in the cache for future use. This mechanism\nhelps to avoid the overhead of repeatedly parsing and preparing the same SQL\nstatements.</p>\n<p>Tagged statements bind the placeholder values from the template literal as\nparameters to the underlying prepared statement. For example:</p>\n<pre><code class=\"language-js\">sqlTagStore.get`SELECT ${value}`;\n</code></pre>\n<p>is equivalent to:</p>\n<pre><code class=\"language-js\">using statement = db.prepare('SELECT ?');\nstatement.get(value);\n</code></pre>\n<p>However, in the first example, the tag store will cache the underlying prepared\nstatement for future use.</p>\n<blockquote>\n<p><strong>Note:</strong> The <code>${value}</code> syntax in tagged statements <em>binds</em> a parameter to\nthe prepared statement. This differs from its behavior in <em>untagged</em> template\nliterals, where it performs string interpolation.</p>\n<pre><code class=\"language-js\">// This a safe example of binding a parameter to a tagged statement.\nsqlTagStore.run`INSERT INTO t1 (id) VALUES (${id})`;\n\n// This is an *unsafe* example of an untagged template string.\n// `id` is interpolated into the query text as a string.\n// This can lead to SQL injection and data corruption.\ndb.run(`INSERT INTO t1 (id) VALUES (${id})`);\n</code></pre>\n</blockquote>\n<p>The tag store will match a statement from the cache if the query strings\n(including the positions of any bound placeholders) are identical.</p>\n<pre><code class=\"language-js\">// The following statements will match in the cache:\nsqlTagStore.get`SELECT * FROM t1 WHERE id = ${id} AND active = 1`;\nsqlTagStore.get`SELECT * FROM t1 WHERE id = ${12345} AND active = 1`;\n\n// The following statements will not match, as the query strings\n// and bound placeholders differ:\nsqlTagStore.get`SELECT * FROM t1 WHERE id = ${id} AND active = 1`;\nsqlTagStore.get`SELECT * FROM t1 WHERE id = 12345 AND active = 1`;\n\n// The following statements will not match, as matches are case-sensitive:\nsqlTagStore.get`SELECT * FROM t1 WHERE id = ${id} AND active = 1`;\nsqlTagStore.get`select * from t1 where id = ${id} and active = 1`;\n</code></pre>\n<p>The only way of binding parameters in tagged statements is with the <code>${value}</code>\nsyntax. Do not add parameter binding placeholders (<code>?</code> etc.) to the SQL query\nstring itself.</p>\n<pre><code class=\"language-mjs\">import { DatabaseSync } from 'node:sqlite';\n\nconst db = new DatabaseSync(':memory:');\nconst sql = db.createTagStore();\n\ndb.exec('CREATE TABLE users (id INT, name TEXT)');\n\n// Using the 'run' method to insert data.\n// The tagged literal is used to identify the prepared statement.\nsql.run`INSERT INTO users VALUES (1, 'Alice')`;\nsql.run`INSERT INTO users VALUES (2, 'Bob')`;\n\n// Using the 'get' method to retrieve a single row.\nconst name = 'Alice';\nconst user = sql.get`SELECT * FROM users WHERE name = ${name}`;\nconsole.log(user); // { id: 1, name: 'Alice' }\n\n// Using the 'all' method to retrieve all rows.\nconst allUsers = sql.all`SELECT * FROM users ORDER BY id`;\nconsole.log(allUsers);\n// [\n//   { id: 1, name: 'Alice' },\n//   { id: 2, name: 'Bob' }\n// ]\n</code></pre>\n<pre><code class=\"language-cjs\">const { DatabaseSync } = require('node:sqlite');\n\nconst db = new DatabaseSync(':memory:');\nconst sql = db.createTagStore();\n\ndb.exec('CREATE TABLE users (id INT, name TEXT)');\n\n// Using the 'run' method to insert data.\n// The tagged literal is used to identify the prepared statement.\nsql.run`INSERT INTO users VALUES (1, 'Alice')`;\nsql.run`INSERT INTO users VALUES (2, 'Bob')`;\n\n// Using the 'get' method to retrieve a single row.\nconst name = 'Alice';\nconst user = sql.get`SELECT * FROM users WHERE name = ${name}`;\nconsole.log(user); // { id: 1, name: 'Alice' }\n\n// Using the 'all' method to retrieve all rows.\nconst allUsers = sql.all`SELECT * FROM users ORDER BY id`;\nconsole.log(allUsers);\n// [\n//   { id: 1, name: 'Alice' },\n//   { id: 2, name: 'Bob' }\n// ]\n</code></pre>"
+            },
+            {
+              "textRaw": "`database.createSession([options])`",
+              "type": "method",
+              "name": "createSession",
+              "meta": {
+                "added": [
+                  "v23.3.0",
+                  "v22.12.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {Session} A session handle.",
+                    "name": "return",
+                    "type": "Session",
+                    "desc": "A session handle."
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`options` {Object} The configuration options for the session.",
+                      "name": "options",
+                      "type": "Object",
+                      "desc": "The configuration options for the session.",
+                      "options": [
+                        {
+                          "textRaw": "`table` {string} A specific table to track changes for. By default, changes to all tables are tracked.",
+                          "name": "table",
+                          "type": "string",
+                          "desc": "A specific table to track changes for. By default, changes to all tables are tracked."
+                        },
+                        {
+                          "textRaw": "`db` {string} Name of the database to track. This is useful when multiple databases have been added using [`ATTACH DATABASE`][]. **Default**: `'main'`.",
+                          "name": "db",
+                          "type": "string",
+                          "desc": "Name of the database to track. This is useful when multiple databases have been added using [`ATTACH DATABASE`][]. **Default**: `'main'`."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>Creates and attaches a session to the database. This method is a wrapper around <a href=\"https://www.sqlite.org/session/sqlite3session_create.html\"><code>sqlite3session_create()</code></a> and <a href=\"https://www.sqlite.org/session/sqlite3session_attach.html\"><code>sqlite3session_attach()</code></a>.</p>"
+            },
+            {
+              "textRaw": "`database.applyChangeset(changeset[, options])`",
+              "type": "method",
+              "name": "applyChangeset",
+              "meta": {
+                "added": [
+                  "v23.3.0",
+                  "v22.12.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {boolean} Whether the changeset was applied successfully without being aborted.",
+                    "name": "return",
+                    "type": "boolean",
+                    "desc": "Whether the changeset was applied successfully without being aborted."
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`changeset` {Uint8Array} A binary changeset or patchset.",
+                      "name": "changeset",
+                      "type": "Uint8Array",
+                      "desc": "A binary changeset or patchset."
+                    },
+                    {
+                      "textRaw": "`options` {Object} The configuration options for how the changes will be applied.",
+                      "name": "options",
+                      "type": "Object",
+                      "desc": "The configuration options for how the changes will be applied.",
+                      "options": [
+                        {
+                          "textRaw": "`filter` {Function} for each table affected by at least one change in the changeset, the `filter` callback is invoked with the table name as the first argument. If the return value is falsy, then no attempt is made to apply any changes to the table. Otherwise, if the return value is truthy or no `filter` callback is provided, all changes related to the table are attempted.",
+                          "name": "filter",
+                          "type": "Function",
+                          "desc": "for each table affected by at least one change in the changeset, the `filter` callback is invoked with the table name as the first argument. If the return value is falsy, then no attempt is made to apply any changes to the table. Otherwise, if the return value is truthy or no `filter` callback is provided, all changes related to the table are attempted."
+                        },
+                        {
+                          "textRaw": "`onConflict` {Function} A function that determines how to handle conflicts. The function receives one argument, which can be one of the following values:The function should return one of the following values:When an error is thrown in the conflict handler or when any other value is returned from the handler, applying the changeset is aborted and the database is rolled back.**Default**: A function that returns `SQLITE_CHANGESET_ABORT`.",
+                          "name": "onConflict",
+                          "type": "Function",
+                          "desc": "A function that determines how to handle conflicts. The function receives one argument, which can be one of the following values:The function should return one of the following values:When an error is thrown in the conflict handler or when any other value is returned from the handler, applying the changeset is aborted and the database is rolled back.**Default**: A function that returns `SQLITE_CHANGESET_ABORT`.",
+                          "options": [
+                            {
+                              "textRaw": "`SQLITE_CHANGESET_DATA`: A `DELETE` or `UPDATE` change does not contain the expected \"before\" values.",
+                              "name": "SQLITE_CHANGESET_DATA",
+                              "desc": "A `DELETE` or `UPDATE` change does not contain the expected \"before\" values."
+                            },
+                            {
+                              "textRaw": "`SQLITE_CHANGESET_NOTFOUND`: A row matching the primary key of the `DELETE` or `UPDATE` change does not exist.",
+                              "name": "SQLITE_CHANGESET_NOTFOUND",
+                              "desc": "A row matching the primary key of the `DELETE` or `UPDATE` change does not exist."
+                            },
+                            {
+                              "textRaw": "`SQLITE_CHANGESET_CONFLICT`: An `INSERT` change results in a duplicate primary key.",
+                              "name": "SQLITE_CHANGESET_CONFLICT",
+                              "desc": "An `INSERT` change results in a duplicate primary key."
+                            },
+                            {
+                              "textRaw": "`SQLITE_CHANGESET_FOREIGN_KEY`: Applying a change would result in a foreign key violation.",
+                              "name": "SQLITE_CHANGESET_FOREIGN_KEY",
+                              "desc": "Applying a change would result in a foreign key violation."
+                            },
+                            {
+                              "textRaw": "`SQLITE_CHANGESET_CONSTRAINT`: Applying a change results in a `UNIQUE`, `CHECK`, or `NOT NULL` constraint violation.",
+                              "name": "SQLITE_CHANGESET_CONSTRAINT",
+                              "desc": "Applying a change results in a `UNIQUE`, `CHECK`, or `NOT NULL` constraint violation."
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>An exception is thrown if the database is not\nopen. This method is a wrapper around <a href=\"https://www.sqlite.org/session/sqlite3changeset_apply.html\"><code>sqlite3changeset_apply()</code></a>.</p>\n<pre><code class=\"language-mjs\">import { DatabaseSync } from 'node:sqlite';\n\nconst sourceDb = new DatabaseSync(':memory:');\nconst targetDb = new DatabaseSync(':memory:');\n\nsourceDb.exec('CREATE TABLE data(key INTEGER PRIMARY KEY, value TEXT)');\ntargetDb.exec('CREATE TABLE data(key INTEGER PRIMARY KEY, value TEXT)');\n\nconst session = sourceDb.createSession();\n\nusing insert = sourceDb.prepare('INSERT INTO data (key, value) VALUES (?, ?)');\ninsert.run(1, 'hello');\ninsert.run(2, 'world');\n\nconst changeset = session.changeset();\ntargetDb.applyChangeset(changeset);\n// Now that the changeset has been applied, targetDb contains the same data as sourceDb.\n</code></pre>\n<pre><code class=\"language-cjs\">const { DatabaseSync } = require('node:sqlite');\n\nconst sourceDb = new DatabaseSync(':memory:');\nconst targetDb = new DatabaseSync(':memory:');\n\nsourceDb.exec('CREATE TABLE data(key INTEGER PRIMARY KEY, value TEXT)');\ntargetDb.exec('CREATE TABLE data(key INTEGER PRIMARY KEY, value TEXT)');\n\nconst session = sourceDb.createSession();\n\nusing insert = sourceDb.prepare('INSERT INTO data (key, value) VALUES (?, ?)');\ninsert.run(1, 'hello');\ninsert.run(2, 'world');\n\nconst changeset = session.changeset();\ntargetDb.applyChangeset(changeset);\n// Now that the changeset has been applied, targetDb contains the same data as sourceDb.\n</code></pre>"
+            },
+            {
+              "textRaw": "`database[Symbol.dispose]()`",
+              "type": "method",
+              "name": "[Symbol.dispose]",
+              "meta": {
+                "added": [
+                  "v23.11.0",
+                  "v22.15.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.2.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/58467",
+                    "description": "No longer experimental."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "params": []
+                }
+              ],
+              "desc": "<p>Closes the database connection. If the database connection is already closed\nthen this is a no-op.</p>"
+            }
+          ],
+          "properties": [
+            {
+              "textRaw": "`isOpen` Type: {boolean} Whether the database is currently open or not.",
+              "type": "boolean",
+              "name": "Type",
+              "meta": {
+                "added": [
+                  "v23.11.0",
+                  "v22.15.0"
+                ],
+                "changes": []
+              },
+              "desc": "Whether the database is currently open or not."
+            },
+            {
+              "textRaw": "`isTransaction` Type: {boolean} Whether the database is currently within a transaction. This method is a wrapper around [`sqlite3_get_autocommit()`][].",
+              "type": "boolean",
+              "name": "Type",
+              "meta": {
+                "added": [
+                  "v24.0.0"
+                ],
+                "changes": []
+              },
+              "desc": "Whether the database is currently within a transaction. This method is a wrapper around [`sqlite3_get_autocommit()`][]."
+            },
+            {
+              "textRaw": "`limits` Type: {Object}",
+              "type": "Object",
+              "name": "Type",
+              "meta": {
+                "added": [
+                  "v24.15.0"
+                ],
+                "changes": []
+              },
+              "desc": "<p>An object for getting and setting SQLite database limits at runtime.\nEach property corresponds to an SQLite limit and can be read or written.</p>\n<pre><code class=\"language-js\">const db = new DatabaseSync(':memory:');\n\n// Read current limit\nconsole.log(db.limits.length);\n\n// Set a new limit\ndb.limits.sqlLength = 100000;\n\n// Reset a limit to its compile-time maximum\ndb.limits.sqlLength = Infinity;\n</code></pre>\n<p>Available properties: <code>length</code>, <code>sqlLength</code>, <code>column</code>, <code>exprDepth</code>,\n<code>compoundSelect</code>, <code>vdbeOp</code>, <code>functionArg</code>, <code>attach</code>, <code>likePatternLength</code>,\n<code>variableNumber</code>, <code>triggerDepth</code>.</p>\n<p>Setting a property to <code>Infinity</code> resets the limit to its compile-time maximum value.</p>"
+            }
+          ],
+          "signatures": [
+            {
+              "params": [
+                {
+                  "textRaw": "`path` {string | Buffer | URL} The path of the database. A SQLite database can be stored in a file or completely [in memory][]. To use a file-backed database, the path should be a file path. To use an in-memory database, the path should be the special name `':memory:'`.",
+                  "name": "path",
+                  "type": "string | Buffer | URL",
+                  "desc": "The path of the database. A SQLite database can be stored in a file or completely [in memory][]. To use a file-backed database, the path should be a file path. To use an in-memory database, the path should be the special name `':memory:'`."
+                },
+                {
+                  "textRaw": "`options` {Object} Configuration options for the database connection. The following options are supported:",
+                  "name": "options",
+                  "type": "Object",
+                  "desc": "Configuration options for the database connection. The following options are supported:",
+                  "options": [
+                    {
+                      "textRaw": "`open` {boolean} If `true`, the database is opened by the constructor. When this value is `false`, the database must be opened via the `open()` method. **Default:** `true`.",
+                      "name": "open",
+                      "type": "boolean",
+                      "default": "`true`",
+                      "desc": "If `true`, the database is opened by the constructor. When this value is `false`, the database must be opened via the `open()` method."
+                    },
+                    {
+                      "textRaw": "`readOnly` {boolean} If `true`, the database is opened in read-only mode. If the database does not exist, opening it will fail. **Default:** `false`.",
+                      "name": "readOnly",
+                      "type": "boolean",
+                      "default": "`false`",
+                      "desc": "If `true`, the database is opened in read-only mode. If the database does not exist, opening it will fail."
+                    },
+                    {
+                      "textRaw": "`enableForeignKeyConstraints` {boolean} If `true`, foreign key constraints are enabled. This is recommended but can be disabled for compatibility with legacy database schemas. The enforcement of foreign key constraints can be enabled and disabled after opening the database using [`PRAGMA foreign_keys`][]. **Default:** `true`.",
+                      "name": "enableForeignKeyConstraints",
+                      "type": "boolean",
+                      "default": "`true`",
+                      "desc": "If `true`, foreign key constraints are enabled. This is recommended but can be disabled for compatibility with legacy database schemas. The enforcement of foreign key constraints can be enabled and disabled after opening the database using [`PRAGMA foreign_keys`][]."
+                    },
+                    {
+                      "textRaw": "`enableDoubleQuotedStringLiterals` {boolean} If `true`, SQLite will accept [double-quoted string literals][]. This is not recommended but can be enabled for compatibility with legacy database schemas. **Default:** `false`.",
+                      "name": "enableDoubleQuotedStringLiterals",
+                      "type": "boolean",
+                      "default": "`false`",
+                      "desc": "If `true`, SQLite will accept [double-quoted string literals][]. This is not recommended but can be enabled for compatibility with legacy database schemas."
+                    },
+                    {
+                      "textRaw": "`allowExtension` {boolean} If `true`, the `loadExtension` SQL function and the `loadExtension()` method are enabled. You can call `enableLoadExtension(false)` later to disable this feature. **Default:** `false`.",
+                      "name": "allowExtension",
+                      "type": "boolean",
+                      "default": "`false`",
+                      "desc": "If `true`, the `loadExtension` SQL function and the `loadExtension()` method are enabled. You can call `enableLoadExtension(false)` later to disable this feature."
+                    },
+                    {
+                      "textRaw": "`timeout` {number} The [busy timeout][] in milliseconds. This is the maximum amount of time that SQLite will wait for a database lock to be released before returning an error. **Default:** `0`.",
+                      "name": "timeout",
+                      "type": "number",
+                      "default": "`0`",
+                      "desc": "The [busy timeout][] in milliseconds. This is the maximum amount of time that SQLite will wait for a database lock to be released before returning an error."
+                    },
+                    {
+                      "textRaw": "`readBigInts` {boolean} If `true`, integer fields are read as JavaScript `BigInt` values. If `false`, integer fields are read as JavaScript numbers. **Default:** `false`.",
+                      "name": "readBigInts",
+                      "type": "boolean",
+                      "default": "`false`",
+                      "desc": "If `true`, integer fields are read as JavaScript `BigInt` values. If `false`, integer fields are read as JavaScript numbers."
+                    },
+                    {
+                      "textRaw": "`returnArrays` {boolean} If `true`, query results are returned as arrays instead of objects. **Default:** `false`.",
+                      "name": "returnArrays",
+                      "type": "boolean",
+                      "default": "`false`",
+                      "desc": "If `true`, query results are returned as arrays instead of objects."
+                    },
+                    {
+                      "textRaw": "`allowBareNamedParameters` {boolean} If `true`, allows binding named parameters without the prefix character (e.g., `foo` instead of `:foo`). **Default:** `true`.",
+                      "name": "allowBareNamedParameters",
+                      "type": "boolean",
+                      "default": "`true`",
+                      "desc": "If `true`, allows binding named parameters without the prefix character (e.g., `foo` instead of `:foo`)."
+                    },
+                    {
+                      "textRaw": "`allowUnknownNamedParameters` {boolean} If `true`, unknown named parameters are ignored when binding. If `false`, an exception is thrown for unknown named parameters. **Default:** `false`.",
+                      "name": "allowUnknownNamedParameters",
+                      "type": "boolean",
+                      "default": "`false`",
+                      "desc": "If `true`, unknown named parameters are ignored when binding. If `false`, an exception is thrown for unknown named parameters."
+                    },
+                    {
+                      "textRaw": "`defensive` {boolean} If `true`, enables the defensive flag. When the defensive flag is enabled, language features that allow ordinary SQL to deliberately corrupt the database file are disabled. The defensive flag can also be set using `enableDefensive()`. **Default:** `true`.",
+                      "name": "defensive",
+                      "type": "boolean",
+                      "default": "`true`",
+                      "desc": "If `true`, enables the defensive flag. When the defensive flag is enabled, language features that allow ordinary SQL to deliberately corrupt the database file are disabled. The defensive flag can also be set using `enableDefensive()`."
+                    },
+                    {
+                      "textRaw": "`limits` {Object} Configuration for various SQLite limits. These limits can be used to prevent excessive resource consumption when handling potentially malicious input. See [Run-Time Limits][] and [Limit Constants][] in the SQLite documentation for details. Default values are determined by SQLite's compile-time defaults and may vary depending on how SQLite was built. The following properties are supported:",
+                      "name": "limits",
+                      "type": "Object",
+                      "desc": "Configuration for various SQLite limits. These limits can be used to prevent excessive resource consumption when handling potentially malicious input. See [Run-Time Limits][] and [Limit Constants][] in the SQLite documentation for details. Default values are determined by SQLite's compile-time defaults and may vary depending on how SQLite was built. The following properties are supported:",
+                      "options": [
+                        {
+                          "textRaw": "`length` {number} Maximum length of a string or BLOB.",
+                          "name": "length",
+                          "type": "number",
+                          "desc": "Maximum length of a string or BLOB."
+                        },
+                        {
+                          "textRaw": "`sqlLength` {number} Maximum length of an SQL statement.",
+                          "name": "sqlLength",
+                          "type": "number",
+                          "desc": "Maximum length of an SQL statement."
+                        },
+                        {
+                          "textRaw": "`column` {number} Maximum number of columns.",
+                          "name": "column",
+                          "type": "number",
+                          "desc": "Maximum number of columns."
+                        },
+                        {
+                          "textRaw": "`exprDepth` {number} Maximum depth of an expression tree.",
+                          "name": "exprDepth",
+                          "type": "number",
+                          "desc": "Maximum depth of an expression tree."
+                        },
+                        {
+                          "textRaw": "`compoundSelect` {number} Maximum number of terms in a compound SELECT.",
+                          "name": "compoundSelect",
+                          "type": "number",
+                          "desc": "Maximum number of terms in a compound SELECT."
+                        },
+                        {
+                          "textRaw": "`vdbeOp` {number} Maximum number of VDBE instructions.",
+                          "name": "vdbeOp",
+                          "type": "number",
+                          "desc": "Maximum number of VDBE instructions."
+                        },
+                        {
+                          "textRaw": "`functionArg` {number} Maximum number of function arguments.",
+                          "name": "functionArg",
+                          "type": "number",
+                          "desc": "Maximum number of function arguments."
+                        },
+                        {
+                          "textRaw": "`attach` {number} Maximum number of attached databases.",
+                          "name": "attach",
+                          "type": "number",
+                          "desc": "Maximum number of attached databases."
+                        },
+                        {
+                          "textRaw": "`likePatternLength` {number} Maximum length of a LIKE pattern.",
+                          "name": "likePatternLength",
+                          "type": "number",
+                          "desc": "Maximum length of a LIKE pattern."
+                        },
+                        {
+                          "textRaw": "`variableNumber` {number} Maximum number of SQL variables.",
+                          "name": "variableNumber",
+                          "type": "number",
+                          "desc": "Maximum number of SQL variables."
+                        },
+                        {
+                          "textRaw": "`triggerDepth` {number} Maximum trigger recursion depth.",
+                          "name": "triggerDepth",
+                          "type": "number",
+                          "desc": "Maximum trigger recursion depth."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>Constructs a new <code>DatabaseSync</code> instance.</p>"
+            }
+          ]
+        },
+        {
+          "textRaw": "Class: `Session`",
+          "type": "class",
+          "name": "Session",
+          "meta": {
+            "added": [
+              "v23.3.0",
+              "v22.12.0"
+            ],
+            "changes": []
+          },
+          "methods": [
+            {
+              "textRaw": "`session.changeset()`",
+              "type": "method",
+              "name": "changeset",
+              "meta": {
+                "added": [
+                  "v23.3.0",
+                  "v22.12.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {Uint8Array} Binary changeset that can be applied to other databases.",
+                    "name": "return",
+                    "type": "Uint8Array",
+                    "desc": "Binary changeset that can be applied to other databases."
+                  },
+                  "params": []
+                }
+              ],
+              "desc": "<p>Retrieves a changeset containing all changes since the changeset was created. Can be called multiple times.\nAn exception is thrown if the database or the session is not open. This method is a wrapper around <a href=\"https://www.sqlite.org/session/sqlite3session_changeset.html\"><code>sqlite3session_changeset()</code></a>.</p>"
+            },
+            {
+              "textRaw": "`session.patchset()`",
+              "type": "method",
+              "name": "patchset",
+              "meta": {
+                "added": [
+                  "v23.3.0",
+                  "v22.12.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {Uint8Array} Binary patchset that can be applied to other databases.",
+                    "name": "return",
+                    "type": "Uint8Array",
+                    "desc": "Binary patchset that can be applied to other databases."
+                  },
+                  "params": []
+                }
+              ],
+              "desc": "<p>Similar to the method above, but generates a more compact patchset. See <a href=\"https://www.sqlite.org/sessionintro.html#changesets_and_patchsets\">Changesets and Patchsets</a>\nin the documentation of SQLite. An exception is thrown if the database or the session is not open. This method is a\nwrapper around <a href=\"https://www.sqlite.org/session/sqlite3session_patchset.html\"><code>sqlite3session_patchset()</code></a>.</p>"
+            },
+            {
+              "textRaw": "`session.close()`",
+              "type": "method",
+              "name": "close",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ],
+              "desc": "<p>Closes the session. An exception is thrown if the database or the session is not open,\nor if the session is currently generating a changeset or patchset. This method is a\nwrapper around <a href=\"https://www.sqlite.org/session/sqlite3session_delete.html\"><code>sqlite3session_delete()</code></a>.</p>"
+            },
+            {
+              "textRaw": "`session[Symbol.dispose]()`",
+              "type": "method",
+              "name": "[Symbol.dispose]",
+              "meta": {
+                "added": [
+                  "v24.9.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "params": []
+                }
+              ],
+              "desc": "<p>Closes the session. If the session is already closed, does nothing.</p>"
+            }
+          ]
+        },
+        {
+          "textRaw": "Class: `StatementSync`",
+          "type": "class",
+          "name": "StatementSync",
+          "meta": {
+            "added": [
+              "v22.5.0"
+            ],
+            "changes": []
+          },
+          "desc": "<p>This class represents a single <a href=\"https://www.sqlite.org/c3ref/stmt.html\">prepared statement</a>. This class cannot be\ninstantiated via its constructor. Instead, instances are created via the\n<code>database.prepare()</code> method. All APIs exposed by this class execute\nsynchronously.</p>\n<p>A prepared statement is an efficient binary representation of the SQL used to\ncreate it. Prepared statements are parameterizable, and can be invoked multiple\ntimes with different bound values. Parameters also offer protection against\n<a href=\"https://en.wikipedia.org/wiki/SQL_injection\">SQL injection</a> attacks. For these reasons, prepared statements are preferred\nover hand-crafted SQL strings when handling user input.</p>",
+          "modules": [
+            {
+              "textRaw": "Binding parameters",
+              "name": "binding_parameters",
+              "desc": "<p>The <code>all()</code>, <code>get()</code>, <code>iterate()</code>, and <code>run()</code> methods bind their arguments to\nthe parameters of the prepared statement before executing it. Parameters are\neither anonymous or named.</p>\n<p>Anonymous parameters are written as <code>?</code> in SQL and are bound in order from the\narguments passed to the method. The <code>?NNN</code> form assigns SQLite parameter index\n<code>NNN</code> to a placeholder. Avoid mixing numbered and named parameters because they\nshare parameter indexes.</p>\n<pre><code class=\"language-js\">db.prepare('SELECT ? AS a, ? AS b').get('x', 42);\n// { a: 'x', b: 42 }\ndb.prepare('SELECT ?2 AS a, ?1 AS b').get('first', 'second');\n// { a: 'second', b: 'first' }\n</code></pre>\n<p>Named parameters begin with one of the prefix characters <code>$</code>, <code>:</code>, or <code>@</code> in\nSQL. They are bound from an object passed as the first argument. Repeating a\nname in the SQL binds the same value to every occurrence.</p>\n<pre><code class=\"language-js\">db.prepare('SELECT $a AS a, $b AS b').get({ $a: 1, $b: 2 });\n// { a: 1, b: 2 }\ndb.prepare('SELECT :a AS a').get({ ':a': 1 });\n// { a: 1 }\ndb.prepare('SELECT @a AS a').get({ '@a': 1 });\n// { a: 1 }\ndb.prepare('SELECT $k AS a, $k AS b').get({ k: 7 });\n// { a: 7, b: 7 }\n</code></pre>\n<p>The last example omits the prefix character from the object key. Bare names are\nallowed by default; see <a href=\"#statementsetallowbarenamedparametersenabled\"><code>statement.setAllowBareNamedParameters()</code></a> for their\ncaveats.</p>\n<p>Binding a key that does not name a parameter of the statement throws an\n<code>ERR_INVALID_STATE</code> error unless unknown named parameters are ignored. See\n<a href=\"#statementsetallowunknownnamedparametersenabled\"><code>statement.setAllowUnknownNamedParameters()</code></a>.</p>\n<p>See <a href=\"#type-conversion-between-javascript-and-sqlite\">Type conversion between JavaScript and SQLite</a> for the values that can be\nbound. Binding any other value throws an <code>ERR_INVALID_ARG_TYPE</code> error.</p>",
+              "type": "module",
+              "displayName": "Binding parameters"
+            }
+          ],
+          "methods": [
+            {
+              "textRaw": "`statement.all([namedParameters][, ...anonymousParameters])`",
+              "type": "method",
+              "name": "all",
+              "meta": {
+                "added": [
+                  "v22.5.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.21.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/62001",
+                    "description": "Add support for boolean values in bound parameters."
+                  },
+                  {
+                    "version": "v24.21.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/62061",
+                    "description": "Add support for `ArrayBuffer` and `SharedArrayBuffer` objects in bound parameters."
+                  },
+                  {
+                    "version": [
+                      "v23.7.0",
+                      "v22.14.0"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/56385",
+                    "description": "Add support for `DataView` and typed array objects for `anonymousParameters`."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {Array} An array of objects. Each object corresponds to a row returned by executing the prepared statement. The keys and values of each object correspond to the column names and values of the row.",
+                    "name": "return",
+                    "type": "Array",
+                    "desc": "An array of objects. Each object corresponds to a row returned by executing the prepared statement. The keys and values of each object correspond to the column names and values of the row."
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`namedParameters` {Object} An optional object used to bind named parameters. The keys of this object are used to configure the mapping.",
+                      "name": "namedParameters",
+                      "type": "Object",
+                      "desc": "An optional object used to bind named parameters. The keys of this object are used to configure the mapping."
+                    },
+                    {
+                      "textRaw": "`...anonymousParameters` {null|number|bigint|boolean|string|Buffer|TypedArray|DataView|ArrayBuffer|SharedArrayBuffer} Zero or more values to bind to anonymous parameters.",
+                      "name": "...anonymousParameters",
+                      "type": "null|number|bigint|boolean|string|Buffer|TypedArray|DataView|ArrayBuffer|SharedArrayBuffer",
+                      "desc": "Zero or more values to bind to anonymous parameters."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>This method executes a prepared statement and returns all results as an array of\nobjects. If the prepared statement does not return any results, this method\nreturns an empty array. The prepared statement <a href=\"https://www.sqlite.org/c3ref/bind_blob.html\">parameters are bound</a> using\nthe values in <code>namedParameters</code> and <code>anonymousParameters</code>. See\n<a href=\"#binding-parameters\">Binding parameters</a>.</p>"
+            },
+            {
+              "textRaw": "`statement.close()`",
+              "type": "method",
+              "name": "close",
+              "meta": {
+                "added": [
+                  "v24.22.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "params": []
+                }
+              ],
+              "desc": "<p>Finalizes the prepared statement. An exception is thrown if the statement is\nalready finalized. An <a href=\"errors.html#err_invalid_state\"><code>ERR_INVALID_STATE</code></a> error is thrown if this statement\nis currently executing, which happens when the method is called from a callback\nthat the statement itself triggered, such as a user-defined function, an\naggregate function, or a <a href=\"diagnostics_channel.html#event-sqlitedbquery\"><code>'sqlite.db.query'</code></a> subscriber. Other statements\non the same connection can be finalized from such a callback. This method is a\nwrapper around <a href=\"https://www.sqlite.org/c3ref/finalize.html\"><code>sqlite3_finalize()</code></a>.</p>"
+            },
+            {
+              "textRaw": "`statement.columns()`",
+              "type": "method",
+              "name": "columns",
+              "meta": {
+                "added": [
+                  "v23.11.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {Array} An array of objects. Each object corresponds to a column in the prepared statement, and contains the following properties:",
+                    "name": "return",
+                    "type": "Array",
+                    "desc": "An array of objects. Each object corresponds to a column in the prepared statement, and contains the following properties:",
+                    "options": [
+                      {
+                        "textRaw": "`column` {string|null} The unaliased name of the column in the origin table, or `null` if the column is the result of an expression or subquery. This property is the result of [`sqlite3_column_origin_name()`][].",
+                        "name": "column",
+                        "type": "string|null",
+                        "desc": "The unaliased name of the column in the origin table, or `null` if the column is the result of an expression or subquery. This property is the result of [`sqlite3_column_origin_name()`][]."
+                      },
+                      {
+                        "textRaw": "`database` {string|null} The unaliased name of the origin database, or `null` if the column is the result of an expression or subquery. This property is the result of [`sqlite3_column_database_name()`][].",
+                        "name": "database",
+                        "type": "string|null",
+                        "desc": "The unaliased name of the origin database, or `null` if the column is the result of an expression or subquery. This property is the result of [`sqlite3_column_database_name()`][]."
+                      },
+                      {
+                        "textRaw": "`name` {string} The name assigned to the column in the result set of a `SELECT` statement. This property is the result of [`sqlite3_column_name()`][].",
+                        "name": "name",
+                        "type": "string",
+                        "desc": "The name assigned to the column in the result set of a `SELECT` statement. This property is the result of [`sqlite3_column_name()`][]."
+                      },
+                      {
+                        "textRaw": "`table` {string|null} The unaliased name of the origin table, or `null` if the column is the result of an expression or subquery. This property is the result of [`sqlite3_column_table_name()`][].",
+                        "name": "table",
+                        "type": "string|null",
+                        "desc": "The unaliased name of the origin table, or `null` if the column is the result of an expression or subquery. This property is the result of [`sqlite3_column_table_name()`][]."
+                      },
+                      {
+                        "textRaw": "`type` {string|null} The declared data type of the column, or `null` if the column is the result of an expression or subquery. This property is the result of [`sqlite3_column_decltype()`][].",
+                        "name": "type",
+                        "type": "string|null",
+                        "desc": "The declared data type of the column, or `null` if the column is the result of an expression or subquery. This property is the result of [`sqlite3_column_decltype()`][]."
+                      }
+                    ]
+                  },
+                  "params": []
+                }
+              ],
+              "desc": "<p>This method is used to retrieve information about the columns returned by the\nprepared statement.</p>"
+            },
+            {
+              "textRaw": "`statement.get([namedParameters][, ...anonymousParameters])`",
+              "type": "method",
+              "name": "get",
+              "meta": {
+                "added": [
+                  "v22.5.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.21.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/62001",
+                    "description": "Add support for boolean values in bound parameters."
+                  },
+                  {
+                    "version": "v24.21.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/62061",
+                    "description": "Add support for `ArrayBuffer` and `SharedArrayBuffer` objects in bound parameters."
+                  },
+                  {
+                    "version": [
+                      "v23.7.0",
+                      "v22.14.0"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/56385",
+                    "description": "Add support for `DataView` and typed array objects for `anonymousParameters`."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {Object|undefined} An object corresponding to the first row returned by executing the prepared statement. The keys and values of the object correspond to the column names and values of the row. If no rows were returned from the database then this method returns `undefined`.",
+                    "name": "return",
+                    "type": "Object|undefined",
+                    "desc": "An object corresponding to the first row returned by executing the prepared statement. The keys and values of the object correspond to the column names and values of the row. If no rows were returned from the database then this method returns `undefined`."
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`namedParameters` {Object} An optional object used to bind named parameters. The keys of this object are used to configure the mapping.",
+                      "name": "namedParameters",
+                      "type": "Object",
+                      "desc": "An optional object used to bind named parameters. The keys of this object are used to configure the mapping."
+                    },
+                    {
+                      "textRaw": "`...anonymousParameters` {null|number|bigint|boolean|string|Buffer|TypedArray|DataView|ArrayBuffer|SharedArrayBuffer} Zero or more values to bind to anonymous parameters.",
+                      "name": "...anonymousParameters",
+                      "type": "null|number|bigint|boolean|string|Buffer|TypedArray|DataView|ArrayBuffer|SharedArrayBuffer",
+                      "desc": "Zero or more values to bind to anonymous parameters."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>This method executes a prepared statement and returns the first result as an\nobject. If the prepared statement does not return any results, this method\nreturns <code>undefined</code>. The prepared statement <a href=\"https://www.sqlite.org/c3ref/bind_blob.html\">parameters are bound</a> using the\nvalues in <code>namedParameters</code> and <code>anonymousParameters</code>. See\n<a href=\"#binding-parameters\">Binding parameters</a>.</p>"
+            },
+            {
+              "textRaw": "`statement.iterate([namedParameters][, ...anonymousParameters])`",
+              "type": "method",
+              "name": "iterate",
+              "meta": {
+                "added": [
+                  "v23.4.0",
+                  "v22.13.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.21.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/62001",
+                    "description": "Add support for boolean values in bound parameters."
+                  },
+                  {
+                    "version": "v24.21.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/62061",
+                    "description": "Add support for `ArrayBuffer` and `SharedArrayBuffer` objects in bound parameters."
+                  },
+                  {
+                    "version": [
+                      "v23.7.0",
+                      "v22.14.0"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/56385",
+                    "description": "Add support for `DataView` and typed array objects for `anonymousParameters`."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {Iterator} An iterable iterator of objects. Each object corresponds to a row returned by executing the prepared statement. The keys and values of each object correspond to the column names and values of the row.",
+                    "name": "return",
+                    "type": "Iterator",
+                    "desc": "An iterable iterator of objects. Each object corresponds to a row returned by executing the prepared statement. The keys and values of each object correspond to the column names and values of the row."
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`namedParameters` {Object} An optional object used to bind named parameters. The keys of this object are used to configure the mapping.",
+                      "name": "namedParameters",
+                      "type": "Object",
+                      "desc": "An optional object used to bind named parameters. The keys of this object are used to configure the mapping."
+                    },
+                    {
+                      "textRaw": "`...anonymousParameters` {null|number|bigint|boolean|string|Buffer|TypedArray|DataView|ArrayBuffer|SharedArrayBuffer} Zero or more values to bind to anonymous parameters.",
+                      "name": "...anonymousParameters",
+                      "type": "null|number|bigint|boolean|string|Buffer|TypedArray|DataView|ArrayBuffer|SharedArrayBuffer",
+                      "desc": "Zero or more values to bind to anonymous parameters."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>This method executes a prepared statement and returns an iterator of\nobjects. If the prepared statement does not return any results, this method\nreturns an empty iterator. The prepared statement <a href=\"https://www.sqlite.org/c3ref/bind_blob.html\">parameters are bound</a> using\nthe values in <code>namedParameters</code> and <code>anonymousParameters</code>. See\n<a href=\"#binding-parameters\">Binding parameters</a>.</p>"
+            },
+            {
+              "textRaw": "`statement.run([namedParameters][, ...anonymousParameters])`",
+              "type": "method",
+              "name": "run",
+              "meta": {
+                "added": [
+                  "v22.5.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.21.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/62001",
+                    "description": "Add support for boolean values in bound parameters."
+                  },
+                  {
+                    "version": "v24.21.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/62061",
+                    "description": "Add support for `ArrayBuffer` and `SharedArrayBuffer` objects in bound parameters."
+                  },
+                  {
+                    "version": [
+                      "v23.7.0",
+                      "v22.14.0"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/56385",
+                    "description": "Add support for `DataView` and typed array objects for `anonymousParameters`."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {Object}",
+                    "name": "return",
+                    "type": "Object",
+                    "options": [
+                      {
+                        "textRaw": "`changes` {number|bigint} The number of rows modified, inserted, or deleted by the most recently completed `INSERT`, `UPDATE`, or `DELETE` statement. This field is either a number or a `BigInt` depending on the prepared statement's configuration. This property is the result of [`sqlite3_changes64()`][].",
+                        "name": "changes",
+                        "type": "number|bigint",
+                        "desc": "The number of rows modified, inserted, or deleted by the most recently completed `INSERT`, `UPDATE`, or `DELETE` statement. This field is either a number or a `BigInt` depending on the prepared statement's configuration. This property is the result of [`sqlite3_changes64()`][]."
+                      },
+                      {
+                        "textRaw": "`lastInsertRowid` {number|bigint} The most recently inserted rowid. This field is either a number or a `BigInt` depending on the prepared statement's configuration. This property is the result of [`sqlite3_last_insert_rowid()`][].",
+                        "name": "lastInsertRowid",
+                        "type": "number|bigint",
+                        "desc": "The most recently inserted rowid. This field is either a number or a `BigInt` depending on the prepared statement's configuration. This property is the result of [`sqlite3_last_insert_rowid()`][]."
+                      }
+                    ]
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`namedParameters` {Object} An optional object used to bind named parameters. The keys of this object are used to configure the mapping.",
+                      "name": "namedParameters",
+                      "type": "Object",
+                      "desc": "An optional object used to bind named parameters. The keys of this object are used to configure the mapping."
+                    },
+                    {
+                      "textRaw": "`...anonymousParameters` {null|number|bigint|boolean|string|Buffer|TypedArray|DataView|ArrayBuffer|SharedArrayBuffer} Zero or more values to bind to anonymous parameters.",
+                      "name": "...anonymousParameters",
+                      "type": "null|number|bigint|boolean|string|Buffer|TypedArray|DataView|ArrayBuffer|SharedArrayBuffer",
+                      "desc": "Zero or more values to bind to anonymous parameters."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>This method executes a prepared statement and returns an object summarizing the\nresulting changes. The prepared statement <a href=\"https://www.sqlite.org/c3ref/bind_blob.html\">parameters are bound</a> using the\nvalues in <code>namedParameters</code> and <code>anonymousParameters</code>. See\n<a href=\"#binding-parameters\">Binding parameters</a>.</p>"
+            },
+            {
+              "textRaw": "`statement.setAllowBareNamedParameters(enabled)`",
+              "type": "method",
+              "name": "setAllowBareNamedParameters",
+              "meta": {
+                "added": [
+                  "v22.5.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "textRaw": "`enabled` {boolean} Enables or disables support for binding named parameters without the prefix character.",
+                      "name": "enabled",
+                      "type": "boolean",
+                      "desc": "Enables or disables support for binding named parameters without the prefix character."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>The names of SQLite parameters begin with a prefix character. However, with the\nexception of the dollar sign character, these prefix characters also require\nextra quoting when used in object keys.</p>\n<p>To improve ergonomics, <code>node:sqlite</code> allows bare named parameters, which do not\nrequire the prefix character in JavaScript code, by default. This method can be\nused to disable that behavior, requiring the prefix character when binding.\nThere are several caveats to be aware of when bare named parameters are\nallowed:</p>\n<ul>\n<li>The prefix character is still required in SQL.</li>\n<li>The prefix character is still allowed in JavaScript. In fact, prefixed names\nwill have slightly better binding performance.</li>\n<li>Using ambiguous named parameters, such as <code>$k</code> and <code>@k</code>, in the same prepared\nstatement will result in an exception as it cannot be determined how to bind\na bare name.</li>\n</ul>"
+            },
+            {
+              "textRaw": "`statement.setAllowUnknownNamedParameters(enabled)`",
+              "type": "method",
+              "name": "setAllowUnknownNamedParameters",
+              "meta": {
+                "added": [
+                  "v23.11.0",
+                  "v22.15.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "textRaw": "`enabled` {boolean} Enables or disables support for unknown named parameters.",
+                      "name": "enabled",
+                      "type": "boolean",
+                      "desc": "Enables or disables support for unknown named parameters."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>By default, if an unknown name is encountered while binding parameters, an\nexception is thrown. This method allows unknown named parameters to be ignored.</p>"
+            },
+            {
+              "textRaw": "`statement.setReturnArrays(enabled)`",
+              "type": "method",
+              "name": "setReturnArrays",
+              "meta": {
+                "added": [
+                  "v24.0.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "textRaw": "`enabled` {boolean} Enables or disables the return of query results as arrays.",
+                      "name": "enabled",
+                      "type": "boolean",
+                      "desc": "Enables or disables the return of query results as arrays."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>When enabled, query results returned by the <code>all()</code>, <code>get()</code>, and <code>iterate()</code> methods will be returned as arrays instead\nof objects.</p>"
+            },
+            {
+              "textRaw": "`statement.setReadBigInts(enabled)`",
+              "type": "method",
+              "name": "setReadBigInts",
+              "meta": {
+                "added": [
+                  "v22.5.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "textRaw": "`enabled` {boolean} Enables or disables the use of `BigInt`s when reading `INTEGER` fields from the database.",
+                      "name": "enabled",
+                      "type": "boolean",
+                      "desc": "Enables or disables the use of `BigInt`s when reading `INTEGER` fields from the database."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>When reading from the database, SQLite <code>INTEGER</code>s are mapped to JavaScript\nnumbers by default. However, SQLite <code>INTEGER</code>s can store values larger than\nJavaScript numbers are capable of representing. In such cases, this method can\nbe used to read <code>INTEGER</code> data using JavaScript <code>BigInt</code>s. This method has no\nimpact on database write operations where numbers and <code>BigInt</code>s are both\nsupported at all times.</p>"
+            },
+            {
+              "textRaw": "`statement[Symbol.dispose]()`",
+              "type": "method",
+              "name": "[Symbol.dispose]",
+              "meta": {
+                "added": [
+                  "v24.22.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "params": []
+                }
+              ],
+              "desc": "<p>Finalizes the prepared statement. If the prepared statement is already\nfinalized, then this is a no-op. An <a href=\"errors.html#err_invalid_state\"><code>ERR_INVALID_STATE</code></a> error is thrown if\nthis statement is currently executing, under the same conditions as\n<a href=\"#statementclose\"><code>statement.close()</code></a>.</p>"
+            }
+          ],
+          "properties": [
+            {
+              "textRaw": "`expandedSQL` Type: {string} The source SQL expanded to include parameter values.",
+              "type": "string",
+              "name": "Type",
+              "meta": {
+                "added": [
+                  "v22.5.0"
+                ],
+                "changes": []
+              },
+              "desc": "<p>The source SQL text of the prepared statement with parameter\nplaceholders replaced by the values that were used during the most recent\nexecution of this prepared statement. This property is a wrapper around\n<a href=\"https://www.sqlite.org/c3ref/expanded_sql.html\"><code>sqlite3_expanded_sql()</code></a>.</p>",
+              "shortDesc": "The source SQL expanded to include parameter values."
+            },
+            {
+              "textRaw": "`sourceSQL` Type: {string} The source SQL used to create this prepared statement.",
+              "type": "string",
+              "name": "Type",
+              "meta": {
+                "added": [
+                  "v22.5.0"
+                ],
+                "changes": []
+              },
+              "desc": "<p>The source SQL text of the prepared statement. This property is a\nwrapper around <a href=\"https://www.sqlite.org/c3ref/expanded_sql.html\"><code>sqlite3_sql()</code></a>.</p>",
+              "shortDesc": "The source SQL used to create this prepared statement."
+            }
+          ]
+        },
+        {
+          "textRaw": "Class: `SQLTagStore`",
+          "type": "class",
+          "name": "SQLTagStore",
+          "meta": {
+            "added": [
+              "v24.9.0"
+            ],
+            "changes": []
+          },
+          "desc": "<p>This class represents a single LRU (Least Recently Used) cache for storing\nprepared statements.</p>\n<p>Instances of this class are created via the <a href=\"#databasecreatetagstoremaxsize\"><code>database.createTagStore()</code></a>\nmethod, not by using a constructor. The store caches prepared statements based\non the provided SQL query string. When the same query is seen again, the store\nretrieves the cached statement and safely applies the new values through\nparameter binding, thereby preventing attacks like SQL injection.</p>\n<p>The cache has a maxSize that defaults to 1000 statements, but a custom size can\nbe provided (e.g., <code>database.createTagStore(100)</code>). All APIs exposed by this\nclass execute synchronously.</p>",
+          "methods": [
+            {
+              "textRaw": "`sqlTagStore.all(stringElements[, ...boundParameters])`",
+              "type": "method",
+              "name": "all",
+              "meta": {
+                "added": [
+                  "v24.9.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.21.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/62001",
+                    "description": "Add support for boolean values in bound parameters."
+                  },
+                  {
+                    "version": "v24.21.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/62061",
+                    "description": "Add support for `ArrayBuffer` and `SharedArrayBuffer` objects in bound parameters."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {Array} An array of objects representing the rows returned by the query.",
+                    "name": "return",
+                    "type": "Array",
+                    "desc": "An array of objects representing the rows returned by the query."
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`stringElements` {string\\[]} Template literal elements containing the SQL query.",
+                      "name": "stringElements",
+                      "type": "string\\[]",
+                      "desc": "Template literal elements containing the SQL query."
+                    },
+                    {
+                      "textRaw": "`...boundParameters` {null|number|bigint|boolean|string|Buffer|TypedArray|DataView|ArrayBuffer|SharedArrayBuffer} Parameter values to be bound to placeholders in the template string.",
+                      "name": "...boundParameters",
+                      "type": "null|number|bigint|boolean|string|Buffer|TypedArray|DataView|ArrayBuffer|SharedArrayBuffer",
+                      "desc": "Parameter values to be bound to placeholders in the template string."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>Executes the given SQL query and returns all resulting rows as an array of\nobjects.</p>\n<p>This function is intended to be used as a template literal tag, not to be\ncalled directly.</p>"
+            },
+            {
+              "textRaw": "`sqlTagStore.get(stringElements[, ...boundParameters])`",
+              "type": "method",
+              "name": "get",
+              "meta": {
+                "added": [
+                  "v24.9.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.21.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/62001",
+                    "description": "Add support for boolean values in bound parameters."
+                  },
+                  {
+                    "version": "v24.21.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/62061",
+                    "description": "Add support for `ArrayBuffer` and `SharedArrayBuffer` objects in bound parameters."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {Object | undefined} An object representing the first row returned by the query, or `undefined` if no rows are returned.",
+                    "name": "return",
+                    "type": "Object | undefined",
+                    "desc": "An object representing the first row returned by the query, or `undefined` if no rows are returned."
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`stringElements` {string\\[]} Template literal elements containing the SQL query.",
+                      "name": "stringElements",
+                      "type": "string\\[]",
+                      "desc": "Template literal elements containing the SQL query."
+                    },
+                    {
+                      "textRaw": "`...boundParameters` {null|number|bigint|boolean|string|Buffer|TypedArray|DataView|ArrayBuffer|SharedArrayBuffer} Parameter values to be bound to placeholders in the template string.",
+                      "name": "...boundParameters",
+                      "type": "null|number|bigint|boolean|string|Buffer|TypedArray|DataView|ArrayBuffer|SharedArrayBuffer",
+                      "desc": "Parameter values to be bound to placeholders in the template string."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>Executes the given SQL query and returns the first resulting row as an object.</p>\n<p>This function is intended to be used as a template literal tag, not to be\ncalled directly.</p>"
+            },
+            {
+              "textRaw": "`sqlTagStore.iterate(stringElements[, ...boundParameters])`",
+              "type": "method",
+              "name": "iterate",
+              "meta": {
+                "added": [
+                  "v24.9.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.21.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/62001",
+                    "description": "Add support for boolean values in bound parameters."
+                  },
+                  {
+                    "version": "v24.21.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/62061",
+                    "description": "Add support for `ArrayBuffer` and `SharedArrayBuffer` objects in bound parameters."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {Iterator} An iterator that yields objects representing the rows returned by the query.",
+                    "name": "return",
+                    "type": "Iterator",
+                    "desc": "An iterator that yields objects representing the rows returned by the query."
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`stringElements` {string\\[]} Template literal elements containing the SQL query.",
+                      "name": "stringElements",
+                      "type": "string\\[]",
+                      "desc": "Template literal elements containing the SQL query."
+                    },
+                    {
+                      "textRaw": "`...boundParameters` {null|number|bigint|boolean|string|Buffer|TypedArray|DataView|ArrayBuffer|SharedArrayBuffer} Parameter values to be bound to placeholders in the template string.",
+                      "name": "...boundParameters",
+                      "type": "null|number|bigint|boolean|string|Buffer|TypedArray|DataView|ArrayBuffer|SharedArrayBuffer",
+                      "desc": "Parameter values to be bound to placeholders in the template string."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>Executes the given SQL query and returns an iterator over the resulting rows.</p>\n<p>This function is intended to be used as a template literal tag, not to be\ncalled directly.</p>"
+            },
+            {
+              "textRaw": "`sqlTagStore.run(stringElements[, ...boundParameters])`",
+              "type": "method",
+              "name": "run",
+              "meta": {
+                "added": [
+                  "v24.9.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.21.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/62001",
+                    "description": "Add support for boolean values in bound parameters."
+                  },
+                  {
+                    "version": "v24.21.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/62061",
+                    "description": "Add support for `ArrayBuffer` and `SharedArrayBuffer` objects in bound parameters."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {Object} An object containing information about the execution, including `changes` and `lastInsertRowid`.",
+                    "name": "return",
+                    "type": "Object",
+                    "desc": "An object containing information about the execution, including `changes` and `lastInsertRowid`."
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`stringElements` {string\\[]} Template literal elements containing the SQL query.",
+                      "name": "stringElements",
+                      "type": "string\\[]",
+                      "desc": "Template literal elements containing the SQL query."
+                    },
+                    {
+                      "textRaw": "`...boundParameters` {null|number|bigint|boolean|string|Buffer|TypedArray|DataView|ArrayBuffer|SharedArrayBuffer} Parameter values to be bound to placeholders in the template string.",
+                      "name": "...boundParameters",
+                      "type": "null|number|bigint|boolean|string|Buffer|TypedArray|DataView|ArrayBuffer|SharedArrayBuffer",
+                      "desc": "Parameter values to be bound to placeholders in the template string."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>Executes the given SQL query, which is expected to not return any rows (e.g., INSERT, UPDATE, DELETE).</p>\n<p>This function is intended to be used as a template literal tag, not to be\ncalled directly.</p>"
+            },
+            {
+              "textRaw": "`sqlTagStore.clear()`",
+              "type": "method",
+              "name": "clear",
+              "meta": {
+                "added": [
+                  "v24.9.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "params": []
+                }
+              ],
+              "desc": "<p>Resets the LRU cache, clearing all stored prepared statements.</p>"
+            }
+          ],
+          "properties": [
+            {
+              "textRaw": "`size` Type: {integer}",
+              "type": "integer",
+              "name": "Type",
+              "meta": {
+                "added": [
+                  "v24.9.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.13.1",
+                    "pr-url": "https://github.com/nodejs/node/pull/60246",
+                    "description": "Changed from a method to a getter."
+                  }
+                ]
+              },
+              "desc": "<p>A read-only property that returns the number of prepared statements currently in the cache.</p>"
+            },
+            {
+              "textRaw": "`capacity` Type: {integer}",
+              "type": "integer",
+              "name": "Type",
+              "meta": {
+                "added": [
+                  "v24.9.0"
+                ],
+                "changes": []
+              },
+              "desc": "<p>A read-only property that returns the maximum number of prepared statements the cache can hold.</p>"
+            },
+            {
+              "textRaw": "`db` Type: {DatabaseSync}",
+              "type": "DatabaseSync",
+              "name": "Type",
+              "meta": {
+                "added": [
+                  "v24.9.0"
+                ],
+                "changes": []
+              },
+              "desc": "<p>A read-only property that returns the <code>DatabaseSync</code> object associated with this <code>SQLTagStore</code>.</p>"
+            }
+          ]
+        }
+      ],
+      "methods": [
+        {
+          "textRaw": "`sqlite.backup(sourceDb, path[, options])`",
+          "type": "method",
+          "name": "backup",
+          "meta": {
+            "added": [
+              "v23.8.0"
+            ],
+            "changes": [
+              {
+                "version": "v23.10.0",
+                "pr-url": "https://github.com/nodejs/node/pull/56991",
+                "description": "The `path` argument now supports Buffer and URL objects."
+              }
+            ]
+          },
+          "signatures": [
+            {
+              "return": {
+                "textRaw": "Returns: {Promise} A promise that fulfills with the total number of backed-up pages upon completion, or rejects if an error occurs.",
+                "name": "return",
+                "type": "Promise",
+                "desc": "A promise that fulfills with the total number of backed-up pages upon completion, or rejects if an error occurs."
+              },
+              "params": [
+                {
+                  "textRaw": "`sourceDb` {DatabaseSync} The database to backup. The source database must be open.",
+                  "name": "sourceDb",
+                  "type": "DatabaseSync",
+                  "desc": "The database to backup. The source database must be open."
+                },
+                {
+                  "textRaw": "`path` {string | Buffer | URL} The path where the backup will be created. If the file already exists, the contents will be overwritten.",
+                  "name": "path",
+                  "type": "string | Buffer | URL",
+                  "desc": "The path where the backup will be created. If the file already exists, the contents will be overwritten."
+                },
+                {
+                  "textRaw": "`options` {Object} Optional configuration for the backup. The following properties are supported:",
+                  "name": "options",
+                  "type": "Object",
+                  "desc": "Optional configuration for the backup. The following properties are supported:",
+                  "options": [
+                    {
+                      "textRaw": "`source` {string} Name of the source database. This can be `'main'` (the default primary database) or any other database that have been added with [`ATTACH DATABASE`][] **Default:** `'main'`.",
+                      "name": "source",
+                      "type": "string",
+                      "default": "`'main'`",
+                      "desc": "Name of the source database. This can be `'main'` (the default primary database) or any other database that have been added with [`ATTACH DATABASE`][]"
+                    },
+                    {
+                      "textRaw": "`target` {string} Name of the target database. This can be `'main'` (the default primary database) or any other database that have been added with [`ATTACH DATABASE`][] **Default:** `'main'`.",
+                      "name": "target",
+                      "type": "string",
+                      "default": "`'main'`",
+                      "desc": "Name of the target database. This can be `'main'` (the default primary database) or any other database that have been added with [`ATTACH DATABASE`][]"
+                    },
+                    {
+                      "textRaw": "`rate` {integer} Positive number of pages to be transmitted in each batch of the backup. **Default:** `100`.",
+                      "name": "rate",
+                      "type": "integer",
+                      "default": "`100`",
+                      "desc": "Positive number of pages to be transmitted in each batch of the backup."
+                    },
+                    {
+                      "textRaw": "`progress` {Function} An optional callback function that will be called after each backup step. The argument passed to this callback is an {Object} with `remainingPages` and `totalPages` properties, describing the current progress of the backup operation.",
+                      "name": "progress",
+                      "type": "Function",
+                      "desc": "An optional callback function that will be called after each backup step. The argument passed to this callback is an {Object} with `remainingPages` and `totalPages` properties, describing the current progress of the backup operation."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "desc": "<p>This method makes a database backup. This method abstracts the <a href=\"https://www.sqlite.org/c3ref/backup_finish.html#sqlite3backupinit\"><code>sqlite3_backup_init()</code></a>, <a href=\"https://www.sqlite.org/c3ref/backup_finish.html#sqlite3backupstep\"><code>sqlite3_backup_step()</code></a>\nand <a href=\"https://www.sqlite.org/c3ref/backup_finish.html#sqlite3backupfinish\"><code>sqlite3_backup_finish()</code></a> functions.</p>\n<p>The backed-up database can be used normally during the backup process. Mutations coming from the same connection - same\n<a href=\"sqlite.html#class-databasesync\" class=\"type\">&lt;DatabaseSync&gt;</a> - object will be reflected in the backup right away. However, mutations from other connections will cause\nthe backup process to restart.</p>\n<pre><code class=\"language-cjs\">const { backup, DatabaseSync } = require('node:sqlite');\n\n(async () => {\n  const sourceDb = new DatabaseSync('source.db');\n  const totalPagesTransferred = await backup(sourceDb, 'backup.db', {\n    rate: 1, // Copy one page at a time.\n    progress: ({ totalPages, remainingPages }) => {\n      console.log('Backup in progress', { totalPages, remainingPages });\n    },\n  });\n\n  console.log('Backup completed', totalPagesTransferred);\n})();\n</code></pre>\n<pre><code class=\"language-mjs\">import { backup, DatabaseSync } from 'node:sqlite';\n\nconst sourceDb = new DatabaseSync('source.db');\nconst totalPagesTransferred = await backup(sourceDb, 'backup.db', {\n  rate: 1, // Copy one page at a time.\n  progress: ({ totalPages, remainingPages }) => {\n    console.log('Backup in progress', { totalPages, remainingPages });\n  },\n});\n\nconsole.log('Backup completed', totalPagesTransferred);\n</code></pre>"
+        }
+      ],
+      "properties": [
+        {
+          "textRaw": "`constants` Type: {Object}",
+          "type": "Object",
+          "name": "Type",
+          "meta": {
+            "added": [
+              "v23.5.0",
+              "v22.13.0"
+            ],
+            "changes": []
+          },
+          "desc": "<p>An object containing commonly used constants for SQLite operations.</p>",
+          "modules": [
+            {
+              "textRaw": "SQLite constants",
+              "name": "sqlite_constants",
+              "desc": "<p>The following constants are exported by the <code>sqlite.constants</code> object.</p>",
+              "modules": [
+                {
+                  "textRaw": "Conflict resolution constants",
+                  "name": "conflict_resolution_constants",
+                  "desc": "<p>One of the following constants is available as an argument to the <code>onConflict</code>\nconflict resolution handler passed to <a href=\"#databaseapplychangesetchangeset-options\"><code>database.applyChangeset()</code></a>. See also\n<a href=\"https://www.sqlite.org/session/c_changeset_conflict.html\">Constants Passed To The Conflict Handler</a> in the SQLite documentation.</p>\n<table>\n  <tr>\n    <th>Constant</th>\n    <th>Description</th>\n  </tr>\n  <tr>\n    <td><code>SQLITE_CHANGESET_DATA</code></td>\n    <td>The conflict handler is invoked with this constant when processing a DELETE or UPDATE change if a row with the required PRIMARY KEY fields is present in the database, but one or more other (non primary-key) fields modified by the update do not contain the expected \"before\" values.</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_CHANGESET_NOTFOUND</code></td>\n    <td>The conflict handler is invoked with this constant when processing a DELETE or UPDATE change if a row with the required PRIMARY KEY fields is not present in the database.</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_CHANGESET_CONFLICT</code></td>\n    <td>This constant is passed to the conflict handler while processing an INSERT change if the operation would result in duplicate primary key values.</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_CHANGESET_CONSTRAINT</code></td>\n    <td>If any other constraint violation occurs while applying a change (i.e. a UNIQUE, CHECK or NOT NULL constraint), the conflict handler is invoked with this constant.</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_CHANGESET_FOREIGN_KEY</code></td>\n    <td>If foreign key handling is enabled, and applying a changeset leaves the database in a state containing foreign key violations, the conflict handler is invoked with this constant exactly once before the changeset is committed. If the conflict handler returns <code>SQLITE_CHANGESET_OMIT</code>, the changes, including those that caused the foreign key constraint violation, are committed. Or, if it returns <code>SQLITE_CHANGESET_ABORT</code>, the changeset is rolled back.</td>\n  </tr>\n</table>\n<p>One of the following constants must be returned from the <code>onConflict</code> conflict\nresolution handler passed to <a href=\"#databaseapplychangesetchangeset-options\"><code>database.applyChangeset()</code></a>. See also\n<a href=\"https://www.sqlite.org/session/c_changeset_abort.html\">Constants Returned From The Conflict Handler</a> in the SQLite documentation.</p>\n<table>\n  <tr>\n    <th>Constant</th>\n    <th>Description</th>\n  </tr>\n  <tr>\n    <td><code>SQLITE_CHANGESET_OMIT</code></td>\n    <td>Conflicting changes are omitted.</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_CHANGESET_REPLACE</code></td>\n    <td>Conflicting changes replace existing values. Note that this value can only be returned when the type of conflict is either <code>SQLITE_CHANGESET_DATA</code> or <code>SQLITE_CHANGESET_CONFLICT</code>.</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_CHANGESET_ABORT</code></td>\n    <td>Abort when a change encounters a conflict and roll back database.</td>\n  </tr>\n</table>",
+                  "type": "module",
+                  "displayName": "Conflict resolution constants"
+                },
+                {
+                  "textRaw": "Authorization constants",
+                  "name": "authorization_constants",
+                  "desc": "<p>The following constants are used with the <a href=\"#databasesetauthorizercallback\"><code>database.setAuthorizer()</code></a> method.</p>",
+                  "modules": [
+                    {
+                      "textRaw": "Authorization result codes",
+                      "name": "authorization_result_codes",
+                      "desc": "<p>One of the following constants must be returned from the authorizer callback\nfunction passed to <a href=\"#databasesetauthorizercallback\"><code>database.setAuthorizer()</code></a>.</p>\n<table>\n  <tr>\n    <th>Constant</th>\n    <th>Description</th>\n  </tr>\n  <tr>\n    <td><code>SQLITE_OK</code></td>\n    <td>Allow the operation to proceed normally.</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_DENY</code></td>\n    <td>Deny the operation and cause an error to be returned.</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_IGNORE</code></td>\n    <td>Ignore the operation and continue as if it had never been requested.</td>\n  </tr>\n</table>",
+                      "type": "module",
+                      "displayName": "Authorization result codes"
+                    },
+                    {
+                      "textRaw": "Authorization action codes",
+                      "name": "authorization_action_codes",
+                      "desc": "<p>The following constants are passed as the first argument to the authorizer\ncallback function to indicate what type of operation is being authorized.</p>\n<table>\n  <tr>\n    <th>Constant</th>\n    <th>Description</th>\n  </tr>\n  <tr>\n    <td><code>SQLITE_CREATE_INDEX</code></td>\n    <td>Create an index</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_CREATE_TABLE</code></td>\n    <td>Create a table</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_CREATE_TEMP_INDEX</code></td>\n    <td>Create a temporary index</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_CREATE_TEMP_TABLE</code></td>\n    <td>Create a temporary table</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_CREATE_TEMP_TRIGGER</code></td>\n    <td>Create a temporary trigger</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_CREATE_TEMP_VIEW</code></td>\n    <td>Create a temporary view</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_CREATE_TRIGGER</code></td>\n    <td>Create a trigger</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_CREATE_VIEW</code></td>\n    <td>Create a view</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_DELETE</code></td>\n    <td>Delete from a table</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_DROP_INDEX</code></td>\n    <td>Drop an index</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_DROP_TABLE</code></td>\n    <td>Drop a table</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_DROP_TEMP_INDEX</code></td>\n    <td>Drop a temporary index</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_DROP_TEMP_TABLE</code></td>\n    <td>Drop a temporary table</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_DROP_TEMP_TRIGGER</code></td>\n    <td>Drop a temporary trigger</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_DROP_TEMP_VIEW</code></td>\n    <td>Drop a temporary view</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_DROP_TRIGGER</code></td>\n    <td>Drop a trigger</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_DROP_VIEW</code></td>\n    <td>Drop a view</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_INSERT</code></td>\n    <td>Insert into a table</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_PRAGMA</code></td>\n    <td>Execute a PRAGMA statement</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_READ</code></td>\n    <td>Read from a table</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_SELECT</code></td>\n    <td>Execute a SELECT statement</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_TRANSACTION</code></td>\n    <td>Begin, commit, or rollback a transaction</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_UPDATE</code></td>\n    <td>Update a table</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_ATTACH</code></td>\n    <td>Attach a database</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_DETACH</code></td>\n    <td>Detach a database</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_ALTER_TABLE</code></td>\n    <td>Alter a table</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_REINDEX</code></td>\n    <td>Reindex</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_ANALYZE</code></td>\n    <td>Analyze the database</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_CREATE_VTABLE</code></td>\n    <td>Create a virtual table</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_DROP_VTABLE</code></td>\n    <td>Drop a virtual table</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_FUNCTION</code></td>\n    <td>Use a function</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_SAVEPOINT</code></td>\n    <td>Create, release, or rollback a savepoint</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_COPY</code></td>\n    <td>Copy data (legacy)</td>\n  </tr>\n  <tr>\n    <td><code>SQLITE_RECURSIVE</code></td>\n    <td>Recursive query</td>\n  </tr>\n</table>",
+                      "type": "module",
+                      "displayName": "Authorization action codes"
+                    }
+                  ],
+                  "type": "module",
+                  "displayName": "Authorization constants"
+                }
+              ],
+              "type": "module",
+              "displayName": "SQLite constants"
+            }
+          ]
+        }
+      ],
+      "type": "module",
+      "displayName": "SQLite"
+    }
+  ]
+}

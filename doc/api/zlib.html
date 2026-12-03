@@ -1,0 +1,2412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <meta name="nodejs.org:node-version" content="v24.23.0">
+  <title>Zlib | Node.js v24.23.0 Documentation</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lato:400,700,400italic&display=fallback">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/hljs.css">
+  <link rel="canonical" href="https://nodejs.org/api/zlib.html">
+  <script async defer src="assets/api.js" type="text/javascript"></script>
+  <script>
+      const storedTheme = localStorage.getItem('theme');
+
+      // Follow operating system theme preference
+      if (storedTheme === null && window.matchMedia) {
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        if (mq.matches) {
+          document.documentElement.classList.add('dark-mode');
+        }
+      } else if (storedTheme === 'dark') {
+        document.documentElement.classList.add('dark-mode');
+      }
+  </script>
+  <style>@media(max-width:494px){.with-34-chars>.js-flavor-toggle{float:none;margin:0 0 1em auto;}}@media(max-width:374px){.with-19-chars>.js-flavor-toggle{float:none;margin:0 0 1em auto;}}@media(max-width:606px){.with-48-chars>.js-flavor-toggle{float:none;margin:0 0 1em auto;}}@media(max-width:518px){.with-37-chars>.js-flavor-toggle{float:none;margin:0 0 1em auto;}}@media(max-width:734px){.with-64-chars>.js-flavor-toggle{float:none;margin:0 0 1em auto;}}@media(max-width:558px){.with-42-chars>.js-flavor-toggle{float:none;margin:0 0 1em auto;}}@media(max-width:758px){.with-67-chars>.js-flavor-toggle{float:none;margin:0 0 1em auto;}}@media(max-width:1096px){.with-75-chars>.js-flavor-toggle{float:none;margin:0 0 1em auto;}}</style>
+</head>
+<body class="alt apidoc" id="api-section-zlib">
+  <a href="#apicontent" class="skip-to-content">Skip to content</a>
+  <div id="content" class="clearfix">
+    <div role="navigation" id="column2" class="interior">
+      <div id="intro" class="interior">
+        <a href="/" title="Go back to the home page">
+          Node.js
+        </a>
+      </div>
+      <ul>
+<li><a href="documentation.html" class="nav-documentation">About this documentation</a></li>
+<li><a href="synopsis.html" class="nav-synopsis">Usage and example</a></li>
+</ul>
+<hr class="line">
+<ul>
+<li><a href="assert.html" class="nav-assert">Assertion testing</a></li>
+<li><a href="async_context.html" class="nav-async_context">Asynchronous context tracking</a></li>
+<li><a href="async_hooks.html" class="nav-async_hooks">Async hooks</a></li>
+<li><a href="buffer.html" class="nav-buffer">Buffer</a></li>
+<li><a href="addons.html" class="nav-addons">C++ addons</a></li>
+<li><a href="n-api.html" class="nav-n-api">C/C++ addons with Node-API</a></li>
+<li><a href="embedding.html" class="nav-embedding">C++ embedder API</a></li>
+<li><a href="child_process.html" class="nav-child_process">Child processes</a></li>
+<li><a href="cluster.html" class="nav-cluster">Cluster</a></li>
+<li><a href="cli.html" class="nav-cli">Command-line options</a></li>
+<li><a href="console.html" class="nav-console">Console</a></li>
+<li><a href="crypto.html" class="nav-crypto">Crypto</a></li>
+<li><a href="debugger.html" class="nav-debugger">Debugger</a></li>
+<li><a href="deprecations.html" class="nav-deprecations">Deprecated APIs</a></li>
+<li><a href="diagnostics_channel.html" class="nav-diagnostics_channel">Diagnostics Channel</a></li>
+<li><a href="dns.html" class="nav-dns">DNS</a></li>
+<li><a href="domain.html" class="nav-domain">Domain</a></li>
+<li><a href="environment_variables.html" class="nav-environment_variables">Environment Variables</a></li>
+<li><a href="errors.html" class="nav-errors">Errors</a></li>
+<li><a href="events.html" class="nav-events">Events</a></li>
+<li><a href="fs.html" class="nav-fs">File system</a></li>
+<li><a href="globals.html" class="nav-globals">Globals</a></li>
+<li><a href="http.html" class="nav-http">HTTP</a></li>
+<li><a href="http2.html" class="nav-http2">HTTP/2</a></li>
+<li><a href="https.html" class="nav-https">HTTPS</a></li>
+<li><a href="inspector.html" class="nav-inspector">Inspector</a></li>
+<li><a href="intl.html" class="nav-intl">Internationalization</a></li>
+<li><a href="stream_iter.html" class="nav-stream_iter">Iterable Streams API</a></li>
+<li><a href="modules.html" class="nav-modules">Modules: CommonJS modules</a></li>
+<li><a href="esm.html" class="nav-esm">Modules: ECMAScript modules</a></li>
+<li><a href="module.html" class="nav-module">Modules: <code>node:module</code> API</a></li>
+<li><a href="packages.html" class="nav-packages">Modules: Packages</a></li>
+<li><a href="typescript.html" class="nav-typescript">Modules: TypeScript</a></li>
+<li><a href="net.html" class="nav-net">Net</a></li>
+<li><a href="os.html" class="nav-os">OS</a></li>
+<li><a href="path.html" class="nav-path">Path</a></li>
+<li><a href="perf_hooks.html" class="nav-perf_hooks">Performance hooks</a></li>
+<li><a href="permissions.html" class="nav-permissions">Permissions</a></li>
+<li><a href="process.html" class="nav-process">Process</a></li>
+<li><a href="punycode.html" class="nav-punycode">Punycode</a></li>
+<li><a href="querystring.html" class="nav-querystring">Query strings</a></li>
+<li><a href="readline.html" class="nav-readline">Readline</a></li>
+<li><a href="repl.html" class="nav-repl">REPL</a></li>
+<li><a href="report.html" class="nav-report">Report</a></li>
+<li><a href="single-executable-applications.html" class="nav-single-executable-applications">Single executable applications</a></li>
+<li><a href="sqlite.html" class="nav-sqlite">SQLite</a></li>
+<li><a href="stream.html" class="nav-stream">Stream</a></li>
+<li><a href="string_decoder.html" class="nav-string_decoder">String decoder</a></li>
+<li><a href="test.html" class="nav-test">Test runner</a></li>
+<li><a href="timers.html" class="nav-timers">Timers</a></li>
+<li><a href="tls.html" class="nav-tls">TLS/SSL</a></li>
+<li><a href="tracing.html" class="nav-tracing">Trace events</a></li>
+<li><a href="tty.html" class="nav-tty">TTY</a></li>
+<li><a href="dgram.html" class="nav-dgram">UDP/datagram</a></li>
+<li><a href="url.html" class="nav-url">URL</a></li>
+<li><a href="util.html" class="nav-util">Utilities</a></li>
+<li><a href="v8.html" class="nav-v8">V8</a></li>
+<li><a href="vm.html" class="nav-vm">VM</a></li>
+<li><a href="wasi.html" class="nav-wasi">WASI</a></li>
+<li><a href="webcrypto.html" class="nav-webcrypto">Web Crypto API</a></li>
+<li><a href="webstreams.html" class="nav-webstreams">Web Streams API</a></li>
+<li><a href="worker_threads.html" class="nav-worker_threads">Worker threads</a></li>
+<li><a href="zlib.html" class="nav-zlib active">Zlib</a></li>
+</ul>
+<hr class="line">
+<ul>
+<li><a href="https://github.com/nodejs/node" class="nav-https-github-com-nodejs-node">Code repository and issue tracker</a></li>
+</ul>
+    </div>
+
+    <div id="column1" data-id="zlib" class="interior">
+      <header class="header">
+        <div class="header-container">
+          <h1>Node.js v24.23.0 documentation</h1>
+          <button class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle dark mode/light mode" aria-label="Toggle dark mode/light mode" hidden>
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon dark-icon" height="24" width="24">
+              <path fill="none" d="M0 0h24v24H0z" />
+              <path d="M11.1 12.08c-2.33-4.51-.5-8.48.53-10.07C6.27 2.2 1.98 6.59 1.98 12c0 .14.02.28.02.42.62-.27 1.29-.42 2-.42 1.66 0 3.18.83 4.1 2.15A4.01 4.01 0 0111 18c0 1.52-.87 2.83-2.12 3.51.98.32 2.03.5 3.11.5 3.5 0 6.58-1.8 8.37-4.52-2.36.23-6.98-.97-9.26-5.41z"/>
+              <path d="M7 16h-.18C6.4 14.84 5.3 14 4 14c-1.66 0-3 1.34-3 3s1.34 3 3 3h3c1.1 0 2-.9 2-2s-.9-2-2-2z"/>
+            </svg>
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon light-icon" height="24" width="24">
+              <path d="M0 0h24v24H0z" fill="none" />
+              <path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/>
+            </svg>
+          </button>
+        </div>
+        <div id="gtoc">
+          <ul>
+            <li class="pinned-header">Node.js v24.23.0</li>
+            
+    <li class="picker-header">
+      <a href="#toc-picker" aria-controls="toc-picker">
+        <span class="picker-arrow"></span>
+        Table of contents
+      </a>
+
+      <div class="picker" tabindex="-1"><div class="toc"><ul id="toc-picker">
+<li><span class="stability_2"><a href="#zlib">Zlib</a></span>
+<ul>
+<li><a href="#threadpool-usage-and-performance-considerations">Threadpool usage and performance considerations</a></li>
+<li><a href="#compressing-http-requests-and-responses">Compressing HTTP requests and responses</a></li>
+<li><a href="#memory-usage-tuning">Memory usage tuning</a>
+<ul>
+<li><a href="#for-zlib-based-streams">For zlib-based streams</a></li>
+<li><a href="#for-brotli-based-streams">For Brotli-based streams</a></li>
+<li><span class="stability_1"><a href="#for-zstd-based-streams">For Zstd-based streams</a></span></li>
+</ul>
+</li>
+<li><a href="#flushing">Flushing</a></li>
+<li><a href="#constants">Constants</a>
+<ul>
+<li><a href="#zlib-constants">zlib constants</a></li>
+<li><a href="#brotli-constants">Brotli constants</a>
+<ul>
+<li><a href="#flush-operations">Flush operations</a></li>
+<li><a href="#compressor-options">Compressor options</a></li>
+<li><a href="#decompressor-options">Decompressor options</a></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#zstd-constants">Zstd constants</a></span>
+<ul>
+<li><a href="#flush-operations_1">Flush operations</a></li>
+<li><a href="#compressor-options_1">Compressor options</a></li>
+<li><a href="#strategy-options">Strategy options</a></li>
+<li><a href="#pledged-source-size">Pledged Source Size</a></li>
+<li><a href="#decompressor-options_1">Decompressor options</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="#class-options">Class: <code>Options</code></a></li>
+<li><a href="#class-brotlioptions">Class: <code>BrotliOptions</code></a></li>
+<li><a href="#class-zlibbrotlicompress">Class: <code>zlib.BrotliCompress</code></a></li>
+<li><a href="#class-zlibbrotlidecompress">Class: <code>zlib.BrotliDecompress</code></a></li>
+<li><a href="#class-zlibdeflate">Class: <code>zlib.Deflate</code></a></li>
+<li><a href="#class-zlibdeflateraw">Class: <code>zlib.DeflateRaw</code></a></li>
+<li><a href="#class-zlibgunzip">Class: <code>zlib.Gunzip</code></a></li>
+<li><a href="#class-zlibgzip">Class: <code>zlib.Gzip</code></a></li>
+<li><a href="#class-zlibinflate">Class: <code>zlib.Inflate</code></a></li>
+<li><a href="#class-zlibinflateraw">Class: <code>zlib.InflateRaw</code></a></li>
+<li><a href="#class-zlibunzip">Class: <code>zlib.Unzip</code></a></li>
+<li><a href="#class-zlibzlibbase">Class: <code>zlib.ZlibBase</code></a>
+<ul>
+<li><a href="#zlibbyteswritten"><code>zlib.bytesWritten</code></a></li>
+<li><a href="#zlibclosecallback"><code>zlib.close([callback])</code></a></li>
+<li><a href="#zlibflushkind-callback"><code>zlib.flush([kind, ]callback)</code></a></li>
+<li><a href="#zlibparamslevel-strategy-callback"><code>zlib.params(level, strategy, callback)</code></a></li>
+<li><a href="#zlibreset"><code>zlib.reset()</code></a></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#class-zstdoptions">Class: <code>ZstdOptions</code></a></span></li>
+<li><span class="stability_1"><a href="#class-zlibzstdcompress">Class: <code>zlib.ZstdCompress</code></a></span></li>
+<li><span class="stability_1"><a href="#class-zlibzstddecompress">Class: <code>zlib.ZstdDecompress</code></a></span></li>
+<li><a href="#zlibconstants"><code>zlib.constants</code></a></li>
+<li><a href="#zlibcrc32data-value"><code>zlib.crc32(data[, value])</code></a></li>
+<li><a href="#zlibcreatebrotlicompressoptions"><code>zlib.createBrotliCompress([options])</code></a></li>
+<li><a href="#zlibcreatebrotlidecompressoptions"><code>zlib.createBrotliDecompress([options])</code></a></li>
+<li><a href="#zlibcreatedeflateoptions"><code>zlib.createDeflate([options])</code></a></li>
+<li><a href="#zlibcreatedeflaterawoptions"><code>zlib.createDeflateRaw([options])</code></a></li>
+<li><a href="#zlibcreategunzipoptions"><code>zlib.createGunzip([options])</code></a></li>
+<li><a href="#zlibcreategzipoptions"><code>zlib.createGzip([options])</code></a></li>
+<li><a href="#zlibcreateinflateoptions"><code>zlib.createInflate([options])</code></a></li>
+<li><a href="#zlibcreateinflaterawoptions"><code>zlib.createInflateRaw([options])</code></a></li>
+<li><a href="#zlibcreateunzipoptions"><code>zlib.createUnzip([options])</code></a></li>
+<li><span class="stability_1"><a href="#zlibcreatezstdcompressoptions"><code>zlib.createZstdCompress([options])</code></a></span></li>
+<li><span class="stability_1"><a href="#zlibcreatezstddecompressoptions"><code>zlib.createZstdDecompress([options])</code></a></span></li>
+<li><a href="#convenience-methods">Convenience methods</a>
+<ul>
+<li><a href="#zlibbrotlicompressbuffer-options-callback"><code>zlib.brotliCompress(buffer[, options], callback)</code></a></li>
+<li><a href="#zlibbrotlicompresssyncbuffer-options"><code>zlib.brotliCompressSync(buffer[, options])</code></a></li>
+<li><a href="#zlibbrotlidecompressbuffer-options-callback"><code>zlib.brotliDecompress(buffer[, options], callback)</code></a></li>
+<li><a href="#zlibbrotlidecompresssyncbuffer-options"><code>zlib.brotliDecompressSync(buffer[, options])</code></a></li>
+<li><a href="#zlibdeflatebuffer-options-callback"><code>zlib.deflate(buffer[, options], callback)</code></a></li>
+<li><a href="#zlibdeflatesyncbuffer-options"><code>zlib.deflateSync(buffer[, options])</code></a></li>
+<li><a href="#zlibdeflaterawbuffer-options-callback"><code>zlib.deflateRaw(buffer[, options], callback)</code></a></li>
+<li><a href="#zlibdeflaterawsyncbuffer-options"><code>zlib.deflateRawSync(buffer[, options])</code></a></li>
+<li><a href="#zlibgunzipbuffer-options-callback"><code>zlib.gunzip(buffer[, options], callback)</code></a></li>
+<li><a href="#zlibgunzipsyncbuffer-options"><code>zlib.gunzipSync(buffer[, options])</code></a></li>
+<li><a href="#zlibgzipbuffer-options-callback"><code>zlib.gzip(buffer[, options], callback)</code></a></li>
+<li><a href="#zlibgzipsyncbuffer-options"><code>zlib.gzipSync(buffer[, options])</code></a></li>
+<li><a href="#zlibinflatebuffer-options-callback"><code>zlib.inflate(buffer[, options], callback)</code></a></li>
+<li><a href="#zlibinflatesyncbuffer-options"><code>zlib.inflateSync(buffer[, options])</code></a></li>
+<li><a href="#zlibinflaterawbuffer-options-callback"><code>zlib.inflateRaw(buffer[, options], callback)</code></a></li>
+<li><a href="#zlibinflaterawsyncbuffer-options"><code>zlib.inflateRawSync(buffer[, options])</code></a></li>
+<li><a href="#zlibunzipbuffer-options-callback"><code>zlib.unzip(buffer[, options], callback)</code></a></li>
+<li><a href="#zlibunzipsyncbuffer-options"><code>zlib.unzipSync(buffer[, options])</code></a></li>
+<li><span class="stability_1"><a href="#zlibzstdcompressbuffer-options-callback"><code>zlib.zstdCompress(buffer[, options], callback)</code></a></span></li>
+<li><span class="stability_1"><a href="#zlibzstdcompresssyncbuffer-options"><code>zlib.zstdCompressSync(buffer[, options])</code></a></span></li>
+<li><span class="stability_1"><a href="#zlibzstddecompressbuffer-options-callback"><code>zlib.zstdDecompress(buffer[, options], callback)</code></a></span></li>
+<li><span class="stability_1"><a href="#zlibzstddecompresssyncbuffer-options"><code>zlib.zstdDecompressSync(buffer[, options])</code></a></span></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#iterable-compression">Iterable Compression</a></span>
+<ul>
+<li><a href="#compressbrotlioptions"><code>compressBrotli([options])</code></a></li>
+<li><a href="#compressbrotlisyncoptions"><code>compressBrotliSync([options])</code></a></li>
+<li><a href="#compressdeflateoptions"><code>compressDeflate([options])</code></a></li>
+<li><a href="#compressdeflatesyncoptions"><code>compressDeflateSync([options])</code></a></li>
+<li><a href="#compressgzipoptions"><code>compressGzip([options])</code></a></li>
+<li><a href="#compressgzipsyncoptions"><code>compressGzipSync([options])</code></a></li>
+<li><a href="#compresszstdoptions"><code>compressZstd([options])</code></a></li>
+<li><a href="#compresszstdsyncoptions"><code>compressZstdSync([options])</code></a></li>
+<li><a href="#decompressbrotlioptions"><code>decompressBrotli([options])</code></a></li>
+<li><a href="#decompressbrotlisyncoptions"><code>decompressBrotliSync([options])</code></a></li>
+<li><a href="#decompressdeflateoptions"><code>decompressDeflate([options])</code></a></li>
+<li><a href="#decompressdeflatesyncoptions"><code>decompressDeflateSync([options])</code></a></li>
+<li><a href="#decompressgzipoptions"><code>decompressGzip([options])</code></a></li>
+<li><a href="#decompressgzipsyncoptions"><code>decompressGzipSync([options])</code></a></li>
+<li><a href="#decompresszstdoptions"><code>decompressZstd([options])</code></a></li>
+<li><a href="#decompresszstdsyncoptions"><code>decompressZstdSync([options])</code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul></div></div>
+    </li>
+  
+            
+    <li class="picker-header">
+      <a href="#gtoc-picker" aria-controls="gtoc-picker">
+        <span class="picker-arrow"></span>
+        Index
+      </a>
+
+      <div class="picker" tabindex="-1" id="gtoc-picker"><ul>
+<li><a href="documentation.html" class="nav-documentation">About this documentation</a></li>
+<li><a href="synopsis.html" class="nav-synopsis">Usage and example</a></li>
+
+      <li>
+        <a href="index.html">Index</a>
+      </li>
+    </ul>
+  
+<hr class="line">
+<ul>
+<li><a href="assert.html" class="nav-assert">Assertion testing</a></li>
+<li><a href="async_context.html" class="nav-async_context">Asynchronous context tracking</a></li>
+<li><a href="async_hooks.html" class="nav-async_hooks">Async hooks</a></li>
+<li><a href="buffer.html" class="nav-buffer">Buffer</a></li>
+<li><a href="addons.html" class="nav-addons">C++ addons</a></li>
+<li><a href="n-api.html" class="nav-n-api">C/C++ addons with Node-API</a></li>
+<li><a href="embedding.html" class="nav-embedding">C++ embedder API</a></li>
+<li><a href="child_process.html" class="nav-child_process">Child processes</a></li>
+<li><a href="cluster.html" class="nav-cluster">Cluster</a></li>
+<li><a href="cli.html" class="nav-cli">Command-line options</a></li>
+<li><a href="console.html" class="nav-console">Console</a></li>
+<li><a href="crypto.html" class="nav-crypto">Crypto</a></li>
+<li><a href="debugger.html" class="nav-debugger">Debugger</a></li>
+<li><a href="deprecations.html" class="nav-deprecations">Deprecated APIs</a></li>
+<li><a href="diagnostics_channel.html" class="nav-diagnostics_channel">Diagnostics Channel</a></li>
+<li><a href="dns.html" class="nav-dns">DNS</a></li>
+<li><a href="domain.html" class="nav-domain">Domain</a></li>
+<li><a href="environment_variables.html" class="nav-environment_variables">Environment Variables</a></li>
+<li><a href="errors.html" class="nav-errors">Errors</a></li>
+<li><a href="events.html" class="nav-events">Events</a></li>
+<li><a href="fs.html" class="nav-fs">File system</a></li>
+<li><a href="globals.html" class="nav-globals">Globals</a></li>
+<li><a href="http.html" class="nav-http">HTTP</a></li>
+<li><a href="http2.html" class="nav-http2">HTTP/2</a></li>
+<li><a href="https.html" class="nav-https">HTTPS</a></li>
+<li><a href="inspector.html" class="nav-inspector">Inspector</a></li>
+<li><a href="intl.html" class="nav-intl">Internationalization</a></li>
+<li><a href="stream_iter.html" class="nav-stream_iter">Iterable Streams API</a></li>
+<li><a href="modules.html" class="nav-modules">Modules: CommonJS modules</a></li>
+<li><a href="esm.html" class="nav-esm">Modules: ECMAScript modules</a></li>
+<li><a href="module.html" class="nav-module">Modules: <code>node:module</code> API</a></li>
+<li><a href="packages.html" class="nav-packages">Modules: Packages</a></li>
+<li><a href="typescript.html" class="nav-typescript">Modules: TypeScript</a></li>
+<li><a href="net.html" class="nav-net">Net</a></li>
+<li><a href="os.html" class="nav-os">OS</a></li>
+<li><a href="path.html" class="nav-path">Path</a></li>
+<li><a href="perf_hooks.html" class="nav-perf_hooks">Performance hooks</a></li>
+<li><a href="permissions.html" class="nav-permissions">Permissions</a></li>
+<li><a href="process.html" class="nav-process">Process</a></li>
+<li><a href="punycode.html" class="nav-punycode">Punycode</a></li>
+<li><a href="querystring.html" class="nav-querystring">Query strings</a></li>
+<li><a href="readline.html" class="nav-readline">Readline</a></li>
+<li><a href="repl.html" class="nav-repl">REPL</a></li>
+<li><a href="report.html" class="nav-report">Report</a></li>
+<li><a href="single-executable-applications.html" class="nav-single-executable-applications">Single executable applications</a></li>
+<li><a href="sqlite.html" class="nav-sqlite">SQLite</a></li>
+<li><a href="stream.html" class="nav-stream">Stream</a></li>
+<li><a href="string_decoder.html" class="nav-string_decoder">String decoder</a></li>
+<li><a href="test.html" class="nav-test">Test runner</a></li>
+<li><a href="timers.html" class="nav-timers">Timers</a></li>
+<li><a href="tls.html" class="nav-tls">TLS/SSL</a></li>
+<li><a href="tracing.html" class="nav-tracing">Trace events</a></li>
+<li><a href="tty.html" class="nav-tty">TTY</a></li>
+<li><a href="dgram.html" class="nav-dgram">UDP/datagram</a></li>
+<li><a href="url.html" class="nav-url">URL</a></li>
+<li><a href="util.html" class="nav-util">Utilities</a></li>
+<li><a href="v8.html" class="nav-v8">V8</a></li>
+<li><a href="vm.html" class="nav-vm">VM</a></li>
+<li><a href="wasi.html" class="nav-wasi">WASI</a></li>
+<li><a href="webcrypto.html" class="nav-webcrypto">Web Crypto API</a></li>
+<li><a href="webstreams.html" class="nav-webstreams">Web Streams API</a></li>
+<li><a href="worker_threads.html" class="nav-worker_threads">Worker threads</a></li>
+<li><a href="zlib.html" class="nav-zlib active">Zlib</a></li>
+</ul>
+<hr class="line">
+<ul>
+<li><a href="https://github.com/nodejs/node" class="nav-https-github-com-nodejs-node">Code repository and issue tracker</a></li>
+</ul></div>
+    </li>
+  
+            
+    <li class="picker-header">
+      <a href="#alt-docs" aria-controls="alt-docs">
+        <span class="picker-arrow"></span>
+        Other versions
+      </a>
+      <div class="picker" tabindex="-1"><ol id="alt-docs"><li><a href="https://nodejs.org/docs/latest-v27.x/api/zlib.html">27.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v26.x/api/zlib.html">26.x <b>LTS</b></a></li>
+<li><a href="https://nodejs.org/docs/latest-v25.x/api/zlib.html">25.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v24.x/api/zlib.html">24.x <b>LTS</b></a></li>
+<li><a href="https://nodejs.org/docs/latest-v23.x/api/zlib.html">23.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v22.x/api/zlib.html">22.x <b>LTS</b></a></li>
+<li><a href="https://nodejs.org/docs/latest-v21.x/api/zlib.html">21.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v20.x/api/zlib.html">20.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v19.x/api/zlib.html">19.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v18.x/api/zlib.html">18.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v17.x/api/zlib.html">17.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v16.x/api/zlib.html">16.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v15.x/api/zlib.html">15.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v14.x/api/zlib.html">14.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v13.x/api/zlib.html">13.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v12.x/api/zlib.html">12.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v11.x/api/zlib.html">11.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v10.x/api/zlib.html">10.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v9.x/api/zlib.html">9.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v8.x/api/zlib.html">8.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v7.x/api/zlib.html">7.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v6.x/api/zlib.html">6.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v5.x/api/zlib.html">5.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v4.x/api/zlib.html">4.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v0.12.x/api/zlib.html">0.12.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v0.10.x/api/zlib.html">0.10.x</a></li></ol></div>
+    </li>
+  
+            <li class="picker-header">
+              <a href="#options-picker" aria-controls="options-picker">
+                <span class="picker-arrow"></span>
+                Options
+              </a>
+        
+              <div class="picker" tabindex="-1">
+                <ul id="options-picker">
+                  <li>
+                    <a href="all.html">View on single page</a>
+                  </li>
+                  <li>
+                    <a href="zlib.json">View as JSON</a>
+                  </li>
+                  <li class="edit_on_github"><a href="https://github.com/nodejs/node/edit/main/doc/api/zlib.md">Edit on GitHub</a></li>    
+                </ul>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <hr>
+      </header>
+
+      <details role="navigation" id="toc" open><summary>Table of contents</summary><ul>
+<li><span class="stability_2"><a href="#zlib">Zlib</a></span>
+<ul>
+<li><a href="#threadpool-usage-and-performance-considerations">Threadpool usage and performance considerations</a></li>
+<li><a href="#compressing-http-requests-and-responses">Compressing HTTP requests and responses</a></li>
+<li><a href="#memory-usage-tuning">Memory usage tuning</a>
+<ul>
+<li><a href="#for-zlib-based-streams">For zlib-based streams</a></li>
+<li><a href="#for-brotli-based-streams">For Brotli-based streams</a></li>
+<li><span class="stability_1"><a href="#for-zstd-based-streams">For Zstd-based streams</a></span></li>
+</ul>
+</li>
+<li><a href="#flushing">Flushing</a></li>
+<li><a href="#constants">Constants</a>
+<ul>
+<li><a href="#zlib-constants">zlib constants</a></li>
+<li><a href="#brotli-constants">Brotli constants</a>
+<ul>
+<li><a href="#flush-operations">Flush operations</a></li>
+<li><a href="#compressor-options">Compressor options</a></li>
+<li><a href="#decompressor-options">Decompressor options</a></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#zstd-constants">Zstd constants</a></span>
+<ul>
+<li><a href="#flush-operations_1">Flush operations</a></li>
+<li><a href="#compressor-options_1">Compressor options</a></li>
+<li><a href="#strategy-options">Strategy options</a></li>
+<li><a href="#pledged-source-size">Pledged Source Size</a></li>
+<li><a href="#decompressor-options_1">Decompressor options</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="#class-options">Class: <code>Options</code></a></li>
+<li><a href="#class-brotlioptions">Class: <code>BrotliOptions</code></a></li>
+<li><a href="#class-zlibbrotlicompress">Class: <code>zlib.BrotliCompress</code></a></li>
+<li><a href="#class-zlibbrotlidecompress">Class: <code>zlib.BrotliDecompress</code></a></li>
+<li><a href="#class-zlibdeflate">Class: <code>zlib.Deflate</code></a></li>
+<li><a href="#class-zlibdeflateraw">Class: <code>zlib.DeflateRaw</code></a></li>
+<li><a href="#class-zlibgunzip">Class: <code>zlib.Gunzip</code></a></li>
+<li><a href="#class-zlibgzip">Class: <code>zlib.Gzip</code></a></li>
+<li><a href="#class-zlibinflate">Class: <code>zlib.Inflate</code></a></li>
+<li><a href="#class-zlibinflateraw">Class: <code>zlib.InflateRaw</code></a></li>
+<li><a href="#class-zlibunzip">Class: <code>zlib.Unzip</code></a></li>
+<li><a href="#class-zlibzlibbase">Class: <code>zlib.ZlibBase</code></a>
+<ul>
+<li><a href="#zlibbyteswritten"><code>zlib.bytesWritten</code></a></li>
+<li><a href="#zlibclosecallback"><code>zlib.close([callback])</code></a></li>
+<li><a href="#zlibflushkind-callback"><code>zlib.flush([kind, ]callback)</code></a></li>
+<li><a href="#zlibparamslevel-strategy-callback"><code>zlib.params(level, strategy, callback)</code></a></li>
+<li><a href="#zlibreset"><code>zlib.reset()</code></a></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#class-zstdoptions">Class: <code>ZstdOptions</code></a></span></li>
+<li><span class="stability_1"><a href="#class-zlibzstdcompress">Class: <code>zlib.ZstdCompress</code></a></span></li>
+<li><span class="stability_1"><a href="#class-zlibzstddecompress">Class: <code>zlib.ZstdDecompress</code></a></span></li>
+<li><a href="#zlibconstants"><code>zlib.constants</code></a></li>
+<li><a href="#zlibcrc32data-value"><code>zlib.crc32(data[, value])</code></a></li>
+<li><a href="#zlibcreatebrotlicompressoptions"><code>zlib.createBrotliCompress([options])</code></a></li>
+<li><a href="#zlibcreatebrotlidecompressoptions"><code>zlib.createBrotliDecompress([options])</code></a></li>
+<li><a href="#zlibcreatedeflateoptions"><code>zlib.createDeflate([options])</code></a></li>
+<li><a href="#zlibcreatedeflaterawoptions"><code>zlib.createDeflateRaw([options])</code></a></li>
+<li><a href="#zlibcreategunzipoptions"><code>zlib.createGunzip([options])</code></a></li>
+<li><a href="#zlibcreategzipoptions"><code>zlib.createGzip([options])</code></a></li>
+<li><a href="#zlibcreateinflateoptions"><code>zlib.createInflate([options])</code></a></li>
+<li><a href="#zlibcreateinflaterawoptions"><code>zlib.createInflateRaw([options])</code></a></li>
+<li><a href="#zlibcreateunzipoptions"><code>zlib.createUnzip([options])</code></a></li>
+<li><span class="stability_1"><a href="#zlibcreatezstdcompressoptions"><code>zlib.createZstdCompress([options])</code></a></span></li>
+<li><span class="stability_1"><a href="#zlibcreatezstddecompressoptions"><code>zlib.createZstdDecompress([options])</code></a></span></li>
+<li><a href="#convenience-methods">Convenience methods</a>
+<ul>
+<li><a href="#zlibbrotlicompressbuffer-options-callback"><code>zlib.brotliCompress(buffer[, options], callback)</code></a></li>
+<li><a href="#zlibbrotlicompresssyncbuffer-options"><code>zlib.brotliCompressSync(buffer[, options])</code></a></li>
+<li><a href="#zlibbrotlidecompressbuffer-options-callback"><code>zlib.brotliDecompress(buffer[, options], callback)</code></a></li>
+<li><a href="#zlibbrotlidecompresssyncbuffer-options"><code>zlib.brotliDecompressSync(buffer[, options])</code></a></li>
+<li><a href="#zlibdeflatebuffer-options-callback"><code>zlib.deflate(buffer[, options], callback)</code></a></li>
+<li><a href="#zlibdeflatesyncbuffer-options"><code>zlib.deflateSync(buffer[, options])</code></a></li>
+<li><a href="#zlibdeflaterawbuffer-options-callback"><code>zlib.deflateRaw(buffer[, options], callback)</code></a></li>
+<li><a href="#zlibdeflaterawsyncbuffer-options"><code>zlib.deflateRawSync(buffer[, options])</code></a></li>
+<li><a href="#zlibgunzipbuffer-options-callback"><code>zlib.gunzip(buffer[, options], callback)</code></a></li>
+<li><a href="#zlibgunzipsyncbuffer-options"><code>zlib.gunzipSync(buffer[, options])</code></a></li>
+<li><a href="#zlibgzipbuffer-options-callback"><code>zlib.gzip(buffer[, options], callback)</code></a></li>
+<li><a href="#zlibgzipsyncbuffer-options"><code>zlib.gzipSync(buffer[, options])</code></a></li>
+<li><a href="#zlibinflatebuffer-options-callback"><code>zlib.inflate(buffer[, options], callback)</code></a></li>
+<li><a href="#zlibinflatesyncbuffer-options"><code>zlib.inflateSync(buffer[, options])</code></a></li>
+<li><a href="#zlibinflaterawbuffer-options-callback"><code>zlib.inflateRaw(buffer[, options], callback)</code></a></li>
+<li><a href="#zlibinflaterawsyncbuffer-options"><code>zlib.inflateRawSync(buffer[, options])</code></a></li>
+<li><a href="#zlibunzipbuffer-options-callback"><code>zlib.unzip(buffer[, options], callback)</code></a></li>
+<li><a href="#zlibunzipsyncbuffer-options"><code>zlib.unzipSync(buffer[, options])</code></a></li>
+<li><span class="stability_1"><a href="#zlibzstdcompressbuffer-options-callback"><code>zlib.zstdCompress(buffer[, options], callback)</code></a></span></li>
+<li><span class="stability_1"><a href="#zlibzstdcompresssyncbuffer-options"><code>zlib.zstdCompressSync(buffer[, options])</code></a></span></li>
+<li><span class="stability_1"><a href="#zlibzstddecompressbuffer-options-callback"><code>zlib.zstdDecompress(buffer[, options], callback)</code></a></span></li>
+<li><span class="stability_1"><a href="#zlibzstddecompresssyncbuffer-options"><code>zlib.zstdDecompressSync(buffer[, options])</code></a></span></li>
+</ul>
+</li>
+<li><span class="stability_1"><a href="#iterable-compression">Iterable Compression</a></span>
+<ul>
+<li><a href="#compressbrotlioptions"><code>compressBrotli([options])</code></a></li>
+<li><a href="#compressbrotlisyncoptions"><code>compressBrotliSync([options])</code></a></li>
+<li><a href="#compressdeflateoptions"><code>compressDeflate([options])</code></a></li>
+<li><a href="#compressdeflatesyncoptions"><code>compressDeflateSync([options])</code></a></li>
+<li><a href="#compressgzipoptions"><code>compressGzip([options])</code></a></li>
+<li><a href="#compressgzipsyncoptions"><code>compressGzipSync([options])</code></a></li>
+<li><a href="#compresszstdoptions"><code>compressZstd([options])</code></a></li>
+<li><a href="#compresszstdsyncoptions"><code>compressZstdSync([options])</code></a></li>
+<li><a href="#decompressbrotlioptions"><code>decompressBrotli([options])</code></a></li>
+<li><a href="#decompressbrotlisyncoptions"><code>decompressBrotliSync([options])</code></a></li>
+<li><a href="#decompressdeflateoptions"><code>decompressDeflate([options])</code></a></li>
+<li><a href="#decompressdeflatesyncoptions"><code>decompressDeflateSync([options])</code></a></li>
+<li><a href="#decompressgzipoptions"><code>decompressGzip([options])</code></a></li>
+<li><a href="#decompressgzipsyncoptions"><code>decompressGzipSync([options])</code></a></li>
+<li><a href="#decompresszstdoptions"><code>decompressZstd([options])</code></a></li>
+<li><a href="#decompresszstdsyncoptions"><code>decompressZstdSync([options])</code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul></details>
+
+      <div role="main" id="apicontent">
+        <h2>Zlib<span><a class="mark" href="#zlib" id="zlib">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib"></a></h2>
+
+<p></p><div class="api_stability api_stability_2"><a href="documentation.html#stability-index">Stability: 2</a> - Stable</div><p></p>
+<p><strong>Source Code:</strong> <a href="https://github.com/nodejs/node/blob/v24.23.0/lib/zlib.js">lib/zlib.js</a></p>
+<p>The <code>node:zlib</code> module provides compression functionality implemented using
+Gzip, Deflate/Inflate, Brotli, and Zstd.</p>
+<p>To access it:</p>
+
+<pre class="with-34-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> zlib <span class="hljs-keyword">from</span> <span class="hljs-string">'node:zlib'</span>;</code><code class="language-js cjs"><span class="hljs-keyword">const</span> zlib = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:zlib'</span>);</code><button class="copy-button">copy</button></pre>
+<p>Compression and decompression are built around the Node.js <a href="stream.html">Streams API</a>.</p>
+<p>Compressing or decompressing a stream (such as a file) can be accomplished by
+piping the source stream through a <code>zlib</code> <code>Transform</code> stream into a destination
+stream:</p>
+
+<pre class="with-19-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> {
+  createReadStream,
+  createWriteStream,
+} <span class="hljs-keyword">from</span> <span class="hljs-string">'node:fs'</span>;
+<span class="hljs-keyword">import</span> process <span class="hljs-keyword">from</span> <span class="hljs-string">'node:process'</span>;
+<span class="hljs-keyword">import</span> { createGzip } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:zlib'</span>;
+<span class="hljs-keyword">import</span> { pipeline } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:stream'</span>;
+
+<span class="hljs-keyword">const</span> gzip = <span class="hljs-title function_">createGzip</span>();
+<span class="hljs-keyword">const</span> source = <span class="hljs-title function_">createReadStream</span>(<span class="hljs-string">'input.txt'</span>);
+<span class="hljs-keyword">const</span> destination = <span class="hljs-title function_">createWriteStream</span>(<span class="hljs-string">'input.txt.gz'</span>);
+
+<span class="hljs-title function_">pipeline</span>(source, gzip, destination, <span class="hljs-function">(<span class="hljs-params">err</span>) =></span> {
+  <span class="hljs-keyword">if</span> (err) {
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(<span class="hljs-string">'An error occurred:'</span>, err);
+    process.<span class="hljs-property">exitCode</span> = <span class="hljs-number">1</span>;
+  }
+});</code><code class="language-js cjs"><span class="hljs-keyword">const</span> {
+  createReadStream,
+  createWriteStream,
+} = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:fs'</span>);
+<span class="hljs-keyword">const</span> { createGzip } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:zlib'</span>);
+<span class="hljs-keyword">const</span> { pipeline } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:stream'</span>);
+
+<span class="hljs-keyword">const</span> gzip = <span class="hljs-title function_">createGzip</span>();
+<span class="hljs-keyword">const</span> source = <span class="hljs-title function_">createReadStream</span>(<span class="hljs-string">'input.txt'</span>);
+<span class="hljs-keyword">const</span> destination = <span class="hljs-title function_">createWriteStream</span>(<span class="hljs-string">'input.txt.gz'</span>);
+
+<span class="hljs-title function_">pipeline</span>(source, gzip, destination, <span class="hljs-function">(<span class="hljs-params">err</span>) =></span> {
+  <span class="hljs-keyword">if</span> (err) {
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(<span class="hljs-string">'An error occurred:'</span>, err);
+    process.<span class="hljs-property">exitCode</span> = <span class="hljs-number">1</span>;
+  }
+});</code><button class="copy-button">copy</button></pre>
+<p>Or, using the promise <code>pipeline</code> API:</p>
+
+<pre class="with-19-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> {
+  createReadStream,
+  createWriteStream,
+} <span class="hljs-keyword">from</span> <span class="hljs-string">'node:fs'</span>;
+<span class="hljs-keyword">import</span> { createGzip } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:zlib'</span>;
+<span class="hljs-keyword">import</span> { pipeline } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:stream/promises'</span>;
+
+<span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">do_gzip</span>(<span class="hljs-params">input, output</span>) {
+  <span class="hljs-keyword">const</span> gzip = <span class="hljs-title function_">createGzip</span>();
+  <span class="hljs-keyword">const</span> source = <span class="hljs-title function_">createReadStream</span>(input);
+  <span class="hljs-keyword">const</span> destination = <span class="hljs-title function_">createWriteStream</span>(output);
+  <span class="hljs-keyword">await</span> <span class="hljs-title function_">pipeline</span>(source, gzip, destination);
+}
+
+<span class="hljs-keyword">await</span> <span class="hljs-title function_">do_gzip</span>(<span class="hljs-string">'input.txt'</span>, <span class="hljs-string">'input.txt.gz'</span>);</code><code class="language-js cjs"><span class="hljs-keyword">const</span> {
+  createReadStream,
+  createWriteStream,
+} = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:fs'</span>);
+<span class="hljs-keyword">const</span> { createGzip } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:zlib'</span>);
+<span class="hljs-keyword">const</span> { pipeline } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:stream/promises'</span>);
+
+<span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">do_gzip</span>(<span class="hljs-params">input, output</span>) {
+  <span class="hljs-keyword">const</span> gzip = <span class="hljs-title function_">createGzip</span>();
+  <span class="hljs-keyword">const</span> source = <span class="hljs-title function_">createReadStream</span>(input);
+  <span class="hljs-keyword">const</span> destination = <span class="hljs-title function_">createWriteStream</span>(output);
+  <span class="hljs-keyword">await</span> <span class="hljs-title function_">pipeline</span>(source, gzip, destination);
+}
+
+<span class="hljs-title function_">do_gzip</span>(<span class="hljs-string">'input.txt'</span>, <span class="hljs-string">'input.txt.gz'</span>)
+  .<span class="hljs-title function_">catch</span>(<span class="hljs-function">(<span class="hljs-params">err</span>) =></span> {
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(<span class="hljs-string">'An error occurred:'</span>, err);
+    process.<span class="hljs-property">exitCode</span> = <span class="hljs-number">1</span>;
+  });</code><button class="copy-button">copy</button></pre>
+<p>It is also possible to compress or decompress data in a single step:</p>
+
+<pre class="with-48-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> process <span class="hljs-keyword">from</span> <span class="hljs-string">'node:process'</span>;
+<span class="hljs-keyword">import</span> { <span class="hljs-title class_">Buffer</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:buffer'</span>;
+<span class="hljs-keyword">import</span> { deflate, unzip } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:zlib'</span>;
+
+<span class="hljs-keyword">const</span> input = <span class="hljs-string">'.................................'</span>;
+<span class="hljs-title function_">deflate</span>(input, <span class="hljs-function">(<span class="hljs-params">err, buffer</span>) =></span> {
+  <span class="hljs-keyword">if</span> (err) {
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(<span class="hljs-string">'An error occurred:'</span>, err);
+    process.<span class="hljs-property">exitCode</span> = <span class="hljs-number">1</span>;
+  }
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(buffer.<span class="hljs-title function_">toString</span>(<span class="hljs-string">'base64'</span>));
+});
+
+<span class="hljs-keyword">const</span> buffer = <span class="hljs-title class_">Buffer</span>.<span class="hljs-title function_">from</span>(<span class="hljs-string">'eJzT0yMAAGTvBe8='</span>, <span class="hljs-string">'base64'</span>);
+<span class="hljs-title function_">unzip</span>(buffer, <span class="hljs-function">(<span class="hljs-params">err, buffer</span>) =></span> {
+  <span class="hljs-keyword">if</span> (err) {
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(<span class="hljs-string">'An error occurred:'</span>, err);
+    process.<span class="hljs-property">exitCode</span> = <span class="hljs-number">1</span>;
+  }
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(buffer.<span class="hljs-title function_">toString</span>());
+});
+
+<span class="hljs-comment">// Or, Promisified</span>
+
+<span class="hljs-keyword">import</span> { promisify } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:util'</span>;
+<span class="hljs-keyword">const</span> do_unzip = <span class="hljs-title function_">promisify</span>(unzip);
+
+<span class="hljs-keyword">const</span> unzippedBuffer = <span class="hljs-keyword">await</span> <span class="hljs-title function_">do_unzip</span>(buffer);
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(unzippedBuffer.<span class="hljs-title function_">toString</span>());</code><code class="language-js cjs"><span class="hljs-keyword">const</span> { deflate, unzip } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:zlib'</span>);
+
+<span class="hljs-keyword">const</span> input = <span class="hljs-string">'.................................'</span>;
+<span class="hljs-title function_">deflate</span>(input, <span class="hljs-function">(<span class="hljs-params">err, buffer</span>) =></span> {
+  <span class="hljs-keyword">if</span> (err) {
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(<span class="hljs-string">'An error occurred:'</span>, err);
+    process.<span class="hljs-property">exitCode</span> = <span class="hljs-number">1</span>;
+  }
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(buffer.<span class="hljs-title function_">toString</span>(<span class="hljs-string">'base64'</span>));
+});
+
+<span class="hljs-keyword">const</span> buffer = <span class="hljs-title class_">Buffer</span>.<span class="hljs-title function_">from</span>(<span class="hljs-string">'eJzT0yMAAGTvBe8='</span>, <span class="hljs-string">'base64'</span>);
+<span class="hljs-title function_">unzip</span>(buffer, <span class="hljs-function">(<span class="hljs-params">err, buffer</span>) =></span> {
+  <span class="hljs-keyword">if</span> (err) {
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(<span class="hljs-string">'An error occurred:'</span>, err);
+    process.<span class="hljs-property">exitCode</span> = <span class="hljs-number">1</span>;
+  }
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(buffer.<span class="hljs-title function_">toString</span>());
+});
+
+<span class="hljs-comment">// Or, Promisified</span>
+
+<span class="hljs-keyword">const</span> { promisify } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:util'</span>);
+<span class="hljs-keyword">const</span> do_unzip = <span class="hljs-title function_">promisify</span>(unzip);
+
+<span class="hljs-title function_">do_unzip</span>(buffer)
+  .<span class="hljs-title function_">then</span>(<span class="hljs-function">(<span class="hljs-params">buf</span>) =></span> <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(buf.<span class="hljs-title function_">toString</span>()))
+  .<span class="hljs-title function_">catch</span>(<span class="hljs-function">(<span class="hljs-params">err</span>) =></span> {
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(<span class="hljs-string">'An error occurred:'</span>, err);
+    process.<span class="hljs-property">exitCode</span> = <span class="hljs-number">1</span>;
+  });</code><button class="copy-button">copy</button></pre>
+<section><h3>Threadpool usage and performance considerations<span><a class="mark" href="#threadpool-usage-and-performance-considerations" id="threadpool-usage-and-performance-considerations">#</a></span><a aria-hidden="true" class="legacy" id="zlib_threadpool_usage_and_performance_considerations"></a></h3>
+<p>All <code>zlib</code> APIs, except those that are explicitly synchronous, use the Node.js
+internal threadpool. This can lead to surprising effects and performance
+limitations in some applications.</p>
+<p>Creating and using a large number of zlib objects simultaneously can cause
+significant memory fragmentation.</p>
+
+<pre class="with-37-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> zlib <span class="hljs-keyword">from</span> <span class="hljs-string">'node:zlib'</span>;
+<span class="hljs-keyword">import</span> { <span class="hljs-title class_">Buffer</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:buffer'</span>;
+
+<span class="hljs-keyword">const</span> payload = <span class="hljs-title class_">Buffer</span>.<span class="hljs-title function_">from</span>(<span class="hljs-string">'This is some data'</span>);
+
+<span class="hljs-comment">// WARNING: DO NOT DO THIS!</span>
+<span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>; i &#x3C; <span class="hljs-number">30000</span>; ++i) {
+  zlib.<span class="hljs-title function_">deflate</span>(payload, <span class="hljs-function">(<span class="hljs-params">err, buffer</span>) =></span> {});
+}</code><code class="language-js cjs"><span class="hljs-keyword">const</span> zlib = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:zlib'</span>);
+
+<span class="hljs-keyword">const</span> payload = <span class="hljs-title class_">Buffer</span>.<span class="hljs-title function_">from</span>(<span class="hljs-string">'This is some data'</span>);
+
+<span class="hljs-comment">// WARNING: DO NOT DO THIS!</span>
+<span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>; i &#x3C; <span class="hljs-number">30000</span>; ++i) {
+  zlib.<span class="hljs-title function_">deflate</span>(payload, <span class="hljs-function">(<span class="hljs-params">err, buffer</span>) =></span> {});
+}</code><button class="copy-button">copy</button></pre>
+<p>In the preceding example, 30,000 deflate instances are created concurrently.
+Because of how some operating systems handle memory allocation and
+deallocation, this may lead to significant memory fragmentation.</p>
+<p>It is strongly recommended that the results of compression
+operations be cached to avoid duplication of effort.</p>
+</section><section><h3>Compressing HTTP requests and responses<span><a class="mark" href="#compressing-http-requests-and-responses" id="compressing-http-requests-and-responses">#</a></span><a aria-hidden="true" class="legacy" id="zlib_compressing_http_requests_and_responses"></a></h3>
+<p>The <code>node:zlib</code> module can be used to implement support for the <code>gzip</code>, <code>deflate</code>,
+<code>br</code>, and <code>zstd</code> content-encoding mechanisms defined by
+<a href="https://tools.ietf.org/html/rfc7230#section-4.2">HTTP</a>.</p>
+<p>The HTTP <a href="https://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.3"><code>Accept-Encoding</code></a> header is used within an HTTP request to identify
+the compression encodings accepted by the client. The <a href="https://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.11"><code>Content-Encoding</code></a>
+header is used to identify the compression encodings actually applied to a
+message.</p>
+<p>The examples given below are drastically simplified to show the basic concept.
+Using <code>zlib</code> encoding can be expensive, and the results ought to be cached.
+See <a href="#memory-usage-tuning">Memory usage tuning</a> for more information on the speed/memory/compression
+tradeoffs involved in <code>zlib</code> usage.</p>
+
+<pre class="with-34-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-comment">// Client request example</span>
+<span class="hljs-keyword">import</span> fs <span class="hljs-keyword">from</span> <span class="hljs-string">'node:fs'</span>;
+<span class="hljs-keyword">import</span> zlib <span class="hljs-keyword">from</span> <span class="hljs-string">'node:zlib'</span>;
+<span class="hljs-keyword">import</span> http <span class="hljs-keyword">from</span> <span class="hljs-string">'node:http'</span>;
+<span class="hljs-keyword">import</span> process <span class="hljs-keyword">from</span> <span class="hljs-string">'node:process'</span>;
+<span class="hljs-keyword">import</span> { pipeline } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:stream'</span>;
+
+<span class="hljs-keyword">const</span> request = http.<span class="hljs-title function_">get</span>({ <span class="hljs-attr">host</span>: <span class="hljs-string">'example.com'</span>,
+                           <span class="hljs-attr">path</span>: <span class="hljs-string">'/'</span>,
+                           <span class="hljs-attr">port</span>: <span class="hljs-number">80</span>,
+                           <span class="hljs-attr">headers</span>: { <span class="hljs-string">'Accept-Encoding'</span>: <span class="hljs-string">'br,gzip,deflate,zstd'</span> } });
+request.<span class="hljs-title function_">on</span>(<span class="hljs-string">'response'</span>, <span class="hljs-function">(<span class="hljs-params">response</span>) =></span> {
+  <span class="hljs-keyword">const</span> output = fs.<span class="hljs-title function_">createWriteStream</span>(<span class="hljs-string">'example.com_index.html'</span>);
+
+  <span class="hljs-keyword">const</span> <span class="hljs-title function_">onError</span> = (<span class="hljs-params">err</span>) => {
+    <span class="hljs-keyword">if</span> (err) {
+      <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(<span class="hljs-string">'An error occurred:'</span>, err);
+      process.<span class="hljs-property">exitCode</span> = <span class="hljs-number">1</span>;
+    }
+  };
+
+  <span class="hljs-keyword">switch</span> (response.<span class="hljs-property">headers</span>[<span class="hljs-string">'content-encoding'</span>]) {
+    <span class="hljs-keyword">case</span> <span class="hljs-string">'br'</span>:
+      <span class="hljs-title function_">pipeline</span>(response, zlib.<span class="hljs-title function_">createBrotliDecompress</span>(), output, onError);
+      <span class="hljs-keyword">break</span>;
+    <span class="hljs-comment">// Or, just use zlib.createUnzip() to handle both of the following cases:</span>
+    <span class="hljs-keyword">case</span> <span class="hljs-string">'gzip'</span>:
+      <span class="hljs-title function_">pipeline</span>(response, zlib.<span class="hljs-title function_">createGunzip</span>(), output, onError);
+      <span class="hljs-keyword">break</span>;
+    <span class="hljs-keyword">case</span> <span class="hljs-string">'deflate'</span>:
+      <span class="hljs-title function_">pipeline</span>(response, zlib.<span class="hljs-title function_">createInflate</span>(), output, onError);
+      <span class="hljs-keyword">break</span>;
+    <span class="hljs-keyword">case</span> <span class="hljs-string">'zstd'</span>:
+      <span class="hljs-title function_">pipeline</span>(response, zlib.<span class="hljs-title function_">createZstdDecompress</span>(), output, onError);
+      <span class="hljs-keyword">break</span>;
+    <span class="hljs-attr">default</span>:
+      <span class="hljs-title function_">pipeline</span>(response, output, onError);
+      <span class="hljs-keyword">break</span>;
+  }
+});</code><code class="language-js cjs"><span class="hljs-comment">// Client request example</span>
+<span class="hljs-keyword">const</span> zlib = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:zlib'</span>);
+<span class="hljs-keyword">const</span> http = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:http'</span>);
+<span class="hljs-keyword">const</span> fs = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:fs'</span>);
+<span class="hljs-keyword">const</span> { pipeline } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:stream'</span>);
+
+<span class="hljs-keyword">const</span> request = http.<span class="hljs-title function_">get</span>({ <span class="hljs-attr">host</span>: <span class="hljs-string">'example.com'</span>,
+                           <span class="hljs-attr">path</span>: <span class="hljs-string">'/'</span>,
+                           <span class="hljs-attr">port</span>: <span class="hljs-number">80</span>,
+                           <span class="hljs-attr">headers</span>: { <span class="hljs-string">'Accept-Encoding'</span>: <span class="hljs-string">'br,gzip,deflate,zstd'</span> } });
+request.<span class="hljs-title function_">on</span>(<span class="hljs-string">'response'</span>, <span class="hljs-function">(<span class="hljs-params">response</span>) =></span> {
+  <span class="hljs-keyword">const</span> output = fs.<span class="hljs-title function_">createWriteStream</span>(<span class="hljs-string">'example.com_index.html'</span>);
+
+  <span class="hljs-keyword">const</span> <span class="hljs-title function_">onError</span> = (<span class="hljs-params">err</span>) => {
+    <span class="hljs-keyword">if</span> (err) {
+      <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(<span class="hljs-string">'An error occurred:'</span>, err);
+      process.<span class="hljs-property">exitCode</span> = <span class="hljs-number">1</span>;
+    }
+  };
+
+  <span class="hljs-keyword">switch</span> (response.<span class="hljs-property">headers</span>[<span class="hljs-string">'content-encoding'</span>]) {
+    <span class="hljs-keyword">case</span> <span class="hljs-string">'br'</span>:
+      <span class="hljs-title function_">pipeline</span>(response, zlib.<span class="hljs-title function_">createBrotliDecompress</span>(), output, onError);
+      <span class="hljs-keyword">break</span>;
+    <span class="hljs-comment">// Or, just use zlib.createUnzip() to handle both of the following cases:</span>
+    <span class="hljs-keyword">case</span> <span class="hljs-string">'gzip'</span>:
+      <span class="hljs-title function_">pipeline</span>(response, zlib.<span class="hljs-title function_">createGunzip</span>(), output, onError);
+      <span class="hljs-keyword">break</span>;
+    <span class="hljs-keyword">case</span> <span class="hljs-string">'deflate'</span>:
+      <span class="hljs-title function_">pipeline</span>(response, zlib.<span class="hljs-title function_">createInflate</span>(), output, onError);
+      <span class="hljs-keyword">break</span>;
+    <span class="hljs-keyword">case</span> <span class="hljs-string">'zstd'</span>:
+      <span class="hljs-title function_">pipeline</span>(response, zlib.<span class="hljs-title function_">createZstdDecompress</span>(), output, onError);
+      <span class="hljs-keyword">break</span>;
+    <span class="hljs-attr">default</span>:
+      <span class="hljs-title function_">pipeline</span>(response, output, onError);
+      <span class="hljs-keyword">break</span>;
+  }
+});</code><button class="copy-button">copy</button></pre>
+
+<pre class="with-64-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-comment">// server example</span>
+<span class="hljs-comment">// Running a gzip operation on every request is quite expensive.</span>
+<span class="hljs-comment">// It would be much more efficient to cache the compressed buffer.</span>
+<span class="hljs-keyword">import</span> zlib <span class="hljs-keyword">from</span> <span class="hljs-string">'node:zlib'</span>;
+<span class="hljs-keyword">import</span> http <span class="hljs-keyword">from</span> <span class="hljs-string">'node:http'</span>;
+<span class="hljs-keyword">import</span> fs <span class="hljs-keyword">from</span> <span class="hljs-string">'node:fs'</span>;
+<span class="hljs-keyword">import</span> { pipeline } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:stream'</span>;
+
+http.<span class="hljs-title function_">createServer</span>(<span class="hljs-function">(<span class="hljs-params">request, response</span>) =></span> {
+  <span class="hljs-keyword">const</span> raw = fs.<span class="hljs-title function_">createReadStream</span>(<span class="hljs-string">'index.html'</span>);
+  <span class="hljs-comment">// Store both a compressed and an uncompressed version of the resource.</span>
+  response.<span class="hljs-title function_">setHeader</span>(<span class="hljs-string">'Vary'</span>, <span class="hljs-string">'Accept-Encoding'</span>);
+  <span class="hljs-keyword">const</span> acceptEncoding = request.<span class="hljs-property">headers</span>[<span class="hljs-string">'accept-encoding'</span>] || <span class="hljs-string">''</span>;
+
+  <span class="hljs-keyword">const</span> <span class="hljs-title function_">onError</span> = (<span class="hljs-params">err</span>) => {
+    <span class="hljs-keyword">if</span> (err) {
+      <span class="hljs-comment">// If an error occurs, there's not much we can do because</span>
+      <span class="hljs-comment">// the server has already sent the 200 response code and</span>
+      <span class="hljs-comment">// some amount of data has already been sent to the client.</span>
+      <span class="hljs-comment">// The best we can do is terminate the response immediately</span>
+      <span class="hljs-comment">// and log the error.</span>
+      response.<span class="hljs-title function_">end</span>();
+      <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(<span class="hljs-string">'An error occurred:'</span>, err);
+    }
+  };
+
+  <span class="hljs-comment">// Note: This is not a conformant accept-encoding parser.</span>
+  <span class="hljs-comment">// See https://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.3</span>
+  <span class="hljs-keyword">if</span> (<span class="hljs-regexp">/\bdeflate\b/</span>.<span class="hljs-title function_">test</span>(acceptEncoding)) {
+    response.<span class="hljs-title function_">writeHead</span>(<span class="hljs-number">200</span>, { <span class="hljs-string">'Content-Encoding'</span>: <span class="hljs-string">'deflate'</span> });
+    <span class="hljs-title function_">pipeline</span>(raw, zlib.<span class="hljs-title function_">createDeflate</span>(), response, onError);
+  } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (<span class="hljs-regexp">/\bgzip\b/</span>.<span class="hljs-title function_">test</span>(acceptEncoding)) {
+    response.<span class="hljs-title function_">writeHead</span>(<span class="hljs-number">200</span>, { <span class="hljs-string">'Content-Encoding'</span>: <span class="hljs-string">'gzip'</span> });
+    <span class="hljs-title function_">pipeline</span>(raw, zlib.<span class="hljs-title function_">createGzip</span>(), response, onError);
+  } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (<span class="hljs-regexp">/\bbr\b/</span>.<span class="hljs-title function_">test</span>(acceptEncoding)) {
+    response.<span class="hljs-title function_">writeHead</span>(<span class="hljs-number">200</span>, { <span class="hljs-string">'Content-Encoding'</span>: <span class="hljs-string">'br'</span> });
+    <span class="hljs-title function_">pipeline</span>(raw, zlib.<span class="hljs-title function_">createBrotliCompress</span>(), response, onError);
+  } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (<span class="hljs-regexp">/\bzstd\b/</span>.<span class="hljs-title function_">test</span>(acceptEncoding)) {
+    response.<span class="hljs-title function_">writeHead</span>(<span class="hljs-number">200</span>, { <span class="hljs-string">'Content-Encoding'</span>: <span class="hljs-string">'zstd'</span> });
+    <span class="hljs-title function_">pipeline</span>(raw, zlib.<span class="hljs-title function_">createZstdCompress</span>(), response, onError);
+  } <span class="hljs-keyword">else</span> {
+    response.<span class="hljs-title function_">writeHead</span>(<span class="hljs-number">200</span>, {});
+    <span class="hljs-title function_">pipeline</span>(raw, response, onError);
+  }
+}).<span class="hljs-title function_">listen</span>(<span class="hljs-number">1337</span>);</code><code class="language-js cjs"><span class="hljs-comment">// server example</span>
+<span class="hljs-comment">// Running a gzip operation on every request is quite expensive.</span>
+<span class="hljs-comment">// It would be much more efficient to cache the compressed buffer.</span>
+<span class="hljs-keyword">const</span> zlib = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:zlib'</span>);
+<span class="hljs-keyword">const</span> http = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:http'</span>);
+<span class="hljs-keyword">const</span> fs = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:fs'</span>);
+<span class="hljs-keyword">const</span> { pipeline } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:stream'</span>);
+
+http.<span class="hljs-title function_">createServer</span>(<span class="hljs-function">(<span class="hljs-params">request, response</span>) =></span> {
+  <span class="hljs-keyword">const</span> raw = fs.<span class="hljs-title function_">createReadStream</span>(<span class="hljs-string">'index.html'</span>);
+  <span class="hljs-comment">// Store both a compressed and an uncompressed version of the resource.</span>
+  response.<span class="hljs-title function_">setHeader</span>(<span class="hljs-string">'Vary'</span>, <span class="hljs-string">'Accept-Encoding'</span>);
+  <span class="hljs-keyword">const</span> acceptEncoding = request.<span class="hljs-property">headers</span>[<span class="hljs-string">'accept-encoding'</span>] || <span class="hljs-string">''</span>;
+
+  <span class="hljs-keyword">const</span> <span class="hljs-title function_">onError</span> = (<span class="hljs-params">err</span>) => {
+    <span class="hljs-keyword">if</span> (err) {
+      <span class="hljs-comment">// If an error occurs, there's not much we can do because</span>
+      <span class="hljs-comment">// the server has already sent the 200 response code and</span>
+      <span class="hljs-comment">// some amount of data has already been sent to the client.</span>
+      <span class="hljs-comment">// The best we can do is terminate the response immediately</span>
+      <span class="hljs-comment">// and log the error.</span>
+      response.<span class="hljs-title function_">end</span>();
+      <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(<span class="hljs-string">'An error occurred:'</span>, err);
+    }
+  };
+
+  <span class="hljs-comment">// Note: This is not a conformant accept-encoding parser.</span>
+  <span class="hljs-comment">// See https://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.3</span>
+  <span class="hljs-keyword">if</span> (<span class="hljs-regexp">/\bdeflate\b/</span>.<span class="hljs-title function_">test</span>(acceptEncoding)) {
+    response.<span class="hljs-title function_">writeHead</span>(<span class="hljs-number">200</span>, { <span class="hljs-string">'Content-Encoding'</span>: <span class="hljs-string">'deflate'</span> });
+    <span class="hljs-title function_">pipeline</span>(raw, zlib.<span class="hljs-title function_">createDeflate</span>(), response, onError);
+  } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (<span class="hljs-regexp">/\bgzip\b/</span>.<span class="hljs-title function_">test</span>(acceptEncoding)) {
+    response.<span class="hljs-title function_">writeHead</span>(<span class="hljs-number">200</span>, { <span class="hljs-string">'Content-Encoding'</span>: <span class="hljs-string">'gzip'</span> });
+    <span class="hljs-title function_">pipeline</span>(raw, zlib.<span class="hljs-title function_">createGzip</span>(), response, onError);
+  } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (<span class="hljs-regexp">/\bbr\b/</span>.<span class="hljs-title function_">test</span>(acceptEncoding)) {
+    response.<span class="hljs-title function_">writeHead</span>(<span class="hljs-number">200</span>, { <span class="hljs-string">'Content-Encoding'</span>: <span class="hljs-string">'br'</span> });
+    <span class="hljs-title function_">pipeline</span>(raw, zlib.<span class="hljs-title function_">createBrotliCompress</span>(), response, onError);
+  } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (<span class="hljs-regexp">/\bzstd\b/</span>.<span class="hljs-title function_">test</span>(acceptEncoding)) {
+    response.<span class="hljs-title function_">writeHead</span>(<span class="hljs-number">200</span>, { <span class="hljs-string">'Content-Encoding'</span>: <span class="hljs-string">'zstd'</span> });
+    <span class="hljs-title function_">pipeline</span>(raw, zlib.<span class="hljs-title function_">createZstdCompress</span>(), response, onError);
+  } <span class="hljs-keyword">else</span> {
+    response.<span class="hljs-title function_">writeHead</span>(<span class="hljs-number">200</span>, {});
+    <span class="hljs-title function_">pipeline</span>(raw, response, onError);
+  }
+}).<span class="hljs-title function_">listen</span>(<span class="hljs-number">1337</span>);</code><button class="copy-button">copy</button></pre>
+<p>By default, the <code>zlib</code> methods will throw an error when decompressing
+truncated data. However, if it is known that the data is incomplete, or
+the desire is to inspect only the beginning of a compressed file, it is
+possible to suppress the default error handling by changing the flushing
+method that is used to decompress the last chunk of input data:</p>
+<pre><code class="language-js"><span class="hljs-comment">// This is a truncated version of the buffer from the above examples</span>
+<span class="hljs-keyword">const</span> buffer = <span class="hljs-title class_">Buffer</span>.<span class="hljs-title function_">from</span>(<span class="hljs-string">'eJzT0yMA'</span>, <span class="hljs-string">'base64'</span>);
+
+zlib.<span class="hljs-title function_">unzip</span>(
+  buffer,
+  <span class="hljs-comment">// For Brotli, the equivalent is zlib.constants.BROTLI_OPERATION_FLUSH.</span>
+  <span class="hljs-comment">// For Zstd, the equivalent is zlib.constants.ZSTD_e_flush.</span>
+  { <span class="hljs-attr">finishFlush</span>: zlib.<span class="hljs-property">constants</span>.<span class="hljs-property">Z_SYNC_FLUSH</span> },
+  <span class="hljs-function">(<span class="hljs-params">err, buffer</span>) =></span> {
+    <span class="hljs-keyword">if</span> (err) {
+      <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(<span class="hljs-string">'An error occurred:'</span>, err);
+      process.<span class="hljs-property">exitCode</span> = <span class="hljs-number">1</span>;
+    }
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(buffer.<span class="hljs-title function_">toString</span>());
+  });</code> <button class="copy-button">copy</button></pre>
+<p>This will not change the behavior in other error-throwing situations, e.g.
+when the input data has an invalid format. Using this method, it will not be
+possible to determine whether the input ended prematurely or lacks the
+integrity checks, making it necessary to manually check that the
+decompressed result is valid.</p>
+</section><section><h3>Memory usage tuning<span><a class="mark" href="#memory-usage-tuning" id="memory-usage-tuning">#</a></span><a aria-hidden="true" class="legacy" id="zlib_memory_usage_tuning"></a></h3>
+
+<div>
+<h4>For zlib-based streams<span><a class="mark" href="#for-zlib-based-streams" id="for-zlib-based-streams">#</a></span><a aria-hidden="true" class="legacy" id="zlib_for_zlib_based_streams"></a></h4>
+<p>From <code>zlib/zconf.h</code>, modified for Node.js usage:</p>
+<p>The memory requirements for deflate are (in bytes):</p>
+<pre><code class="language-js">(<span class="hljs-number">1</span> &#x3C;&#x3C; (windowBits + <span class="hljs-number">2</span>)) + (<span class="hljs-number">1</span> &#x3C;&#x3C; (memLevel + <span class="hljs-number">9</span>));</code> <button class="copy-button">copy</button></pre>
+<p>That is: 128K for <code>windowBits</code> = 15 + 128K for <code>memLevel</code> = 8
+(default values) plus a few kilobytes for small objects.</p>
+<p>For example, to reduce the default memory requirements from 256K to 128K, the
+options should be set to:</p>
+<pre><code class="language-js"><span class="hljs-keyword">const</span> options = { <span class="hljs-attr">windowBits</span>: <span class="hljs-number">14</span>, <span class="hljs-attr">memLevel</span>: <span class="hljs-number">7</span> };</code> <button class="copy-button">copy</button></pre>
+<p>This will, however, generally degrade compression.</p>
+<p>The memory requirements for inflate are (in bytes) <code>1 &#x3C;&#x3C; windowBits</code>.
+That is, 32K for <code>windowBits</code> = 15 (default value) plus a few kilobytes
+for small objects.</p>
+<p>This is in addition to a single internal output slab buffer of size
+<code>chunkSize</code>, which defaults to 16K.</p>
+<p>The speed of <code>zlib</code> compression is affected most dramatically by the
+<code>level</code> setting. A higher level will result in better compression, but
+will take longer to complete. A lower level will result in less
+compression, but will be much faster.</p>
+<p>In general, greater memory usage options will mean that Node.js has to make
+fewer calls to <code>zlib</code> because it will be able to process more data on
+each <code>write</code> operation. So, this is another factor that affects the
+speed, at the cost of memory usage.</p>
+</div><div>
+<h4>For Brotli-based streams<span><a class="mark" href="#for-brotli-based-streams" id="for-brotli-based-streams">#</a></span><a aria-hidden="true" class="legacy" id="zlib_for_brotli_based_streams"></a></h4>
+<p>There are equivalents to the zlib options for Brotli-based streams, although
+these options have different ranges than the zlib ones:</p>
+<ul>
+<li>zlib's <code>level</code> option matches Brotli's <code>BROTLI_PARAM_QUALITY</code> option.</li>
+<li>zlib's <code>windowBits</code> option matches Brotli's <code>BROTLI_PARAM_LGWIN</code> option.</li>
+</ul>
+<p>See <a href="#brotli-constants">below</a> for more details on Brotli-specific options.</p>
+</div><div>
+<h4>For Zstd-based streams<span><a class="mark" href="#for-zstd-based-streams" id="for-zstd-based-streams">#</a></span><a aria-hidden="true" class="legacy" id="zlib_for_zstd_based_streams"></a></h4>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<p>There are equivalents to the zlib options for Zstd-based streams, although
+these options have different ranges than the zlib ones:</p>
+<ul>
+<li>zlib's <code>level</code> option matches Zstd's <code>ZSTD_c_compressionLevel</code> option.</li>
+<li>zlib's <code>windowBits</code> option matches Zstd's <code>ZSTD_c_windowLog</code> option.</li>
+</ul>
+<p>See <a href="#zstd-constants">below</a> for more details on Zstd-specific options.</p>
+</div>
+</section><section><h3>Flushing<span><a class="mark" href="#flushing" id="flushing">#</a></span><a aria-hidden="true" class="legacy" id="zlib_flushing"></a></h3>
+<p>Calling <a href="#zlibflushkind-callback"><code>.flush()</code></a> on a compression stream will make <code>zlib</code> return as much
+output as currently possible. This may come at the cost of degraded compression
+quality, but can be useful when data needs to be available as soon as possible.</p>
+<p>In the following example, <code>flush()</code> is used to write a compressed partial
+HTTP response to the client:</p>
+
+<pre class="with-34-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> zlib <span class="hljs-keyword">from</span> <span class="hljs-string">'node:zlib'</span>;
+<span class="hljs-keyword">import</span> http <span class="hljs-keyword">from</span> <span class="hljs-string">'node:http'</span>;
+<span class="hljs-keyword">import</span> { pipeline } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:stream'</span>;
+
+http.<span class="hljs-title function_">createServer</span>(<span class="hljs-function">(<span class="hljs-params">request, response</span>) =></span> {
+  <span class="hljs-comment">// For the sake of simplicity, the Accept-Encoding checks are omitted.</span>
+  response.<span class="hljs-title function_">writeHead</span>(<span class="hljs-number">200</span>, { <span class="hljs-string">'content-encoding'</span>: <span class="hljs-string">'gzip'</span> });
+  <span class="hljs-keyword">const</span> output = zlib.<span class="hljs-title function_">createGzip</span>();
+  <span class="hljs-keyword">let</span> i;
+
+  <span class="hljs-title function_">pipeline</span>(output, response, <span class="hljs-function">(<span class="hljs-params">err</span>) =></span> {
+    <span class="hljs-keyword">if</span> (err) {
+      <span class="hljs-comment">// If an error occurs, there's not much we can do because</span>
+      <span class="hljs-comment">// the server has already sent the 200 response code and</span>
+      <span class="hljs-comment">// some amount of data has already been sent to the client.</span>
+      <span class="hljs-comment">// The best we can do is terminate the response immediately</span>
+      <span class="hljs-comment">// and log the error.</span>
+      <span class="hljs-built_in">clearInterval</span>(i);
+      response.<span class="hljs-title function_">end</span>();
+      <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(<span class="hljs-string">'An error occurred:'</span>, err);
+    }
+  });
+
+  i = <span class="hljs-built_in">setInterval</span>(<span class="hljs-function">() =></span> {
+    output.<span class="hljs-title function_">write</span>(<span class="hljs-string">`The current time is <span class="hljs-subst">${<span class="hljs-built_in">Date</span>()}</span>\n`</span>, <span class="hljs-function">() =></span> {
+      <span class="hljs-comment">// The data has been passed to zlib, but the compression algorithm may</span>
+      <span class="hljs-comment">// have decided to buffer the data for more efficient compression.</span>
+      <span class="hljs-comment">// Calling .flush() will make the data available as soon as the client</span>
+      <span class="hljs-comment">// is ready to receive it.</span>
+      output.<span class="hljs-title function_">flush</span>();
+    });
+  }, <span class="hljs-number">1000</span>);
+}).<span class="hljs-title function_">listen</span>(<span class="hljs-number">1337</span>);</code><code class="language-js cjs"><span class="hljs-keyword">const</span> zlib = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:zlib'</span>);
+<span class="hljs-keyword">const</span> http = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:http'</span>);
+<span class="hljs-keyword">const</span> { pipeline } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:stream'</span>);
+
+http.<span class="hljs-title function_">createServer</span>(<span class="hljs-function">(<span class="hljs-params">request, response</span>) =></span> {
+  <span class="hljs-comment">// For the sake of simplicity, the Accept-Encoding checks are omitted.</span>
+  response.<span class="hljs-title function_">writeHead</span>(<span class="hljs-number">200</span>, { <span class="hljs-string">'content-encoding'</span>: <span class="hljs-string">'gzip'</span> });
+  <span class="hljs-keyword">const</span> output = zlib.<span class="hljs-title function_">createGzip</span>();
+  <span class="hljs-keyword">let</span> i;
+
+  <span class="hljs-title function_">pipeline</span>(output, response, <span class="hljs-function">(<span class="hljs-params">err</span>) =></span> {
+    <span class="hljs-keyword">if</span> (err) {
+      <span class="hljs-comment">// If an error occurs, there's not much we can do because</span>
+      <span class="hljs-comment">// the server has already sent the 200 response code and</span>
+      <span class="hljs-comment">// some amount of data has already been sent to the client.</span>
+      <span class="hljs-comment">// The best we can do is terminate the response immediately</span>
+      <span class="hljs-comment">// and log the error.</span>
+      <span class="hljs-built_in">clearInterval</span>(i);
+      response.<span class="hljs-title function_">end</span>();
+      <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(<span class="hljs-string">'An error occurred:'</span>, err);
+    }
+  });
+
+  i = <span class="hljs-built_in">setInterval</span>(<span class="hljs-function">() =></span> {
+    output.<span class="hljs-title function_">write</span>(<span class="hljs-string">`The current time is <span class="hljs-subst">${<span class="hljs-built_in">Date</span>()}</span>\n`</span>, <span class="hljs-function">() =></span> {
+      <span class="hljs-comment">// The data has been passed to zlib, but the compression algorithm may</span>
+      <span class="hljs-comment">// have decided to buffer the data for more efficient compression.</span>
+      <span class="hljs-comment">// Calling .flush() will make the data available as soon as the client</span>
+      <span class="hljs-comment">// is ready to receive it.</span>
+      output.<span class="hljs-title function_">flush</span>();
+    });
+  }, <span class="hljs-number">1000</span>);
+}).<span class="hljs-title function_">listen</span>(<span class="hljs-number">1337</span>);</code><button class="copy-button">copy</button></pre>
+</section><section><h3>Constants<span><a class="mark" href="#constants" id="constants">#</a></span><a aria-hidden="true" class="legacy" id="zlib_constants"></a></h3>
+<div class="api_metadata">
+<span>Added in: v0.5.8</span>
+</div>
+
+<div>
+<h4>zlib constants<span><a class="mark" href="#zlib-constants" id="zlib-constants">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_constants"></a></h4>
+<p>All of the constants defined in <code>zlib.h</code> are also defined on
+<code>require('node:zlib').constants</code>. In the normal course of operations, it will
+not be necessary to use these constants. They are documented so that their
+presence is not surprising. This section is taken almost directly from the
+<a href="https://zlib.net/manual.html#Constants">zlib documentation</a>.</p>
+<p>Previously, the constants were available directly from <code>require('node:zlib')</code>,
+for instance <code>zlib.Z_NO_FLUSH</code>. Accessing the constants directly from the module
+is currently still possible but is deprecated.</p>
+<p>Allowed flush values.</p>
+<ul>
+<li><code>zlib.constants.Z_NO_FLUSH</code></li>
+<li><code>zlib.constants.Z_PARTIAL_FLUSH</code></li>
+<li><code>zlib.constants.Z_SYNC_FLUSH</code></li>
+<li><code>zlib.constants.Z_FULL_FLUSH</code></li>
+<li><code>zlib.constants.Z_FINISH</code></li>
+<li><code>zlib.constants.Z_BLOCK</code></li>
+</ul>
+<p>Return codes for the compression/decompression functions. Negative
+values are errors, positive values are used for special but normal
+events.</p>
+<ul>
+<li><code>zlib.constants.Z_OK</code></li>
+<li><code>zlib.constants.Z_STREAM_END</code></li>
+<li><code>zlib.constants.Z_NEED_DICT</code></li>
+<li><code>zlib.constants.Z_ERRNO</code></li>
+<li><code>zlib.constants.Z_STREAM_ERROR</code></li>
+<li><code>zlib.constants.Z_DATA_ERROR</code></li>
+<li><code>zlib.constants.Z_MEM_ERROR</code></li>
+<li><code>zlib.constants.Z_BUF_ERROR</code></li>
+<li><code>zlib.constants.Z_VERSION_ERROR</code></li>
+</ul>
+<p>Compression levels.</p>
+<ul>
+<li><code>zlib.constants.Z_NO_COMPRESSION</code></li>
+<li><code>zlib.constants.Z_BEST_SPEED</code></li>
+<li><code>zlib.constants.Z_BEST_COMPRESSION</code></li>
+<li><code>zlib.constants.Z_DEFAULT_COMPRESSION</code></li>
+</ul>
+<p>Compression strategy.</p>
+<ul>
+<li><code>zlib.constants.Z_FILTERED</code></li>
+<li><code>zlib.constants.Z_HUFFMAN_ONLY</code></li>
+<li><code>zlib.constants.Z_RLE</code></li>
+<li><code>zlib.constants.Z_FIXED</code></li>
+<li><code>zlib.constants.Z_DEFAULT_STRATEGY</code></li>
+</ul>
+</div><div>
+<h4>Brotli constants<span><a class="mark" href="#brotli-constants" id="brotli-constants">#</a></span><a aria-hidden="true" class="legacy" id="zlib_brotli_constants"></a></h4>
+<div class="api_metadata">
+<span>Added in: v11.7.0, v10.16.0</span>
+</div>
+<p>There are several options and other constants available for Brotli-based
+streams:</p>
+<div>
+<h5>Flush operations<span><a class="mark" href="#flush-operations" id="flush-operations">#</a></span><a aria-hidden="true" class="legacy" id="zlib_flush_operations"></a></h5>
+<p>The following values are valid flush operations for Brotli-based streams:</p>
+<ul>
+<li><code>zlib.constants.BROTLI_OPERATION_PROCESS</code> (default for all operations)</li>
+<li><code>zlib.constants.BROTLI_OPERATION_FLUSH</code> (default when calling <code>.flush()</code>)</li>
+<li><code>zlib.constants.BROTLI_OPERATION_FINISH</code> (default for the last chunk)</li>
+<li><code>zlib.constants.BROTLI_OPERATION_EMIT_METADATA</code>
+<ul>
+<li>This particular operation may be hard to use in a Node.js context,
+as the streaming layer makes it hard to know which data will end up
+in this frame. Also, there is currently no way to consume this data through
+the Node.js API.</li>
+</ul>
+</li>
+</ul>
+</div><div>
+<h5>Compressor options<span><a class="mark" href="#compressor-options" id="compressor-options">#</a></span><a aria-hidden="true" class="legacy" id="zlib_compressor_options"></a></h5>
+<p>There are several options that can be set on Brotli encoders, affecting
+compression efficiency and speed. Both the keys and the values can be accessed
+as properties of the <code>zlib.constants</code> object.</p>
+<p>The most important options are:</p>
+<ul>
+<li><code>BROTLI_PARAM_MODE</code>
+<ul>
+<li><code>BROTLI_MODE_GENERIC</code> (default)</li>
+<li><code>BROTLI_MODE_TEXT</code>, adjusted for UTF-8 text</li>
+<li><code>BROTLI_MODE_FONT</code>, adjusted for WOFF 2.0 fonts</li>
+</ul>
+</li>
+<li><code>BROTLI_PARAM_QUALITY</code>
+<ul>
+<li>Ranges from <code>BROTLI_MIN_QUALITY</code> to <code>BROTLI_MAX_QUALITY</code>,
+with a default of <code>BROTLI_DEFAULT_QUALITY</code>.</li>
+</ul>
+</li>
+<li><code>BROTLI_PARAM_SIZE_HINT</code>
+<ul>
+<li>Integer value representing the expected input size;
+defaults to <code>0</code> for an unknown input size.</li>
+</ul>
+</li>
+</ul>
+<p>The following flags can be set for advanced control over the compression
+algorithm and memory usage tuning:</p>
+<ul>
+<li><code>BROTLI_PARAM_LGWIN</code>
+<ul>
+<li>Ranges from <code>BROTLI_MIN_WINDOW_BITS</code> to <code>BROTLI_MAX_WINDOW_BITS</code>,
+with a default of <code>BROTLI_DEFAULT_WINDOW</code>, or up to
+<code>BROTLI_LARGE_MAX_WINDOW_BITS</code> if the <code>BROTLI_PARAM_LARGE_WINDOW</code> flag
+is set.</li>
+</ul>
+</li>
+<li><code>BROTLI_PARAM_LGBLOCK</code>
+<ul>
+<li>Ranges from <code>BROTLI_MIN_INPUT_BLOCK_BITS</code> to <code>BROTLI_MAX_INPUT_BLOCK_BITS</code>.</li>
+</ul>
+</li>
+<li><code>BROTLI_PARAM_DISABLE_LITERAL_CONTEXT_MODELING</code>
+<ul>
+<li>Boolean flag that decreases compression ratio in favour of
+decompression speed.</li>
+</ul>
+</li>
+<li><code>BROTLI_PARAM_LARGE_WINDOW</code>
+<ul>
+<li>Boolean flag enabling “Large Window Brotli” mode (not compatible with the
+Brotli format as standardized in <a href="https://www.rfc-editor.org/rfc/rfc7932.html">RFC 7932</a>).</li>
+</ul>
+</li>
+<li><code>BROTLI_PARAM_NPOSTFIX</code>
+<ul>
+<li>Ranges from <code>0</code> to <code>BROTLI_MAX_NPOSTFIX</code>.</li>
+</ul>
+</li>
+<li><code>BROTLI_PARAM_NDIRECT</code>
+<ul>
+<li>Ranges from <code>0</code> to <code>15 &#x3C;&#x3C; NPOSTFIX</code> in steps of <code>1 &#x3C;&#x3C; NPOSTFIX</code>.</li>
+</ul>
+</li>
+</ul>
+</div><div>
+<h5>Decompressor options<span><a class="mark" href="#decompressor-options" id="decompressor-options">#</a></span><a aria-hidden="true" class="legacy" id="zlib_decompressor_options"></a></h5>
+<p>These advanced options are available for controlling decompression:</p>
+<ul>
+<li><code>BROTLI_DECODER_PARAM_DISABLE_RING_BUFFER_REALLOCATION</code>
+<ul>
+<li>Boolean flag that affects internal memory allocation patterns.</li>
+</ul>
+</li>
+<li><code>BROTLI_DECODER_PARAM_LARGE_WINDOW</code>
+<ul>
+<li>Boolean flag enabling “Large Window Brotli” mode (not compatible with the
+Brotli format as standardized in <a href="https://www.rfc-editor.org/rfc/rfc7932.html">RFC 7932</a>).</li>
+</ul>
+</li>
+</ul>
+</div></div><div>
+<h4>Zstd constants<span><a class="mark" href="#zstd-constants" id="zstd-constants">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zstd_constants"></a></h4>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<div class="api_metadata">
+<span>Added in: v23.8.0, v22.15.0</span>
+</div>
+<p>There are several options and other constants available for Zstd-based
+streams:</p>
+<div>
+<h5>Flush operations<span><a class="mark" href="#flush-operations_1" id="flush-operations_1">#</a></span><a aria-hidden="true" class="legacy" id="zlib_flush_operations_1"></a></h5>
+<p>The following values are valid flush operations for Zstd-based streams:</p>
+<ul>
+<li><code>zlib.constants.ZSTD_e_continue</code> (default for all operations)</li>
+<li><code>zlib.constants.ZSTD_e_flush</code> (default when calling <code>.flush()</code>)</li>
+<li><code>zlib.constants.ZSTD_e_end</code> (default for the last chunk)</li>
+</ul>
+</div><div>
+<h5>Compressor options<span><a class="mark" href="#compressor-options_1" id="compressor-options_1">#</a></span><a aria-hidden="true" class="legacy" id="zlib_compressor_options_1"></a></h5>
+<p>There are several options that can be set on Zstd encoders, affecting
+compression efficiency and speed. Both the keys and the values can be accessed
+as properties of the <code>zlib.constants</code> object.</p>
+<p>The most important options are:</p>
+<ul>
+<li><code>ZSTD_c_compressionLevel</code>
+<ul>
+<li>Set compression parameters according to pre-defined cLevel table. Default
+level is ZSTD_CLEVEL_DEFAULT==3.</li>
+</ul>
+</li>
+<li><code>ZSTD_c_strategy</code>
+<ul>
+<li>Select the compression strategy.</li>
+<li>Possible values are listed in the strategy options section below.</li>
+</ul>
+</li>
+</ul>
+</div><div>
+<h5>Strategy options<span><a class="mark" href="#strategy-options" id="strategy-options">#</a></span><a aria-hidden="true" class="legacy" id="zlib_strategy_options"></a></h5>
+<p>The following constants can be used as values for the <code>ZSTD_c_strategy</code>
+parameter:</p>
+<ul>
+<li><code>zlib.constants.ZSTD_fast</code></li>
+<li><code>zlib.constants.ZSTD_dfast</code></li>
+<li><code>zlib.constants.ZSTD_greedy</code></li>
+<li><code>zlib.constants.ZSTD_lazy</code></li>
+<li><code>zlib.constants.ZSTD_lazy2</code></li>
+<li><code>zlib.constants.ZSTD_btlazy2</code></li>
+<li><code>zlib.constants.ZSTD_btopt</code></li>
+<li><code>zlib.constants.ZSTD_btultra</code></li>
+<li><code>zlib.constants.ZSTD_btultra2</code></li>
+</ul>
+<p>Example:</p>
+<pre><code class="language-js"><span class="hljs-keyword">const</span> stream = zlib.<span class="hljs-title function_">createZstdCompress</span>({
+  <span class="hljs-attr">params</span>: {
+    [zlib.<span class="hljs-property">constants</span>.<span class="hljs-property">ZSTD_c_strategy</span>]: zlib.<span class="hljs-property">constants</span>.<span class="hljs-property">ZSTD_btultra</span>,
+  },
+});</code> <button class="copy-button">copy</button></pre>
+</div><div>
+<h5>Pledged Source Size<span><a class="mark" href="#pledged-source-size" id="pledged-source-size">#</a></span><a aria-hidden="true" class="legacy" id="zlib_pledged_source_size"></a></h5>
+<p>It's possible to specify the expected total size of the uncompressed input via
+<code>opts.pledgedSrcSize</code>, which must be a non-negative safe integer. If the size
+doesn't match at the end of the input, compression will fail with the code
+<code>ZSTD_error_srcSize_wrong</code>.</p>
+</div><div>
+<h5>Decompressor options<span><a class="mark" href="#decompressor-options_1" id="decompressor-options_1">#</a></span><a aria-hidden="true" class="legacy" id="zlib_decompressor_options_1"></a></h5>
+<p>These advanced options are available for controlling decompression:</p>
+<ul>
+<li><code>ZSTD_d_windowLogMax</code>
+<ul>
+<li>Select a size limit (in power of 2) beyond which the streaming API will
+refuse to allocate memory buffer in order to protect the host from
+unreasonable memory requirements.</li>
+</ul>
+</li>
+</ul>
+</div></div>
+</section><section><h3>Class: <code>Options</code><span><a class="mark" href="#class-options" id="class-options">#</a></span><a aria-hidden="true" class="legacy" id="zlib_class_options"></a></h3>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v24.19.0</td>
+<td><p>The <code>rejectGarbageAfterEnd</code> option was added.</p></td></tr>
+<tr><td>v14.5.0, v12.19.0</td>
+<td><p>The <code>maxOutputLength</code> option is supported now.</p></td></tr>
+<tr><td>v9.4.0</td>
+<td><p>The <code>dictionary</code> option can be an <code>ArrayBuffer</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>dictionary</code> option can be an <code>Uint8Array</code> now.</p></td></tr>
+<tr><td>v5.11.0</td>
+<td><p>The <code>finishFlush</code> option is supported now.</p></td></tr>
+<tr><td>v0.11.1</td>
+<td><p><span>Added in: v0.11.1</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+
+<p>Each zlib-based class takes an <code>options</code> object. No options are required.</p>
+<p>Some options are only relevant when compressing and are
+ignored by the decompression classes.</p>
+<ul>
+<li><code>flush</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a> <strong>Default:</strong> <code>zlib.constants.Z_NO_FLUSH</code></li>
+<li><code>finishFlush</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a> <strong>Default:</strong> <code>zlib.constants.Z_FINISH</code></li>
+<li><code>chunkSize</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a> <strong>Default:</strong> <code>16 * 1024</code></li>
+<li><code>windowBits</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a></li>
+<li><code>level</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a> (compression only)</li>
+<li><code>memLevel</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a> (compression only)</li>
+<li><code>strategy</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a> (compression only)</li>
+<li><code>dictionary</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> (deflate/inflate only,
+empty dictionary by default)</li>
+<li><code>info</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type" class="type">&#x3C;boolean></a> (If <code>true</code>, returns an object with <code>buffer</code> and <code>engine</code>.)</li>
+<li><code>maxOutputLength</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a> Limits output size when using
+<a href="#convenience-methods">convenience methods</a>. <strong>Default:</strong> <a href="buffer.html#bufferkmaxlength"><code>buffer.kMaxLength</code></a></li>
+<li><code>rejectGarbageAfterEnd</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type" class="type">&#x3C;boolean></a> If <code>true</code>, decompression fails when
+trailing input is detected after the end of the compressed stream. This
+includes unreadable bytes and, when decompressing gzip, additional gzip
+members following the first member. <strong>Default:</strong> <code>false</code></li>
+</ul>
+<p>See the <a href="https://zlib.net/manual.html#Advanced"><code>deflateInit2</code> and <code>inflateInit2</code></a> documentation for more
+information.</p>
+</section><section><h3>Class: <code>BrotliOptions</code><span><a class="mark" href="#class-brotlioptions" id="class-brotlioptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_class_brotlioptions"></a></h3>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v24.19.0</td>
+<td><p>The <code>rejectGarbageAfterEnd</code> option was added.</p></td></tr>
+<tr><td>v14.5.0, v12.19.0</td>
+<td><p>The <code>maxOutputLength</code> option is supported now.</p></td></tr>
+<tr><td>v11.7.0</td>
+<td><p><span>Added in: v11.7.0</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+
+<p>Each Brotli-based class takes an <code>options</code> object. All options are optional.</p>
+<ul>
+<li><code>flush</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a> <strong>Default:</strong> <code>zlib.constants.BROTLI_OPERATION_PROCESS</code></li>
+<li><code>finishFlush</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a> <strong>Default:</strong> <code>zlib.constants.BROTLI_OPERATION_FINISH</code></li>
+<li><code>chunkSize</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a> <strong>Default:</strong> <code>16 * 1024</code></li>
+<li><code>params</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> Key-value object containing indexed <a href="#brotli-constants">Brotli parameters</a>.</li>
+<li><code>maxOutputLength</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a> Limits output size when using
+<a href="#convenience-methods">convenience methods</a>. <strong>Default:</strong> <a href="buffer.html#bufferkmaxlength"><code>buffer.kMaxLength</code></a></li>
+<li><code>info</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type" class="type">&#x3C;boolean></a> If <code>true</code>, returns an object with <code>buffer</code> and <code>engine</code>. <strong>Default:</strong> <code>false</code></li>
+<li><code>rejectGarbageAfterEnd</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type" class="type">&#x3C;boolean></a> If <code>true</code>, decompression fails when
+input remains after the first complete compressed stream. <strong>Default:</strong> <code>false</code></li>
+</ul>
+<p>For example:</p>
+<pre><code class="language-js"><span class="hljs-keyword">const</span> stream = zlib.<span class="hljs-title function_">createBrotliCompress</span>({
+  <span class="hljs-attr">chunkSize</span>: <span class="hljs-number">32</span> * <span class="hljs-number">1024</span>,
+  <span class="hljs-attr">params</span>: {
+    [zlib.<span class="hljs-property">constants</span>.<span class="hljs-property">BROTLI_PARAM_MODE</span>]: zlib.<span class="hljs-property">constants</span>.<span class="hljs-property">BROTLI_MODE_TEXT</span>,
+    [zlib.<span class="hljs-property">constants</span>.<span class="hljs-property">BROTLI_PARAM_QUALITY</span>]: <span class="hljs-number">4</span>,
+    [zlib.<span class="hljs-property">constants</span>.<span class="hljs-property">BROTLI_PARAM_SIZE_HINT</span>]: fs.<span class="hljs-title function_">statSync</span>(inputFile).<span class="hljs-property">size</span>,
+  },
+});</code> <button class="copy-button">copy</button></pre>
+</section><section><h3>Class: <code>zlib.BrotliCompress</code><span><a class="mark" href="#class-zlibbrotlicompress" id="class-zlibbrotlicompress">#</a></span><a aria-hidden="true" class="legacy" id="zlib_class_zlib_brotlicompress"></a></h3>
+<div class="api_metadata">
+<span>Added in: v11.7.0, v10.16.0</span>
+</div>
+<ul>
+<li>Extends: <a href="#class-zlibzlibbase"><code>ZlibBase</code></a></li>
+</ul>
+<p>Compress data using the Brotli algorithm.</p>
+</section><section><h3>Class: <code>zlib.BrotliDecompress</code><span><a class="mark" href="#class-zlibbrotlidecompress" id="class-zlibbrotlidecompress">#</a></span><a aria-hidden="true" class="legacy" id="zlib_class_zlib_brotlidecompress"></a></h3>
+<div class="api_metadata">
+<span>Added in: v11.7.0, v10.16.0</span>
+</div>
+<ul>
+<li>Extends: <a href="#class-zlibzlibbase"><code>ZlibBase</code></a></li>
+</ul>
+<p>Decompress data using the Brotli algorithm.</p>
+</section><section><h3>Class: <code>zlib.Deflate</code><span><a class="mark" href="#class-zlibdeflate" id="class-zlibdeflate">#</a></span><a aria-hidden="true" class="legacy" id="zlib_class_zlib_deflate"></a></h3>
+<div class="api_metadata">
+<span>Added in: v0.5.8</span>
+</div>
+<ul>
+<li>Extends: <a href="#class-zlibzlibbase"><code>ZlibBase</code></a></li>
+</ul>
+<p>Compress data using deflate.</p>
+</section><section><h3>Class: <code>zlib.DeflateRaw</code><span><a class="mark" href="#class-zlibdeflateraw" id="class-zlibdeflateraw">#</a></span><a aria-hidden="true" class="legacy" id="zlib_class_zlib_deflateraw"></a></h3>
+<div class="api_metadata">
+<span>Added in: v0.5.8</span>
+</div>
+<ul>
+<li>Extends: <a href="#class-zlibzlibbase"><code>ZlibBase</code></a></li>
+</ul>
+<p>Compress data using deflate, and do not append a <code>zlib</code> header.</p>
+</section><section><h3>Class: <code>zlib.Gunzip</code><span><a class="mark" href="#class-zlibgunzip" id="class-zlibgunzip">#</a></span><a aria-hidden="true" class="legacy" id="zlib_class_zlib_gunzip"></a></h3>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v6.0.0</td>
+<td><p>Trailing garbage at the end of the input stream will now result in an <code>'error'</code> event.</p></td></tr>
+<tr><td>v5.9.0</td>
+<td><p>Multiple concatenated gzip file members are supported now.</p></td></tr>
+<tr><td>v5.0.0</td>
+<td><p>A truncated input stream will now result in an <code>'error'</code> event.</p></td></tr>
+<tr><td>v0.5.8</td>
+<td><p><span>Added in: v0.5.8</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li>Extends: <a href="#class-zlibzlibbase"><code>ZlibBase</code></a></li>
+</ul>
+<p>Decompress a gzip stream.</p>
+</section><section><h3>Class: <code>zlib.Gzip</code><span><a class="mark" href="#class-zlibgzip" id="class-zlibgzip">#</a></span><a aria-hidden="true" class="legacy" id="zlib_class_zlib_gzip"></a></h3>
+<div class="api_metadata">
+<span>Added in: v0.5.8</span>
+</div>
+<ul>
+<li>Extends: <a href="#class-zlibzlibbase"><code>ZlibBase</code></a></li>
+</ul>
+<p>Compress data using gzip.</p>
+</section><section><h3>Class: <code>zlib.Inflate</code><span><a class="mark" href="#class-zlibinflate" id="class-zlibinflate">#</a></span><a aria-hidden="true" class="legacy" id="zlib_class_zlib_inflate"></a></h3>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v5.0.0</td>
+<td><p>A truncated input stream will now result in an <code>'error'</code> event.</p></td></tr>
+<tr><td>v0.5.8</td>
+<td><p><span>Added in: v0.5.8</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li>Extends: <a href="#class-zlibzlibbase"><code>ZlibBase</code></a></li>
+</ul>
+<p>Decompress a deflate stream.</p>
+</section><section><h3>Class: <code>zlib.InflateRaw</code><span><a class="mark" href="#class-zlibinflateraw" id="class-zlibinflateraw">#</a></span><a aria-hidden="true" class="legacy" id="zlib_class_zlib_inflateraw"></a></h3>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v6.8.0</td>
+<td><p>Custom dictionaries are now supported by <code>InflateRaw</code>.</p></td></tr>
+<tr><td>v5.0.0</td>
+<td><p>A truncated input stream will now result in an <code>'error'</code> event.</p></td></tr>
+<tr><td>v0.5.8</td>
+<td><p><span>Added in: v0.5.8</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li>Extends: <a href="#class-zlibzlibbase"><code>ZlibBase</code></a></li>
+</ul>
+<p>Decompress a raw deflate stream.</p>
+</section><section><h3>Class: <code>zlib.Unzip</code><span><a class="mark" href="#class-zlibunzip" id="class-zlibunzip">#</a></span><a aria-hidden="true" class="legacy" id="zlib_class_zlib_unzip"></a></h3>
+<div class="api_metadata">
+<span>Added in: v0.5.8</span>
+</div>
+<ul>
+<li>Extends: <a href="#class-zlibzlibbase"><code>ZlibBase</code></a></li>
+</ul>
+<p>Decompress either a Gzip- or Deflate-compressed stream by auto-detecting
+the header.</p>
+</section><section><h3>Class: <code>zlib.ZlibBase</code><span><a class="mark" href="#class-zlibzlibbase" id="class-zlibzlibbase">#</a></span><a aria-hidden="true" class="legacy" id="zlib_class_zlib_zlibbase"></a></h3>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v11.7.0, v10.16.0</td>
+<td><p>This class was renamed from <code>Zlib</code> to <code>ZlibBase</code>.</p></td></tr>
+<tr><td>v0.5.8</td>
+<td><p><span>Added in: v0.5.8</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li>Extends: <a href="stream.html#class-streamtransform"><code>stream.Transform</code></a></li>
+</ul>
+<p>Not exported by the <code>node:zlib</code> module. It is documented here because it is the
+base class of the compressor/decompressor classes.</p>
+<p>This class inherits from <a href="stream.html#class-streamtransform"><code>stream.Transform</code></a>, allowing <code>node:zlib</code> objects to
+be used in pipes and similar stream operations.</p>
+<div>
+<h4><code>zlib.bytesWritten</code><span><a class="mark" href="#zlibbyteswritten" id="zlibbyteswritten">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_byteswritten"></a></h4>
+<div class="api_metadata">
+<span>Added in: v10.0.0</span>
+</div>
+<ul>
+<li>Type: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+</ul>
+<p>The <code>zlib.bytesWritten</code> property specifies the number of bytes written to
+the engine, before the bytes are processed (compressed or decompressed,
+as appropriate for the derived class).</p>
+</div><div>
+<h4><code>zlib.close([callback])</code><span><a class="mark" href="#zlibclosecallback" id="zlibclosecallback">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_close_callback"></a></h4>
+<div class="api_metadata">
+<span>Added in: v0.9.4</span>
+</div>
+<ul>
+<li><code>callback</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a></li>
+</ul>
+<p>Close the underlying handle.</p>
+</div><div>
+<h4><code>zlib.flush([kind, ]callback)</code><span><a class="mark" href="#zlibflushkind-callback" id="zlibflushkind-callback">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_flush_kind_callback"></a></h4>
+<div class="api_metadata">
+<span>Added in: v0.5.8</span>
+</div>
+<ul>
+<li><code>kind</code> <strong>Default:</strong> <code>zlib.constants.Z_FULL_FLUSH</code> for zlib-based streams,
+<code>zlib.constants.BROTLI_OPERATION_FLUSH</code> for Brotli-based streams, and
+<code>zlib.constants.ZSTD_e_flush</code> for Zstd-based streams.</li>
+<li><code>callback</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a></li>
+</ul>
+<p>Flush pending data. Don't call this frivolously, premature flushes negatively
+impact the effectiveness of the compression algorithm.</p>
+<p>Calling this only flushes data from the internal <code>zlib</code> state, and does not
+perform flushing of any kind on the streams level. Rather, it behaves like a
+normal call to <code>.write()</code>, i.e. it will be queued up behind other pending
+writes and will only produce output when data is being read from the stream.</p>
+</div><div>
+<h4><code>zlib.params(level, strategy, callback)</code><span><a class="mark" href="#zlibparamslevel-strategy-callback" id="zlibparamslevel-strategy-callback">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_params_level_strategy_callback"></a></h4>
+<div class="api_metadata">
+<span>Added in: v0.11.4</span>
+</div>
+<ul>
+<li><code>level</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a></li>
+<li><code>strategy</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a></li>
+<li><code>callback</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a></li>
+</ul>
+<p>This function is only available for zlib-based streams, i.e. not Brotli.</p>
+<p>Dynamically update the compression level and compression strategy.
+Only applicable to deflate algorithm.</p>
+</div><div>
+<h4><code>zlib.reset()</code><span><a class="mark" href="#zlibreset" id="zlibreset">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_reset"></a></h4>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v24.23.0</td>
+<td><p>Brotli streams preserve parameters and dictionary on reset.</p></td></tr>
+<tr><td>v0.7.0</td>
+<td><p><span>Added in: v0.7.0</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<p>For inflate and deflate streams, reset the compressor/decompressor to factory
+defaults.</p>
+<p>For Brotli streams, start a new compression or decompression session while
+preserving the configured parameters and dictionary.</p>
+<p>For Zstd streams, cancel the current frame and start a new session while
+preserving the configured parameters and dictionary. If <code>pledgedSrcSize</code> was
+configured for a Zstd compressor, it applies again to the next frame.</p>
+<p>Resetting a gzip stream after it has emitted output for an incomplete member
+causes the stream to error with <code>ERR_ZLIB_INCOMPLETE_FRAME</code>. Resetting at
+that point would discard the member state while the bytes already written out
+remain at the start of the output stream, leaving it undecodable. Call
+<code>.end()</code>, or start over with a new gzip stream, instead.
+zlib-wrapped deflate may still <code>reset()</code> after a flush; callers that reuse
+the compressor discard the first output. Raw deflate has no wrapper header,
+so <code>reset()</code> after a flush still concatenates.</p>
+<p>Calling <code>reset()</code> while a write is in progress throws an <code>Error</code>.</p>
+<p>Resetting an incomplete Zstd compression frame after it has emitted output
+causes the stream to error with <code>ERR_ZLIB_INCOMPLETE_FRAME</code>. Resetting at
+that point would discard the frame state while the bytes already written
+out remain at the start of the output stream, leaving it undecodable. Call
+<code>.end()</code>, or start over with a new stream, instead.</p>
+</div>
+</section><section><h3>Class: <code>ZstdOptions</code><span><a class="mark" href="#class-zstdoptions" id="class-zstdoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_class_zstdoptions"></a></h3>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v24.20.0</td>
+<td><p>The <code>dictionary</code> option can be a <code>TypedArray</code>, <code>DataView</code>, or <code>ArrayBuffer</code>.</p></td></tr>
+<tr><td>v24.19.0</td>
+<td><p>The <code>rejectGarbageAfterEnd</code> option was added.</p></td></tr>
+<tr><td>v23.8.0, v22.15.0</td>
+<td><p><span>Added in: v23.8.0, v22.15.0</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+
+<p>Each Zstd-based class takes an <code>options</code> object. All options are optional.</p>
+<ul>
+<li><code>flush</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a> <strong>Default:</strong> <code>zlib.constants.ZSTD_e_continue</code></li>
+<li><code>finishFlush</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a> <strong>Default:</strong> <code>zlib.constants.ZSTD_e_end</code></li>
+<li><code>chunkSize</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a> <strong>Default:</strong> <code>16 * 1024</code></li>
+<li><code>params</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> Key-value object containing indexed <a href="#zstd-constants">Zstd parameters</a>.</li>
+<li><code>pledgedSrcSize</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a> Expected total size of the uncompressed input. It
+must be a non-negative safe integer and must match the input size when
+compression finishes. Only applicable to Zstd compressors.</li>
+<li><code>maxOutputLength</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a> Limits output size when using
+<a href="#convenience-methods">convenience methods</a>. <strong>Default:</strong> <a href="buffer.html#bufferkmaxlength"><code>buffer.kMaxLength</code></a></li>
+<li><code>info</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type" class="type">&#x3C;boolean></a> If <code>true</code>, returns an object with <code>buffer</code> and <code>engine</code>. <strong>Default:</strong> <code>false</code></li>
+<li><code>dictionary</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> Optional dictionary used
+to improve compression efficiency when compressing or decompressing data that
+shares common patterns with the dictionary.</li>
+<li><code>rejectGarbageAfterEnd</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type" class="type">&#x3C;boolean></a> If <code>true</code>, decompression fails when
+input remains after a complete sequence of Zstd frames. <strong>Default:</strong> <code>false</code></li>
+</ul>
+<p>For example:</p>
+<pre><code class="language-js"><span class="hljs-keyword">const</span> stream = zlib.<span class="hljs-title function_">createZstdCompress</span>({
+  <span class="hljs-attr">chunkSize</span>: <span class="hljs-number">32</span> * <span class="hljs-number">1024</span>,
+  <span class="hljs-attr">params</span>: {
+    [zlib.<span class="hljs-property">constants</span>.<span class="hljs-property">ZSTD_c_compressionLevel</span>]: <span class="hljs-number">10</span>,
+    [zlib.<span class="hljs-property">constants</span>.<span class="hljs-property">ZSTD_c_checksumFlag</span>]: <span class="hljs-number">1</span>,
+  },
+});</code> <button class="copy-button">copy</button></pre>
+</section><section><h3>Class: <code>zlib.ZstdCompress</code><span><a class="mark" href="#class-zlibzstdcompress" id="class-zlibzstdcompress">#</a></span><a aria-hidden="true" class="legacy" id="zlib_class_zlib_zstdcompress"></a></h3>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<div class="api_metadata">
+<span>Added in: v23.8.0, v22.15.0</span>
+</div>
+<p>Compress data using the Zstd algorithm.</p>
+</section><section><h3>Class: <code>zlib.ZstdDecompress</code><span><a class="mark" href="#class-zlibzstddecompress" id="class-zlibzstddecompress">#</a></span><a aria-hidden="true" class="legacy" id="zlib_class_zlib_zstddecompress"></a></h3>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<div class="api_metadata">
+<span>Added in: v23.8.0, v22.15.0</span>
+</div>
+<p>Decompress data using the Zstd algorithm. Concatenated Zstd and skippable frames
+are decoded as a single stream.</p>
+</section><section><h3><code>zlib.constants</code><span><a class="mark" href="#zlibconstants" id="zlibconstants">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_constants_1"></a></h3>
+<div class="api_metadata">
+<span>Added in: v7.0.0</span>
+</div>
+<p>Provides an object enumerating Zlib-related constants.</p>
+</section><section><h3><code>zlib.crc32(data[, value])</code><span><a class="mark" href="#zlibcrc32data-value" id="zlibcrc32data-value">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_crc32_data_value"></a></h3>
+<div class="api_metadata">
+<span>Added in: v22.2.0, v20.15.0</span>
+</div>
+<ul>
+<li><code>data</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a> | <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> When <code>data</code> is a string,
+it will be encoded as UTF-8 before being used for computation.</li>
+<li><code>value</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a> An optional starting value. It must be a 32-bit unsigned
+integer. <strong>Default:</strong> <code>0</code></li>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a> A 32-bit unsigned integer containing the checksum.</li>
+</ul>
+<p>Computes a 32-bit <a href="https://en.wikipedia.org/wiki/Cyclic_redundancy_check">Cyclic Redundancy Check</a> checksum of <code>data</code>. If
+<code>value</code> is specified, it is used as the starting value of the checksum,
+otherwise, 0 is used as the starting value.</p>
+<p>The CRC algorithm is designed to compute checksums and to detect error
+in data transmission. It's not suitable for cryptographic authentication.</p>
+<p>To be consistent with other APIs, if the <code>data</code> is a string, it will
+be encoded with UTF-8 before being used for computation. If users only
+use Node.js to compute and match the checksums, this works well with
+other APIs that uses the UTF-8 encoding by default.</p>
+<p>Some third-party JavaScript libraries compute the checksum on a
+string based on <code>str.charCodeAt()</code> so that it can be run in browsers.
+If users want to match the checksum computed with this kind of library
+in the browser, it's better to use the same library in Node.js
+if it also runs in Node.js. If users have to use <code>zlib.crc32()</code> to
+match the checksum produced by such a third-party library:</p>
+<ol>
+<li>If the library accepts <code>Uint8Array</code> as input, use <code>TextEncoder</code>
+in the browser to encode the string into a <code>Uint8Array</code> with UTF-8
+encoding, and compute the checksum based on the UTF-8 encoded string
+in the browser.</li>
+<li>If the library only takes a string and compute the data based on
+<code>str.charCodeAt()</code>, on the Node.js side, convert the string into
+a buffer using <code>Buffer.from(str, 'utf16le')</code>.</li>
+</ol>
+
+<pre class="with-42-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> zlib <span class="hljs-keyword">from</span> <span class="hljs-string">'node:zlib'</span>;
+<span class="hljs-keyword">import</span> { <span class="hljs-title class_">Buffer</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:buffer'</span>;
+
+<span class="hljs-keyword">let</span> crc = zlib.<span class="hljs-title function_">crc32</span>(<span class="hljs-string">'hello'</span>);  <span class="hljs-comment">// 907060870</span>
+crc = zlib.<span class="hljs-title function_">crc32</span>(<span class="hljs-string">'world'</span>, crc);  <span class="hljs-comment">// 4192936109</span>
+
+crc = zlib.<span class="hljs-title function_">crc32</span>(<span class="hljs-title class_">Buffer</span>.<span class="hljs-title function_">from</span>(<span class="hljs-string">'hello'</span>, <span class="hljs-string">'utf16le'</span>));  <span class="hljs-comment">// 1427272415</span>
+crc = zlib.<span class="hljs-title function_">crc32</span>(<span class="hljs-title class_">Buffer</span>.<span class="hljs-title function_">from</span>(<span class="hljs-string">'world'</span>, <span class="hljs-string">'utf16le'</span>), crc);  <span class="hljs-comment">// 4150509955</span></code><code class="language-js cjs"><span class="hljs-keyword">const</span> zlib = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:zlib'</span>);
+<span class="hljs-keyword">const</span> { <span class="hljs-title class_">Buffer</span> } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:buffer'</span>);
+
+<span class="hljs-keyword">let</span> crc = zlib.<span class="hljs-title function_">crc32</span>(<span class="hljs-string">'hello'</span>);  <span class="hljs-comment">// 907060870</span>
+crc = zlib.<span class="hljs-title function_">crc32</span>(<span class="hljs-string">'world'</span>, crc);  <span class="hljs-comment">// 4192936109</span>
+
+crc = zlib.<span class="hljs-title function_">crc32</span>(<span class="hljs-title class_">Buffer</span>.<span class="hljs-title function_">from</span>(<span class="hljs-string">'hello'</span>, <span class="hljs-string">'utf16le'</span>));  <span class="hljs-comment">// 1427272415</span>
+crc = zlib.<span class="hljs-title function_">crc32</span>(<span class="hljs-title class_">Buffer</span>.<span class="hljs-title function_">from</span>(<span class="hljs-string">'world'</span>, <span class="hljs-string">'utf16le'</span>), crc);  <span class="hljs-comment">// 4150509955</span></code><button class="copy-button">copy</button></pre>
+</section><section><h3><code>zlib.createBrotliCompress([options])</code><span><a class="mark" href="#zlibcreatebrotlicompressoptions" id="zlibcreatebrotlicompressoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_createbrotlicompress_options"></a></h3>
+<div class="api_metadata">
+<span>Added in: v11.7.0, v10.16.0</span>
+</div>
+<ul>
+<li><code>options</code> <a href="zlib.html#class-brotlioptions" class="type">&#x3C;brotli options></a></li>
+</ul>
+<p>Creates and returns a new <a href="#class-zlibbrotlicompress"><code>BrotliCompress</code></a> object.</p>
+</section><section><h3><code>zlib.createBrotliDecompress([options])</code><span><a class="mark" href="#zlibcreatebrotlidecompressoptions" id="zlibcreatebrotlidecompressoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_createbrotlidecompress_options"></a></h3>
+<div class="api_metadata">
+<span>Added in: v11.7.0, v10.16.0</span>
+</div>
+<ul>
+<li><code>options</code> <a href="zlib.html#class-brotlioptions" class="type">&#x3C;brotli options></a></li>
+</ul>
+<p>Creates and returns a new <a href="#class-zlibbrotlidecompress"><code>BrotliDecompress</code></a> object.</p>
+</section><section><h3><code>zlib.createDeflate([options])</code><span><a class="mark" href="#zlibcreatedeflateoptions" id="zlibcreatedeflateoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_createdeflate_options"></a></h3>
+<div class="api_metadata">
+<span>Added in: v0.5.8</span>
+</div>
+<ul>
+<li><code>options</code> <a href="zlib.html#class-options" class="type">&#x3C;zlib options></a></li>
+</ul>
+<p>Creates and returns a new <a href="#class-zlibdeflate"><code>Deflate</code></a> object.</p>
+</section><section><h3><code>zlib.createDeflateRaw([options])</code><span><a class="mark" href="#zlibcreatedeflaterawoptions" id="zlibcreatedeflaterawoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_createdeflateraw_options"></a></h3>
+<div class="api_metadata">
+<span>Added in: v0.5.8</span>
+</div>
+<ul>
+<li><code>options</code> <a href="zlib.html#class-options" class="type">&#x3C;zlib options></a></li>
+</ul>
+<p>Creates and returns a new <a href="#class-zlibdeflateraw"><code>DeflateRaw</code></a> object.</p>
+<p>An upgrade of zlib from 1.2.8 to 1.2.11 changed behavior when <code>windowBits</code>
+is set to 8 for raw deflate streams. zlib would automatically set <code>windowBits</code>
+to 9 if was initially set to 8. Newer versions of zlib will throw an exception,
+so Node.js restored the original behavior of upgrading a value of 8 to 9,
+since passing <code>windowBits = 9</code> to zlib actually results in a compressed stream
+that effectively uses an 8-bit window only.</p>
+</section><section><h3><code>zlib.createGunzip([options])</code><span><a class="mark" href="#zlibcreategunzipoptions" id="zlibcreategunzipoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_creategunzip_options"></a></h3>
+<div class="api_metadata">
+<span>Added in: v0.5.8</span>
+</div>
+<ul>
+<li><code>options</code> <a href="zlib.html#class-options" class="type">&#x3C;zlib options></a></li>
+</ul>
+<p>Creates and returns a new <a href="#class-zlibgunzip"><code>Gunzip</code></a> object.</p>
+</section><section><h3><code>zlib.createGzip([options])</code><span><a class="mark" href="#zlibcreategzipoptions" id="zlibcreategzipoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_creategzip_options"></a></h3>
+<div class="api_metadata">
+<span>Added in: v0.5.8</span>
+</div>
+<ul>
+<li><code>options</code> <a href="zlib.html#class-options" class="type">&#x3C;zlib options></a></li>
+</ul>
+<p>Creates and returns a new <a href="#class-zlibgzip"><code>Gzip</code></a> object.
+See <a href="#zlib">example</a>.</p>
+</section><section><h3><code>zlib.createInflate([options])</code><span><a class="mark" href="#zlibcreateinflateoptions" id="zlibcreateinflateoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_createinflate_options"></a></h3>
+<div class="api_metadata">
+<span>Added in: v0.5.8</span>
+</div>
+<ul>
+<li><code>options</code> <a href="zlib.html#class-options" class="type">&#x3C;zlib options></a></li>
+</ul>
+<p>Creates and returns a new <a href="#class-zlibinflate"><code>Inflate</code></a> object.</p>
+</section><section><h3><code>zlib.createInflateRaw([options])</code><span><a class="mark" href="#zlibcreateinflaterawoptions" id="zlibcreateinflaterawoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_createinflateraw_options"></a></h3>
+<div class="api_metadata">
+<span>Added in: v0.5.8</span>
+</div>
+<ul>
+<li><code>options</code> <a href="zlib.html#class-options" class="type">&#x3C;zlib options></a></li>
+</ul>
+<p>Creates and returns a new <a href="#class-zlibinflateraw"><code>InflateRaw</code></a> object.</p>
+</section><section><h3><code>zlib.createUnzip([options])</code><span><a class="mark" href="#zlibcreateunzipoptions" id="zlibcreateunzipoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_createunzip_options"></a></h3>
+<div class="api_metadata">
+<span>Added in: v0.5.8</span>
+</div>
+<ul>
+<li><code>options</code> <a href="zlib.html#class-options" class="type">&#x3C;zlib options></a></li>
+</ul>
+<p>Creates and returns a new <a href="#class-zlibunzip"><code>Unzip</code></a> object.</p>
+</section><section><h3><code>zlib.createZstdCompress([options])</code><span><a class="mark" href="#zlibcreatezstdcompressoptions" id="zlibcreatezstdcompressoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_createzstdcompress_options"></a></h3>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<div class="api_metadata">
+<span>Added in: v23.8.0, v22.15.0</span>
+</div>
+<ul>
+<li><code>options</code> <a href="zlib.html#class-zstdoptions" class="type">&#x3C;zstd options></a></li>
+</ul>
+<p>Creates and returns a new <a href="#class-zlibzstdcompress"><code>ZstdCompress</code></a> object.</p>
+</section><section><h3><code>zlib.createZstdDecompress([options])</code><span><a class="mark" href="#zlibcreatezstddecompressoptions" id="zlibcreatezstddecompressoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_createzstddecompress_options"></a></h3>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<div class="api_metadata">
+<span>Added in: v23.8.0, v22.15.0</span>
+</div>
+<ul>
+<li><code>options</code> <a href="zlib.html#class-zstdoptions" class="type">&#x3C;zstd options></a></li>
+</ul>
+<p>Creates and returns a new <a href="#class-zlibzstddecompress"><code>ZstdDecompress</code></a> object.</p>
+</section><section><h3>Convenience methods<span><a class="mark" href="#convenience-methods" id="convenience-methods">#</a></span><a aria-hidden="true" class="legacy" id="zlib_convenience_methods"></a></h3>
+
+<p>All of these take a <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a>, <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a>, <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a>, <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a>, or string
+as the first argument, an optional second argument
+to supply options to the <code>zlib</code> classes and will call the supplied callback
+with <code>callback(error, result)</code>.</p>
+<p>Every method has a <code>*Sync</code> counterpart, which accept the same arguments, but
+without a callback.</p>
+<div>
+<h4><code>zlib.brotliCompress(buffer[, options], callback)</code><span><a class="mark" href="#zlibbrotlicompressbuffer-options-callback" id="zlibbrotlicompressbuffer-options-callback">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_brotlicompress_buffer_options_callback"></a></h4>
+<div class="api_metadata">
+<span>Added in: v11.7.0, v10.16.0</span>
+</div>
+<ul>
+<li><code>buffer</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li><code>options</code> <a href="zlib.html#class-brotlioptions" class="type">&#x3C;brotli options></a></li>
+<li><code>callback</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a></li>
+</ul>
+</div><div>
+<h4><code>zlib.brotliCompressSync(buffer[, options])</code><span><a class="mark" href="#zlibbrotlicompresssyncbuffer-options" id="zlibbrotlicompresssyncbuffer-options">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_brotlicompresssync_buffer_options"></a></h4>
+<div class="api_metadata">
+<span>Added in: v11.7.0, v10.16.0</span>
+</div>
+<ul>
+<li><code>buffer</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li><code>options</code> <a href="zlib.html#class-brotlioptions" class="type">&#x3C;brotli options></a></li>
+</ul>
+<p>Compress a chunk of data with <a href="#class-zlibbrotlicompress"><code>BrotliCompress</code></a>.</p>
+</div><div>
+<h4><code>zlib.brotliDecompress(buffer[, options], callback)</code><span><a class="mark" href="#zlibbrotlidecompressbuffer-options-callback" id="zlibbrotlidecompressbuffer-options-callback">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_brotlidecompress_buffer_options_callback"></a></h4>
+<div class="api_metadata">
+<span>Added in: v11.7.0, v10.16.0</span>
+</div>
+<ul>
+<li><code>buffer</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li><code>options</code> <a href="zlib.html#class-brotlioptions" class="type">&#x3C;brotli options></a></li>
+<li><code>callback</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a></li>
+</ul>
+</div><div>
+<h4><code>zlib.brotliDecompressSync(buffer[, options])</code><span><a class="mark" href="#zlibbrotlidecompresssyncbuffer-options" id="zlibbrotlidecompresssyncbuffer-options">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_brotlidecompresssync_buffer_options"></a></h4>
+<div class="api_metadata">
+<span>Added in: v11.7.0, v10.16.0</span>
+</div>
+<ul>
+<li><code>buffer</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li><code>options</code> <a href="zlib.html#class-brotlioptions" class="type">&#x3C;brotli options></a></li>
+</ul>
+<p>Decompress a chunk of data with <a href="#class-zlibbrotlidecompress"><code>BrotliDecompress</code></a>.</p>
+</div><div>
+<h4><code>zlib.deflate(buffer[, options], callback)</code><span><a class="mark" href="#zlibdeflatebuffer-options-callback" id="zlibdeflatebuffer-options-callback">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_deflate_buffer_options_callback"></a></h4>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v9.4.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>ArrayBuffer</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be any <code>TypedArray</code> or <code>DataView</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>Uint8Array</code> now.</p></td></tr>
+<tr><td>v0.6.0</td>
+<td><p><span>Added in: v0.6.0</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li><code>buffer</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li><code>options</code> <a href="zlib.html#class-options" class="type">&#x3C;zlib options></a></li>
+<li><code>callback</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a></li>
+</ul>
+</div><div>
+<h4><code>zlib.deflateSync(buffer[, options])</code><span><a class="mark" href="#zlibdeflatesyncbuffer-options" id="zlibdeflatesyncbuffer-options">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_deflatesync_buffer_options"></a></h4>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v9.4.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>ArrayBuffer</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be any <code>TypedArray</code> or <code>DataView</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>Uint8Array</code> now.</p></td></tr>
+<tr><td>v0.11.12</td>
+<td><p><span>Added in: v0.11.12</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li><code>buffer</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li><code>options</code> <a href="zlib.html#class-options" class="type">&#x3C;zlib options></a></li>
+</ul>
+<p>Compress a chunk of data with <a href="#class-zlibdeflate"><code>Deflate</code></a>.</p>
+</div><div>
+<h4><code>zlib.deflateRaw(buffer[, options], callback)</code><span><a class="mark" href="#zlibdeflaterawbuffer-options-callback" id="zlibdeflaterawbuffer-options-callback">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_deflateraw_buffer_options_callback"></a></h4>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be any <code>TypedArray</code> or <code>DataView</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>Uint8Array</code> now.</p></td></tr>
+<tr><td>v0.6.0</td>
+<td><p><span>Added in: v0.6.0</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li><code>buffer</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li><code>options</code> <a href="zlib.html#class-options" class="type">&#x3C;zlib options></a></li>
+<li><code>callback</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a></li>
+</ul>
+</div><div>
+<h4><code>zlib.deflateRawSync(buffer[, options])</code><span><a class="mark" href="#zlibdeflaterawsyncbuffer-options" id="zlibdeflaterawsyncbuffer-options">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_deflaterawsync_buffer_options"></a></h4>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v9.4.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>ArrayBuffer</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be any <code>TypedArray</code> or <code>DataView</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>Uint8Array</code> now.</p></td></tr>
+<tr><td>v0.11.12</td>
+<td><p><span>Added in: v0.11.12</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li><code>buffer</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li><code>options</code> <a href="zlib.html#class-options" class="type">&#x3C;zlib options></a></li>
+</ul>
+<p>Compress a chunk of data with <a href="#class-zlibdeflateraw"><code>DeflateRaw</code></a>.</p>
+</div><div>
+<h4><code>zlib.gunzip(buffer[, options], callback)</code><span><a class="mark" href="#zlibgunzipbuffer-options-callback" id="zlibgunzipbuffer-options-callback">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_gunzip_buffer_options_callback"></a></h4>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v9.4.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>ArrayBuffer</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be any <code>TypedArray</code> or <code>DataView</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>Uint8Array</code> now.</p></td></tr>
+<tr><td>v0.6.0</td>
+<td><p><span>Added in: v0.6.0</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li><code>buffer</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li><code>options</code> <a href="zlib.html#class-options" class="type">&#x3C;zlib options></a></li>
+<li><code>callback</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a></li>
+</ul>
+</div><div>
+<h4><code>zlib.gunzipSync(buffer[, options])</code><span><a class="mark" href="#zlibgunzipsyncbuffer-options" id="zlibgunzipsyncbuffer-options">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_gunzipsync_buffer_options"></a></h4>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v9.4.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>ArrayBuffer</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be any <code>TypedArray</code> or <code>DataView</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>Uint8Array</code> now.</p></td></tr>
+<tr><td>v0.11.12</td>
+<td><p><span>Added in: v0.11.12</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li><code>buffer</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li><code>options</code> <a href="zlib.html#class-options" class="type">&#x3C;zlib options></a></li>
+</ul>
+<p>Decompress a chunk of data with <a href="#class-zlibgunzip"><code>Gunzip</code></a>.</p>
+</div><div>
+<h4><code>zlib.gzip(buffer[, options], callback)</code><span><a class="mark" href="#zlibgzipbuffer-options-callback" id="zlibgzipbuffer-options-callback">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_gzip_buffer_options_callback"></a></h4>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v9.4.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>ArrayBuffer</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be any <code>TypedArray</code> or <code>DataView</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>Uint8Array</code> now.</p></td></tr>
+<tr><td>v0.6.0</td>
+<td><p><span>Added in: v0.6.0</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li><code>buffer</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li><code>options</code> <a href="zlib.html#class-options" class="type">&#x3C;zlib options></a></li>
+<li><code>callback</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a></li>
+</ul>
+</div><div>
+<h4><code>zlib.gzipSync(buffer[, options])</code><span><a class="mark" href="#zlibgzipsyncbuffer-options" id="zlibgzipsyncbuffer-options">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_gzipsync_buffer_options"></a></h4>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v9.4.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>ArrayBuffer</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be any <code>TypedArray</code> or <code>DataView</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>Uint8Array</code> now.</p></td></tr>
+<tr><td>v0.11.12</td>
+<td><p><span>Added in: v0.11.12</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li><code>buffer</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li><code>options</code> <a href="zlib.html#class-options" class="type">&#x3C;zlib options></a></li>
+</ul>
+<p>Compress a chunk of data with <a href="#class-zlibgzip"><code>Gzip</code></a>.</p>
+</div><div>
+<h4><code>zlib.inflate(buffer[, options], callback)</code><span><a class="mark" href="#zlibinflatebuffer-options-callback" id="zlibinflatebuffer-options-callback">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_inflate_buffer_options_callback"></a></h4>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v9.4.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>ArrayBuffer</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be any <code>TypedArray</code> or <code>DataView</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>Uint8Array</code> now.</p></td></tr>
+<tr><td>v0.6.0</td>
+<td><p><span>Added in: v0.6.0</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li><code>buffer</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li><code>options</code> <a href="zlib.html#class-options" class="type">&#x3C;zlib options></a></li>
+<li><code>callback</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a></li>
+</ul>
+</div><div>
+<h4><code>zlib.inflateSync(buffer[, options])</code><span><a class="mark" href="#zlibinflatesyncbuffer-options" id="zlibinflatesyncbuffer-options">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_inflatesync_buffer_options"></a></h4>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v9.4.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>ArrayBuffer</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be any <code>TypedArray</code> or <code>DataView</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>Uint8Array</code> now.</p></td></tr>
+<tr><td>v0.11.12</td>
+<td><p><span>Added in: v0.11.12</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li><code>buffer</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li><code>options</code> <a href="zlib.html#class-options" class="type">&#x3C;zlib options></a></li>
+</ul>
+<p>Decompress a chunk of data with <a href="#class-zlibinflate"><code>Inflate</code></a>.</p>
+</div><div>
+<h4><code>zlib.inflateRaw(buffer[, options], callback)</code><span><a class="mark" href="#zlibinflaterawbuffer-options-callback" id="zlibinflaterawbuffer-options-callback">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_inflateraw_buffer_options_callback"></a></h4>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v9.4.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>ArrayBuffer</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be any <code>TypedArray</code> or <code>DataView</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>Uint8Array</code> now.</p></td></tr>
+<tr><td>v0.6.0</td>
+<td><p><span>Added in: v0.6.0</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li><code>buffer</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li><code>options</code> <a href="zlib.html#class-options" class="type">&#x3C;zlib options></a></li>
+<li><code>callback</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a></li>
+</ul>
+</div><div>
+<h4><code>zlib.inflateRawSync(buffer[, options])</code><span><a class="mark" href="#zlibinflaterawsyncbuffer-options" id="zlibinflaterawsyncbuffer-options">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_inflaterawsync_buffer_options"></a></h4>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v9.4.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>ArrayBuffer</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be any <code>TypedArray</code> or <code>DataView</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>Uint8Array</code> now.</p></td></tr>
+<tr><td>v0.11.12</td>
+<td><p><span>Added in: v0.11.12</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li><code>buffer</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li><code>options</code> <a href="zlib.html#class-options" class="type">&#x3C;zlib options></a></li>
+</ul>
+<p>Decompress a chunk of data with <a href="#class-zlibinflateraw"><code>InflateRaw</code></a>.</p>
+</div><div>
+<h4><code>zlib.unzip(buffer[, options], callback)</code><span><a class="mark" href="#zlibunzipbuffer-options-callback" id="zlibunzipbuffer-options-callback">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_unzip_buffer_options_callback"></a></h4>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v9.4.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>ArrayBuffer</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be any <code>TypedArray</code> or <code>DataView</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>Uint8Array</code> now.</p></td></tr>
+<tr><td>v0.6.0</td>
+<td><p><span>Added in: v0.6.0</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li><code>buffer</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li><code>options</code> <a href="zlib.html#class-options" class="type">&#x3C;zlib options></a></li>
+<li><code>callback</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a></li>
+</ul>
+</div><div>
+<h4><code>zlib.unzipSync(buffer[, options])</code><span><a class="mark" href="#zlibunzipsyncbuffer-options" id="zlibunzipsyncbuffer-options">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_unzipsync_buffer_options"></a></h4>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v9.4.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>ArrayBuffer</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be any <code>TypedArray</code> or <code>DataView</code>.</p></td></tr>
+<tr><td>v8.0.0</td>
+<td><p>The <code>buffer</code> parameter can be an <code>Uint8Array</code> now.</p></td></tr>
+<tr><td>v0.11.12</td>
+<td><p><span>Added in: v0.11.12</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li><code>buffer</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li><code>options</code> <a href="zlib.html#class-options" class="type">&#x3C;zlib options></a></li>
+</ul>
+<p>Decompress a chunk of data with <a href="#class-zlibunzip"><code>Unzip</code></a>.</p>
+</div><div>
+<h4><code>zlib.zstdCompress(buffer[, options], callback)</code><span><a class="mark" href="#zlibzstdcompressbuffer-options-callback" id="zlibzstdcompressbuffer-options-callback">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_zstdcompress_buffer_options_callback"></a></h4>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<div class="api_metadata">
+<span>Added in: v23.8.0, v22.15.0</span>
+</div>
+<ul>
+<li><code>buffer</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li><code>options</code> <a href="zlib.html#class-zstdoptions" class="type">&#x3C;zstd options></a></li>
+<li><code>callback</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a></li>
+</ul>
+</div><div>
+<h4><code>zlib.zstdCompressSync(buffer[, options])</code><span><a class="mark" href="#zlibzstdcompresssyncbuffer-options" id="zlibzstdcompresssyncbuffer-options">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_zstdcompresssync_buffer_options"></a></h4>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<div class="api_metadata">
+<span>Added in: v23.8.0, v22.15.0</span>
+</div>
+<ul>
+<li><code>buffer</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li><code>options</code> <a href="zlib.html#class-zstdoptions" class="type">&#x3C;zstd options></a></li>
+</ul>
+<p>Compress a chunk of data with <a href="#class-zlibzstdcompress"><code>ZstdCompress</code></a>.</p>
+</div><div>
+<h4><code>zlib.zstdDecompress(buffer[, options], callback)</code><span><a class="mark" href="#zlibzstddecompressbuffer-options-callback" id="zlibzstddecompressbuffer-options-callback">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_zstddecompress_buffer_options_callback"></a></h4>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<div class="api_metadata">
+<span>Added in: v23.8.0, v22.15.0</span>
+</div>
+<ul>
+<li><code>buffer</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li><code>options</code> <a href="zlib.html#class-zstdoptions" class="type">&#x3C;zstd options></a></li>
+<li><code>callback</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a></li>
+</ul>
+</div><div>
+<h4><code>zlib.zstdDecompressSync(buffer[, options])</code><span><a class="mark" href="#zlibzstddecompresssyncbuffer-options" id="zlibzstddecompresssyncbuffer-options">#</a></span><a aria-hidden="true" class="legacy" id="zlib_zlib_zstddecompresssync_buffer_options"></a></h4>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<div class="api_metadata">
+<span>Added in: v23.8.0, v22.15.0</span>
+</div>
+<ul>
+<li><code>buffer</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li><code>options</code> <a href="zlib.html#class-zstdoptions" class="type">&#x3C;zstd options></a></li>
+</ul>
+<p>Decompress a chunk of data with <a href="#class-zlibzstddecompress"><code>ZstdDecompress</code></a>.</p>
+</div>
+</section><section><h3>Iterable Compression<span><a class="mark" href="#iterable-compression" id="iterable-compression">#</a></span><a aria-hidden="true" class="legacy" id="zlib_iterable_compression"></a></h3>
+<div class="api_metadata">
+<span>Added in: v25.9.0</span>
+</div>
+<p></p><div class="api_stability api_stability_1"><a href="documentation.html#stability-index">Stability: 1</a> - Experimental</div><p></p>
+<p>The <code>node:zlib/iter</code> module provides compression and decompression transforms
+for use with the <a href="stream_iter.html"><code>node:stream/iter</code></a> iterable streams API.</p>
+<p>This module is available only when the <code>--experimental-stream-iter</code> CLI flag
+is enabled.</p>
+<p>Each algorithm has both an async variant (stateful async generator, for use
+with <a href="stream_iter.html#pullsource-transforms-options"><code>pull()</code></a> and <a href="stream_iter.html#pipetosource-transforms-writer-options"><code>pipeTo()</code></a>) and a sync variant (stateful sync
+generator, for use with <code>pullSync()</code> and <code>pipeToSync()</code>).</p>
+<p>The async transforms run compression on the libuv threadpool, overlapping
+I/O with JavaScript execution. The sync transforms run compression directly
+on the main thread.</p>
+<blockquote>
+<p>Note: The defaults for these transforms are tuned for streaming throughput,
+and differ from the defaults in <code>node:zlib</code>. In particular, gzip/deflate
+default to level 4 (not 6) and memLevel 9 (not 8), and Brotli defaults to
+quality 6 (not 11). These choices match common HTTP server configurations
+and provide significantly faster compression with only a small reduction in
+compression ratio. All defaults can be overridden via options.</p>
+</blockquote>
+
+<pre class="with-67-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> { <span class="hljs-keyword">from</span>, pull, bytes, text } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:stream/iter'</span>;
+<span class="hljs-keyword">import</span> { compressGzip, decompressGzip } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:zlib/iter'</span>;
+
+<span class="hljs-comment">// Async round-trip</span>
+<span class="hljs-keyword">const</span> compressed = <span class="hljs-keyword">await</span> <span class="hljs-title function_">bytes</span>(<span class="hljs-title function_">pull</span>(<span class="hljs-title function_">from</span>(<span class="hljs-string">'hello'</span>), <span class="hljs-title function_">compressGzip</span>()));
+<span class="hljs-keyword">const</span> original = <span class="hljs-keyword">await</span> <span class="hljs-title function_">text</span>(<span class="hljs-title function_">pull</span>(<span class="hljs-title function_">from</span>(compressed), <span class="hljs-title function_">decompressGzip</span>()));
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(original); <span class="hljs-comment">// 'hello'</span></code><code class="language-js cjs"><span class="hljs-keyword">const</span> { <span class="hljs-keyword">from</span>, pull, bytes, text } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:stream/iter'</span>);
+<span class="hljs-keyword">const</span> { compressGzip, decompressGzip } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:zlib/iter'</span>);
+
+<span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">run</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">const</span> compressed = <span class="hljs-keyword">await</span> <span class="hljs-title function_">bytes</span>(<span class="hljs-title function_">pull</span>(<span class="hljs-title function_">from</span>(<span class="hljs-string">'hello'</span>), <span class="hljs-title function_">compressGzip</span>()));
+  <span class="hljs-keyword">const</span> original = <span class="hljs-keyword">await</span> <span class="hljs-title function_">text</span>(<span class="hljs-title function_">pull</span>(<span class="hljs-title function_">from</span>(compressed), <span class="hljs-title function_">decompressGzip</span>()));
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(original); <span class="hljs-comment">// 'hello'</span>
+}
+
+<span class="hljs-title function_">run</span>().<span class="hljs-title function_">catch</span>(<span class="hljs-variable language_">console</span>.<span class="hljs-property">error</span>);</code><button class="copy-button">copy</button></pre>
+
+<pre class="with-75-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> { fromSync, pullSync, textSync } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:stream/iter'</span>;
+<span class="hljs-keyword">import</span> { compressGzipSync, decompressGzipSync } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:zlib/iter'</span>;
+
+<span class="hljs-comment">// Sync round-trip</span>
+<span class="hljs-keyword">const</span> compressed = <span class="hljs-title function_">pullSync</span>(<span class="hljs-title function_">fromSync</span>(<span class="hljs-string">'hello'</span>), <span class="hljs-title function_">compressGzipSync</span>());
+<span class="hljs-keyword">const</span> original = <span class="hljs-title function_">textSync</span>(<span class="hljs-title function_">pullSync</span>(compressed, <span class="hljs-title function_">decompressGzipSync</span>()));
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(original); <span class="hljs-comment">// 'hello'</span></code><code class="language-js cjs"><span class="hljs-keyword">const</span> { fromSync, pullSync, textSync } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:stream/iter'</span>);
+<span class="hljs-keyword">const</span> { compressGzipSync, decompressGzipSync } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:zlib/iter'</span>);
+
+<span class="hljs-keyword">const</span> compressed = <span class="hljs-title function_">pullSync</span>(<span class="hljs-title function_">fromSync</span>(<span class="hljs-string">'hello'</span>), <span class="hljs-title function_">compressGzipSync</span>());
+<span class="hljs-keyword">const</span> original = <span class="hljs-title function_">textSync</span>(<span class="hljs-title function_">pullSync</span>(compressed, <span class="hljs-title function_">decompressGzipSync</span>()));
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(original); <span class="hljs-comment">// 'hello'</span></code><button class="copy-button">copy</button></pre>
+<div>
+<h4><code>compressBrotli([options])</code><span><a class="mark" href="#compressbrotlioptions" id="compressbrotlioptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_compressbrotli_options"></a></h4>
+</div><div>
+<h4><code>compressBrotliSync([options])</code><span><a class="mark" href="#compressbrotlisyncoptions" id="compressbrotlisyncoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_compressbrotlisync_options"></a></h4>
+<div class="api_metadata">
+<span>Added in: v25.9.0</span>
+</div>
+<ul>
+<li><code>options</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a>
+<ul>
+<li><code>chunkSize</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a> Output buffer size. <strong>Default:</strong> <code>65536</code> (64 KB).</li>
+<li><code>params</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> Key-value object where keys and values are
+<code>zlib.constants</code> entries. The most important compressor parameters are:
+<ul>
+<li><code>BROTLI_PARAM_MODE</code> -- <code>BROTLI_MODE_GENERIC</code> (default),
+<code>BROTLI_MODE_TEXT</code>, or <code>BROTLI_MODE_FONT</code>.</li>
+<li><code>BROTLI_PARAM_QUALITY</code> -- ranges from <code>BROTLI_MIN_QUALITY</code> to
+<code>BROTLI_MAX_QUALITY</code>. <strong>Default:</strong> <code>6</code> (not <code>BROTLI_DEFAULT_QUALITY</code>
+which is 11). Quality 6 is appropriate for streaming; quality 11 is
+intended for offline/build-time compression.</li>
+<li><code>BROTLI_PARAM_SIZE_HINT</code> -- expected input size. <strong>Default:</strong> <code>0</code>
+(unknown).</li>
+<li><code>BROTLI_PARAM_LGWIN</code> -- window size (log2). <strong>Default:</strong> <code>20</code> (1 MB).
+The Brotli library default is 22 (4 MB); the reduced default saves
+memory without significant compression impact for streaming workloads.</li>
+<li><code>BROTLI_PARAM_LGBLOCK</code> -- input block size (log2).
+See the <a href="#compressor-options">Brotli compressor options</a> in the zlib documentation for the
+full list.</li>
+</ul>
+</li>
+<li><code>dictionary</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a></li>
+</ul>
+</li>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> A stateful transform.</li>
+</ul>
+<p>Create a Brotli compression transform. Output is compatible with
+<code>zlib.brotliDecompress()</code> and <code>decompressBrotli()</code>/<code>decompressBrotliSync()</code>.</p>
+</div><div>
+<h4><code>compressDeflate([options])</code><span><a class="mark" href="#compressdeflateoptions" id="compressdeflateoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_compressdeflate_options"></a></h4>
+</div><div>
+<h4><code>compressDeflateSync([options])</code><span><a class="mark" href="#compressdeflatesyncoptions" id="compressdeflatesyncoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_compressdeflatesync_options"></a></h4>
+<div class="api_metadata">
+<span>Added in: v25.9.0</span>
+</div>
+<ul>
+<li><code>options</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a>
+<ul>
+<li><code>chunkSize</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a> Output buffer size. <strong>Default:</strong> <code>65536</code> (64 KB).</li>
+<li><code>level</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a> Compression level (<code>0</code>-<code>9</code>). <strong>Default:</strong> <code>4</code>.</li>
+<li><code>windowBits</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a> <strong>Default:</strong> <code>Z_DEFAULT_WINDOWBITS</code> (15).</li>
+<li><code>memLevel</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a> <strong>Default:</strong> <code>9</code>.</li>
+<li><code>strategy</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a> <strong>Default:</strong> <code>Z_DEFAULT_STRATEGY</code>.</li>
+<li><code>dictionary</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a></li>
+</ul>
+</li>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> A stateful transform.</li>
+</ul>
+<p>Create a deflate compression transform. Output is compatible with
+<code>zlib.inflate()</code> and <code>decompressDeflate()</code>/<code>decompressDeflateSync()</code>.</p>
+</div><div>
+<h4><code>compressGzip([options])</code><span><a class="mark" href="#compressgzipoptions" id="compressgzipoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_compressgzip_options"></a></h4>
+</div><div>
+<h4><code>compressGzipSync([options])</code><span><a class="mark" href="#compressgzipsyncoptions" id="compressgzipsyncoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_compressgzipsync_options"></a></h4>
+<div class="api_metadata">
+<span>Added in: v25.9.0</span>
+</div>
+<ul>
+<li><code>options</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a>
+<ul>
+<li><code>chunkSize</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a> Output buffer size. <strong>Default:</strong> <code>65536</code> (64 KB).</li>
+<li><code>level</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a> Compression level (<code>0</code>-<code>9</code>). <strong>Default:</strong> <code>4</code>.</li>
+<li><code>windowBits</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a> <strong>Default:</strong> <code>Z_DEFAULT_WINDOWBITS</code> (15).</li>
+<li><code>memLevel</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a> <strong>Default:</strong> <code>9</code>.</li>
+<li><code>strategy</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a> <strong>Default:</strong> <code>Z_DEFAULT_STRATEGY</code>.</li>
+<li><code>dictionary</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a></li>
+</ul>
+</li>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> A stateful transform.</li>
+</ul>
+<p>Create a gzip compression transform. Output is compatible with <code>zlib.gunzip()</code>
+and <code>decompressGzip()</code>/<code>decompressGzipSync()</code>.</p>
+</div><div>
+<h4><code>compressZstd([options])</code><span><a class="mark" href="#compresszstdoptions" id="compresszstdoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_compresszstd_options"></a></h4>
+</div><div>
+<h4><code>compressZstdSync([options])</code><span><a class="mark" href="#compresszstdsyncoptions" id="compresszstdsyncoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_compresszstdsync_options"></a></h4>
+<div class="api_metadata">
+<span>Added in: v25.9.0</span>
+</div>
+<ul>
+<li><code>options</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a>
+<ul>
+<li><code>chunkSize</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a> Output buffer size. <strong>Default:</strong> <code>65536</code> (64 KB).</li>
+<li><code>params</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> Key-value object where keys and values are
+<code>zlib.constants</code> entries. The most important compressor parameters are:
+<ul>
+<li><code>ZSTD_c_compressionLevel</code> -- <strong>Default:</strong> <code>ZSTD_CLEVEL_DEFAULT</code> (3).</li>
+<li><code>ZSTD_c_checksumFlag</code> -- generate a checksum. <strong>Default:</strong> <code>0</code>.</li>
+<li><code>ZSTD_c_strategy</code> -- compression strategy. Values include
+<code>ZSTD_fast</code>, <code>ZSTD_dfast</code>, <code>ZSTD_greedy</code>, <code>ZSTD_lazy</code>,
+<code>ZSTD_lazy2</code>, <code>ZSTD_btlazy2</code>, <code>ZSTD_btopt</code>, <code>ZSTD_btultra</code>,
+<code>ZSTD_btultra2</code>.
+See the <a href="#compressor-options">Zstd compressor options</a> in the zlib documentation for the
+full list.</li>
+</ul>
+</li>
+<li><code>pledgedSrcSize</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a> Expected uncompressed size as a non-negative safe
+integer (optional hint).</li>
+<li><code>dictionary</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a></li>
+</ul>
+</li>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> A stateful transform.</li>
+</ul>
+<p>Create a Zstandard compression transform. Output is compatible with
+<code>zlib.zstdDecompress()</code> and <code>decompressZstd()</code>/<code>decompressZstdSync()</code>.</p>
+</div><div>
+<h4><code>decompressBrotli([options])</code><span><a class="mark" href="#decompressbrotlioptions" id="decompressbrotlioptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_decompressbrotli_options"></a></h4>
+</div><div>
+<h4><code>decompressBrotliSync([options])</code><span><a class="mark" href="#decompressbrotlisyncoptions" id="decompressbrotlisyncoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_decompressbrotlisync_options"></a></h4>
+<div class="api_metadata">
+<span>Added in: v25.9.0</span>
+</div>
+<ul>
+<li><code>options</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a>
+<ul>
+<li><code>chunkSize</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a> Output buffer size. <strong>Default:</strong> <code>65536</code> (64 KB).</li>
+<li><code>params</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> Key-value object where keys and values are
+<code>zlib.constants</code> entries. Available decompressor parameters:
+<ul>
+<li><code>BROTLI_DECODER_PARAM_DISABLE_RING_BUFFER_REALLOCATION</code> -- boolean
+flag affecting internal memory allocation.</li>
+<li><code>BROTLI_DECODER_PARAM_LARGE_WINDOW</code> -- boolean flag enabling "Large
+Window Brotli" mode (not compatible with <a href="https://www.rfc-editor.org/rfc/rfc7932.html">RFC 7932</a>).
+See the <a href="#decompressor-options">Brotli decompressor options</a> in the zlib documentation for
+details.</li>
+</ul>
+</li>
+<li><code>dictionary</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a></li>
+</ul>
+</li>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> A stateful transform.</li>
+</ul>
+<p>Create a Brotli decompression transform.</p>
+</div><div>
+<h4><code>decompressDeflate([options])</code><span><a class="mark" href="#decompressdeflateoptions" id="decompressdeflateoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_decompressdeflate_options"></a></h4>
+</div><div>
+<h4><code>decompressDeflateSync([options])</code><span><a class="mark" href="#decompressdeflatesyncoptions" id="decompressdeflatesyncoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_decompressdeflatesync_options"></a></h4>
+<div class="api_metadata">
+<span>Added in: v25.9.0</span>
+</div>
+<ul>
+<li><code>options</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a>
+<ul>
+<li><code>chunkSize</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a> Output buffer size. <strong>Default:</strong> <code>65536</code> (64 KB).</li>
+<li><code>windowBits</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a> <strong>Default:</strong> <code>Z_DEFAULT_WINDOWBITS</code> (15).</li>
+<li><code>dictionary</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a></li>
+</ul>
+</li>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> A stateful transform.</li>
+</ul>
+<p>Create a deflate decompression transform.</p>
+</div><div>
+<h4><code>decompressGzip([options])</code><span><a class="mark" href="#decompressgzipoptions" id="decompressgzipoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_decompressgzip_options"></a></h4>
+</div><div>
+<h4><code>decompressGzipSync([options])</code><span><a class="mark" href="#decompressgzipsyncoptions" id="decompressgzipsyncoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_decompressgzipsync_options"></a></h4>
+<div class="api_metadata">
+<span>Added in: v25.9.0</span>
+</div>
+<ul>
+<li><code>options</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a>
+<ul>
+<li><code>chunkSize</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a> Output buffer size. <strong>Default:</strong> <code>65536</code> (64 KB).</li>
+<li><code>windowBits</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a> <strong>Default:</strong> <code>Z_DEFAULT_WINDOWBITS</code> (15).</li>
+<li><code>dictionary</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a></li>
+</ul>
+</li>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> A stateful transform.</li>
+</ul>
+<p>Create a gzip decompression transform.</p>
+</div><div>
+<h4><code>decompressZstd([options])</code><span><a class="mark" href="#decompresszstdoptions" id="decompresszstdoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_decompresszstd_options"></a></h4>
+</div><div>
+<h4><code>decompressZstdSync([options])</code><span><a class="mark" href="#decompresszstdsyncoptions" id="decompresszstdsyncoptions">#</a></span><a aria-hidden="true" class="legacy" id="zlib_decompresszstdsync_options"></a></h4>
+<div class="api_metadata">
+<span>Added in: v25.9.0</span>
+</div>
+<ul>
+<li><code>options</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a>
+<ul>
+<li><code>chunkSize</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a> Output buffer size. <strong>Default:</strong> <code>65536</code> (64 KB).</li>
+<li><code>params</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> Key-value object where keys and values are
+<code>zlib.constants</code> entries. Available decompressor parameters:
+<ul>
+<li><code>ZSTD_d_windowLogMax</code> -- maximum window size (log2) the decompressor
+will allocate. Limits memory usage against malicious input.
+See the <a href="#decompressor-options">Zstd decompressor options</a> in the zlib documentation for
+details.</li>
+</ul>
+</li>
+<li><code>dictionary</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a></li>
+</ul>
+</li>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> A stateful transform.</li>
+</ul>
+<p>Create a Zstandard decompression transform.</p></div></section>
+        <!-- API END -->
+      </div>
+    </div>
+  </div>
+</body>
+</html>

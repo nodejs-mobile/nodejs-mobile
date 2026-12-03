@@ -4,7 +4,7 @@
 // but with an on('error') handler that does nothing.
 
 const common = require('../common');
-const onGC = require('../common/ongc');
+const { onGC } = require('../common/gc');
 
 let cpus;
 if (common.isAndroid) {
@@ -43,7 +43,7 @@ function getAll(requestsRemaining) {
   const req = http.get({
     hostname: 'localhost',
     pathname: '/',
-    port: server.address().port
+    port: server.address().port,
   }, cb).on('error', onerror);
 
   count++;

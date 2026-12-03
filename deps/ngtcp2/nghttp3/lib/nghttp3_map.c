@@ -31,15 +31,15 @@
 #include <stdio.h>
 
 #include "nghttp3_conv.h"
+#include "nghttp3_macro.h"
 
-#define NGHTTP3_INITIAL_TABLE_LENBITS 4
+#define NGHTTP3_INITIAL_HASHBITS 4
 
-void nghttp3_map_init(nghttp3_map *map, const nghttp3_mem *mem) {
-  map->mem = mem;
-  map->tablelen = 0;
-  map->tablelenbits = 0;
-  map->table = NULL;
-  map->size = 0;
+void nghttp3_map_init(nghttp3_map *map, uint64_t seed, const nghttp3_mem *mem) {
+  *map = (nghttp3_map){
+    .mem = mem,
+    .seed = seed,
+  };
 }
 
 void nghttp3_map_free(nghttp3_map *map) {
@@ -47,43 +47,27 @@ void nghttp3_map_free(nghttp3_map *map) {
     return;
   }
 
-  nghttp3_mem_free(map->mem, map->table);
+  nghttp3_mem_free(map->mem, map->keys);
 }
 
-void nghttp3_map_each_free(nghttp3_map *map, int (*func)(void *data, void *ptr),
-                           void *ptr) {
-  uint32_t i;
-  nghttp3_map_bucket *bkt;
-
-  for (i = 0; i < map->tablelen; ++i) {
-    bkt = &map->table[i];
-
-    if (bkt->data == NULL) {
-      continue;
-    }
-
-    func(bkt->data, ptr);
-  }
-}
-
-int nghttp3_map_each(nghttp3_map *map, int (*func)(void *data, void *ptr),
+int nghttp3_map_each(const nghttp3_map *map, int (*func)(void *data, void *ptr),
                      void *ptr) {
   int rv;
-  uint32_t i;
-  nghttp3_map_bucket *bkt;
+  size_t i;
+  size_t tablelen;
 
   if (map->size == 0) {
     return 0;
   }
 
-  for (i = 0; i < map->tablelen; ++i) {
-    bkt = &map->table[i];
+  tablelen = (size_t)1 << map->hashbits;
 
-    if (bkt->data == NULL) {
+  for (i = 0; i < tablelen; ++i) {
+    if (map->psl[i] == 0) {
       continue;
     }
 
-    rv = func(bkt->data, ptr);
+    rv = func(map->data[i], ptr);
     if (rv != 0) {
       return rv;
     }
@@ -92,229 +76,247 @@ int nghttp3_map_each(nghttp3_map *map, int (*func)(void *data, void *ptr),
   return 0;
 }
 
-static uint32_t hash(nghttp3_map_key_type key) {
-  return (uint32_t)((key * 11400714819323198485llu) >> 32);
-}
+/* 64-bit finalizer (fmix64) from MurmurHash3 to maximize the output's
+   sensitivity to all input bits. */
+#define NGHTTP3_MAP_HASHER1 0xFF51AFD7ED558CCDULL
+#define NGHTTP3_MAP_HASHER2 0xC4CEB9FE1A85EC53ULL
 
-static size_t h2idx(uint32_t hash, uint32_t bits) {
-  return hash >> (32 - bits);
-}
-
-static size_t distance(uint32_t tablelen, uint32_t tablelenbits,
-                       nghttp3_map_bucket *bkt, size_t idx) {
-  return (idx - h2idx(bkt->hash, tablelenbits)) & (tablelen - 1);
-}
-
-static void map_bucket_swap(nghttp3_map_bucket *bkt, uint32_t *phash,
-                            nghttp3_map_key_type *pkey, void **pdata) {
-  uint32_t h = bkt->hash;
-  nghttp3_map_key_type key = bkt->key;
-  void *data = bkt->data;
-
-  bkt->hash = *phash;
-  bkt->key = *pkey;
-  bkt->data = *pdata;
-
-  *phash = h;
-  *pkey = key;
-  *pdata = data;
-}
-
-static void map_bucket_set_data(nghttp3_map_bucket *bkt, uint32_t hash,
-                                nghttp3_map_key_type key, void *data) {
-  bkt->hash = hash;
-  bkt->key = key;
-  bkt->data = data;
+static size_t map_index(const nghttp3_map *map, nghttp3_map_key_type key) {
+  key ^= map->seed;
+  key ^= key >> 33;
+  key *= NGHTTP3_MAP_HASHER1;
+  key ^= key >> 33;
+  key *= NGHTTP3_MAP_HASHER2;
+  key ^= key >> 33;
+  return (size_t)(key >> (64 - map->hashbits));
 }
 
 #ifndef WIN32
-void nghttp3_map_print_distance(nghttp3_map *map) {
-  uint32_t i;
+void nghttp3_map_print_distance(const nghttp3_map *map) {
+  size_t i;
   size_t idx;
-  nghttp3_map_bucket *bkt;
+  size_t tablelen;
 
-  for (i = 0; i < map->tablelen; ++i) {
-    bkt = &map->table[i];
+  if (map->size == 0) {
+    return;
+  }
 
-    if (bkt->data == NULL) {
-      fprintf(stderr, "@%u <EMPTY>\n", i);
+  tablelen = (size_t)1 << map->hashbits;
+
+  for (i = 0; i < tablelen; ++i) {
+    if (map->psl[i] == 0) {
+      fprintf(stderr, "@%zu <EMPTY>\n", i);
       continue;
     }
 
-    idx = h2idx(bkt->hash, map->tablelenbits);
-    fprintf(stderr, "@%u hash=%08x key=%" PRIu64 " base=%zu distance=%zu\n", i,
-            bkt->hash, bkt->key, idx,
-            distance(map->tablelen, map->tablelenbits, bkt, idx));
+    idx = map_index(map, map->keys[i]);
+    fprintf(stderr, "@%zu key=%" PRIu64 " base=%zu distance=%zu\n", i,
+            map->keys[i], idx, map->psl[i] - 1);
   }
 }
-#endif /* !WIN32 */
+#endif /* !defined(WIN32) */
 
-static int insert(nghttp3_map_bucket *table, uint32_t tablelen,
-                  uint32_t tablelenbits, uint32_t hash,
-                  nghttp3_map_key_type key, void *data) {
-  size_t idx = h2idx(hash, tablelenbits);
-  size_t d = 0, dd;
-  nghttp3_map_bucket *bkt;
+static void map_set_entry(nghttp3_map *map, size_t idx,
+                          nghttp3_map_key_type key, size_t psl, void *data) {
+  map->keys[idx] = key;
+  map->psl[idx] = psl;
+  map->data[idx] = data;
+}
+
+#define NGHTTP3_SWAP(TYPE, A, B)                                               \
+  do {                                                                         \
+    TYPE t = (TYPE) * (A);                                                     \
+                                                                               \
+    *(A) = *(B);                                                               \
+    *(B) = t;                                                                  \
+  } while (0)
+
+/*
+ * map_insert inserts |key| and |data| to |map|.
+ *
+ * It returns 0 if it succeeds, or one of the following negative error
+ * codes:
+ *
+ * NGHTTP3_ERR_INVALID_ARGUMENT
+ *     The another data associated to |key| is already present.
+ */
+static int map_insert(nghttp3_map *map, nghttp3_map_key_type key, void *data) {
+  size_t idx = map_index(map, key);
+  size_t mask = ((size_t)1 << map->hashbits) - 1;
+  size_t psl = 1;
+  size_t kpsl;
 
   for (;;) {
-    bkt = &table[idx];
+    kpsl = map->psl[idx];
 
-    if (bkt->data == NULL) {
-      map_bucket_set_data(bkt, hash, key, data);
+    if (kpsl == 0) {
+      map_set_entry(map, idx, key, psl, data);
+      ++map->size;
+
       return 0;
     }
 
-    dd = distance(tablelen, tablelenbits, bkt, idx);
-    if (d > dd) {
-      map_bucket_swap(bkt, &hash, &key, &data);
-      d = dd;
-    } else if (bkt->key == key) {
-      /* TODO This check is just a waste after first swap or if this
-         function is called from map_resize.  That said, there is no
-         difference with or without this conditional in performance
-         wise. */
+    if (psl > kpsl) {
+      NGHTTP3_SWAP(nghttp3_map_key_type, &key, &map->keys[idx]);
+      NGHTTP3_SWAP(size_t, &psl, &map->psl[idx]);
+      NGHTTP3_SWAP(void *, &data, &map->data[idx]);
+    } else if (map->keys[idx] == key) {
+      /* This check ensures that no duplicate keys are inserted.  But
+         it is just a waste after first swap or if this function is
+         called from map_resize.  That said, there is no difference
+         with or without this conditional in performance wise. */
       return NGHTTP3_ERR_INVALID_ARGUMENT;
     }
 
-    ++d;
-    idx = (idx + 1) & (tablelen - 1);
+    ++psl;
+    idx = (idx + 1) & mask;
   }
 }
 
-/* new_tablelen must be power of 2 and new_tablelen == (1 <<
-   new_tablelenbits) must hold. */
-static int map_resize(nghttp3_map *map, uint32_t new_tablelen,
-                      uint32_t new_tablelenbits) {
-  uint32_t i;
-  nghttp3_map_bucket *new_table;
-  nghttp3_map_bucket *bkt;
+/* NGHTTP3_MAP_MAX_HASHBITS is the maximum number of bits used for
+   hash table.  The theoretical limit of the maximum number of keys
+   that can be stored is 1 << NGHTTP3_MAP_MAX_HASHBITS. */
+#define NGHTTP3_MAP_MAX_HASHBITS (sizeof(size_t) * 8 - 1)
+
+static int map_resize(nghttp3_map *map, size_t new_hashbits) {
+  size_t i;
+  size_t tablelen;
+  nghttp3_map new_map = {
+    .mem = map->mem,
+    .seed = map->seed,
+    .hashbits = new_hashbits,
+  };
+  void *buf;
   int rv;
   (void)rv;
 
-  new_table =
-      nghttp3_mem_calloc(map->mem, new_tablelen, sizeof(nghttp3_map_bucket));
-  if (new_table == NULL) {
+  if (new_hashbits > NGHTTP3_MAP_MAX_HASHBITS) {
     return NGHTTP3_ERR_NOMEM;
   }
 
-  for (i = 0; i < map->tablelen; ++i) {
-    bkt = &map->table[i];
-    if (bkt->data == NULL) {
-      continue;
-    }
-    rv = insert(new_table, new_tablelen, new_tablelenbits, bkt->hash, bkt->key,
-                bkt->data);
+  tablelen = (size_t)1 << new_hashbits;
 
-    assert(0 == rv);
+  buf = nghttp3_mem_calloc(map->mem, tablelen,
+                           sizeof(nghttp3_map_key_type) + sizeof(size_t) +
+                             sizeof(void *));
+  if (!buf) {
+    return NGHTTP3_ERR_NOMEM;
   }
 
-  nghttp3_mem_free(map->mem, map->table);
-  map->tablelen = new_tablelen;
-  map->tablelenbits = new_tablelenbits;
-  map->table = new_table;
+  new_map.keys = buf;
+  new_map.psl = (size_t *)(void *)((uint8_t *)new_map.keys +
+                                   tablelen * sizeof(nghttp3_map_key_type));
+  new_map.data = (void *)((uint8_t *)new_map.psl + tablelen * sizeof(size_t));
+
+  if (map->size) {
+    tablelen = (size_t)1 << map->hashbits;
+
+    for (i = 0; i < tablelen; ++i) {
+      if (map->psl[i] == 0) {
+        continue;
+      }
+
+      rv = map_insert(&new_map, map->keys[i], map->data[i]);
+
+      /* map_insert must not fail because all keys are unique during
+         resize. */
+      assert(0 == rv);
+    }
+  }
+
+  nghttp3_mem_free(map->mem, map->keys);
+  map->keys = new_map.keys;
+  map->psl = new_map.psl;
+  map->data = new_map.data;
+  map->hashbits = new_hashbits;
 
   return 0;
 }
 
 int nghttp3_map_insert(nghttp3_map *map, nghttp3_map_key_type key, void *data) {
   int rv;
+  size_t tablelen;
 
   assert(data);
 
-  /* Load factor is 0.75 */
-  if ((map->size + 1) * 4 > map->tablelen * 3) {
-    if (map->tablelen) {
-      rv = map_resize(map, map->tablelen * 2, map->tablelenbits + 1);
-      if (rv != 0) {
-        return rv;
-      }
-    } else {
-      rv = map_resize(map, 1 << NGHTTP3_INITIAL_TABLE_LENBITS,
-                      NGHTTP3_INITIAL_TABLE_LENBITS);
-      if (rv != 0) {
-        return rv;
-      }
+  /* tablelen is incorrect if map->hashbits == 0 which leads to
+     tablelen = 1, but it is only used to check the load factor, and
+     it works in this special case. */
+  tablelen = (size_t)1 << map->hashbits;
+
+  /* Load factor is 7 / 8.  Because tablelen is power of 2, (tablelen
+     - (tablelen >> 3)) computes tablelen * 7 / 8. */
+  if (map->size + 1 >= (tablelen - (tablelen >> 3))) {
+    rv = map_resize(map, map->hashbits ? map->hashbits + 1
+                                       : NGHTTP3_INITIAL_HASHBITS);
+    if (rv != 0) {
+      return rv;
     }
   }
 
-  rv = insert(map->table, map->tablelen, map->tablelenbits, hash(key), key,
-              data);
-  if (rv != 0) {
-    return rv;
-  }
-  ++map->size;
-  return 0;
+  return map_insert(map, key, data);
 }
 
-void *nghttp3_map_find(nghttp3_map *map, nghttp3_map_key_type key) {
-  uint32_t h;
+void *nghttp3_map_find(const nghttp3_map *map, nghttp3_map_key_type key) {
   size_t idx;
-  nghttp3_map_bucket *bkt;
-  size_t d = 0;
+  size_t psl = 1;
+  size_t mask;
 
   if (map->size == 0) {
     return NULL;
   }
 
-  h = hash(key);
-  idx = h2idx(h, map->tablelenbits);
+  idx = map_index(map, key);
+  mask = ((size_t)1 << map->hashbits) - 1;
 
   for (;;) {
-    bkt = &map->table[idx];
-
-    if (bkt->data == NULL ||
-        d > distance(map->tablelen, map->tablelenbits, bkt, idx)) {
+    if (psl > map->psl[idx]) {
       return NULL;
     }
 
-    if (bkt->key == key) {
-      return bkt->data;
+    if (map->keys[idx] == key) {
+      return map->data[idx];
     }
 
-    ++d;
-    idx = (idx + 1) & (map->tablelen - 1);
+    ++psl;
+    idx = (idx + 1) & mask;
   }
 }
 
 int nghttp3_map_remove(nghttp3_map *map, nghttp3_map_key_type key) {
-  uint32_t h;
-  size_t idx, didx;
-  nghttp3_map_bucket *bkt;
-  size_t d = 0;
+  size_t idx;
+  size_t dest;
+  size_t psl = 1, kpsl;
+  size_t mask;
 
   if (map->size == 0) {
     return NGHTTP3_ERR_INVALID_ARGUMENT;
   }
 
-  h = hash(key);
-  idx = h2idx(h, map->tablelenbits);
+  idx = map_index(map, key);
+  mask = ((size_t)1 << map->hashbits) - 1;
 
   for (;;) {
-    bkt = &map->table[idx];
-
-    if (bkt->data == NULL ||
-        d > distance(map->tablelen, map->tablelenbits, bkt, idx)) {
+    if (psl > map->psl[idx]) {
       return NGHTTP3_ERR_INVALID_ARGUMENT;
     }
 
-    if (bkt->key == key) {
-      map_bucket_set_data(bkt, 0, 0, NULL);
-
-      didx = idx;
-      idx = (idx + 1) & (map->tablelen - 1);
+    if (map->keys[idx] == key) {
+      dest = idx;
+      idx = (idx + 1) & mask;
 
       for (;;) {
-        bkt = &map->table[idx];
-        if (bkt->data == NULL ||
-            distance(map->tablelen, map->tablelenbits, bkt, idx) == 0) {
+        kpsl = map->psl[idx];
+        if (kpsl <= 1) {
+          map->psl[dest] = 0;
           break;
         }
 
-        map->table[didx] = *bkt;
-        map_bucket_set_data(bkt, 0, 0, NULL);
-        didx = idx;
+        map_set_entry(map, dest, map->keys[idx], kpsl - 1, map->data[idx]);
 
-        idx = (idx + 1) & (map->tablelen - 1);
+        dest = idx;
+
+        idx = (idx + 1) & mask;
       }
 
       --map->size;
@@ -322,18 +324,18 @@ int nghttp3_map_remove(nghttp3_map *map, nghttp3_map_key_type key) {
       return 0;
     }
 
-    ++d;
-    idx = (idx + 1) & (map->tablelen - 1);
+    ++psl;
+    idx = (idx + 1) & mask;
   }
 }
 
 void nghttp3_map_clear(nghttp3_map *map) {
-  if (map->tablelen == 0) {
+  if (map->size == 0) {
     return;
   }
 
-  memset(map->table, 0, sizeof(*map->table) * map->tablelen);
+  memset(map->psl, 0, sizeof(*map->psl) * ((size_t)1 << map->hashbits));
   map->size = 0;
 }
 
-size_t nghttp3_map_size(nghttp3_map *map) { return map->size; }
+size_t nghttp3_map_size(const nghttp3_map *map) { return map->size; }

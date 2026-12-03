@@ -1,15 +1,9 @@
 'use strict';
-// Flags: --expose-internals --no-warnings
+// Flags: --no-warnings
 
 const common = require('../common');
-const { once, EventEmitter } = require('events');
-const {
-  strictEqual,
-  deepStrictEqual,
-  fail,
-  rejects,
-} = require('assert');
-const { kEvents } = require('internal/event_target');
+const { once, EventEmitter, listenerCount } = require('events');
+const assert = require('assert');
 
 async function onceAnEvent() {
   const ee = new EventEmitter();
@@ -19,22 +13,20 @@ async function onceAnEvent() {
   });
 
   const [value] = await once(ee, 'myevent');
-  strictEqual(value, 42);
-  strictEqual(ee.listenerCount('error'), 0);
-  strictEqual(ee.listenerCount('myevent'), 0);
+  assert.strictEqual(value, 42);
+  assert.strictEqual(ee.listenerCount('error'), 0);
+  assert.strictEqual(ee.listenerCount('myevent'), 0);
 }
 
-async function onceAnEventWithNullOptions() {
+async function onceAnEventWithInvalidOptions() {
   const ee = new EventEmitter();
 
-  process.nextTick(() => {
-    ee.emit('myevent', 42);
-  });
-
-  const [value] = await once(ee, 'myevent', null);
-  strictEqual(value, 42);
+  await Promise.all([1, 'hi', null, false, () => {}, Symbol(), 1n].map((options) => {
+    return assert.rejects(once(ee, 'myevent', options), {
+      code: 'ERR_INVALID_ARG_TYPE',
+    });
+  }));
 }
-
 
 async function onceAnEventWithTwoArgs() {
   const ee = new EventEmitter();
@@ -44,7 +36,7 @@ async function onceAnEventWithTwoArgs() {
   });
 
   const value = await once(ee, 'myevent');
-  deepStrictEqual(value, [42, 24]);
+  assert.deepStrictEqual(value, [42, 24]);
 }
 
 async function catchesErrors() {
@@ -61,9 +53,9 @@ async function catchesErrors() {
   } catch (_e) {
     err = _e;
   }
-  strictEqual(err, expected);
-  strictEqual(ee.listenerCount('error'), 0);
-  strictEqual(ee.listenerCount('myevent'), 0);
+  assert.strictEqual(err, expected);
+  assert.strictEqual(ee.listenerCount('error'), 0);
+  assert.strictEqual(ee.listenerCount('myevent'), 0);
 }
 
 async function catchesErrorsWithAbortSignal() {
@@ -79,17 +71,17 @@ async function catchesErrorsWithAbortSignal() {
 
   try {
     const promise = once(ee, 'myevent', { signal });
-    strictEqual(ee.listenerCount('error'), 1);
-    strictEqual(signal[kEvents].size, 1);
+    assert.strictEqual(ee.listenerCount('error'), 1);
+    assert.strictEqual(listenerCount(signal, 'abort'), 1);
 
     await promise;
   } catch (e) {
     err = e;
   }
-  strictEqual(err, expected);
-  strictEqual(ee.listenerCount('error'), 0);
-  strictEqual(ee.listenerCount('myevent'), 0);
-  strictEqual(signal[kEvents].size, 0);
+  assert.strictEqual(err, expected);
+  assert.strictEqual(ee.listenerCount('error'), 0);
+  assert.strictEqual(ee.listenerCount('myevent'), 0);
+  assert.strictEqual(listenerCount(signal, 'abort'), 0);
 }
 
 async function stopListeningAfterCatchingError() {
@@ -108,9 +100,9 @@ async function stopListeningAfterCatchingError() {
     err = _e;
   }
   process.removeAllListeners('multipleResolves');
-  strictEqual(err, expected);
-  strictEqual(ee.listenerCount('error'), 0);
-  strictEqual(ee.listenerCount('myevent'), 0);
+  assert.strictEqual(err, expected);
+  assert.strictEqual(ee.listenerCount('error'), 0);
+  assert.strictEqual(ee.listenerCount('myevent'), 0);
 }
 
 async function onceError() {
@@ -122,11 +114,11 @@ async function onceError() {
   });
 
   const promise = once(ee, 'error');
-  strictEqual(ee.listenerCount('error'), 1);
+  assert.strictEqual(ee.listenerCount('error'), 1);
   const [ err ] = await promise;
-  strictEqual(err, expected);
-  strictEqual(ee.listenerCount('error'), 0);
-  strictEqual(ee.listenerCount('myevent'), 0);
+  assert.strictEqual(err, expected);
+  assert.strictEqual(ee.listenerCount('error'), 0);
+  assert.strictEqual(ee.listenerCount('myevent'), 0);
 }
 
 async function onceWithEventTarget() {
@@ -136,7 +128,7 @@ async function onceWithEventTarget() {
     et.dispatchEvent(event);
   });
   const [ value ] = await once(et, 'myevent');
-  strictEqual(value, event);
+  assert.strictEqual(value, event);
 }
 
 async function onceWithEventTargetError() {
@@ -147,20 +139,20 @@ async function onceWithEventTargetError() {
   });
 
   const [ err ] = await once(et, 'error');
-  strictEqual(err, error);
+  assert.strictEqual(err, error);
 }
 
 async function onceWithInvalidEventEmmiter() {
   const ac = new AbortController();
-  return rejects(once(ac, 'myevent'), {
+  return assert.rejects(once(ac, 'myevent'), {
     code: 'ERR_INVALID_ARG_TYPE',
   });
 }
 
 async function prioritizesEventEmitter() {
   const ee = new EventEmitter();
-  ee.addEventListener = fail;
-  ee.removeAllListeners = fail;
+  ee.addEventListener = assert.fail;
+  ee.removeAllListeners = assert.fail;
   process.nextTick(() => ee.emit('foo'));
   await once(ee, 'foo');
 }
@@ -171,12 +163,12 @@ async function abortSignalBefore() {
   const abortedSignal = AbortSignal.abort();
 
   await Promise.all([1, {}, 'hi', null, false].map((signal) => {
-    return rejects(once(ee, 'foo', { signal }), {
+    return assert.rejects(once(ee, 'foo', { signal }), {
       code: 'ERR_INVALID_ARG_TYPE',
     });
   }));
 
-  return rejects(once(ee, 'foo', { signal: abortedSignal }), {
+  return assert.rejects(once(ee, 'foo', { signal: abortedSignal }), {
     name: 'AbortError',
   });
 }
@@ -185,7 +177,7 @@ async function abortSignalAfter() {
   const ee = new EventEmitter();
   const ac = new AbortController();
   ee.on('error', common.mustNotCall());
-  const r = rejects(once(ee, 'foo', { signal: ac.signal }), {
+  const r = assert.rejects(once(ee, 'foo', { signal: ac.signal }), {
     name: 'AbortError',
   });
   process.nextTick(() => ac.abort());
@@ -200,9 +192,9 @@ async function abortSignalAfterEvent() {
     ac.abort();
   });
   const promise = once(ee, 'foo', { signal: ac.signal });
-  strictEqual(ac.signal[kEvents].size, 1);
+  assert.strictEqual(listenerCount(ac.signal, 'abort'), 1);
   await promise;
-  strictEqual(ac.signal[kEvents].size, 0);
+  assert.strictEqual(listenerCount(ac.signal, 'abort'), 0);
 }
 
 async function abortSignalRemoveListener() {
@@ -213,8 +205,8 @@ async function abortSignalRemoveListener() {
     process.nextTick(() => ac.abort());
     await once(ee, 'test', { signal: ac.signal });
   } catch {
-    strictEqual(ee.listeners('test').length, 0);
-    strictEqual(ee.listeners('error').length, 0);
+    assert.strictEqual(ee.listeners('test').length, 0);
+    assert.strictEqual(ee.listeners('error').length, 0);
   }
 }
 
@@ -223,12 +215,12 @@ async function eventTargetAbortSignalBefore() {
   const abortedSignal = AbortSignal.abort();
 
   await Promise.all([1, {}, 'hi', null, false].map((signal) => {
-    return rejects(once(et, 'foo', { signal }), {
+    return assert.rejects(once(et, 'foo', { signal }), {
       code: 'ERR_INVALID_ARG_TYPE',
     });
   }));
 
-  return rejects(once(et, 'foo', { signal: abortedSignal }), {
+  return assert.rejects(once(et, 'foo', { signal: abortedSignal }), {
     name: 'AbortError',
   });
 }
@@ -240,7 +232,7 @@ async function eventTargetAbortSignalBeforeEvenWhenSignalPropagationStopped() {
   signal.addEventListener('abort', (e) => e.stopImmediatePropagation(), { once: true });
 
   process.nextTick(() => ac.abort());
-  return rejects(once(et, 'foo', { signal }), {
+  return assert.rejects(once(et, 'foo', { signal }), {
     name: 'AbortError',
   });
 }
@@ -248,7 +240,7 @@ async function eventTargetAbortSignalBeforeEvenWhenSignalPropagationStopped() {
 async function eventTargetAbortSignalAfter() {
   const et = new EventTarget();
   const ac = new AbortController();
-  const r = rejects(once(et, 'foo', { signal: ac.signal }), {
+  const r = assert.rejects(once(et, 'foo', { signal: ac.signal }), {
     name: 'AbortError',
   });
   process.nextTick(() => ac.abort());
@@ -267,7 +259,7 @@ async function eventTargetAbortSignalAfterEvent() {
 
 Promise.all([
   onceAnEvent(),
-  onceAnEventWithNullOptions(),
+  onceAnEventWithInvalidOptions(),
   onceAnEventWithTwoArgs(),
   catchesErrors(),
   catchesErrorsWithAbortSignal(),

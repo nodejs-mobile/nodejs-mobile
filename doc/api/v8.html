@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <meta name="nodejs.org:node-version" content="v24.23.0">
+  <title>V8 | Node.js v24.23.0 Documentation</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lato:400,700,400italic&display=fallback">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/hljs.css">
+  <link rel="canonical" href="https://nodejs.org/api/v8.html">
+  <script async defer src="assets/api.js" type="text/javascript"></script>
+  <script>
+      const storedTheme = localStorage.getItem('theme');
+
+      // Follow operating system theme preference
+      if (storedTheme === null && window.matchMedia) {
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        if (mq.matches) {
+          document.documentElement.classList.add('dark-mode');
+        }
+      } else if (storedTheme === 'dark') {
+        document.documentElement.classList.add('dark-mode');
+      }
+  </script>
+  <style>@media(max-width:462px){.with-30-chars>.js-flavor-toggle{float:none;margin:0 0 1em auto;}}@media(max-width:574px){.with-44-chars>.js-flavor-toggle{float:none;margin:0 0 1em auto;}}@media(max-width:622px){.with-50-chars>.js-flavor-toggle{float:none;margin:0 0 1em auto;}}@media(max-width:1104px){.with-76-chars>.js-flavor-toggle{float:none;margin:0 0 1em auto;}}@media(max-width:558px){.with-42-chars>.js-flavor-toggle{float:none;margin:0 0 1em auto;}}@media(max-width:710px){.with-61-chars>.js-flavor-toggle{float:none;margin:0 0 1em auto;}}</style>
+</head>
+<body class="alt apidoc" id="api-section-v8">
+  <a href="#apicontent" class="skip-to-content">Skip to content</a>
+  <div id="content" class="clearfix">
+    <div role="navigation" id="column2" class="interior">
+      <div id="intro" class="interior">
+        <a href="/" title="Go back to the home page">
+          Node.js
+        </a>
+      </div>
+      <ul>
+<li><a href="documentation.html" class="nav-documentation">About this documentation</a></li>
+<li><a href="synopsis.html" class="nav-synopsis">Usage and example</a></li>
+</ul>
+<hr class="line">
+<ul>
+<li><a href="assert.html" class="nav-assert">Assertion testing</a></li>
+<li><a href="async_context.html" class="nav-async_context">Asynchronous context tracking</a></li>
+<li><a href="async_hooks.html" class="nav-async_hooks">Async hooks</a></li>
+<li><a href="buffer.html" class="nav-buffer">Buffer</a></li>
+<li><a href="addons.html" class="nav-addons">C++ addons</a></li>
+<li><a href="n-api.html" class="nav-n-api">C/C++ addons with Node-API</a></li>
+<li><a href="embedding.html" class="nav-embedding">C++ embedder API</a></li>
+<li><a href="child_process.html" class="nav-child_process">Child processes</a></li>
+<li><a href="cluster.html" class="nav-cluster">Cluster</a></li>
+<li><a href="cli.html" class="nav-cli">Command-line options</a></li>
+<li><a href="console.html" class="nav-console">Console</a></li>
+<li><a href="crypto.html" class="nav-crypto">Crypto</a></li>
+<li><a href="debugger.html" class="nav-debugger">Debugger</a></li>
+<li><a href="deprecations.html" class="nav-deprecations">Deprecated APIs</a></li>
+<li><a href="diagnostics_channel.html" class="nav-diagnostics_channel">Diagnostics Channel</a></li>
+<li><a href="dns.html" class="nav-dns">DNS</a></li>
+<li><a href="domain.html" class="nav-domain">Domain</a></li>
+<li><a href="environment_variables.html" class="nav-environment_variables">Environment Variables</a></li>
+<li><a href="errors.html" class="nav-errors">Errors</a></li>
+<li><a href="events.html" class="nav-events">Events</a></li>
+<li><a href="fs.html" class="nav-fs">File system</a></li>
+<li><a href="globals.html" class="nav-globals">Globals</a></li>
+<li><a href="http.html" class="nav-http">HTTP</a></li>
+<li><a href="http2.html" class="nav-http2">HTTP/2</a></li>
+<li><a href="https.html" class="nav-https">HTTPS</a></li>
+<li><a href="inspector.html" class="nav-inspector">Inspector</a></li>
+<li><a href="intl.html" class="nav-intl">Internationalization</a></li>
+<li><a href="stream_iter.html" class="nav-stream_iter">Iterable Streams API</a></li>
+<li><a href="modules.html" class="nav-modules">Modules: CommonJS modules</a></li>
+<li><a href="esm.html" class="nav-esm">Modules: ECMAScript modules</a></li>
+<li><a href="module.html" class="nav-module">Modules: <code>node:module</code> API</a></li>
+<li><a href="packages.html" class="nav-packages">Modules: Packages</a></li>
+<li><a href="typescript.html" class="nav-typescript">Modules: TypeScript</a></li>
+<li><a href="net.html" class="nav-net">Net</a></li>
+<li><a href="os.html" class="nav-os">OS</a></li>
+<li><a href="path.html" class="nav-path">Path</a></li>
+<li><a href="perf_hooks.html" class="nav-perf_hooks">Performance hooks</a></li>
+<li><a href="permissions.html" class="nav-permissions">Permissions</a></li>
+<li><a href="process.html" class="nav-process">Process</a></li>
+<li><a href="punycode.html" class="nav-punycode">Punycode</a></li>
+<li><a href="querystring.html" class="nav-querystring">Query strings</a></li>
+<li><a href="readline.html" class="nav-readline">Readline</a></li>
+<li><a href="repl.html" class="nav-repl">REPL</a></li>
+<li><a href="report.html" class="nav-report">Report</a></li>
+<li><a href="single-executable-applications.html" class="nav-single-executable-applications">Single executable applications</a></li>
+<li><a href="sqlite.html" class="nav-sqlite">SQLite</a></li>
+<li><a href="stream.html" class="nav-stream">Stream</a></li>
+<li><a href="string_decoder.html" class="nav-string_decoder">String decoder</a></li>
+<li><a href="test.html" class="nav-test">Test runner</a></li>
+<li><a href="timers.html" class="nav-timers">Timers</a></li>
+<li><a href="tls.html" class="nav-tls">TLS/SSL</a></li>
+<li><a href="tracing.html" class="nav-tracing">Trace events</a></li>
+<li><a href="tty.html" class="nav-tty">TTY</a></li>
+<li><a href="dgram.html" class="nav-dgram">UDP/datagram</a></li>
+<li><a href="url.html" class="nav-url">URL</a></li>
+<li><a href="util.html" class="nav-util">Utilities</a></li>
+<li><a href="v8.html" class="nav-v8 active">V8</a></li>
+<li><a href="vm.html" class="nav-vm">VM</a></li>
+<li><a href="wasi.html" class="nav-wasi">WASI</a></li>
+<li><a href="webcrypto.html" class="nav-webcrypto">Web Crypto API</a></li>
+<li><a href="webstreams.html" class="nav-webstreams">Web Streams API</a></li>
+<li><a href="worker_threads.html" class="nav-worker_threads">Worker threads</a></li>
+<li><a href="zlib.html" class="nav-zlib">Zlib</a></li>
+</ul>
+<hr class="line">
+<ul>
+<li><a href="https://github.com/nodejs/node" class="nav-https-github-com-nodejs-node">Code repository and issue tracker</a></li>
+</ul>
+    </div>
+
+    <div id="column1" data-id="v8" class="interior">
+      <header class="header">
+        <div class="header-container">
+          <h1>Node.js v24.23.0 documentation</h1>
+          <button class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle dark mode/light mode" aria-label="Toggle dark mode/light mode" hidden>
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon dark-icon" height="24" width="24">
+              <path fill="none" d="M0 0h24v24H0z" />
+              <path d="M11.1 12.08c-2.33-4.51-.5-8.48.53-10.07C6.27 2.2 1.98 6.59 1.98 12c0 .14.02.28.02.42.62-.27 1.29-.42 2-.42 1.66 0 3.18.83 4.1 2.15A4.01 4.01 0 0111 18c0 1.52-.87 2.83-2.12 3.51.98.32 2.03.5 3.11.5 3.5 0 6.58-1.8 8.37-4.52-2.36.23-6.98-.97-9.26-5.41z"/>
+              <path d="M7 16h-.18C6.4 14.84 5.3 14 4 14c-1.66 0-3 1.34-3 3s1.34 3 3 3h3c1.1 0 2-.9 2-2s-.9-2-2-2z"/>
+            </svg>
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon light-icon" height="24" width="24">
+              <path d="M0 0h24v24H0z" fill="none" />
+              <path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/>
+            </svg>
+          </button>
+        </div>
+        <div id="gtoc">
+          <ul>
+            <li class="pinned-header">Node.js v24.23.0</li>
+            
+    <li class="picker-header">
+      <a href="#toc-picker" aria-controls="toc-picker">
+        <span class="picker-arrow"></span>
+        Table of contents
+      </a>
+
+      <div class="picker" tabindex="-1"><div class="toc"><ul id="toc-picker">
+<li><a href="#v8">V8</a>
+<ul>
+<li><a href="#v8cacheddataversiontag"><code>v8.cachedDataVersionTag()</code></a></li>
+<li><a href="#v8getheapcodestatistics"><code>v8.getHeapCodeStatistics()</code></a></li>
+<li><a href="#v8getheapsnapshotoptions"><code>v8.getHeapSnapshot([options])</code></a></li>
+<li><a href="#v8getheapspacestatistics"><code>v8.getHeapSpaceStatistics()</code></a></li>
+<li><a href="#v8getheapstatistics"><code>v8.getHeapStatistics()</code></a></li>
+<li><a href="#v8getcppheapstatisticsdetaillevel"><code>v8.getCppHeapStatistics([detailLevel])</code></a></li>
+<li><a href="#v8queryobjectsctor-options"><code>v8.queryObjects(ctor[, options])</code></a></li>
+<li><a href="#v8setflagsfromstringflags"><code>v8.setFlagsFromString(flags)</code></a></li>
+<li><a href="#v8stopcoverage"><code>v8.stopCoverage()</code></a></li>
+<li><a href="#v8takecoverage"><code>v8.takeCoverage()</code></a></li>
+<li><a href="#v8writeheapsnapshotfilenameoptions"><code>v8.writeHeapSnapshot([filename[,options]])</code></a></li>
+<li><a href="#v8setheapsnapshotnearheaplimitlimit"><code>v8.setHeapSnapshotNearHeapLimit(limit)</code></a></li>
+<li><a href="#serialization-api">Serialization API</a>
+<ul>
+<li><a href="#v8serializevalue"><code>v8.serialize(value)</code></a></li>
+<li><a href="#v8deserializebuffer"><code>v8.deserialize(buffer)</code></a></li>
+<li><a href="#class-v8serializer">Class: <code>v8.Serializer</code></a>
+<ul>
+<li><a href="#new-serializer"><code>new Serializer()</code></a></li>
+<li><a href="#serializerwriteheader"><code>serializer.writeHeader()</code></a></li>
+<li><a href="#serializerwritevaluevalue"><code>serializer.writeValue(value)</code></a></li>
+<li><a href="#serializerreleasebuffer"><code>serializer.releaseBuffer()</code></a></li>
+<li><a href="#serializertransferarraybufferid-arraybuffer"><code>serializer.transferArrayBuffer(id, arrayBuffer)</code></a></li>
+<li><a href="#serializerwriteuint32value"><code>serializer.writeUint32(value)</code></a></li>
+<li><a href="#serializerwriteuint64hi-lo"><code>serializer.writeUint64(hi, lo)</code></a></li>
+<li><a href="#serializerwritedoublevalue"><code>serializer.writeDouble(value)</code></a></li>
+<li><a href="#serializerwriterawbytesbuffer"><code>serializer.writeRawBytes(buffer)</code></a></li>
+<li><a href="#serializer_writehostobjectobject"><code>serializer._writeHostObject(object)</code></a></li>
+<li><a href="#serializer_getdatacloneerrormessage"><code>serializer._getDataCloneError(message)</code></a></li>
+<li><a href="#serializer_getsharedarraybufferidsharedarraybuffer"><code>serializer._getSharedArrayBufferId(sharedArrayBuffer)</code></a></li>
+<li><a href="#serializer_settreatarraybufferviewsashostobjectsflag"><code>serializer._setTreatArrayBufferViewsAsHostObjects(flag)</code></a></li>
+</ul>
+</li>
+<li><a href="#class-v8deserializer">Class: <code>v8.Deserializer</code></a>
+<ul>
+<li><a href="#new-deserializerbuffer"><code>new Deserializer(buffer)</code></a></li>
+<li><a href="#deserializerreadheader"><code>deserializer.readHeader()</code></a></li>
+<li><a href="#deserializerreadvalue"><code>deserializer.readValue()</code></a></li>
+<li><a href="#deserializertransferarraybufferid-arraybuffer"><code>deserializer.transferArrayBuffer(id, arrayBuffer)</code></a></li>
+<li><a href="#deserializergetwireformatversion"><code>deserializer.getWireFormatVersion()</code></a></li>
+<li><a href="#deserializerreaduint32"><code>deserializer.readUint32()</code></a></li>
+<li><a href="#deserializerreaduint64"><code>deserializer.readUint64()</code></a></li>
+<li><a href="#deserializerreaddouble"><code>deserializer.readDouble()</code></a></li>
+<li><a href="#deserializerreadrawbyteslength"><code>deserializer.readRawBytes(length)</code></a></li>
+<li><a href="#deserializer_readhostobject"><code>deserializer._readHostObject()</code></a></li>
+</ul>
+</li>
+<li><a href="#class-v8defaultserializer">Class: <code>v8.DefaultSerializer</code></a></li>
+<li><a href="#class-v8defaultdeserializer">Class: <code>v8.DefaultDeserializer</code></a></li>
+</ul>
+</li>
+<li><a href="#promise-hooks">Promise hooks</a>
+<ul>
+<li><a href="#promisehooksoninitinit"><code>promiseHooks.onInit(init)</code></a></li>
+<li><a href="#promisehooksonsettledsettled"><code>promiseHooks.onSettled(settled)</code></a></li>
+<li><a href="#promisehooksonbeforebefore"><code>promiseHooks.onBefore(before)</code></a></li>
+<li><a href="#promisehooksonafterafter"><code>promiseHooks.onAfter(after)</code></a></li>
+<li><a href="#promisehookscreatehookcallbacks"><code>promiseHooks.createHook(callbacks)</code></a></li>
+<li><a href="#hook-callbacks">Hook callbacks</a>
+<ul>
+<li><a href="#initpromise-parent"><code>init(promise, parent)</code></a></li>
+<li><a href="#beforepromise"><code>before(promise)</code></a></li>
+<li><a href="#afterpromise"><code>after(promise)</code></a></li>
+<li><a href="#settledpromise"><code>settled(promise)</code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="#startup-snapshot-api">Startup Snapshot API</a>
+<ul>
+<li><a href="#v8startupsnapshotaddserializecallbackcallback-data"><code>v8.startupSnapshot.addSerializeCallback(callback[, data])</code></a></li>
+<li><a href="#v8startupsnapshotadddeserializecallbackcallback-data"><code>v8.startupSnapshot.addDeserializeCallback(callback[, data])</code></a></li>
+<li><a href="#v8startupsnapshotsetdeserializemainfunctioncallback-data"><code>v8.startupSnapshot.setDeserializeMainFunction(callback[, data])</code></a></li>
+<li><a href="#v8startupsnapshotisbuildingsnapshot"><code>v8.startupSnapshot.isBuildingSnapshot()</code></a></li>
+</ul>
+</li>
+<li><a href="#class-v8gcprofiler">Class: <code>v8.GCProfiler</code></a>
+<ul>
+<li><a href="#new-v8gcprofiler"><code>new v8.GCProfiler()</code></a></li>
+<li><a href="#profilerstart"><code>profiler.start()</code></a></li>
+<li><a href="#profilerstop"><code>profiler.stop()</code></a></li>
+<li><a href="#profilersymboldispose"><code>profiler[Symbol.dispose]()</code></a></li>
+</ul>
+</li>
+<li><a href="#class-synccpuprofilehandle">Class: <code>SyncCPUProfileHandle</code></a>
+<ul>
+<li><a href="#synccpuprofilehandlestop"><code>syncCpuProfileHandle.stop()</code></a></li>
+<li><a href="#synccpuprofilehandlesymboldispose"><code>syncCpuProfileHandle[Symbol.dispose]()</code></a></li>
+</ul>
+</li>
+<li><a href="#class-cpuprofilehandle">Class: <code>CPUProfileHandle</code></a>
+<ul>
+<li><a href="#cpuprofilehandlestop"><code>cpuProfileHandle.stop()</code></a></li>
+<li><a href="#cpuprofilehandlesymbolasyncdispose"><code>cpuProfileHandle[Symbol.asyncDispose]()</code></a></li>
+</ul>
+</li>
+<li><a href="#class-heapprofilehandle">Class: <code>HeapProfileHandle</code></a>
+<ul>
+<li><a href="#heapprofilehandlestop"><code>heapProfileHandle.stop()</code></a></li>
+<li><a href="#heapprofilehandlesymbolasyncdispose"><code>heapProfileHandle[Symbol.asyncDispose]()</code></a></li>
+</ul>
+</li>
+<li><a href="#v8isstringonebyterepresentationcontent"><code>v8.isStringOneByteRepresentation(content)</code></a></li>
+<li><a href="#v8startcpuprofile"><code>v8.startCpuProfile()</code></a></li>
+</ul>
+</li>
+</ul></div></div>
+    </li>
+  
+            
+    <li class="picker-header">
+      <a href="#gtoc-picker" aria-controls="gtoc-picker">
+        <span class="picker-arrow"></span>
+        Index
+      </a>
+
+      <div class="picker" tabindex="-1" id="gtoc-picker"><ul>
+<li><a href="documentation.html" class="nav-documentation">About this documentation</a></li>
+<li><a href="synopsis.html" class="nav-synopsis">Usage and example</a></li>
+
+      <li>
+        <a href="index.html">Index</a>
+      </li>
+    </ul>
+  
+<hr class="line">
+<ul>
+<li><a href="assert.html" class="nav-assert">Assertion testing</a></li>
+<li><a href="async_context.html" class="nav-async_context">Asynchronous context tracking</a></li>
+<li><a href="async_hooks.html" class="nav-async_hooks">Async hooks</a></li>
+<li><a href="buffer.html" class="nav-buffer">Buffer</a></li>
+<li><a href="addons.html" class="nav-addons">C++ addons</a></li>
+<li><a href="n-api.html" class="nav-n-api">C/C++ addons with Node-API</a></li>
+<li><a href="embedding.html" class="nav-embedding">C++ embedder API</a></li>
+<li><a href="child_process.html" class="nav-child_process">Child processes</a></li>
+<li><a href="cluster.html" class="nav-cluster">Cluster</a></li>
+<li><a href="cli.html" class="nav-cli">Command-line options</a></li>
+<li><a href="console.html" class="nav-console">Console</a></li>
+<li><a href="crypto.html" class="nav-crypto">Crypto</a></li>
+<li><a href="debugger.html" class="nav-debugger">Debugger</a></li>
+<li><a href="deprecations.html" class="nav-deprecations">Deprecated APIs</a></li>
+<li><a href="diagnostics_channel.html" class="nav-diagnostics_channel">Diagnostics Channel</a></li>
+<li><a href="dns.html" class="nav-dns">DNS</a></li>
+<li><a href="domain.html" class="nav-domain">Domain</a></li>
+<li><a href="environment_variables.html" class="nav-environment_variables">Environment Variables</a></li>
+<li><a href="errors.html" class="nav-errors">Errors</a></li>
+<li><a href="events.html" class="nav-events">Events</a></li>
+<li><a href="fs.html" class="nav-fs">File system</a></li>
+<li><a href="globals.html" class="nav-globals">Globals</a></li>
+<li><a href="http.html" class="nav-http">HTTP</a></li>
+<li><a href="http2.html" class="nav-http2">HTTP/2</a></li>
+<li><a href="https.html" class="nav-https">HTTPS</a></li>
+<li><a href="inspector.html" class="nav-inspector">Inspector</a></li>
+<li><a href="intl.html" class="nav-intl">Internationalization</a></li>
+<li><a href="stream_iter.html" class="nav-stream_iter">Iterable Streams API</a></li>
+<li><a href="modules.html" class="nav-modules">Modules: CommonJS modules</a></li>
+<li><a href="esm.html" class="nav-esm">Modules: ECMAScript modules</a></li>
+<li><a href="module.html" class="nav-module">Modules: <code>node:module</code> API</a></li>
+<li><a href="packages.html" class="nav-packages">Modules: Packages</a></li>
+<li><a href="typescript.html" class="nav-typescript">Modules: TypeScript</a></li>
+<li><a href="net.html" class="nav-net">Net</a></li>
+<li><a href="os.html" class="nav-os">OS</a></li>
+<li><a href="path.html" class="nav-path">Path</a></li>
+<li><a href="perf_hooks.html" class="nav-perf_hooks">Performance hooks</a></li>
+<li><a href="permissions.html" class="nav-permissions">Permissions</a></li>
+<li><a href="process.html" class="nav-process">Process</a></li>
+<li><a href="punycode.html" class="nav-punycode">Punycode</a></li>
+<li><a href="querystring.html" class="nav-querystring">Query strings</a></li>
+<li><a href="readline.html" class="nav-readline">Readline</a></li>
+<li><a href="repl.html" class="nav-repl">REPL</a></li>
+<li><a href="report.html" class="nav-report">Report</a></li>
+<li><a href="single-executable-applications.html" class="nav-single-executable-applications">Single executable applications</a></li>
+<li><a href="sqlite.html" class="nav-sqlite">SQLite</a></li>
+<li><a href="stream.html" class="nav-stream">Stream</a></li>
+<li><a href="string_decoder.html" class="nav-string_decoder">String decoder</a></li>
+<li><a href="test.html" class="nav-test">Test runner</a></li>
+<li><a href="timers.html" class="nav-timers">Timers</a></li>
+<li><a href="tls.html" class="nav-tls">TLS/SSL</a></li>
+<li><a href="tracing.html" class="nav-tracing">Trace events</a></li>
+<li><a href="tty.html" class="nav-tty">TTY</a></li>
+<li><a href="dgram.html" class="nav-dgram">UDP/datagram</a></li>
+<li><a href="url.html" class="nav-url">URL</a></li>
+<li><a href="util.html" class="nav-util">Utilities</a></li>
+<li><a href="v8.html" class="nav-v8 active">V8</a></li>
+<li><a href="vm.html" class="nav-vm">VM</a></li>
+<li><a href="wasi.html" class="nav-wasi">WASI</a></li>
+<li><a href="webcrypto.html" class="nav-webcrypto">Web Crypto API</a></li>
+<li><a href="webstreams.html" class="nav-webstreams">Web Streams API</a></li>
+<li><a href="worker_threads.html" class="nav-worker_threads">Worker threads</a></li>
+<li><a href="zlib.html" class="nav-zlib">Zlib</a></li>
+</ul>
+<hr class="line">
+<ul>
+<li><a href="https://github.com/nodejs/node" class="nav-https-github-com-nodejs-node">Code repository and issue tracker</a></li>
+</ul></div>
+    </li>
+  
+            
+    <li class="picker-header">
+      <a href="#alt-docs" aria-controls="alt-docs">
+        <span class="picker-arrow"></span>
+        Other versions
+      </a>
+      <div class="picker" tabindex="-1"><ol id="alt-docs"><li><a href="https://nodejs.org/docs/latest-v27.x/api/v8.html">27.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v26.x/api/v8.html">26.x <b>LTS</b></a></li>
+<li><a href="https://nodejs.org/docs/latest-v25.x/api/v8.html">25.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v24.x/api/v8.html">24.x <b>LTS</b></a></li>
+<li><a href="https://nodejs.org/docs/latest-v23.x/api/v8.html">23.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v22.x/api/v8.html">22.x <b>LTS</b></a></li>
+<li><a href="https://nodejs.org/docs/latest-v21.x/api/v8.html">21.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v20.x/api/v8.html">20.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v19.x/api/v8.html">19.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v18.x/api/v8.html">18.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v17.x/api/v8.html">17.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v16.x/api/v8.html">16.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v15.x/api/v8.html">15.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v14.x/api/v8.html">14.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v13.x/api/v8.html">13.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v12.x/api/v8.html">12.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v11.x/api/v8.html">11.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v10.x/api/v8.html">10.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v9.x/api/v8.html">9.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v8.x/api/v8.html">8.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v7.x/api/v8.html">7.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v6.x/api/v8.html">6.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v5.x/api/v8.html">5.x</a></li>
+<li><a href="https://nodejs.org/docs/latest-v4.x/api/v8.html">4.x</a></li></ol></div>
+    </li>
+  
+            <li class="picker-header">
+              <a href="#options-picker" aria-controls="options-picker">
+                <span class="picker-arrow"></span>
+                Options
+              </a>
+        
+              <div class="picker" tabindex="-1">
+                <ul id="options-picker">
+                  <li>
+                    <a href="all.html">View on single page</a>
+                  </li>
+                  <li>
+                    <a href="v8.json">View as JSON</a>
+                  </li>
+                  <li class="edit_on_github"><a href="https://github.com/nodejs/node/edit/main/doc/api/v8.md">Edit on GitHub</a></li>    
+                </ul>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <hr>
+      </header>
+
+      <details role="navigation" id="toc" open><summary>Table of contents</summary><ul>
+<li><a href="#v8">V8</a>
+<ul>
+<li><a href="#v8cacheddataversiontag"><code>v8.cachedDataVersionTag()</code></a></li>
+<li><a href="#v8getheapcodestatistics"><code>v8.getHeapCodeStatistics()</code></a></li>
+<li><a href="#v8getheapsnapshotoptions"><code>v8.getHeapSnapshot([options])</code></a></li>
+<li><a href="#v8getheapspacestatistics"><code>v8.getHeapSpaceStatistics()</code></a></li>
+<li><a href="#v8getheapstatistics"><code>v8.getHeapStatistics()</code></a></li>
+<li><a href="#v8getcppheapstatisticsdetaillevel"><code>v8.getCppHeapStatistics([detailLevel])</code></a></li>
+<li><a href="#v8queryobjectsctor-options"><code>v8.queryObjects(ctor[, options])</code></a></li>
+<li><a href="#v8setflagsfromstringflags"><code>v8.setFlagsFromString(flags)</code></a></li>
+<li><a href="#v8stopcoverage"><code>v8.stopCoverage()</code></a></li>
+<li><a href="#v8takecoverage"><code>v8.takeCoverage()</code></a></li>
+<li><a href="#v8writeheapsnapshotfilenameoptions"><code>v8.writeHeapSnapshot([filename[,options]])</code></a></li>
+<li><a href="#v8setheapsnapshotnearheaplimitlimit"><code>v8.setHeapSnapshotNearHeapLimit(limit)</code></a></li>
+<li><a href="#serialization-api">Serialization API</a>
+<ul>
+<li><a href="#v8serializevalue"><code>v8.serialize(value)</code></a></li>
+<li><a href="#v8deserializebuffer"><code>v8.deserialize(buffer)</code></a></li>
+<li><a href="#class-v8serializer">Class: <code>v8.Serializer</code></a>
+<ul>
+<li><a href="#new-serializer"><code>new Serializer()</code></a></li>
+<li><a href="#serializerwriteheader"><code>serializer.writeHeader()</code></a></li>
+<li><a href="#serializerwritevaluevalue"><code>serializer.writeValue(value)</code></a></li>
+<li><a href="#serializerreleasebuffer"><code>serializer.releaseBuffer()</code></a></li>
+<li><a href="#serializertransferarraybufferid-arraybuffer"><code>serializer.transferArrayBuffer(id, arrayBuffer)</code></a></li>
+<li><a href="#serializerwriteuint32value"><code>serializer.writeUint32(value)</code></a></li>
+<li><a href="#serializerwriteuint64hi-lo"><code>serializer.writeUint64(hi, lo)</code></a></li>
+<li><a href="#serializerwritedoublevalue"><code>serializer.writeDouble(value)</code></a></li>
+<li><a href="#serializerwriterawbytesbuffer"><code>serializer.writeRawBytes(buffer)</code></a></li>
+<li><a href="#serializer_writehostobjectobject"><code>serializer._writeHostObject(object)</code></a></li>
+<li><a href="#serializer_getdatacloneerrormessage"><code>serializer._getDataCloneError(message)</code></a></li>
+<li><a href="#serializer_getsharedarraybufferidsharedarraybuffer"><code>serializer._getSharedArrayBufferId(sharedArrayBuffer)</code></a></li>
+<li><a href="#serializer_settreatarraybufferviewsashostobjectsflag"><code>serializer._setTreatArrayBufferViewsAsHostObjects(flag)</code></a></li>
+</ul>
+</li>
+<li><a href="#class-v8deserializer">Class: <code>v8.Deserializer</code></a>
+<ul>
+<li><a href="#new-deserializerbuffer"><code>new Deserializer(buffer)</code></a></li>
+<li><a href="#deserializerreadheader"><code>deserializer.readHeader()</code></a></li>
+<li><a href="#deserializerreadvalue"><code>deserializer.readValue()</code></a></li>
+<li><a href="#deserializertransferarraybufferid-arraybuffer"><code>deserializer.transferArrayBuffer(id, arrayBuffer)</code></a></li>
+<li><a href="#deserializergetwireformatversion"><code>deserializer.getWireFormatVersion()</code></a></li>
+<li><a href="#deserializerreaduint32"><code>deserializer.readUint32()</code></a></li>
+<li><a href="#deserializerreaduint64"><code>deserializer.readUint64()</code></a></li>
+<li><a href="#deserializerreaddouble"><code>deserializer.readDouble()</code></a></li>
+<li><a href="#deserializerreadrawbyteslength"><code>deserializer.readRawBytes(length)</code></a></li>
+<li><a href="#deserializer_readhostobject"><code>deserializer._readHostObject()</code></a></li>
+</ul>
+</li>
+<li><a href="#class-v8defaultserializer">Class: <code>v8.DefaultSerializer</code></a></li>
+<li><a href="#class-v8defaultdeserializer">Class: <code>v8.DefaultDeserializer</code></a></li>
+</ul>
+</li>
+<li><a href="#promise-hooks">Promise hooks</a>
+<ul>
+<li><a href="#promisehooksoninitinit"><code>promiseHooks.onInit(init)</code></a></li>
+<li><a href="#promisehooksonsettledsettled"><code>promiseHooks.onSettled(settled)</code></a></li>
+<li><a href="#promisehooksonbeforebefore"><code>promiseHooks.onBefore(before)</code></a></li>
+<li><a href="#promisehooksonafterafter"><code>promiseHooks.onAfter(after)</code></a></li>
+<li><a href="#promisehookscreatehookcallbacks"><code>promiseHooks.createHook(callbacks)</code></a></li>
+<li><a href="#hook-callbacks">Hook callbacks</a>
+<ul>
+<li><a href="#initpromise-parent"><code>init(promise, parent)</code></a></li>
+<li><a href="#beforepromise"><code>before(promise)</code></a></li>
+<li><a href="#afterpromise"><code>after(promise)</code></a></li>
+<li><a href="#settledpromise"><code>settled(promise)</code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="#startup-snapshot-api">Startup Snapshot API</a>
+<ul>
+<li><a href="#v8startupsnapshotaddserializecallbackcallback-data"><code>v8.startupSnapshot.addSerializeCallback(callback[, data])</code></a></li>
+<li><a href="#v8startupsnapshotadddeserializecallbackcallback-data"><code>v8.startupSnapshot.addDeserializeCallback(callback[, data])</code></a></li>
+<li><a href="#v8startupsnapshotsetdeserializemainfunctioncallback-data"><code>v8.startupSnapshot.setDeserializeMainFunction(callback[, data])</code></a></li>
+<li><a href="#v8startupsnapshotisbuildingsnapshot"><code>v8.startupSnapshot.isBuildingSnapshot()</code></a></li>
+</ul>
+</li>
+<li><a href="#class-v8gcprofiler">Class: <code>v8.GCProfiler</code></a>
+<ul>
+<li><a href="#new-v8gcprofiler"><code>new v8.GCProfiler()</code></a></li>
+<li><a href="#profilerstart"><code>profiler.start()</code></a></li>
+<li><a href="#profilerstop"><code>profiler.stop()</code></a></li>
+<li><a href="#profilersymboldispose"><code>profiler[Symbol.dispose]()</code></a></li>
+</ul>
+</li>
+<li><a href="#class-synccpuprofilehandle">Class: <code>SyncCPUProfileHandle</code></a>
+<ul>
+<li><a href="#synccpuprofilehandlestop"><code>syncCpuProfileHandle.stop()</code></a></li>
+<li><a href="#synccpuprofilehandlesymboldispose"><code>syncCpuProfileHandle[Symbol.dispose]()</code></a></li>
+</ul>
+</li>
+<li><a href="#class-cpuprofilehandle">Class: <code>CPUProfileHandle</code></a>
+<ul>
+<li><a href="#cpuprofilehandlestop"><code>cpuProfileHandle.stop()</code></a></li>
+<li><a href="#cpuprofilehandlesymbolasyncdispose"><code>cpuProfileHandle[Symbol.asyncDispose]()</code></a></li>
+</ul>
+</li>
+<li><a href="#class-heapprofilehandle">Class: <code>HeapProfileHandle</code></a>
+<ul>
+<li><a href="#heapprofilehandlestop"><code>heapProfileHandle.stop()</code></a></li>
+<li><a href="#heapprofilehandlesymbolasyncdispose"><code>heapProfileHandle[Symbol.asyncDispose]()</code></a></li>
+</ul>
+</li>
+<li><a href="#v8isstringonebyterepresentationcontent"><code>v8.isStringOneByteRepresentation(content)</code></a></li>
+<li><a href="#v8startcpuprofile"><code>v8.startCpuProfile()</code></a></li>
+</ul>
+</li>
+</ul></details>
+
+      <div role="main" id="apicontent">
+        <h2>V8<span><a class="mark" href="#v8" id="v8">#</a></span><a aria-hidden="true" class="legacy" id="v8_v8"></a></h2>
+
+<p><strong>Source Code:</strong> <a href="https://github.com/nodejs/node/blob/v24.23.0/lib/v8.js">lib/v8.js</a></p>
+<p>The <code>node:v8</code> module exposes APIs that are specific to the version of <a href="https://developers.google.com/v8/">V8</a>
+built into the Node.js binary. It can be accessed using:</p>
+
+<pre class="with-30-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> v8 <span class="hljs-keyword">from</span> <span class="hljs-string">'node:v8'</span>;</code><code class="language-js cjs"><span class="hljs-keyword">const</span> v8 = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:v8'</span>);</code><button class="copy-button">copy</button></pre>
+<section><h3><code>v8.cachedDataVersionTag()</code><span><a class="mark" href="#v8cacheddataversiontag" id="v8cacheddataversiontag">#</a></span><a aria-hidden="true" class="legacy" id="v8_v8_cacheddataversiontag"></a></h3>
+<div class="api_metadata">
+<span>Added in: v8.0.0</span>
+</div>
+<ul>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a></li>
+</ul>
+<p>Returns an integer representing a version tag derived from the V8 version,
+command-line flags, and detected CPU features. This is useful for determining
+whether a <a href="vm.html#new-vmscriptcode-options"><code>vm.Script</code></a> <code>cachedData</code> buffer is compatible with this instance
+of V8.</p>
+<pre><code class="language-js"><span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(v8.<span class="hljs-title function_">cachedDataVersionTag</span>()); <span class="hljs-comment">// 3947234607</span>
+<span class="hljs-comment">// The value returned by v8.cachedDataVersionTag() is derived from the V8</span>
+<span class="hljs-comment">// version, command-line flags, and detected CPU features. Test that the value</span>
+<span class="hljs-comment">// does indeed update when flags are toggled.</span>
+v8.<span class="hljs-title function_">setFlagsFromString</span>(<span class="hljs-string">'--allow_natives_syntax'</span>);
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(v8.<span class="hljs-title function_">cachedDataVersionTag</span>()); <span class="hljs-comment">// 183726201</span></code> <button class="copy-button">copy</button></pre>
+</section><section><h3><code>v8.getHeapCodeStatistics()</code><span><a class="mark" href="#v8getheapcodestatistics" id="v8getheapcodestatistics">#</a></span><a aria-hidden="true" class="legacy" id="v8_v8_getheapcodestatistics"></a></h3>
+<div class="api_metadata">
+<span>Added in: v12.8.0</span>
+</div>
+<ul>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a></li>
+</ul>
+<p>Get statistics about code and its metadata in the heap, see V8
+<a href="https://v8docs.nodesource.com/node-13.2/d5/dda/classv8_1_1_isolate.html#a6079122af17612ef54ef3348ce170866"><code>GetHeapCodeAndMetadataStatistics</code></a> API. Returns an object with the
+following properties:</p>
+<ul>
+<li><code>code_and_metadata_size</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+<li><code>bytecode_and_metadata_size</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+<li><code>external_script_source_size</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+<li><code>cpu_profiler_metadata_size</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+</ul>
+<pre><code class="language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">"code_and_metadata_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">212208</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"bytecode_and_metadata_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">161368</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"external_script_source_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1410794</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"cpu_profiler_metadata_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span>
+<span class="hljs-punctuation">}</span></code> <button class="copy-button">copy</button></pre>
+</section><section><h3><code>v8.getHeapSnapshot([options])</code><span><a class="mark" href="#v8getheapsnapshotoptions" id="v8getheapsnapshotoptions">#</a></span><a aria-hidden="true" class="legacy" id="v8_v8_getheapsnapshot_options"></a></h3>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v19.1.0</td>
+<td><p>Support options to configure the heap snapshot.</p></td></tr>
+<tr><td>v11.13.0</td>
+<td><p><span>Added in: v11.13.0</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li>
+<p><code>options</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a></p>
+<ul>
+<li><code>exposeInternals</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type" class="type">&#x3C;boolean></a> If true, expose internals in the heap snapshot.
+<strong>Default:</strong> <code>false</code>.</li>
+<li><code>exposeNumericValues</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type" class="type">&#x3C;boolean></a> If true, expose numeric values in
+artificial fields. <strong>Default:</strong> <code>false</code>.</li>
+</ul>
+</li>
+<li>
+<p>Returns: <a href="stream.html#class-streamreadable" class="type">&#x3C;stream.Readable></a> A Readable containing the V8 heap snapshot.</p>
+</li>
+</ul>
+<p>Generates a snapshot of the current V8 heap and returns a Readable
+Stream that may be used to read the JSON serialized representation.
+This JSON stream format is intended to be used with tools such as
+Chrome DevTools. The JSON schema is undocumented and specific to the
+V8 engine. Therefore, the schema may change from one version of V8 to the next.</p>
+<p>Creating a heap snapshot requires memory about twice the size of the heap at
+the time the snapshot is created. This results in the risk of OOM killers
+terminating the process.</p>
+<p>Generating a snapshot is a synchronous operation which blocks the event loop
+for a duration depending on the heap size.</p>
+<pre><code class="language-js mjs"><span class="hljs-comment">// Print heap snapshot to the console</span>
+<span class="hljs-keyword">import</span> { getHeapSnapshot } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:v8'</span>;
+<span class="hljs-keyword">import</span> process <span class="hljs-keyword">from</span> <span class="hljs-string">'node:process'</span>;
+<span class="hljs-keyword">const</span> stream = <span class="hljs-title function_">getHeapSnapshot</span>();
+stream.<span class="hljs-title function_">pipe</span>(process.<span class="hljs-property">stdout</span>);</code> <button class="copy-button">copy</button></pre>
+<pre><code class="language-js"><span class="hljs-comment">// Print heap snapshot to the console</span>
+<span class="hljs-keyword">const</span> v8 = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:v8'</span>);
+<span class="hljs-keyword">const</span> stream = v8.<span class="hljs-title function_">getHeapSnapshot</span>();
+stream.<span class="hljs-title function_">pipe</span>(process.<span class="hljs-property">stdout</span>);</code> <button class="copy-button">copy</button></pre>
+</section><section><h3><code>v8.getHeapSpaceStatistics()</code><span><a class="mark" href="#v8getheapspacestatistics" id="v8getheapspacestatistics">#</a></span><a aria-hidden="true" class="legacy" id="v8_v8_getheapspacestatistics"></a></h3>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v7.5.0</td>
+<td><p>Support values exceeding the 32-bit unsigned integer range.</p></td></tr>
+<tr><td>v6.0.0</td>
+<td><p><span>Added in: v6.0.0</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object[]></a></li>
+</ul>
+<p>Returns statistics about the V8 heap spaces, i.e. the segments which make up
+the V8 heap. Neither the ordering of heap spaces, nor the availability of a
+heap space can be guaranteed as the statistics are provided via the V8
+<a href="https://v8docs.nodesource.com/node-13.2/d5/dda/classv8_1_1_isolate.html#ac673576f24fdc7a33378f8f57e1d13a4"><code>GetHeapSpaceStatistics</code></a> function and may change from one V8 version to the
+next.</p>
+<p>The value returned is an array of objects containing the following properties:</p>
+<ul>
+<li><code>space_name</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li><code>space_size</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+<li><code>space_used_size</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+<li><code>space_available_size</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+<li><code>physical_space_size</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+</ul>
+<pre><code class="language-json"><span class="hljs-punctuation">[</span>
+  <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">"space_name"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"new_space"</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"space_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">2063872</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"space_used_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">951112</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"space_available_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">80824</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"physical_space_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">2063872</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">"space_name"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"old_space"</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"space_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">3090560</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"space_used_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">2493792</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"space_available_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"physical_space_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">3090560</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">"space_name"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"code_space"</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"space_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1260160</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"space_used_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">644256</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"space_available_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">960</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"physical_space_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1260160</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">"space_name"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"map_space"</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"space_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1094160</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"space_used_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">201608</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"space_available_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"physical_space_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1094160</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">"space_name"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"large_object_space"</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"space_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"space_used_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"space_available_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1490980608</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"physical_space_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">]</span></code> <button class="copy-button">copy</button></pre>
+</section><section><h3><code>v8.getHeapStatistics()</code><span><a class="mark" href="#v8getheapstatistics" id="v8getheapstatistics">#</a></span><a aria-hidden="true" class="legacy" id="v8_v8_getheapstatistics"></a></h3>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v7.5.0</td>
+<td><p>Support values exceeding the 32-bit unsigned integer range.</p></td></tr>
+<tr><td>v7.2.0</td>
+<td><p>Added <code>malloced_memory</code>, <code>peak_malloced_memory</code>, and <code>does_zap_garbage</code>.</p></td></tr>
+<tr><td>v1.0.0</td>
+<td><p><span>Added in: v1.0.0</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a></li>
+</ul>
+<p>Returns an object with the following properties:</p>
+<ul>
+<li><code>total_heap_size</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+<li><code>total_heap_size_executable</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+<li><code>total_physical_size</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+<li><code>total_available_size</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+<li><code>used_heap_size</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+<li><code>heap_size_limit</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+<li><code>malloced_memory</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+<li><code>peak_malloced_memory</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+<li><code>does_zap_garbage</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+<li><code>number_of_native_contexts</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+<li><code>number_of_detached_contexts</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+<li><code>total_global_handles_size</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+<li><code>used_global_handles_size</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+<li><code>external_memory</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+</ul>
+<p><code>total_heap_size</code> The value of total_heap_size is the number of bytes V8 has
+allocated for the heap. This can grow if used_heap needs more memory.</p>
+<p><code>total_heap_size_executable</code> The value of total_heap_size_executable is the
+portion of the heap that can contain executable code, in bytes. This includes
+memory used by JIT-compiled code and any memory that must be kept executable.</p>
+<p><code>total_physical_size</code> The value of total_physical_size is the actual physical memory
+used by the V8 heap, in bytes. This is the amount of memory that is committed
+(or in use) rather than reserved.</p>
+<p><code>total_available_size</code> The value of total_available_size is the number of
+bytes of memory available to the V8 heap. This value represents how much
+more memory V8 can use before it exceeds the heap limit.</p>
+<p><code>used_heap_size</code> The value of used_heap_size is number of bytes currently
+being used by V8’s JavaScript objects. This is the actual memory in use and
+does not include memory that has been allocated but not yet used.</p>
+<p><code>heap_size_limit</code> The value of heap_size_limit is the maximum size of the V8
+heap, in bytes (either the default limit, determined by system resources, or
+the value passed to the <code>--max_old_space_size</code> option).</p>
+<p><code>malloced_memory</code> The value of malloced_memory is the number of bytes allocated
+through <code>malloc</code> by V8.</p>
+<p><code>peak_malloced_memory</code> The value of peak_malloced_memory is the peak number of
+bytes allocated through <code>malloc</code> by V8 during the lifetime of the process.</p>
+<p><code>does_zap_garbage</code> is a 0/1 boolean, which signifies whether the
+<code>--zap_code_space</code> option is enabled or not. This makes V8 overwrite heap
+garbage with a bit pattern. The RSS footprint (resident set size) gets bigger
+because it continuously touches all heap pages and that makes them less likely
+to get swapped out by the operating system.</p>
+<p><code>number_of_native_contexts</code> The value of native_context is the number of the
+top-level contexts currently active. Increase of this number over time indicates
+a memory leak.</p>
+<p><code>number_of_detached_contexts</code> The value of detached_context is the number
+of contexts that were detached and not yet garbage collected. This number
+being non-zero indicates a potential memory leak.</p>
+<p><code>total_global_handles_size</code> The value of total_global_handles_size is the
+total memory size of V8 global handles.</p>
+<p><code>used_global_handles_size</code> The value of used_global_handles_size is the
+used memory size of V8 global handles.</p>
+<p><code>external_memory</code> The value of external_memory is the memory size of array
+buffers and external strings.</p>
+<pre><code class="language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">"total_heap_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">7326976</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"total_heap_size_executable"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">4194304</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"total_physical_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">7326976</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"total_available_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1152656</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"used_heap_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">3476208</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"heap_size_limit"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1535115264</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"malloced_memory"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">16384</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"peak_malloced_memory"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1127496</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"does_zap_garbage"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"number_of_native_contexts"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"number_of_detached_contexts"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"total_global_handles_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">8192</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"used_global_handles_size"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">3296</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"external_memory"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">318824</span>
+<span class="hljs-punctuation">}</span></code> <button class="copy-button">copy</button></pre>
+</section><section><h3><code>v8.getCppHeapStatistics([detailLevel])</code><span><a class="mark" href="#v8getcppheapstatisticsdetaillevel" id="v8getcppheapstatisticsdetaillevel">#</a></span><a aria-hidden="true" class="legacy" id="v8_v8_getcppheapstatistics_detaillevel"></a></h3>
+<p>Retrieves <a href="https://v8docs.nodesource.com/node-22.4/d9/dc4/classv8_1_1_cpp_heap.html">CppHeap</a> statistics regarding memory consumption and
+utilization using the V8 <a href="https://v8docs.nodesource.com/node-22.4/d9/dc4/classv8_1_1_cpp_heap.html#a3a5d09567758e608fffde50eeabc2feb"><code>CollectStatistics()</code></a> function which
+may change from one V8 version to the
+next.</p>
+<ul>
+<li><code>detailLevel</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#undefined_type" class="type">&#x3C;undefined></a>:  <strong>Default:</strong> <code>'detailed'</code>.
+Specifies the level of detail in the returned statistics.
+Accepted values are:
+<ul>
+<li><code>'brief'</code>:  Brief statistics contain only the top-level
+allocated and used
+memory statistics for the entire heap.</li>
+<li><code>'detailed'</code>: Detailed statistics also contain a break
+down per space and page, as well as freelist statistics
+and object type histograms.</li>
+</ul>
+</li>
+</ul>
+<p>It returns an object with a structure similar to the
+<a href="https://v8docs.nodesource.com/node-22.4/d7/d51/heap-statistics_8h_source.html"><code>cppgc::HeapStatistics</code></a> object. See the <a href="https://v8docs.nodesource.com/node-22.4/df/d2f/structcppgc_1_1_heap_statistics.html">V8 documentation</a>
+for more information about the properties of the object.</p>
+<pre><code class="language-js"><span class="hljs-comment">// Detailed</span>
+({
+  <span class="hljs-attr">committed_size_bytes</span>: <span class="hljs-number">131072</span>,
+  <span class="hljs-attr">resident_size_bytes</span>: <span class="hljs-number">131072</span>,
+  <span class="hljs-attr">used_size_bytes</span>: <span class="hljs-number">152</span>,
+  <span class="hljs-attr">space_statistics</span>: [
+    {
+      <span class="hljs-attr">name</span>: <span class="hljs-string">'NormalPageSpace0'</span>,
+      <span class="hljs-attr">committed_size_bytes</span>: <span class="hljs-number">0</span>,
+      <span class="hljs-attr">resident_size_bytes</span>: <span class="hljs-number">0</span>,
+      <span class="hljs-attr">used_size_bytes</span>: <span class="hljs-number">0</span>,
+      <span class="hljs-attr">page_stats</span>: [{}],
+      <span class="hljs-attr">free_list_stats</span>: {},
+    },
+    {
+      <span class="hljs-attr">name</span>: <span class="hljs-string">'NormalPageSpace1'</span>,
+      <span class="hljs-attr">committed_size_bytes</span>: <span class="hljs-number">131072</span>,
+      <span class="hljs-attr">resident_size_bytes</span>: <span class="hljs-number">131072</span>,
+      <span class="hljs-attr">used_size_bytes</span>: <span class="hljs-number">152</span>,
+      <span class="hljs-attr">page_stats</span>: [{}],
+      <span class="hljs-attr">free_list_stats</span>: {},
+    },
+    {
+      <span class="hljs-attr">name</span>: <span class="hljs-string">'NormalPageSpace2'</span>,
+      <span class="hljs-attr">committed_size_bytes</span>: <span class="hljs-number">0</span>,
+      <span class="hljs-attr">resident_size_bytes</span>: <span class="hljs-number">0</span>,
+      <span class="hljs-attr">used_size_bytes</span>: <span class="hljs-number">0</span>,
+      <span class="hljs-attr">page_stats</span>: [{}],
+      <span class="hljs-attr">free_list_stats</span>: {},
+    },
+    {
+      <span class="hljs-attr">name</span>: <span class="hljs-string">'NormalPageSpace3'</span>,
+      <span class="hljs-attr">committed_size_bytes</span>: <span class="hljs-number">0</span>,
+      <span class="hljs-attr">resident_size_bytes</span>: <span class="hljs-number">0</span>,
+      <span class="hljs-attr">used_size_bytes</span>: <span class="hljs-number">0</span>,
+      <span class="hljs-attr">page_stats</span>: [{}],
+      <span class="hljs-attr">free_list_stats</span>: {},
+    },
+    {
+      <span class="hljs-attr">name</span>: <span class="hljs-string">'LargePageSpace'</span>,
+      <span class="hljs-attr">committed_size_bytes</span>: <span class="hljs-number">0</span>,
+      <span class="hljs-attr">resident_size_bytes</span>: <span class="hljs-number">0</span>,
+      <span class="hljs-attr">used_size_bytes</span>: <span class="hljs-number">0</span>,
+      <span class="hljs-attr">page_stats</span>: [{}],
+      <span class="hljs-attr">free_list_stats</span>: {},
+    },
+  ],
+  <span class="hljs-attr">type_names</span>: [],
+  <span class="hljs-attr">detail_level</span>: <span class="hljs-string">'detailed'</span>,
+});</code> <button class="copy-button">copy</button></pre>
+<pre><code class="language-js"><span class="hljs-comment">// Brief</span>
+({
+  <span class="hljs-attr">committed_size_bytes</span>: <span class="hljs-number">131072</span>,
+  <span class="hljs-attr">resident_size_bytes</span>: <span class="hljs-number">131072</span>,
+  <span class="hljs-attr">used_size_bytes</span>: <span class="hljs-number">128864</span>,
+  <span class="hljs-attr">space_statistics</span>: [],
+  <span class="hljs-attr">type_names</span>: [],
+  <span class="hljs-attr">detail_level</span>: <span class="hljs-string">'brief'</span>,
+});</code> <button class="copy-button">copy</button></pre>
+</section><section><h3><code>v8.queryObjects(ctor[, options])</code><span><a class="mark" href="#v8queryobjectsctor-options" id="v8queryobjectsctor-options">#</a></span><a aria-hidden="true" class="legacy" id="v8_v8_queryobjects_ctor_options"></a></h3>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v24.13.1</td>
+<td><p>This API is no longer experimental.</p></td></tr>
+<tr><td>v22.0.0, v20.13.0</td>
+<td><p><span>Added in: v22.0.0, v20.13.0</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li><code>ctor</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> The constructor that can be used to search on the
+prototype chain in order to filter target objects in the heap.</li>
+<li><code>options</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#undefined_type" class="type">&#x3C;undefined></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a>
+<ul>
+<li><code>format</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a> If it's <code>'count'</code>, the count of matched objects
+is returned. If it's <code>'summary'</code>, an array with summary strings
+of the matched objects is returned.</li>
+</ul>
+</li>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string[]></a></li>
+</ul>
+<p>This is similar to the <a href="https://developer.chrome.com/docs/devtools/console/utilities#queryObjects-function"><code>queryObjects()</code> console API</a> provided by the
+Chromium DevTools console. It can be used to search for objects that
+have the matching constructor on its prototype chain in the heap after
+a full garbage collection, which can be useful for memory leak
+regression tests. To avoid surprising results, users should avoid using
+this API on constructors whose implementation they don't control, or on
+constructors that can be invoked by other parties in the application.</p>
+<p>To avoid accidental leaks, this API does not return raw references to
+the objects found. By default, it returns the count of the objects
+found. If <code>options.format</code> is <code>'summary'</code>, it returns an array
+containing brief string representations for each object. The visibility
+provided in this API is similar to what the heap snapshot provides,
+while users can save the cost of serialization and parsing and directly
+filter the target objects during the search.</p>
+<p>Only objects created in the current execution context are included in the
+results.</p>
+
+<pre class="with-44-chars"><input class="js-flavor-toggle" type="checkbox" aria-label="Show modern ES modules syntax"><code class="language-js cjs"><span class="hljs-keyword">const</span> { queryObjects } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:v8'</span>);
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">A</span> { foo = <span class="hljs-string">'bar'</span>; }
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-title function_">queryObjects</span>(A)); <span class="hljs-comment">// 0</span>
+<span class="hljs-keyword">const</span> a = <span class="hljs-keyword">new</span> <span class="hljs-title function_">A</span>();
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-title function_">queryObjects</span>(A)); <span class="hljs-comment">// 1</span>
+<span class="hljs-comment">// [ "A { foo: 'bar' }" ]</span>
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-title function_">queryObjects</span>(A, { <span class="hljs-attr">format</span>: <span class="hljs-string">'summary'</span> }));
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">B</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_ inherited__">A</span> { bar = <span class="hljs-string">'qux'</span>; }
+<span class="hljs-keyword">const</span> b = <span class="hljs-keyword">new</span> <span class="hljs-title function_">B</span>();
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-title function_">queryObjects</span>(B)); <span class="hljs-comment">// 1</span>
+<span class="hljs-comment">// [ "B { foo: 'bar', bar: 'qux' }" ]</span>
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-title function_">queryObjects</span>(B, { <span class="hljs-attr">format</span>: <span class="hljs-string">'summary'</span> }));
+
+<span class="hljs-comment">// Note that, when there are child classes inheriting from a constructor,</span>
+<span class="hljs-comment">// the constructor also shows up in the prototype chain of the child</span>
+<span class="hljs-comment">// classes's prototype, so the child classes's prototype would also be</span>
+<span class="hljs-comment">// included in the result.</span>
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-title function_">queryObjects</span>(A));  <span class="hljs-comment">// 3</span>
+<span class="hljs-comment">// [ "B { foo: 'bar', bar: 'qux' }", 'A {}', "A { foo: 'bar' }" ]</span>
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-title function_">queryObjects</span>(A, { <span class="hljs-attr">format</span>: <span class="hljs-string">'summary'</span> }));</code><code class="language-js mjs"><span class="hljs-keyword">import</span> { queryObjects } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:v8'</span>;
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">A</span> { foo = <span class="hljs-string">'bar'</span>; }
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-title function_">queryObjects</span>(A)); <span class="hljs-comment">// 0</span>
+<span class="hljs-keyword">const</span> a = <span class="hljs-keyword">new</span> <span class="hljs-title function_">A</span>();
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-title function_">queryObjects</span>(A)); <span class="hljs-comment">// 1</span>
+<span class="hljs-comment">// [ "A { foo: 'bar' }" ]</span>
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-title function_">queryObjects</span>(A, { <span class="hljs-attr">format</span>: <span class="hljs-string">'summary'</span> }));
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">B</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_ inherited__">A</span> { bar = <span class="hljs-string">'qux'</span>; }
+<span class="hljs-keyword">const</span> b = <span class="hljs-keyword">new</span> <span class="hljs-title function_">B</span>();
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-title function_">queryObjects</span>(B)); <span class="hljs-comment">// 1</span>
+<span class="hljs-comment">// [ "B { foo: 'bar', bar: 'qux' }" ]</span>
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-title function_">queryObjects</span>(B, { <span class="hljs-attr">format</span>: <span class="hljs-string">'summary'</span> }));
+
+<span class="hljs-comment">// Note that, when there are child classes inheriting from a constructor,</span>
+<span class="hljs-comment">// the constructor also shows up in the prototype chain of the child</span>
+<span class="hljs-comment">// classes's prototype, so the child classes's prototype would also be</span>
+<span class="hljs-comment">// included in the result.</span>
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-title function_">queryObjects</span>(A));  <span class="hljs-comment">// 3</span>
+<span class="hljs-comment">// [ "B { foo: 'bar', bar: 'qux' }", 'A {}', "A { foo: 'bar' }" ]</span>
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-title function_">queryObjects</span>(A, { <span class="hljs-attr">format</span>: <span class="hljs-string">'summary'</span> }));</code><button class="copy-button">copy</button></pre>
+</section><section><h3><code>v8.setFlagsFromString(flags)</code><span><a class="mark" href="#v8setflagsfromstringflags" id="v8setflagsfromstringflags">#</a></span><a aria-hidden="true" class="legacy" id="v8_v8_setflagsfromstring_flags"></a></h3>
+<div class="api_metadata">
+<span>Added in: v1.0.0</span>
+</div>
+<ul>
+<li><code>flags</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+</ul>
+<p>The <code>v8.setFlagsFromString()</code> method can be used to programmatically set
+V8 command-line flags. This method should be used with care. Changing settings
+after the VM has started may result in unpredictable behavior, including
+crashes and data loss; or it may simply do nothing.</p>
+<p>The V8 options available for a version of Node.js may be determined by running
+<code>node --v8-options</code>.</p>
+<p>Usage:</p>
+
+<pre class="with-50-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> { setFlagsFromString } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:v8'</span>;
+<span class="hljs-keyword">import</span> { <span class="hljs-built_in">setInterval</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:timers'</span>;
+
+<span class="hljs-comment">// setFlagsFromString to trace garbage collection events</span>
+<span class="hljs-title function_">setFlagsFromString</span>(<span class="hljs-string">'--trace-gc'</span>);
+
+<span class="hljs-comment">// Trigger GC events by using some memory</span>
+<span class="hljs-keyword">let</span> arrays = [];
+<span class="hljs-keyword">const</span> interval = <span class="hljs-built_in">setInterval</span>(<span class="hljs-function">() =></span> {
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>; i &#x3C; <span class="hljs-number">500</span>; i++) {
+    arrays.<span class="hljs-title function_">push</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Array</span>(<span class="hljs-number">10000</span>).<span class="hljs-title function_">fill</span>(<span class="hljs-title class_">Math</span>.<span class="hljs-title function_">random</span>()));
+  }
+
+  <span class="hljs-keyword">if</span> (arrays.<span class="hljs-property">length</span> > <span class="hljs-number">5000</span>) {
+    arrays = arrays.<span class="hljs-title function_">slice</span>(-<span class="hljs-number">1000</span>);
+  }
+
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`\n* Created <span class="hljs-subst">${arrays.length}</span> arrays\n`</span>);
+}, <span class="hljs-number">100</span>);
+
+<span class="hljs-comment">// setFlagsFromString to stop tracing GC events after 1.5 seconds</span>
+<span class="hljs-built_in">setTimeout</span>(<span class="hljs-function">() =></span> {
+  <span class="hljs-title function_">setFlagsFromString</span>(<span class="hljs-string">'--notrace-gc'</span>);
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">'\nStopped tracing!\n'</span>);
+}, <span class="hljs-number">1500</span>);
+
+<span class="hljs-comment">// Stop triggering GC events altogether after 2.5 seconds</span>
+<span class="hljs-built_in">setTimeout</span>(<span class="hljs-function">() =></span> {
+  <span class="hljs-built_in">clearInterval</span>(interval);
+}, <span class="hljs-number">2500</span>);</code><code class="language-js cjs"><span class="hljs-keyword">const</span> { setFlagsFromString } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:v8'</span>);
+<span class="hljs-keyword">const</span> { <span class="hljs-built_in">setInterval</span> } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:timers'</span>);
+
+<span class="hljs-comment">// setFlagsFromString to trace garbage collection events</span>
+<span class="hljs-title function_">setFlagsFromString</span>(<span class="hljs-string">'--trace-gc'</span>);
+
+<span class="hljs-comment">// Trigger GC events by using some memory</span>
+<span class="hljs-keyword">let</span> arrays = [];
+<span class="hljs-keyword">const</span> interval = <span class="hljs-built_in">setInterval</span>(<span class="hljs-function">() =></span> {
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>; i &#x3C; <span class="hljs-number">500</span>; i++) {
+    arrays.<span class="hljs-title function_">push</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Array</span>(<span class="hljs-number">10000</span>).<span class="hljs-title function_">fill</span>(<span class="hljs-title class_">Math</span>.<span class="hljs-title function_">random</span>()));
+  }
+
+  <span class="hljs-keyword">if</span> (arrays.<span class="hljs-property">length</span> > <span class="hljs-number">5000</span>) {
+    arrays = arrays.<span class="hljs-title function_">slice</span>(-<span class="hljs-number">1000</span>);
+  }
+
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`\n* Created <span class="hljs-subst">${arrays.length}</span> arrays\n`</span>);
+}, <span class="hljs-number">100</span>);
+
+<span class="hljs-comment">// setFlagsFromString to stop tracing GC events after 1.5 seconds</span>
+<span class="hljs-built_in">setTimeout</span>(<span class="hljs-function">() =></span> {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">'\nStopped tracing!\n'</span>);
+  <span class="hljs-title function_">setFlagsFromString</span>(<span class="hljs-string">'--notrace-gc'</span>);
+}, <span class="hljs-number">1500</span>);
+
+<span class="hljs-comment">// Stop triggering GC events altogether after 2.5 seconds</span>
+<span class="hljs-built_in">setTimeout</span>(<span class="hljs-function">() =></span> {
+  <span class="hljs-built_in">clearInterval</span>(interval);
+}, <span class="hljs-number">2500</span>);</code><button class="copy-button">copy</button></pre>
+</section><section><h3><code>v8.stopCoverage()</code><span><a class="mark" href="#v8stopcoverage" id="v8stopcoverage">#</a></span><a aria-hidden="true" class="legacy" id="v8_v8_stopcoverage"></a></h3>
+<div class="api_metadata">
+<span>Added in: v15.1.0, v14.18.0, v12.22.0</span>
+</div>
+<p>The <code>v8.stopCoverage()</code> method allows the user to stop the coverage collection
+started by <a href="cli.html#node_v8_coveragedir"><code>NODE_V8_COVERAGE</code></a>, so that V8 can release the execution count
+records and optimize code. This can be used in conjunction with
+<a href="#v8takecoverage"><code>v8.takeCoverage()</code></a> if the user wants to collect the coverage on demand.</p>
+</section><section><h3><code>v8.takeCoverage()</code><span><a class="mark" href="#v8takecoverage" id="v8takecoverage">#</a></span><a aria-hidden="true" class="legacy" id="v8_v8_takecoverage"></a></h3>
+<div class="api_metadata">
+<span>Added in: v15.1.0, v14.18.0, v12.22.0</span>
+</div>
+<p>The <code>v8.takeCoverage()</code> method allows the user to write the coverage started by
+<a href="cli.html#node_v8_coveragedir"><code>NODE_V8_COVERAGE</code></a> to disk on demand. This method can be invoked multiple
+times during the lifetime of the process. Each time the execution counter will
+be reset and a new coverage report will be written to the directory specified
+by <a href="cli.html#node_v8_coveragedir"><code>NODE_V8_COVERAGE</code></a>.</p>
+<p>When the process is about to exit, one last coverage will still be written to
+disk unless <a href="#v8stopcoverage"><code>v8.stopCoverage()</code></a> is invoked before the process exits.</p>
+</section><section><h3><code>v8.writeHeapSnapshot([filename[,options]])</code><span><a class="mark" href="#v8writeheapsnapshotfilenameoptions" id="v8writeheapsnapshotfilenameoptions">#</a></span><a aria-hidden="true" class="legacy" id="v8_v8_writeheapsnapshot_filename_options"></a></h3>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v19.1.0</td>
+<td><p>Support options to configure the heap snapshot.</p></td></tr>
+<tr><td>v18.0.0</td>
+<td><p>An exception will now be thrown if the file could not be written.</p></td></tr>
+<tr><td>v18.0.0</td>
+<td><p>Make the returned error codes consistent across all platforms.</p></td></tr>
+<tr><td>v11.13.0</td>
+<td><p><span>Added in: v11.13.0</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li><code>filename</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a> The file path where the V8 heap snapshot is to be
+saved. If not specified, a file name with the pattern
+<code>'Heap-${yyyymmdd}-${hhmmss}-${pid}-${thread_id}.heapsnapshot'</code> will be
+generated, where <code>{pid}</code> will be the PID of the Node.js process,
+<code>{thread_id}</code> will be <code>0</code> when <code>writeHeapSnapshot()</code> is called from
+the main Node.js thread or the id of a worker thread.</li>
+<li><code>options</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a>
+<ul>
+<li><code>exposeInternals</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type" class="type">&#x3C;boolean></a> If true, expose internals in the heap snapshot.
+<strong>Default:</strong> <code>false</code>.</li>
+<li><code>exposeNumericValues</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type" class="type">&#x3C;boolean></a> If true, expose numeric values in
+artificial fields. <strong>Default:</strong> <code>false</code>.</li>
+</ul>
+</li>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a> The filename where the snapshot was saved.</li>
+</ul>
+<p>Generates a snapshot of the current V8 heap and writes it to a JSON
+file. This file is intended to be used with tools such as Chrome
+DevTools. The JSON schema is undocumented and specific to the V8
+engine, and may change from one version of V8 to the next.</p>
+<p>A heap snapshot is specific to a single V8 isolate. When using
+<a href="worker_threads.html">worker threads</a>, a heap snapshot generated from the main thread will
+not contain any information about the workers, and vice versa.</p>
+<p>Creating a heap snapshot requires memory about twice the size of the heap at
+the time the snapshot is created. This results in the risk of OOM killers
+terminating the process.</p>
+<p>Generating a snapshot is a synchronous operation which blocks the event loop
+for a duration depending on the heap size.</p>
+
+<pre class="with-76-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> { writeHeapSnapshot } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:v8'</span>;
+<span class="hljs-keyword">import</span> { <span class="hljs-title class_">Worker</span>, isMainThread, parentPort } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:worker_threads'</span>;
+<span class="hljs-keyword">import</span> { fileURLToPath } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:url'</span>;
+
+<span class="hljs-keyword">if</span> (isMainThread) {
+  <span class="hljs-keyword">const</span> __filename = <span class="hljs-title function_">fileURLToPath</span>(<span class="hljs-keyword">import</span>.<span class="hljs-property">meta</span>.<span class="hljs-property">url</span>);
+  <span class="hljs-keyword">const</span> worker = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Worker</span>(__filename);
+
+  worker.<span class="hljs-title function_">once</span>(<span class="hljs-string">'message'</span>, <span class="hljs-function">(<span class="hljs-params">filename</span>) =></span> {
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`worker heapdump: <span class="hljs-subst">${filename}</span>`</span>);
+    <span class="hljs-comment">// Now get a heapdump for the main thread.</span>
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`main thread heapdump: <span class="hljs-subst">${writeHeapSnapshot()}</span>`</span>);
+  });
+
+  <span class="hljs-comment">// Tell the worker to create a heapdump.</span>
+  worker.<span class="hljs-title function_">postMessage</span>(<span class="hljs-string">'heapdump'</span>);
+} <span class="hljs-keyword">else</span> {
+  parentPort.<span class="hljs-title function_">once</span>(<span class="hljs-string">'message'</span>, <span class="hljs-function">(<span class="hljs-params">message</span>) =></span> {
+    <span class="hljs-keyword">if</span> (message === <span class="hljs-string">'heapdump'</span>) {
+      <span class="hljs-comment">// Generate a heapdump for the worker</span>
+      <span class="hljs-comment">// and return the filename to the parent.</span>
+      parentPort.<span class="hljs-title function_">postMessage</span>(<span class="hljs-title function_">writeHeapSnapshot</span>());
+    }
+  });
+}</code><code class="language-js cjs"><span class="hljs-keyword">const</span> { writeHeapSnapshot } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:v8'</span>);
+<span class="hljs-keyword">const</span> { <span class="hljs-title class_">Worker</span>, isMainThread, parentPort } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:worker_threads'</span>);
+
+<span class="hljs-keyword">if</span> (isMainThread) {
+  <span class="hljs-keyword">const</span> worker = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Worker</span>(__filename);
+
+  worker.<span class="hljs-title function_">once</span>(<span class="hljs-string">'message'</span>, <span class="hljs-function">(<span class="hljs-params">filename</span>) =></span> {
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`worker heapdump: <span class="hljs-subst">${filename}</span>`</span>);
+    <span class="hljs-comment">// Now get a heapdump for the main thread.</span>
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`main thread heapdump: <span class="hljs-subst">${writeHeapSnapshot()}</span>`</span>);
+  });
+
+  <span class="hljs-comment">// Tell the worker to create a heapdump.</span>
+  worker.<span class="hljs-title function_">postMessage</span>(<span class="hljs-string">'heapdump'</span>);
+} <span class="hljs-keyword">else</span> {
+  parentPort.<span class="hljs-title function_">once</span>(<span class="hljs-string">'message'</span>, <span class="hljs-function">(<span class="hljs-params">message</span>) =></span> {
+    <span class="hljs-keyword">if</span> (message === <span class="hljs-string">'heapdump'</span>) {
+      <span class="hljs-comment">// Generate a heapdump for the worker</span>
+      <span class="hljs-comment">// and return the filename to the parent.</span>
+      parentPort.<span class="hljs-title function_">postMessage</span>(<span class="hljs-title function_">writeHeapSnapshot</span>());
+    }
+  });
+}</code><button class="copy-button">copy</button></pre>
+</section><section><h3><code>v8.setHeapSnapshotNearHeapLimit(limit)</code><span><a class="mark" href="#v8setheapsnapshotnearheaplimitlimit" id="v8setheapsnapshotnearheaplimitlimit">#</a></span><a aria-hidden="true" class="legacy" id="v8_v8_setheapsnapshotnearheaplimit_limit"></a></h3>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v24.0.0</td>
+<td><p>Marking the API stable.</p></td></tr>
+<tr><td>v18.10.0, v16.18.0</td>
+<td><p><span>Added in: v18.10.0, v16.18.0</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<ul>
+<li><code>limit</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a></li>
+</ul>
+<p>The API is a no-op if <code>--heapsnapshot-near-heap-limit</code> is already set from the
+command line or the API is called more than once. <code>limit</code> must be a positive
+integer. See <a href="cli.html#--heapsnapshot-near-heap-limitmax_count"><code>--heapsnapshot-near-heap-limit</code></a> for more information.</p>
+</section><section><h3>Serialization API<span><a class="mark" href="#serialization-api" id="serialization-api">#</a></span><a aria-hidden="true" class="legacy" id="v8_serialization_api"></a></h3>
+<p>The serialization API provides means of serializing JavaScript values in a way
+that is compatible with the <a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm">HTML structured clone algorithm</a>.</p>
+<p>The format is backward-compatible (i.e. safe to store to disk).
+Equal JavaScript values may result in different serialized output.</p>
+<div>
+<h4><code>v8.serialize(value)</code><span><a class="mark" href="#v8serializevalue" id="v8serializevalue">#</a></span><a aria-hidden="true" class="legacy" id="v8_v8_serialize_value"></a></h4>
+<div class="api_metadata">
+<span>Added in: v8.0.0</span>
+</div>
+<ul>
+<li><code>value</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Data_types" class="type">&#x3C;any></a></li>
+<li>Returns: <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a></li>
+</ul>
+<p>Uses a <a href="#class-v8defaultserializer"><code>DefaultSerializer</code></a> to serialize <code>value</code> into a buffer.</p>
+<p><a href="errors.html#err_buffer_too_large"><code>ERR_BUFFER_TOO_LARGE</code></a> will be thrown when trying to
+serialize a huge object which requires buffer
+larger than <a href="buffer.html#bufferconstantsmax_length"><code>buffer.constants.MAX_LENGTH</code></a>.</p>
+</div><div>
+<h4><code>v8.deserialize(buffer)</code><span><a class="mark" href="#v8deserializebuffer" id="v8deserializebuffer">#</a></span><a aria-hidden="true" class="legacy" id="v8_v8_deserialize_buffer"></a></h4>
+<div class="api_metadata">
+<span>Added in: v8.0.0</span>
+</div>
+<ul>
+<li><code>buffer</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> A buffer returned by <a href="#v8serializevalue"><code>serialize()</code></a>.</li>
+</ul>
+<p>Uses a <a href="#class-v8defaultdeserializer"><code>DefaultDeserializer</code></a> with default options to read a JS value
+from a buffer.</p>
+</div><div>
+<h4>Class: <code>v8.Serializer</code><span><a class="mark" href="#class-v8serializer" id="class-v8serializer">#</a></span><a aria-hidden="true" class="legacy" id="v8_class_v8_serializer"></a></h4>
+<div class="api_metadata">
+<span>Added in: v8.0.0</span>
+</div>
+<div>
+<h5><code>new Serializer()</code><span><a class="mark" href="#new-serializer" id="new-serializer">#</a></span><a aria-hidden="true" class="legacy" id="v8_new_serializer"></a></h5>
+<p>Creates a new <code>Serializer</code> object.</p>
+</div><div>
+<h5><code>serializer.writeHeader()</code><span><a class="mark" href="#serializerwriteheader" id="serializerwriteheader">#</a></span><a aria-hidden="true" class="legacy" id="v8_serializer_writeheader"></a></h5>
+<p>Writes out a header, which includes the serialization format version.</p>
+</div><div>
+<h5><code>serializer.writeValue(value)</code><span><a class="mark" href="#serializerwritevaluevalue" id="serializerwritevaluevalue">#</a></span><a aria-hidden="true" class="legacy" id="v8_serializer_writevalue_value"></a></h5>
+<ul>
+<li><code>value</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Data_types" class="type">&#x3C;any></a></li>
+</ul>
+<p>Serializes a JavaScript value and adds the serialized representation to the
+internal buffer.</p>
+<p>This throws an error if <code>value</code> cannot be serialized.</p>
+</div><div>
+<h5><code>serializer.releaseBuffer()</code><span><a class="mark" href="#serializerreleasebuffer" id="serializerreleasebuffer">#</a></span><a aria-hidden="true" class="legacy" id="v8_serializer_releasebuffer"></a></h5>
+<ul>
+<li>Returns: <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a></li>
+</ul>
+<p>Returns the stored internal buffer. This serializer should not be used once
+the buffer is released. Calling this method results in undefined behavior
+if a previous write has failed.</p>
+</div><div>
+<h5><code>serializer.transferArrayBuffer(id, arrayBuffer)</code><span><a class="mark" href="#serializertransferarraybufferid-arraybuffer" id="serializertransferarraybufferid-arraybuffer">#</a></span><a aria-hidden="true" class="legacy" id="v8_serializer_transferarraybuffer_id_arraybuffer"></a></h5>
+<ul>
+<li><code>id</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a> A 32-bit unsigned integer.</li>
+<li><code>arrayBuffer</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> An <code>ArrayBuffer</code> instance.</li>
+</ul>
+<p>Marks an <code>ArrayBuffer</code> as having its contents transferred out of band.
+Pass the corresponding <code>ArrayBuffer</code> in the deserializing context to
+<a href="#deserializertransferarraybufferid-arraybuffer"><code>deserializer.transferArrayBuffer()</code></a>.</p>
+</div><div>
+<h5><code>serializer.writeUint32(value)</code><span><a class="mark" href="#serializerwriteuint32value" id="serializerwriteuint32value">#</a></span><a aria-hidden="true" class="legacy" id="v8_serializer_writeuint32_value"></a></h5>
+<ul>
+<li><code>value</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a></li>
+</ul>
+<p>Write a raw 32-bit unsigned integer.
+For use inside of a custom <a href="#serializer_writehostobjectobject"><code>serializer._writeHostObject()</code></a>.</p>
+</div><div>
+<h5><code>serializer.writeUint64(hi, lo)</code><span><a class="mark" href="#serializerwriteuint64hi-lo" id="serializerwriteuint64hi-lo">#</a></span><a aria-hidden="true" class="legacy" id="v8_serializer_writeuint64_hi_lo"></a></h5>
+<ul>
+<li><code>hi</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a></li>
+<li><code>lo</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a></li>
+</ul>
+<p>Write a raw 64-bit unsigned integer, split into high and low 32-bit parts.
+For use inside of a custom <a href="#serializer_writehostobjectobject"><code>serializer._writeHostObject()</code></a>.</p>
+</div><div>
+<h5><code>serializer.writeDouble(value)</code><span><a class="mark" href="#serializerwritedoublevalue" id="serializerwritedoublevalue">#</a></span><a aria-hidden="true" class="legacy" id="v8_serializer_writedouble_value"></a></h5>
+<ul>
+<li><code>value</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+</ul>
+<p>Write a JS <code>number</code> value.
+For use inside of a custom <a href="#serializer_writehostobjectobject"><code>serializer._writeHostObject()</code></a>.</p>
+</div><div>
+<h5><code>serializer.writeRawBytes(buffer)</code><span><a class="mark" href="#serializerwriterawbytesbuffer" id="serializerwriterawbytesbuffer">#</a></span><a aria-hidden="true" class="legacy" id="v8_serializer_writerawbytes_buffer"></a></h5>
+<ul>
+<li><code>buffer</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a></li>
+</ul>
+<p>Write raw bytes into the serializer's internal buffer. The deserializer
+will require a way to compute the length of the buffer.
+For use inside of a custom <a href="#serializer_writehostobjectobject"><code>serializer._writeHostObject()</code></a>.</p>
+</div><div>
+<h5><code>serializer._writeHostObject(object)</code><span><a class="mark" href="#serializer_writehostobjectobject" id="serializer_writehostobjectobject">#</a></span><a aria-hidden="true" class="legacy" id="v8_serializer_writehostobject_object"></a></h5>
+<ul>
+<li><code>object</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a></li>
+</ul>
+<p>This method is called to write some kind of host object, i.e. an object created
+by native C++ bindings. If it is not possible to serialize <code>object</code>, a suitable
+exception should be thrown.</p>
+<p>This method is not present on the <code>Serializer</code> class itself but can be provided
+by subclasses.</p>
+</div><div>
+<h5><code>serializer._getDataCloneError(message)</code><span><a class="mark" href="#serializer_getdatacloneerrormessage" id="serializer_getdatacloneerrormessage">#</a></span><a aria-hidden="true" class="legacy" id="v8_serializer_getdatacloneerror_message"></a></h5>
+<ul>
+<li><code>message</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+</ul>
+<p>This method is called to generate error objects that will be thrown when an
+object can not be cloned.</p>
+<p>This method defaults to the <a href="errors.html#class-error"><code>Error</code></a> constructor and can be overridden on
+subclasses.</p>
+</div><div>
+<h5><code>serializer._getSharedArrayBufferId(sharedArrayBuffer)</code><span><a class="mark" href="#serializer_getsharedarraybufferidsharedarraybuffer" id="serializer_getsharedarraybufferidsharedarraybuffer">#</a></span><a aria-hidden="true" class="legacy" id="v8_serializer_getsharedarraybufferid_sharedarraybuffer"></a></h5>
+<ul>
+<li><code>sharedArrayBuffer</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer" class="type">&#x3C;SharedArrayBuffer></a></li>
+</ul>
+<p>This method is called when the serializer is going to serialize a
+<code>SharedArrayBuffer</code> object. It must return an unsigned 32-bit integer ID for
+the object, using the same ID if this <code>SharedArrayBuffer</code> has already been
+serialized. When deserializing, this ID will be passed to
+<a href="#deserializertransferarraybufferid-arraybuffer"><code>deserializer.transferArrayBuffer()</code></a>.</p>
+<p>If the object cannot be serialized, an exception should be thrown.</p>
+<p>This method is not present on the <code>Serializer</code> class itself but can be provided
+by subclasses.</p>
+</div><div>
+<h5><code>serializer._setTreatArrayBufferViewsAsHostObjects(flag)</code><span><a class="mark" href="#serializer_settreatarraybufferviewsashostobjectsflag" id="serializer_settreatarraybufferviewsashostobjectsflag">#</a></span><a aria-hidden="true" class="legacy" id="v8_serializer_settreatarraybufferviewsashostobjects_flag"></a></h5>
+<ul>
+<li><code>flag</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type" class="type">&#x3C;boolean></a> <strong>Default:</strong> <code>false</code></li>
+</ul>
+<p>Indicate whether to treat <code>TypedArray</code> and <code>DataView</code> objects as
+host objects, i.e. pass them to <a href="#serializer_writehostobjectobject"><code>serializer._writeHostObject()</code></a>.</p>
+</div></div><div>
+<h4>Class: <code>v8.Deserializer</code><span><a class="mark" href="#class-v8deserializer" id="class-v8deserializer">#</a></span><a aria-hidden="true" class="legacy" id="v8_class_v8_deserializer"></a></h4>
+<div class="api_metadata">
+<span>Added in: v8.0.0</span>
+</div>
+<div>
+<h5><code>new Deserializer(buffer)</code><span><a class="mark" href="#new-deserializerbuffer" id="new-deserializerbuffer">#</a></span><a aria-hidden="true" class="legacy" id="v8_new_deserializer_buffer"></a></h5>
+<ul>
+<li><code>buffer</code> <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray" class="type">&#x3C;TypedArray></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView" class="type">&#x3C;DataView></a> A buffer returned by
+<a href="#serializerreleasebuffer"><code>serializer.releaseBuffer()</code></a>.</li>
+</ul>
+<p>Creates a new <code>Deserializer</code> object.</p>
+</div><div>
+<h5><code>deserializer.readHeader()</code><span><a class="mark" href="#deserializerreadheader" id="deserializerreadheader">#</a></span><a aria-hidden="true" class="legacy" id="v8_deserializer_readheader"></a></h5>
+<p>Reads and validates a header (including the format version).
+May, for example, reject an invalid or unsupported wire format. In that case,
+an <code>Error</code> is thrown.</p>
+</div><div>
+<h5><code>deserializer.readValue()</code><span><a class="mark" href="#deserializerreadvalue" id="deserializerreadvalue">#</a></span><a aria-hidden="true" class="legacy" id="v8_deserializer_readvalue"></a></h5>
+<p>Deserializes a JavaScript value from the buffer and returns it.</p>
+</div><div>
+<h5><code>deserializer.transferArrayBuffer(id, arrayBuffer)</code><span><a class="mark" href="#deserializertransferarraybufferid-arraybuffer" id="deserializertransferarraybufferid-arraybuffer">#</a></span><a aria-hidden="true" class="legacy" id="v8_deserializer_transferarraybuffer_id_arraybuffer"></a></h5>
+<ul>
+<li><code>id</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a> A 32-bit unsigned integer.</li>
+<li><code>arrayBuffer</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" class="type">&#x3C;ArrayBuffer></a> | <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer" class="type">&#x3C;SharedArrayBuffer></a> An <code>ArrayBuffer</code> instance.</li>
+</ul>
+<p>Marks an <code>ArrayBuffer</code> as having its contents transferred out of band.
+Pass the corresponding <code>ArrayBuffer</code> in the serializing context to
+<a href="#serializertransferarraybufferid-arraybuffer"><code>serializer.transferArrayBuffer()</code></a> (or return the <code>id</code> from
+<a href="#serializer_getsharedarraybufferidsharedarraybuffer"><code>serializer._getSharedArrayBufferId()</code></a> in the case of <code>SharedArrayBuffer</code>s).</p>
+</div><div>
+<h5><code>deserializer.getWireFormatVersion()</code><span><a class="mark" href="#deserializergetwireformatversion" id="deserializergetwireformatversion">#</a></span><a aria-hidden="true" class="legacy" id="v8_deserializer_getwireformatversion"></a></h5>
+<ul>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a></li>
+</ul>
+<p>Reads the underlying wire format version. Likely mostly to be useful to
+legacy code reading old wire format versions. May not be called before
+<code>.readHeader()</code>.</p>
+</div><div>
+<h5><code>deserializer.readUint32()</code><span><a class="mark" href="#deserializerreaduint32" id="deserializerreaduint32">#</a></span><a aria-hidden="true" class="legacy" id="v8_deserializer_readuint32"></a></h5>
+<ul>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a></li>
+</ul>
+<p>Read a raw 32-bit unsigned integer and return it.
+For use inside of a custom <a href="#deserializer_readhostobject"><code>deserializer._readHostObject()</code></a>.</p>
+</div><div>
+<h5><code>deserializer.readUint64()</code><span><a class="mark" href="#deserializerreaduint64" id="deserializerreaduint64">#</a></span><a aria-hidden="true" class="legacy" id="v8_deserializer_readuint64"></a></h5>
+<ul>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer[]></a></li>
+</ul>
+<p>Read a raw 64-bit unsigned integer and return it as an array <code>[hi, lo]</code>
+with two 32-bit unsigned integer entries.
+For use inside of a custom <a href="#deserializer_readhostobject"><code>deserializer._readHostObject()</code></a>.</p>
+</div><div>
+<h5><code>deserializer.readDouble()</code><span><a class="mark" href="#deserializerreaddouble" id="deserializerreaddouble">#</a></span><a aria-hidden="true" class="legacy" id="v8_deserializer_readdouble"></a></h5>
+<ul>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;number></a></li>
+</ul>
+<p>Read a JS <code>number</code> value.
+For use inside of a custom <a href="#deserializer_readhostobject"><code>deserializer._readHostObject()</code></a>.</p>
+</div><div>
+<h5><code>deserializer.readRawBytes(length)</code><span><a class="mark" href="#deserializerreadrawbyteslength" id="deserializerreadrawbyteslength">#</a></span><a aria-hidden="true" class="legacy" id="v8_deserializer_readrawbytes_length"></a></h5>
+<ul>
+<li><code>length</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type" class="type">&#x3C;integer></a></li>
+<li>Returns: <a href="buffer.html#class-buffer" class="type">&#x3C;Buffer></a></li>
+</ul>
+<p>Read raw bytes from the deserializer's internal buffer. The <code>length</code> parameter
+must correspond to the length of the buffer that was passed to
+<a href="#serializerwriterawbytesbuffer"><code>serializer.writeRawBytes()</code></a>.
+For use inside of a custom <a href="#deserializer_readhostobject"><code>deserializer._readHostObject()</code></a>.</p>
+</div><div>
+<h5><code>deserializer._readHostObject()</code><span><a class="mark" href="#deserializer_readhostobject" id="deserializer_readhostobject">#</a></span><a aria-hidden="true" class="legacy" id="v8_deserializer_readhostobject"></a></h5>
+<p>This method is called to read some kind of host object, i.e. an object that is
+created by native C++ bindings. If it is not possible to deserialize the data,
+a suitable exception should be thrown.</p>
+<p>This method is not present on the <code>Deserializer</code> class itself but can be
+provided by subclasses.</p>
+</div></div><div>
+<h4>Class: <code>v8.DefaultSerializer</code><span><a class="mark" href="#class-v8defaultserializer" id="class-v8defaultserializer">#</a></span><a aria-hidden="true" class="legacy" id="v8_class_v8_defaultserializer"></a></h4>
+<div class="api_metadata">
+<span>Added in: v8.0.0</span>
+</div>
+<p>A subclass of <a href="#class-v8serializer"><code>Serializer</code></a> that serializes <code>TypedArray</code>
+(in particular <a href="buffer.html"><code>Buffer</code></a>) and <code>DataView</code> objects as host objects, and only
+stores the part of their underlying <code>ArrayBuffer</code>s that they are referring to.</p>
+</div><div>
+<h4>Class: <code>v8.DefaultDeserializer</code><span><a class="mark" href="#class-v8defaultdeserializer" id="class-v8defaultdeserializer">#</a></span><a aria-hidden="true" class="legacy" id="v8_class_v8_defaultdeserializer"></a></h4>
+<div class="api_metadata">
+<span>Added in: v8.0.0</span>
+</div>
+<p>A subclass of <a href="#class-v8deserializer"><code>Deserializer</code></a> corresponding to the format written by
+<a href="#class-v8defaultserializer"><code>DefaultSerializer</code></a>.</p>
+</div>
+</section><section><h3>Promise hooks<span><a class="mark" href="#promise-hooks" id="promise-hooks">#</a></span><a aria-hidden="true" class="legacy" id="v8_promise_hooks"></a></h3>
+<p>The <code>promiseHooks</code> interface can be used to track promise lifecycle events.
+To track <em>all</em> async activity, see <a href="async_hooks.html"><code>async_hooks</code></a> which internally uses this
+module to produce promise lifecycle events in addition to events for other
+async resources. For request context management, see <a href="async_context.html#class-asynclocalstorage"><code>AsyncLocalStorage</code></a>.</p>
+
+<pre class="with-44-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> { promiseHooks } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:v8'</span>;
+
+<span class="hljs-comment">// There are four lifecycle events produced by promises:</span>
+
+<span class="hljs-comment">// The `init` event represents the creation of a promise. This could be a</span>
+<span class="hljs-comment">// direct creation such as with `new Promise(...)` or a continuation such</span>
+<span class="hljs-comment">// as `then()` or `catch()`. It also happens whenever an async function is</span>
+<span class="hljs-comment">// called or does an `await`. If a continuation promise is created, the</span>
+<span class="hljs-comment">// `parent` will be the promise it is a continuation from.</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">init</span>(<span class="hljs-params">promise, parent</span>) {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">'a promise was created'</span>, { promise, parent });
+}
+
+<span class="hljs-comment">// The `settled` event happens when a promise receives a resolution or</span>
+<span class="hljs-comment">// rejection value. This may happen synchronously such as when using</span>
+<span class="hljs-comment">// `Promise.resolve()` on non-promise input.</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">settled</span>(<span class="hljs-params">promise</span>) {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">'a promise resolved or rejected'</span>, { promise });
+}
+
+<span class="hljs-comment">// The `before` event runs immediately before a `then()` or `catch()` handler</span>
+<span class="hljs-comment">// runs or an `await` resumes execution.</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">before</span>(<span class="hljs-params">promise</span>) {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">'a promise is about to call a then handler'</span>, { promise });
+}
+
+<span class="hljs-comment">// The `after` event runs immediately after a `then()` handler runs or when</span>
+<span class="hljs-comment">// an `await` begins after resuming from another.</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">after</span>(<span class="hljs-params">promise</span>) {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">'a promise is done calling a then handler'</span>, { promise });
+}
+
+<span class="hljs-comment">// Lifecycle hooks may be started and stopped individually</span>
+<span class="hljs-keyword">const</span> stopWatchingInits = promiseHooks.<span class="hljs-title function_">onInit</span>(init);
+<span class="hljs-keyword">const</span> stopWatchingSettleds = promiseHooks.<span class="hljs-title function_">onSettled</span>(settled);
+<span class="hljs-keyword">const</span> stopWatchingBefores = promiseHooks.<span class="hljs-title function_">onBefore</span>(before);
+<span class="hljs-keyword">const</span> stopWatchingAfters = promiseHooks.<span class="hljs-title function_">onAfter</span>(after);
+
+<span class="hljs-comment">// Or they may be started and stopped in groups</span>
+<span class="hljs-keyword">const</span> stopHookSet = promiseHooks.<span class="hljs-title function_">createHook</span>({
+  init,
+  settled,
+  before,
+  after,
+});
+
+<span class="hljs-comment">// Trigger the hooks by using promises</span>
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">promiseLog</span> = (<span class="hljs-params">word</span>) => <span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">resolve</span>(word).<span class="hljs-title function_">then</span>(<span class="hljs-variable language_">console</span>.<span class="hljs-property">log</span>);
+<span class="hljs-title function_">promiseLog</span>(<span class="hljs-string">'Hello'</span>);
+<span class="hljs-title function_">promiseLog</span>(<span class="hljs-string">'World'</span>);
+
+<span class="hljs-comment">// To stop a hook, call the function returned at its creation.</span>
+<span class="hljs-title function_">stopWatchingInits</span>();
+<span class="hljs-title function_">stopWatchingSettleds</span>();
+<span class="hljs-title function_">stopWatchingBefores</span>();
+<span class="hljs-title function_">stopWatchingAfters</span>();
+<span class="hljs-title function_">stopHookSet</span>();</code><code class="language-js cjs"><span class="hljs-keyword">const</span> { promiseHooks } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:v8'</span>);
+
+<span class="hljs-comment">// There are four lifecycle events produced by promises:</span>
+
+<span class="hljs-comment">// The `init` event represents the creation of a promise. This could be a</span>
+<span class="hljs-comment">// direct creation such as with `new Promise(...)` or a continuation such</span>
+<span class="hljs-comment">// as `then()` or `catch()`. It also happens whenever an async function is</span>
+<span class="hljs-comment">// called or does an `await`. If a continuation promise is created, the</span>
+<span class="hljs-comment">// `parent` will be the promise it is a continuation from.</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">init</span>(<span class="hljs-params">promise, parent</span>) {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">'a promise was created'</span>, { promise, parent });
+}
+
+<span class="hljs-comment">// The `settled` event happens when a promise receives a resolution or</span>
+<span class="hljs-comment">// rejection value. This may happen synchronously such as when using</span>
+<span class="hljs-comment">// `Promise.resolve()` on non-promise input.</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">settled</span>(<span class="hljs-params">promise</span>) {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">'a promise resolved or rejected'</span>, { promise });
+}
+
+<span class="hljs-comment">// The `before` event runs immediately before a `then()` or `catch()` handler</span>
+<span class="hljs-comment">// runs or an `await` resumes execution.</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">before</span>(<span class="hljs-params">promise</span>) {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">'a promise is about to call a then handler'</span>, { promise });
+}
+
+<span class="hljs-comment">// The `after` event runs immediately after a `then()` handler runs or when</span>
+<span class="hljs-comment">// an `await` begins after resuming from another.</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">after</span>(<span class="hljs-params">promise</span>) {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">'a promise is done calling a then handler'</span>, { promise });
+}
+
+<span class="hljs-comment">// Lifecycle hooks may be started and stopped individually</span>
+<span class="hljs-keyword">const</span> stopWatchingInits = promiseHooks.<span class="hljs-title function_">onInit</span>(init);
+<span class="hljs-keyword">const</span> stopWatchingSettleds = promiseHooks.<span class="hljs-title function_">onSettled</span>(settled);
+<span class="hljs-keyword">const</span> stopWatchingBefores = promiseHooks.<span class="hljs-title function_">onBefore</span>(before);
+<span class="hljs-keyword">const</span> stopWatchingAfters = promiseHooks.<span class="hljs-title function_">onAfter</span>(after);
+
+<span class="hljs-comment">// Or they may be started and stopped in groups</span>
+<span class="hljs-keyword">const</span> stopHookSet = promiseHooks.<span class="hljs-title function_">createHook</span>({
+  init,
+  settled,
+  before,
+  after,
+});
+
+<span class="hljs-comment">// Trigger the hooks by using promises</span>
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">promisePrint</span> = (<span class="hljs-params">word</span>) => <span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">resolve</span>(word).<span class="hljs-title function_">then</span>(<span class="hljs-variable language_">console</span>.<span class="hljs-property">log</span>);
+<span class="hljs-title function_">promisePrint</span>(<span class="hljs-string">'Hello'</span>);
+<span class="hljs-title function_">promisePrint</span>(<span class="hljs-string">'World'</span>);
+
+<span class="hljs-comment">// To stop a hook, call the function returned at its creation.</span>
+<span class="hljs-title function_">stopWatchingInits</span>();
+<span class="hljs-title function_">stopWatchingSettleds</span>();
+<span class="hljs-title function_">stopWatchingBefores</span>();
+<span class="hljs-title function_">stopWatchingAfters</span>();
+<span class="hljs-title function_">stopHookSet</span>();</code><button class="copy-button">copy</button></pre>
+<div>
+<h4><code>promiseHooks.onInit(init)</code><span><a class="mark" href="#promisehooksoninitinit" id="promisehooksoninitinit">#</a></span><a aria-hidden="true" class="legacy" id="v8_promisehooks_oninit_init"></a></h4>
+<div class="api_metadata">
+<span>Added in: v17.1.0, v16.14.0</span>
+</div>
+<ul>
+<li><code>init</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> The <a href="#initpromise-parent"><code>init</code> callback</a> to call when a promise is created.</li>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> Call to stop the hook.</li>
+</ul>
+<p><strong>The <code>init</code> hook must be a plain function. Providing an async function will
+throw as it would produce an infinite microtask loop.</strong></p>
+
+<pre class="with-44-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> { promiseHooks } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:v8'</span>;
+
+<span class="hljs-keyword">const</span> stop = promiseHooks.<span class="hljs-title function_">onInit</span>(<span class="hljs-function">(<span class="hljs-params">promise, parent</span>) =></span> {});</code><code class="language-js cjs"><span class="hljs-keyword">const</span> { promiseHooks } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:v8'</span>);
+
+<span class="hljs-keyword">const</span> stop = promiseHooks.<span class="hljs-title function_">onInit</span>(<span class="hljs-function">(<span class="hljs-params">promise, parent</span>) =></span> {});</code><button class="copy-button">copy</button></pre>
+</div><div>
+<h4><code>promiseHooks.onSettled(settled)</code><span><a class="mark" href="#promisehooksonsettledsettled" id="promisehooksonsettledsettled">#</a></span><a aria-hidden="true" class="legacy" id="v8_promisehooks_onsettled_settled"></a></h4>
+<div class="api_metadata">
+<span>Added in: v17.1.0, v16.14.0</span>
+</div>
+<ul>
+<li><code>settled</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> The <a href="#settledpromise"><code>settled</code> callback</a> to call when a promise
+is resolved or rejected.</li>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> Call to stop the hook.</li>
+</ul>
+<p><strong>The <code>settled</code> hook must be a plain function. Providing an async function will
+throw as it would produce an infinite microtask loop.</strong></p>
+
+<pre class="with-44-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> { promiseHooks } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:v8'</span>;
+
+<span class="hljs-keyword">const</span> stop = promiseHooks.<span class="hljs-title function_">onSettled</span>(<span class="hljs-function">(<span class="hljs-params">promise</span>) =></span> {});</code><code class="language-js cjs"><span class="hljs-keyword">const</span> { promiseHooks } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:v8'</span>);
+
+<span class="hljs-keyword">const</span> stop = promiseHooks.<span class="hljs-title function_">onSettled</span>(<span class="hljs-function">(<span class="hljs-params">promise</span>) =></span> {});</code><button class="copy-button">copy</button></pre>
+</div><div>
+<h4><code>promiseHooks.onBefore(before)</code><span><a class="mark" href="#promisehooksonbeforebefore" id="promisehooksonbeforebefore">#</a></span><a aria-hidden="true" class="legacy" id="v8_promisehooks_onbefore_before"></a></h4>
+<div class="api_metadata">
+<span>Added in: v17.1.0, v16.14.0</span>
+</div>
+<ul>
+<li><code>before</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> The <a href="#beforepromise"><code>before</code> callback</a> to call before a promise
+continuation executes.</li>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> Call to stop the hook.</li>
+</ul>
+<p><strong>The <code>before</code> hook must be a plain function. Providing an async function will
+throw as it would produce an infinite microtask loop.</strong></p>
+
+<pre class="with-44-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> { promiseHooks } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:v8'</span>;
+
+<span class="hljs-keyword">const</span> stop = promiseHooks.<span class="hljs-title function_">onBefore</span>(<span class="hljs-function">(<span class="hljs-params">promise</span>) =></span> {});</code><code class="language-js cjs"><span class="hljs-keyword">const</span> { promiseHooks } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:v8'</span>);
+
+<span class="hljs-keyword">const</span> stop = promiseHooks.<span class="hljs-title function_">onBefore</span>(<span class="hljs-function">(<span class="hljs-params">promise</span>) =></span> {});</code><button class="copy-button">copy</button></pre>
+</div><div>
+<h4><code>promiseHooks.onAfter(after)</code><span><a class="mark" href="#promisehooksonafterafter" id="promisehooksonafterafter">#</a></span><a aria-hidden="true" class="legacy" id="v8_promisehooks_onafter_after"></a></h4>
+<div class="api_metadata">
+<span>Added in: v17.1.0, v16.14.0</span>
+</div>
+<ul>
+<li><code>after</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> The <a href="#afterpromise"><code>after</code> callback</a> to call after a promise
+continuation executes.</li>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> Call to stop the hook.</li>
+</ul>
+<p><strong>The <code>after</code> hook must be a plain function. Providing an async function will
+throw as it would produce an infinite microtask loop.</strong></p>
+
+<pre class="with-44-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> { promiseHooks } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:v8'</span>;
+
+<span class="hljs-keyword">const</span> stop = promiseHooks.<span class="hljs-title function_">onAfter</span>(<span class="hljs-function">(<span class="hljs-params">promise</span>) =></span> {});</code><code class="language-js cjs"><span class="hljs-keyword">const</span> { promiseHooks } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:v8'</span>);
+
+<span class="hljs-keyword">const</span> stop = promiseHooks.<span class="hljs-title function_">onAfter</span>(<span class="hljs-function">(<span class="hljs-params">promise</span>) =></span> {});</code><button class="copy-button">copy</button></pre>
+</div><div>
+<h4><code>promiseHooks.createHook(callbacks)</code><span><a class="mark" href="#promisehookscreatehookcallbacks" id="promisehookscreatehookcallbacks">#</a></span><a aria-hidden="true" class="legacy" id="v8_promisehooks_createhook_callbacks"></a></h4>
+<div class="api_metadata">
+<span>Added in: v17.1.0, v16.14.0</span>
+</div>
+<ul>
+<li><code>callbacks</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object" class="type">&#x3C;Object></a> The <a href="#hook-callbacks">Hook Callbacks</a> to register
+<ul>
+<li><code>init</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> The <a href="#initpromise-parent"><code>init</code> callback</a>.</li>
+<li><code>before</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> The <a href="#beforepromise"><code>before</code> callback</a>.</li>
+<li><code>after</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> The <a href="#afterpromise"><code>after</code> callback</a>.</li>
+<li><code>settled</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> The <a href="#settledpromise"><code>settled</code> callback</a>.</li>
+</ul>
+</li>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> Used for disabling hooks</li>
+</ul>
+<p><strong>The hook callbacks must be plain functions. Providing async functions will
+throw as it would produce an infinite microtask loop.</strong></p>
+<p>Registers functions to be called for different lifetime events of each promise.</p>
+<p>The callbacks <code>init()</code>/<code>before()</code>/<code>after()</code>/<code>settled()</code> are called for the
+respective events during a promise's lifetime.</p>
+<p>All callbacks are optional. For example, if only promise creation needs to
+be tracked, then only the <code>init</code> callback needs to be passed. The
+specifics of all functions that can be passed to <code>callbacks</code> is in the
+<a href="#hook-callbacks">Hook Callbacks</a> section.</p>
+
+<pre class="with-44-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> { promiseHooks } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:v8'</span>;
+
+<span class="hljs-keyword">const</span> stopAll = promiseHooks.<span class="hljs-title function_">createHook</span>({
+  <span class="hljs-title function_">init</span>(<span class="hljs-params">promise, parent</span>) {},
+});</code><code class="language-js cjs"><span class="hljs-keyword">const</span> { promiseHooks } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:v8'</span>);
+
+<span class="hljs-keyword">const</span> stopAll = promiseHooks.<span class="hljs-title function_">createHook</span>({
+  <span class="hljs-title function_">init</span>(<span class="hljs-params">promise, parent</span>) {},
+});</code><button class="copy-button">copy</button></pre>
+</div><div>
+<h4>Hook callbacks<span><a class="mark" href="#hook-callbacks" id="hook-callbacks">#</a></span><a aria-hidden="true" class="legacy" id="v8_hook_callbacks"></a></h4>
+<p>Key events in the lifetime of a promise have been categorized into four areas:
+creation of a promise, before/after a continuation handler is called or around
+an await, and when the promise resolves or rejects.</p>
+<p>While these hooks are similar to those of <a href="async_hooks.html"><code>async_hooks</code></a> they lack a
+<code>destroy</code> hook. Other types of async resources typically represent sockets or
+file descriptors which have a distinct "closed" state to express the <code>destroy</code>
+lifecycle event while promises remain usable for as long as code can still
+reach them. Garbage collection tracking is used to make promises fit into the
+<code>async_hooks</code> event model, however this tracking is very expensive and they may
+not necessarily ever even be garbage collected.</p>
+<p>Because promises are asynchronous resources whose lifecycle is tracked
+via the promise hooks mechanism, the <code>init()</code>, <code>before()</code>, <code>after()</code>, and
+<code>settled()</code> callbacks <em>must not</em> be async functions as they create more
+promises which would produce an infinite loop.</p>
+<p>While this API is used to feed promise events into <a href="async_hooks.html"><code>async_hooks</code></a>, the
+ordering between the two is undefined. Both APIs are multi-tenant
+and therefore could produce events in any order relative to each other.</p>
+<div>
+<h5><code>init(promise, parent)</code><span><a class="mark" href="#initpromise-parent" id="initpromise-parent">#</a></span><a aria-hidden="true" class="legacy" id="v8_init_promise_parent"></a></h5>
+<ul>
+<li><code>promise</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="type">&#x3C;Promise></a> The promise being created.</li>
+<li><code>parent</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="type">&#x3C;Promise></a> The promise continued from, if applicable.</li>
+</ul>
+<p>Called when a promise is constructed. This <em>does not</em> mean that corresponding
+<code>before</code>/<code>after</code> events will occur, only that the possibility exists. This will
+happen if a promise is created without ever getting a continuation.</p>
+</div><div>
+<h5><code>before(promise)</code><span><a class="mark" href="#beforepromise" id="beforepromise">#</a></span><a aria-hidden="true" class="legacy" id="v8_before_promise"></a></h5>
+<ul>
+<li><code>promise</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="type">&#x3C;Promise></a></li>
+</ul>
+<p>Called before a promise continuation executes. This can be in the form of
+<code>then()</code>, <code>catch()</code>, or <code>finally()</code> handlers or an <code>await</code> resuming.</p>
+<p>The <code>before</code> callback will be called 0 to N times. The <code>before</code> callback
+will typically be called 0 times if no continuation was ever made for the
+promise. The <code>before</code> callback may be called many times in the case where
+many continuations have been made from the same promise.</p>
+</div><div>
+<h5><code>after(promise)</code><span><a class="mark" href="#afterpromise" id="afterpromise">#</a></span><a aria-hidden="true" class="legacy" id="v8_after_promise"></a></h5>
+<ul>
+<li><code>promise</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="type">&#x3C;Promise></a></li>
+</ul>
+<p>Called immediately after a promise continuation executes. This may be after a
+<code>then()</code>, <code>catch()</code>, or <code>finally()</code> handler or before an <code>await</code> after another
+<code>await</code>.</p>
+</div><div>
+<h5><code>settled(promise)</code><span><a class="mark" href="#settledpromise" id="settledpromise">#</a></span><a aria-hidden="true" class="legacy" id="v8_settled_promise"></a></h5>
+<ul>
+<li><code>promise</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="type">&#x3C;Promise></a></li>
+</ul>
+<p>Called when the promise receives a resolution or rejection value. This may
+occur synchronously in the case of <code>Promise.resolve()</code> or <code>Promise.reject()</code>.</p>
+</div></div>
+</section><section><h3>Startup Snapshot API<span><a class="mark" href="#startup-snapshot-api" id="startup-snapshot-api">#</a></span><a aria-hidden="true" class="legacy" id="v8_startup_snapshot_api"></a></h3>
+<div class="api_metadata">
+<details class="changelog"><summary>History</summary>
+<table>
+<tbody><tr><th>Version</th><th>Changes</th></tr>
+<tr><td>v24.0.0</td>
+<td><p>Marking the API stable.</p></td></tr>
+<tr><td>v18.6.0, v16.17.0</td>
+<td><p><span>Added in: v18.6.0, v16.17.0</span></p></td></tr>
+</tbody></table>
+</details>
+</div>
+<p>The <code>v8.startupSnapshot</code> interface can be used to add serialization and
+deserialization hooks for custom startup snapshots.</p>
+<pre><code class="language-console"><span class="hljs-meta prompt_">$ </span><span class="language-bash">node --snapshot-blob snapshot.blob --build-snapshot entry.js</span>
+<span class="hljs-meta prompt_"># </span><span class="language-bash">This launches a process with the snapshot</span>
+<span class="hljs-meta prompt_">$ </span><span class="language-bash">node --snapshot-blob snapshot.blob</span></code> <button class="copy-button">copy</button></pre>
+<p>In the example above, <code>entry.js</code> can use methods from the <code>v8.startupSnapshot</code>
+interface to specify how to save information for custom objects in the snapshot
+during serialization and how the information can be used to synchronize these
+objects during deserialization of the snapshot. For example, if the <code>entry.js</code>
+contains the following script:</p>
+<pre><code class="language-js cjs"><span class="hljs-keyword">const</span> fs = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:fs'</span>);
+<span class="hljs-keyword">const</span> zlib = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:zlib'</span>);
+<span class="hljs-keyword">const</span> path = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:path'</span>);
+<span class="hljs-keyword">const</span> assert = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:assert'</span>);
+
+<span class="hljs-keyword">const</span> v8 = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:v8'</span>);
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">BookShelf</span> {
+  storage = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>();
+
+  <span class="hljs-comment">// Reading a series of files from directory and store them into storage.</span>
+  <span class="hljs-title function_">constructor</span>(<span class="hljs-params">directory, books</span>) {
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> book <span class="hljs-keyword">of</span> books) {
+      <span class="hljs-variable language_">this</span>.<span class="hljs-property">storage</span>.<span class="hljs-title function_">set</span>(book, fs.<span class="hljs-title function_">readFileSync</span>(path.<span class="hljs-title function_">join</span>(directory, book)));
+    }
+  }
+
+  <span class="hljs-keyword">static</span> <span class="hljs-title function_">compressAll</span>(<span class="hljs-params">shelf</span>) {
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> [ book, content ] <span class="hljs-keyword">of</span> shelf.<span class="hljs-property">storage</span>) {
+      shelf.<span class="hljs-property">storage</span>.<span class="hljs-title function_">set</span>(book, zlib.<span class="hljs-title function_">gzipSync</span>(content));
+    }
+  }
+
+  <span class="hljs-keyword">static</span> <span class="hljs-title function_">decompressAll</span>(<span class="hljs-params">shelf</span>) {
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> [ book, content ] <span class="hljs-keyword">of</span> shelf.<span class="hljs-property">storage</span>) {
+      shelf.<span class="hljs-property">storage</span>.<span class="hljs-title function_">set</span>(book, zlib.<span class="hljs-title function_">gunzipSync</span>(content));
+    }
+  }
+}
+
+<span class="hljs-comment">// __dirname here is where the snapshot script is placed</span>
+<span class="hljs-comment">// during snapshot building time.</span>
+<span class="hljs-keyword">const</span> shelf = <span class="hljs-keyword">new</span> <span class="hljs-title class_">BookShelf</span>(__dirname, [
+  <span class="hljs-string">'book1.en_US.txt'</span>,
+  <span class="hljs-string">'book1.es_ES.txt'</span>,
+  <span class="hljs-string">'book2.zh_CN.txt'</span>,
+]);
+
+<span class="hljs-title function_">assert</span>(v8.<span class="hljs-property">startupSnapshot</span>.<span class="hljs-title function_">isBuildingSnapshot</span>());
+<span class="hljs-comment">// On snapshot serialization, compress the books to reduce size.</span>
+v8.<span class="hljs-property">startupSnapshot</span>.<span class="hljs-title function_">addSerializeCallback</span>(<span class="hljs-title class_">BookShelf</span>.<span class="hljs-property">compressAll</span>, shelf);
+<span class="hljs-comment">// On snapshot deserialization, decompress the books.</span>
+v8.<span class="hljs-property">startupSnapshot</span>.<span class="hljs-title function_">addDeserializeCallback</span>(<span class="hljs-title class_">BookShelf</span>.<span class="hljs-property">decompressAll</span>, shelf);
+v8.<span class="hljs-property">startupSnapshot</span>.<span class="hljs-title function_">setDeserializeMainFunction</span>(<span class="hljs-function">(<span class="hljs-params">shelf</span>) =></span> {
+  <span class="hljs-comment">// process.env and process.argv are refreshed during snapshot</span>
+  <span class="hljs-comment">// deserialization.</span>
+  <span class="hljs-keyword">const</span> lang = process.<span class="hljs-property">env</span>.<span class="hljs-property">BOOK_LANG</span> || <span class="hljs-string">'en_US'</span>;
+  <span class="hljs-keyword">const</span> book = process.<span class="hljs-property">argv</span>[<span class="hljs-number">1</span>];
+  <span class="hljs-keyword">const</span> name = <span class="hljs-string">`<span class="hljs-subst">${book}</span>.<span class="hljs-subst">${lang}</span>.txt`</span>;
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(shelf.<span class="hljs-property">storage</span>.<span class="hljs-title function_">get</span>(name));
+}, shelf);</code> <button class="copy-button">copy</button></pre>
+<p>The resulted binary will get print the data deserialized from the snapshot
+during start up, using the refreshed <code>process.env</code> and <code>process.argv</code> of
+the launched process:</p>
+<pre><code class="language-console"><span class="hljs-meta prompt_">$ </span><span class="language-bash">BOOK_LANG=es_ES node --snapshot-blob snapshot.blob book1</span>
+<span class="hljs-meta prompt_"># </span><span class="language-bash">Prints content of book1.es_ES.txt deserialized from the snapshot.</span></code> <button class="copy-button">copy</button></pre>
+<p>Currently the application deserialized from a user-land snapshot cannot
+be snapshotted again, so these APIs are only available to applications
+that are not deserialized from a user-land snapshot.</p>
+<div>
+<h4><code>v8.startupSnapshot.addSerializeCallback(callback[, data])</code><span><a class="mark" href="#v8startupsnapshotaddserializecallbackcallback-data" id="v8startupsnapshotaddserializecallbackcallback-data">#</a></span><a aria-hidden="true" class="legacy" id="v8_v8_startupsnapshot_addserializecallback_callback_data"></a></h4>
+<div class="api_metadata">
+<span>Added in: v18.6.0, v16.17.0</span>
+</div>
+<ul>
+<li><code>callback</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> Callback to be invoked before serialization.</li>
+<li><code>data</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Data_types" class="type">&#x3C;any></a> Optional data that will be passed to the <code>callback</code> when it
+gets called.</li>
+</ul>
+<p>Add a callback that will be called when the Node.js instance is about to
+get serialized into a snapshot and exit. This can be used to release
+resources that should not or cannot be serialized or to convert user data
+into a form more suitable for serialization.</p>
+<p>Callbacks are run in the order in which they are added.</p>
+</div><div>
+<h4><code>v8.startupSnapshot.addDeserializeCallback(callback[, data])</code><span><a class="mark" href="#v8startupsnapshotadddeserializecallbackcallback-data" id="v8startupsnapshotadddeserializecallbackcallback-data">#</a></span><a aria-hidden="true" class="legacy" id="v8_v8_startupsnapshot_adddeserializecallback_callback_data"></a></h4>
+<div class="api_metadata">
+<span>Added in: v18.6.0, v16.17.0</span>
+</div>
+<ul>
+<li><code>callback</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> Callback to be invoked after the snapshot is
+deserialized.</li>
+<li><code>data</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Data_types" class="type">&#x3C;any></a> Optional data that will be passed to the <code>callback</code> when it
+gets called.</li>
+</ul>
+<p>Add a callback that will be called when the Node.js instance is deserialized
+from a snapshot. The <code>callback</code> and the <code>data</code> (if provided) will be
+serialized into the snapshot, they can be used to re-initialize the state
+of the application or to re-acquire resources that the application needs
+when the application is restarted from the snapshot.</p>
+<p>Callbacks are run in the order in which they are added.</p>
+</div><div>
+<h4><code>v8.startupSnapshot.setDeserializeMainFunction(callback[, data])</code><span><a class="mark" href="#v8startupsnapshotsetdeserializemainfunctioncallback-data" id="v8startupsnapshotsetdeserializemainfunctioncallback-data">#</a></span><a aria-hidden="true" class="legacy" id="v8_v8_startupsnapshot_setdeserializemainfunction_callback_data"></a></h4>
+<div class="api_metadata">
+<span>Added in: v18.6.0, v16.17.0</span>
+</div>
+<ul>
+<li><code>callback</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function" class="type">&#x3C;Function></a> Callback to be invoked as the entry point after the
+snapshot is deserialized.</li>
+<li><code>data</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Data_types" class="type">&#x3C;any></a> Optional data that will be passed to the <code>callback</code> when it
+gets called.</li>
+</ul>
+<p>This sets the entry point of the Node.js application when it is deserialized
+from a snapshot. This can be called only once in the snapshot building
+script. If called, the deserialized application no longer needs an additional
+entry point script to start up and will simply invoke the callback along with
+the deserialized data (if provided), otherwise an entry point script still
+needs to be provided to the deserialized application.</p>
+</div><div>
+<h4><code>v8.startupSnapshot.isBuildingSnapshot()</code><span><a class="mark" href="#v8startupsnapshotisbuildingsnapshot" id="v8startupsnapshotisbuildingsnapshot">#</a></span><a aria-hidden="true" class="legacy" id="v8_v8_startupsnapshot_isbuildingsnapshot"></a></h4>
+<div class="api_metadata">
+<span>Added in: v18.6.0, v16.17.0</span>
+</div>
+<ul>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type" class="type">&#x3C;boolean></a></li>
+</ul>
+<p>Returns true if the Node.js instance is run to build a snapshot.</p>
+</div>
+</section><section><h3>Class: <code>v8.GCProfiler</code><span><a class="mark" href="#class-v8gcprofiler" id="class-v8gcprofiler">#</a></span><a aria-hidden="true" class="legacy" id="v8_class_v8_gcprofiler"></a></h3>
+<div class="api_metadata">
+<span>Added in: v19.6.0, v18.15.0</span>
+</div>
+<p>This API collects GC data in current thread.</p>
+<div>
+<h4><code>new v8.GCProfiler()</code><span><a class="mark" href="#new-v8gcprofiler" id="new-v8gcprofiler">#</a></span><a aria-hidden="true" class="legacy" id="v8_new_v8_gcprofiler"></a></h4>
+<div class="api_metadata">
+<span>Added in: v19.6.0, v18.15.0</span>
+</div>
+<p>Create a new instance of the <code>v8.GCProfiler</code> class.
+This API supports <code>using</code> syntax.</p>
+</div><div>
+<h4><code>profiler.start()</code><span><a class="mark" href="#profilerstart" id="profilerstart">#</a></span><a aria-hidden="true" class="legacy" id="v8_profiler_start"></a></h4>
+<div class="api_metadata">
+<span>Added in: v19.6.0, v18.15.0</span>
+</div>
+<p>Start collecting GC data.</p>
+</div><div>
+<h4><code>profiler.stop()</code><span><a class="mark" href="#profilerstop" id="profilerstop">#</a></span><a aria-hidden="true" class="legacy" id="v8_profiler_stop"></a></h4>
+<div class="api_metadata">
+<span>Added in: v19.6.0, v18.15.0</span>
+</div>
+<p>Stop collecting GC data and return an object. The content of object
+is as follows.</p>
+<pre><code class="language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">"version"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"startTime"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1674059033862</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"statistics"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">"gcType"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"Scavenge"</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">"beforeGC"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">"heapStatistics"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+          <span class="hljs-attr">"totalHeapSize"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">5005312</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">"totalHeapSizeExecutable"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">524288</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">"totalPhysicalSize"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">5226496</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">"totalAvailableSize"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">4341325216</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">"totalGlobalHandlesSize"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">8192</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">"usedGlobalHandlesSize"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">2112</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">"usedHeapSize"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">4883840</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">"heapSizeLimit"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">4345298944</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">"mallocedMemory"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">254128</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">"externalMemory"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">225138</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">"peakMallocedMemory"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">181760</span>
+        <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">"heapSpaceStatistics"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+          <span class="hljs-punctuation">{</span>
+            <span class="hljs-attr">"spaceName"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"read_only_space"</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">"spaceSize"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">"spaceUsedSize"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">"spaceAvailableSize"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">"physicalSpaceSize"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span>
+          <span class="hljs-punctuation">}</span>
+        <span class="hljs-punctuation">]</span>
+      <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">"cost"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1574.14</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">"afterGC"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">"heapStatistics"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+          <span class="hljs-attr">"totalHeapSize"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">6053888</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">"totalHeapSizeExecutable"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">524288</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">"totalPhysicalSize"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">5500928</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">"totalAvailableSize"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">4341101384</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">"totalGlobalHandlesSize"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">8192</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">"usedGlobalHandlesSize"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">2112</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">"usedHeapSize"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">4059096</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">"heapSizeLimit"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">4345298944</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">"mallocedMemory"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">254128</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">"externalMemory"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">225138</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">"peakMallocedMemory"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">181760</span>
+        <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">"heapSpaceStatistics"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+          <span class="hljs-punctuation">{</span>
+            <span class="hljs-attr">"spaceName"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"read_only_space"</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">"spaceSize"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">"spaceUsedSize"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">"spaceAvailableSize"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">"physicalSpaceSize"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span>
+          <span class="hljs-punctuation">}</span>
+        <span class="hljs-punctuation">]</span>
+      <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"endTime"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1674059036865</span>
+<span class="hljs-punctuation">}</span></code> <button class="copy-button">copy</button></pre>
+<p>Here's an example.</p>
+
+<pre class="with-42-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">GCProfiler</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:v8'</span>;
+<span class="hljs-keyword">const</span> profiler = <span class="hljs-keyword">new</span> <span class="hljs-title class_">GCProfiler</span>();
+profiler.<span class="hljs-title function_">start</span>();
+<span class="hljs-built_in">setTimeout</span>(<span class="hljs-function">() =></span> {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(profiler.<span class="hljs-title function_">stop</span>());
+}, <span class="hljs-number">1000</span>);</code><code class="language-js cjs"><span class="hljs-keyword">const</span> { <span class="hljs-title class_">GCProfiler</span> } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:v8'</span>);
+<span class="hljs-keyword">const</span> profiler = <span class="hljs-keyword">new</span> <span class="hljs-title class_">GCProfiler</span>();
+profiler.<span class="hljs-title function_">start</span>();
+<span class="hljs-built_in">setTimeout</span>(<span class="hljs-function">() =></span> {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(profiler.<span class="hljs-title function_">stop</span>());
+}, <span class="hljs-number">1000</span>);</code><button class="copy-button">copy</button></pre>
+</div><div>
+<h4><code>profiler[Symbol.dispose]()</code><span><a class="mark" href="#profilersymboldispose" id="profilersymboldispose">#</a></span><a aria-hidden="true" class="legacy" id="v8_profiler_symbol_dispose"></a></h4>
+<div class="api_metadata">
+<span>Added in: v24.13.1</span>
+</div>
+<p>Stop collecting GC data, and discard the profile.</p>
+</div>
+</section><section><h3>Class: <code>SyncCPUProfileHandle</code><span><a class="mark" href="#class-synccpuprofilehandle" id="class-synccpuprofilehandle">#</a></span><a aria-hidden="true" class="legacy" id="v8_class_synccpuprofilehandle"></a></h3>
+<div class="api_metadata">
+<span>Added in: v24.12.0</span>
+</div>
+<div>
+<h4><code>syncCpuProfileHandle.stop()</code><span><a class="mark" href="#synccpuprofilehandlestop" id="synccpuprofilehandlestop">#</a></span><a aria-hidden="true" class="legacy" id="v8_synccpuprofilehandle_stop"></a></h4>
+<div class="api_metadata">
+<span>Added in: v24.12.0</span>
+</div>
+<ul>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+</ul>
+<p>Stopping collecting the profile and return the profile data.</p>
+</div><div>
+<h4><code>syncCpuProfileHandle[Symbol.dispose]()</code><span><a class="mark" href="#synccpuprofilehandlesymboldispose" id="synccpuprofilehandlesymboldispose">#</a></span><a aria-hidden="true" class="legacy" id="v8_synccpuprofilehandle_symbol_dispose"></a></h4>
+<div class="api_metadata">
+<span>Added in: v24.12.0</span>
+</div>
+<p>Stopping collecting the profile and the profile will be discarded.</p>
+</div>
+</section><section><h3>Class: <code>CPUProfileHandle</code><span><a class="mark" href="#class-cpuprofilehandle" id="class-cpuprofilehandle">#</a></span><a aria-hidden="true" class="legacy" id="v8_class_cpuprofilehandle"></a></h3>
+<div class="api_metadata">
+<span>Added in: v24.8.0</span>
+</div>
+<div>
+<h4><code>cpuProfileHandle.stop()</code><span><a class="mark" href="#cpuprofilehandlestop" id="cpuprofilehandlestop">#</a></span><a aria-hidden="true" class="legacy" id="v8_cpuprofilehandle_stop"></a></h4>
+<div class="api_metadata">
+<span>Added in: v24.8.0</span>
+</div>
+<ul>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="type">&#x3C;Promise></a></li>
+</ul>
+<p>Stopping collecting the profile, then return a Promise that fulfills with an error or the
+profile data.</p>
+</div><div>
+<h4><code>cpuProfileHandle[Symbol.asyncDispose]()</code><span><a class="mark" href="#cpuprofilehandlesymbolasyncdispose" id="cpuprofilehandlesymbolasyncdispose">#</a></span><a aria-hidden="true" class="legacy" id="v8_cpuprofilehandle_symbol_asyncdispose"></a></h4>
+<div class="api_metadata">
+<span>Added in: v24.8.0</span>
+</div>
+<ul>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="type">&#x3C;Promise></a></li>
+</ul>
+<p>Stopping collecting the profile and the profile will be discarded.</p>
+</div>
+</section><section><h3>Class: <code>HeapProfileHandle</code><span><a class="mark" href="#class-heapprofilehandle" id="class-heapprofilehandle">#</a></span><a aria-hidden="true" class="legacy" id="v8_class_heapprofilehandle"></a></h3>
+<div class="api_metadata">
+<span>Added in: v24.9.0</span>
+</div>
+<div>
+<h4><code>heapProfileHandle.stop()</code><span><a class="mark" href="#heapprofilehandlestop" id="heapprofilehandlestop">#</a></span><a aria-hidden="true" class="legacy" id="v8_heapprofilehandle_stop"></a></h4>
+<div class="api_metadata">
+<span>Added in: v24.9.0</span>
+</div>
+<ul>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="type">&#x3C;Promise></a></li>
+</ul>
+<p>Stopping collecting the profile, then return a Promise that fulfills with an error or the
+profile data.</p>
+</div><div>
+<h4><code>heapProfileHandle[Symbol.asyncDispose]()</code><span><a class="mark" href="#heapprofilehandlesymbolasyncdispose" id="heapprofilehandlesymbolasyncdispose">#</a></span><a aria-hidden="true" class="legacy" id="v8_heapprofilehandle_symbol_asyncdispose"></a></h4>
+<div class="api_metadata">
+<span>Added in: v24.9.0</span>
+</div>
+<ul>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="type">&#x3C;Promise></a></li>
+</ul>
+<p>Stopping collecting the profile and the profile will be discarded.</p>
+</div>
+</section><section><h3><code>v8.isStringOneByteRepresentation(content)</code><span><a class="mark" href="#v8isstringonebyterepresentationcontent" id="v8isstringonebyterepresentationcontent">#</a></span><a aria-hidden="true" class="legacy" id="v8_v8_isstringonebyterepresentation_content"></a></h3>
+<div class="api_metadata">
+<span>Added in: v23.10.0, v22.15.0</span>
+</div>
+<ul>
+<li><code>content</code> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type" class="type">&#x3C;string></a></li>
+<li>Returns: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type" class="type">&#x3C;boolean></a></li>
+</ul>
+<p>V8 only supports <code>Latin-1/ISO-8859-1</code> and <code>UTF16</code> as the underlying representation of a string.
+If the <code>content</code> uses <code>Latin-1/ISO-8859-1</code> as the underlying representation, this function will return true;
+otherwise, it returns false.</p>
+<p>If this method returns false, that does not mean that the string contains some characters not in <code>Latin-1/ISO-8859-1</code>.
+Sometimes a <code>Latin-1</code> string may also be represented as <code>UTF16</code>.</p>
+
+<pre class="with-61-chars"><input class="js-flavor-toggle" type="checkbox" checked aria-label="Show modern ES modules syntax"><code class="language-js mjs"><span class="hljs-keyword">import</span> { isStringOneByteRepresentation } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:v8'</span>;
+<span class="hljs-keyword">import</span> { <span class="hljs-title class_">Buffer</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">'node:buffer'</span>;
+
+<span class="hljs-keyword">const</span> <span class="hljs-title class_">Encoding</span> = {
+  <span class="hljs-attr">latin1</span>: <span class="hljs-number">1</span>,
+  <span class="hljs-attr">utf16le</span>: <span class="hljs-number">2</span>,
+};
+<span class="hljs-keyword">const</span> buffer = <span class="hljs-title class_">Buffer</span>.<span class="hljs-title function_">alloc</span>(<span class="hljs-number">100</span>);
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">writeString</span>(<span class="hljs-params">input</span>) {
+  <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isStringOneByteRepresentation</span>(input)) {
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`input: '<span class="hljs-subst">${input}</span>'`</span>);
+    buffer.<span class="hljs-title function_">writeUint8</span>(<span class="hljs-title class_">Encoding</span>.<span class="hljs-property">latin1</span>);
+    buffer.<span class="hljs-title function_">writeUint32LE</span>(input.<span class="hljs-property">length</span>, <span class="hljs-number">1</span>);
+    buffer.<span class="hljs-title function_">write</span>(input, <span class="hljs-number">5</span>, <span class="hljs-string">'latin1'</span>);
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`decoded: '<span class="hljs-subst">${buffer.toString(<span class="hljs-string">'latin1'</span>, <span class="hljs-number">5</span>, <span class="hljs-number">5</span> + input.length)}</span>'\n`</span>);
+  } <span class="hljs-keyword">else</span> {
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`input: '<span class="hljs-subst">${input}</span>'`</span>);
+    buffer.<span class="hljs-title function_">writeUint8</span>(<span class="hljs-title class_">Encoding</span>.<span class="hljs-property">utf16le</span>);
+    buffer.<span class="hljs-title function_">writeUint32LE</span>(input.<span class="hljs-property">length</span> * <span class="hljs-number">2</span>, <span class="hljs-number">1</span>);
+    buffer.<span class="hljs-title function_">write</span>(input, <span class="hljs-number">5</span>, <span class="hljs-string">'utf16le'</span>);
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`decoded: '<span class="hljs-subst">${buffer.toString(<span class="hljs-string">'utf16le'</span>, <span class="hljs-number">5</span>, <span class="hljs-number">5</span> + input.length * <span class="hljs-number">2</span>)}</span>'`</span>);
+  }
+}
+<span class="hljs-title function_">writeString</span>(<span class="hljs-string">'hello'</span>);
+<span class="hljs-title function_">writeString</span>(<span class="hljs-string">'你好'</span>);</code><code class="language-js cjs"><span class="hljs-keyword">const</span> { isStringOneByteRepresentation } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:v8'</span>);
+<span class="hljs-keyword">const</span> { <span class="hljs-title class_">Buffer</span> } = <span class="hljs-built_in">require</span>(<span class="hljs-string">'node:buffer'</span>);
+
+<span class="hljs-keyword">const</span> <span class="hljs-title class_">Encoding</span> = {
+  <span class="hljs-attr">latin1</span>: <span class="hljs-number">1</span>,
+  <span class="hljs-attr">utf16le</span>: <span class="hljs-number">2</span>,
+};
+<span class="hljs-keyword">const</span> buffer = <span class="hljs-title class_">Buffer</span>.<span class="hljs-title function_">alloc</span>(<span class="hljs-number">100</span>);
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">writeString</span>(<span class="hljs-params">input</span>) {
+  <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isStringOneByteRepresentation</span>(input)) {
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`input: '<span class="hljs-subst">${input}</span>'`</span>);
+    buffer.<span class="hljs-title function_">writeUint8</span>(<span class="hljs-title class_">Encoding</span>.<span class="hljs-property">latin1</span>);
+    buffer.<span class="hljs-title function_">writeUint32LE</span>(input.<span class="hljs-property">length</span>, <span class="hljs-number">1</span>);
+    buffer.<span class="hljs-title function_">write</span>(input, <span class="hljs-number">5</span>, <span class="hljs-string">'latin1'</span>);
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`decoded: '<span class="hljs-subst">${buffer.toString(<span class="hljs-string">'latin1'</span>, <span class="hljs-number">5</span>, <span class="hljs-number">5</span> + input.length)}</span>'\n`</span>);
+  } <span class="hljs-keyword">else</span> {
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`input: '<span class="hljs-subst">${input}</span>'`</span>);
+    buffer.<span class="hljs-title function_">writeUint8</span>(<span class="hljs-title class_">Encoding</span>.<span class="hljs-property">utf16le</span>);
+    buffer.<span class="hljs-title function_">writeUint32LE</span>(input.<span class="hljs-property">length</span> * <span class="hljs-number">2</span>, <span class="hljs-number">1</span>);
+    buffer.<span class="hljs-title function_">write</span>(input, <span class="hljs-number">5</span>, <span class="hljs-string">'utf16le'</span>);
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`decoded: '<span class="hljs-subst">${buffer.toString(<span class="hljs-string">'utf16le'</span>, <span class="hljs-number">5</span>, <span class="hljs-number">5</span> + input.length * <span class="hljs-number">2</span>)}</span>'`</span>);
+  }
+}
+<span class="hljs-title function_">writeString</span>(<span class="hljs-string">'hello'</span>);
+<span class="hljs-title function_">writeString</span>(<span class="hljs-string">'你好'</span>);</code><button class="copy-button">copy</button></pre>
+</section><section><h3><code>v8.startCpuProfile()</code><span><a class="mark" href="#v8startcpuprofile" id="v8startcpuprofile">#</a></span><a aria-hidden="true" class="legacy" id="v8_v8_startcpuprofile"></a></h3>
+<div class="api_metadata">
+<span>Added in: v24.12.0</span>
+</div>
+<ul>
+<li>Returns: <a href="v8.html#class-synccpuprofilehandle" class="type">&#x3C;SyncCPUProfileHandle></a></li>
+</ul>
+<p>Starting a CPU profile then return a <code>SyncCPUProfileHandle</code> object.
+This API supports <code>using</code> syntax.</p>
+<pre><code class="language-js cjs"><span class="hljs-keyword">const</span> handle = v8.<span class="hljs-title function_">startCpuProfile</span>();
+<span class="hljs-keyword">const</span> profile = handle.<span class="hljs-title function_">stop</span>();
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(profile);</code> <button class="copy-button">copy</button></pre></section>
+        <!-- API END -->
+      </div>
+    </div>
+  </div>
+</body>
+</html>

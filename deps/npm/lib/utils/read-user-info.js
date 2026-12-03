@@ -1,11 +1,6 @@
 const { read: _read } = require('read')
 const userValidate = require('npm-user-validate')
-const { log, input } = require('proc-log')
-
-exports.otp = readOTP
-exports.password = readPassword
-exports.username = readUsername
-exports.email = readEmail
+const { log, input, META } = require('proc-log')
 
 const otpPrompt = `This command requires a one-time password (OTP) from your authenticator app.
 Enter one below. You can also pass one on the command line by appending --otp=123456.
@@ -14,9 +9,11 @@ https://docs.npmjs.com/getting-started/using-two-factor-authentication
 Enter OTP: `
 const passwordPrompt = 'npm password: '
 const usernamePrompt = 'npm username: '
-const emailPrompt = 'email (this IS public): '
+const emailPrompt = 'email (this will be public): '
 
-const read = (...args) => input.read(() => _read(...args))
+// Pass options through so we can differentiate between regular and silent prompts
+const read = (options) =>
+  input.read(() => _read(options), { [META]: true, silent: options?.silent })
 
 function readOTP (msg = otpPrompt, otp, isRetry) {
   if (isRetry && otp && /^[\d ]+$|^[A-Fa-f0-9]{64,64}$/.test(otp)) {
@@ -62,4 +59,11 @@ function readEmail (msg = emailPrompt, email, isRetry) {
 
   return read({ prompt: msg, default: email || '' })
     .then((username) => readEmail(msg, username, true))
+}
+
+module.exports = {
+  otp: readOTP,
+  password: readPassword,
+  username: readUsername,
+  email: readEmail,
 }

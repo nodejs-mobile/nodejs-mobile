@@ -1,14 +1,27 @@
 'use strict';
 
 const common = require('../common');
-if (!common.hasCrypto)
+if (!common.hasCrypto) {
   common.skip('missing crypto');
+}
 
-if (common.isWindows)
+if (common.isWindows) {
   common.skip('Not supported on Windows');
+}
 
-if (process.config.variables.asan)
-  common.skip('ASAN does not play well with secure heap allocations');
+if (common.isASan) {
+  common.skip('ASan does not play well with secure heap allocations');
+}
+
+const {
+  isBoringSSL,
+  hasOpenSSL,
+  hasFIPS,
+} = require('../common/crypto');
+
+if (isBoringSSL) {
+  common.skip('BoringSSL does not support secure heap');
+}
 
 const assert = require('assert');
 const { fork } = require('child_process');
@@ -16,6 +29,7 @@ const fixtures = require('../common/fixtures');
 const {
   secureHeapUsed,
   createDiffieHellman,
+  getFips,
 } = require('crypto');
 
 if (process.argv[2] === 'child') {
@@ -29,7 +43,8 @@ if (process.argv[2] === 'child') {
   assert.strictEqual(a.used, 0);
 
   {
-    const size = common.hasFipsCrypto || common.hasOpenSSL3 ? 1024 : 256;
+    const size = hasFIPS(3) ?
+      2048 : (getFips() === 1 || hasOpenSSL(3) ? 1024 : 256);
     const dh1 = createDiffieHellman(size);
     const p1 = dh1.getPrime('buffer');
     const dh2 = createDiffieHellman(p1, 'buffer');

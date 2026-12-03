@@ -33,6 +33,13 @@ const serverReplaySize = 2 * 1024 * 1024;
   const subserver = tls.createServer({
     key: fixtures.readKey('agent1-key.pem'),
     cert: fixtures.readKey('agent1-cert.pem'),
+    ALPNCallback: common.mustCall(({ sn, protocols }) => {
+      // Once `subserver` receives `tlsClientHello` from the underlying net.Socket,
+      // in this test, a TLSSocket actually, it should be able to proceed to the handshake
+      // and emit this event
+      assert.strictEqual(protocols[0], 'h2');
+      return 'h2';
+    }),
   });
 
   const server = tls.createServer({
@@ -60,7 +67,7 @@ const serverReplaySize = 2 * 1024 * 1024;
 
     const recv = [];
     let revcLen = 0;
-    clientTlsSock.on('data', (chunk) => {
+    clientTlsSock.on('data', common.mustCallAtLeast((chunk) => {
       revcLen += chunk.length;
       recv.push(chunk);
       if (revcLen > serverReplaySize) {
@@ -69,7 +76,7 @@ const serverReplaySize = 2 * 1024 * 1024;
         assert.strictEqual(serverHelloFstByte.toString('hex'), '16');
         process.exit(0);
       }
-    });
+    }));
 
     // In reality, one may want to send a HTTP CONNECT before starting this double TLS
     clientTlsSock.write(tlsClientHello);

@@ -31,69 +31,70 @@
 #include "nghttp3_conv.h"
 #include "nghttp3_str.h"
 
-uint8_t *nghttp3_frame_write_hd(uint8_t *p, const nghttp3_frame_hd *hd) {
-  p = nghttp3_put_varint(p, hd->type);
-  p = nghttp3_put_varint(p, hd->length);
+uint8_t *nghttp3_frame_write_hd(uint8_t *p, uint64_t type,
+                                uint64_t payloadlen) {
+  p = nghttp3_put_uvarint(p, type);
+  p = nghttp3_put_uvarint(p, payloadlen);
   return p;
 }
 
-size_t nghttp3_frame_write_hd_len(const nghttp3_frame_hd *hd) {
-  return nghttp3_put_varintlen(hd->type) + nghttp3_put_varintlen(hd->length);
+size_t nghttp3_frame_write_hd_len(uint64_t type, uint64_t payloadlen) {
+  return nghttp3_put_uvarintlen(type) + nghttp3_put_uvarintlen(payloadlen);
 }
 
 uint8_t *nghttp3_frame_write_settings(uint8_t *p,
-                                      const nghttp3_frame_settings *fr) {
+                                      const nghttp3_frame_settings *fr,
+                                      uint64_t payloadlen) {
   size_t i;
 
-  p = nghttp3_frame_write_hd(p, &fr->hd);
+  p = nghttp3_frame_write_hd(p, fr->type, payloadlen);
 
   for (i = 0; i < fr->niv; ++i) {
-    p = nghttp3_put_varint(p, (int64_t)fr->iv[i].id);
-    p = nghttp3_put_varint(p, (int64_t)fr->iv[i].value);
+    p = nghttp3_put_uvarint(p, fr->iv[i].id);
+    p = nghttp3_put_uvarint(p, fr->iv[i].value);
   }
 
   return p;
 }
 
-size_t nghttp3_frame_write_settings_len(int64_t *ppayloadlen,
+size_t nghttp3_frame_write_settings_len(uint64_t *ppayloadlen,
                                         const nghttp3_frame_settings *fr) {
   size_t payloadlen = 0;
   size_t i;
 
   for (i = 0; i < fr->niv; ++i) {
-    payloadlen += nghttp3_put_varintlen((int64_t)fr->iv[i].id) +
-                  nghttp3_put_varintlen((int64_t)fr->iv[i].value);
+    payloadlen += nghttp3_put_uvarintlen(fr->iv[i].id) +
+                  nghttp3_put_uvarintlen(fr->iv[i].value);
   }
 
-  *ppayloadlen = (int64_t)payloadlen;
+  *ppayloadlen = payloadlen;
 
-  return nghttp3_put_varintlen(NGHTTP3_FRAME_SETTINGS) +
-         nghttp3_put_varintlen((int64_t)payloadlen) + payloadlen;
+  return nghttp3_put_uvarintlen(NGHTTP3_FRAME_SETTINGS) +
+         nghttp3_put_uvarintlen(payloadlen) + payloadlen;
 }
 
-uint8_t *nghttp3_frame_write_goaway(uint8_t *p,
-                                    const nghttp3_frame_goaway *fr) {
-  p = nghttp3_frame_write_hd(p, &fr->hd);
-  p = nghttp3_put_varint(p, fr->id);
+uint8_t *nghttp3_frame_write_goaway(uint8_t *p, const nghttp3_frame_goaway *fr,
+                                    uint64_t payloadlen) {
+  p = nghttp3_frame_write_hd(p, fr->type, payloadlen);
+  p = nghttp3_put_uvarint(p, (uint64_t)fr->id);
 
   return p;
 }
 
-size_t nghttp3_frame_write_goaway_len(int64_t *ppayloadlen,
+size_t nghttp3_frame_write_goaway_len(uint64_t *ppayloadlen,
                                       const nghttp3_frame_goaway *fr) {
-  size_t payloadlen = nghttp3_put_varintlen(fr->id);
+  size_t payloadlen = nghttp3_put_uvarintlen((uint64_t)fr->id);
 
-  *ppayloadlen = (int64_t)payloadlen;
+  *ppayloadlen = payloadlen;
 
-  return nghttp3_put_varintlen(NGHTTP3_FRAME_GOAWAY) +
-         nghttp3_put_varintlen((int64_t)payloadlen) + payloadlen;
+  return nghttp3_put_uvarintlen(NGHTTP3_FRAME_GOAWAY) +
+         nghttp3_put_uvarintlen(payloadlen) + payloadlen;
 }
 
-uint8_t *
-nghttp3_frame_write_priority_update(uint8_t *p,
-                                    const nghttp3_frame_priority_update *fr) {
-  p = nghttp3_frame_write_hd(p, &fr->hd);
-  p = nghttp3_put_varint(p, fr->pri_elem_id);
+uint8_t *nghttp3_frame_write_priority_update(
+  uint8_t *p, const nghttp3_frame_priority_update *fr, uint64_t payloadlen) {
+  p = nghttp3_frame_write_hd(p, fr->type, payloadlen);
+  p = nghttp3_put_uvarint(p, (uint64_t)fr->pri_elem_id);
   if (fr->datalen) {
     p = nghttp3_cpymem(p, fr->data, fr->datalen);
   }
@@ -102,20 +103,41 @@ nghttp3_frame_write_priority_update(uint8_t *p,
 }
 
 size_t nghttp3_frame_write_priority_update_len(
-    int64_t *ppayloadlen, const nghttp3_frame_priority_update *fr) {
-  size_t payloadlen = nghttp3_put_varintlen(fr->pri_elem_id) + fr->datalen;
+  uint64_t *ppayloadlen, const nghttp3_frame_priority_update *fr) {
+  size_t payloadlen =
+    nghttp3_put_uvarintlen((uint64_t)fr->pri_elem_id) + fr->datalen;
 
-  *ppayloadlen = (int64_t)payloadlen;
+  *ppayloadlen = payloadlen;
 
-  return nghttp3_put_varintlen(fr->hd.type) +
-         nghttp3_put_varintlen((int64_t)payloadlen) + payloadlen;
+  return nghttp3_put_uvarintlen(fr->type) + nghttp3_put_uvarintlen(payloadlen) +
+         payloadlen;
+}
+
+uint8_t *nghttp3_frame_write_origin(uint8_t *p, const nghttp3_frame_origin *fr,
+                                    uint64_t payloadlen) {
+  p = nghttp3_frame_write_hd(p, fr->type, payloadlen);
+  if (fr->origin_list.len) {
+    p = nghttp3_cpymem(p, fr->origin_list.base, fr->origin_list.len);
+  }
+
+  return p;
+}
+
+size_t nghttp3_frame_write_origin_len(uint64_t *ppayloadlen,
+                                      const nghttp3_frame_origin *fr) {
+  size_t payloadlen = fr->origin_list.len;
+
+  *ppayloadlen = payloadlen;
+
+  return nghttp3_put_uvarintlen(fr->type) + nghttp3_put_uvarintlen(payloadlen) +
+         payloadlen;
 }
 
 int nghttp3_nva_copy(nghttp3_nv **pnva, const nghttp3_nv *nva, size_t nvlen,
                      const nghttp3_mem *mem) {
   size_t i;
-  uint8_t *data = NULL;
-  size_t buflen = 0;
+  uint8_t *data;
+  size_t buflen;
   nghttp3_nv *p;
 
   if (nvlen == 0) {
@@ -124,17 +146,31 @@ int nghttp3_nva_copy(nghttp3_nv **pnva, const nghttp3_nv *nva, size_t nvlen,
     return 0;
   }
 
+  if (sizeof(nghttp3_nv) > SIZE_MAX / nvlen) {
+    return NGHTTP3_ERR_INVALID_ARGUMENT;
+  }
+
+  buflen = sizeof(nghttp3_nv) * nvlen;
+
   for (i = 0; i < nvlen; ++i) {
     /* + 1 for null-termination */
     if ((nva[i].flags & NGHTTP3_NV_FLAG_NO_COPY_NAME) == 0) {
+      if (nva[i].namelen == SIZE_MAX ||
+          buflen > SIZE_MAX - nva[i].namelen - 1) {
+        return NGHTTP3_ERR_INVALID_ARGUMENT;
+      }
+
       buflen += nva[i].namelen + 1;
     }
     if ((nva[i].flags & NGHTTP3_NV_FLAG_NO_COPY_VALUE) == 0) {
+      if (nva[i].valuelen == SIZE_MAX ||
+          buflen > SIZE_MAX - nva[i].valuelen - 1) {
+        return NGHTTP3_ERR_INVALID_ARGUMENT;
+      }
+
       buflen += nva[i].valuelen + 1;
     }
   }
-
-  buflen += sizeof(nghttp3_nv) * nvlen;
 
   *pnva = nghttp3_mem_malloc(mem, buflen);
 
@@ -147,30 +183,28 @@ int nghttp3_nva_copy(nghttp3_nv **pnva, const nghttp3_nv *nva, size_t nvlen,
 
   for (i = 0; i < nvlen; ++i) {
     p->flags = nva[i].flags;
+    p->namelen = nva[i].namelen;
+    p->valuelen = nva[i].valuelen;
 
     if (nva[i].flags & NGHTTP3_NV_FLAG_NO_COPY_NAME) {
       p->name = nva[i].name;
-      p->namelen = nva[i].namelen;
     } else {
       if (nva[i].namelen) {
         memcpy(data, nva[i].name, nva[i].namelen);
         nghttp3_downcase(data, nva[i].namelen);
       }
       p->name = data;
-      p->namelen = nva[i].namelen;
       data[p->namelen] = '\0';
       data += nva[i].namelen + 1;
     }
 
     if (nva[i].flags & NGHTTP3_NV_FLAG_NO_COPY_VALUE) {
       p->value = nva[i].value;
-      p->valuelen = nva[i].valuelen;
     } else {
       if (nva[i].valuelen) {
         memcpy(data, nva[i].value, nva[i].valuelen);
       }
       p->value = data;
-      p->valuelen = nva[i].valuelen;
       data[p->valuelen] = '\0';
       data += nva[i].valuelen + 1;
     }

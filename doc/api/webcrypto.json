@@ -1,0 +1,2892 @@
+{
+  "type": "module",
+  "source": "doc/api/webcrypto.md",
+  "modules": [
+    {
+      "textRaw": "Web Crypto API",
+      "name": "web_crypto_api",
+      "meta": {
+        "changes": [
+          {
+            "version": "v24.22.0",
+            "pr-url": "https://github.com/nodejs/node/pull/65759",
+            "description": "Hybrid KEM algorithms are now supported."
+          },
+          {
+            "version": "v24.18.0",
+            "pr-url": "https://github.com/nodejs/node/pull/62183",
+            "description": "TurboSHAKE and KangarooTwelve algorithms are now supported."
+          },
+          {
+            "version": "v24.8.0",
+            "pr-url": "https://github.com/nodejs/node/pull/59647",
+            "description": "KMAC algorithms are now supported."
+          },
+          {
+            "version": "v24.8.0",
+            "pr-url": "https://github.com/nodejs/node/pull/59544",
+            "description": "Argon2 algorithms are now supported."
+          },
+          {
+            "version": "v24.7.0",
+            "pr-url": "https://github.com/nodejs/node/pull/59539",
+            "description": "AES-OCB algorithm is now supported."
+          },
+          {
+            "version": "v24.7.0",
+            "pr-url": "https://github.com/nodejs/node/pull/59569",
+            "description": "ML-KEM algorithms are now supported."
+          },
+          {
+            "version": "v24.7.0",
+            "pr-url": "https://github.com/nodejs/node/pull/59365",
+            "description": "ChaCha20-Poly1305 algorithm is now supported."
+          },
+          {
+            "version": "v24.7.0",
+            "pr-url": "https://github.com/nodejs/node/pull/59365",
+            "description": "SHA-3 algorithms are now supported."
+          },
+          {
+            "version": "v24.7.0",
+            "pr-url": "https://github.com/nodejs/node/pull/59365",
+            "description": "SHAKE algorithms are now supported."
+          },
+          {
+            "version": "v24.7.0",
+            "pr-url": "https://github.com/nodejs/node/pull/59365",
+            "description": "ML-DSA algorithms are now supported."
+          },
+          {
+            "version": [
+              "v23.5.0",
+              "v22.13.0"
+            ],
+            "pr-url": "https://github.com/nodejs/node/pull/56142",
+            "description": "Algorithms `Ed25519` and `X25519` are now stable."
+          },
+          {
+            "version": [
+              "v20.0.0",
+              "v18.17.0"
+            ],
+            "pr-url": "https://github.com/nodejs/node/pull/46067",
+            "description": "Arguments are now coerced and validated as per their WebIDL definitions like in other Web Crypto API implementations."
+          },
+          {
+            "version": "v19.0.0",
+            "pr-url": "https://github.com/nodejs/node/pull/44897",
+            "description": "No longer experimental except for the `Ed25519`, `Ed448`, `X25519`, and `X448` algorithms."
+          },
+          {
+            "version": [
+              "v18.4.0",
+              "v16.17.0"
+            ],
+            "pr-url": "https://github.com/nodejs/node/pull/43310",
+            "description": "Removed proprietary `'node.keyObject'` import/export format."
+          },
+          {
+            "version": [
+              "v18.4.0",
+              "v16.17.0"
+            ],
+            "pr-url": "https://github.com/nodejs/node/pull/43310",
+            "description": "Removed proprietary `'NODE-DSA'`, `'NODE-DH'`, and `'NODE-SCRYPT'` algorithms."
+          },
+          {
+            "version": [
+              "v18.4.0",
+              "v16.17.0"
+            ],
+            "pr-url": "https://github.com/nodejs/node/pull/42507",
+            "description": "Added `'Ed25519'`, `'Ed448'`, `'X25519'`, and `'X448'` algorithms."
+          },
+          {
+            "version": [
+              "v18.4.0",
+              "v16.17.0"
+            ],
+            "pr-url": "https://github.com/nodejs/node/pull/42507",
+            "description": "Removed proprietary `'NODE-ED25519'` and `'NODE-ED448'` algorithms."
+          },
+          {
+            "version": [
+              "v18.4.0",
+              "v16.17.0"
+            ],
+            "pr-url": "https://github.com/nodejs/node/pull/42507",
+            "description": "Removed proprietary `'NODE-X25519'` and `'NODE-X448'` named curves from the `'ECDH'` algorithm."
+          }
+        ]
+      },
+      "introduced_in": "v15.0.0",
+      "stability": 2,
+      "stabilityText": "Stable",
+      "desc": "<p>Node.js provides an implementation of the <a href=\"https://www.w3.org/TR/WebCryptoAPI/\">Web Crypto API</a> standard.</p>\n<p>Use <code>globalThis.crypto</code> or <code>require('node:crypto').webcrypto</code> to access this\nmodule.</p>\n<pre><code class=\"language-js\">const { subtle } = globalThis.crypto;\n\n(async function() {\n\n  const key = await subtle.generateKey({\n    name: 'HMAC',\n    hash: 'SHA-256',\n    length: 256,\n  }, true, ['sign', 'verify']);\n\n  const enc = new TextEncoder();\n  const message = enc.encode('I love cupcakes');\n\n  const digest = await subtle.sign({\n    name: 'HMAC',\n  }, key, message);\n\n})();\n</code></pre>",
+      "modules": [
+        {
+          "textRaw": "Modern Algorithms in the Web Cryptography API",
+          "name": "modern_algorithms_in_the_web_cryptography_api",
+          "stability": 1,
+          "stabilityText": ".1 - Active development",
+          "desc": "<p>Node.js provides an implementation of the following features from the\n<a href=\"https://wicg.github.io/webcrypto-modern-algos/\">Modern Algorithms in the Web Cryptography API</a>\nWICG proposal:</p>\n<p>Algorithms:</p>\n<ul>\n<li><code>'AES-OCB'</code><sup><a href=\"#user-content-fn-openssl30\" id=\"user-content-fnref-openssl30\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'Argon2d'</code><sup><a href=\"#user-content-fn-openssl32\" id=\"user-content-fnref-openssl32\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'Argon2i'</code><sup><a href=\"#user-content-fn-openssl32\" id=\"user-content-fnref-openssl32-2\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'Argon2id'</code><sup><a href=\"#user-content-fn-openssl32\" id=\"user-content-fnref-openssl32-3\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'ChaCha20-Poly1305'</code></li>\n<li><code>'cSHAKE128'</code></li>\n<li><code>'cSHAKE256'</code></li>\n<li><code>'KMAC128'</code><sup><a href=\"#user-content-fn-openssl30\" id=\"user-content-fnref-openssl30-2\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'KMAC256'</code><sup><a href=\"#user-content-fn-openssl30\" id=\"user-content-fnref-openssl30-3\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'KT128'</code></li>\n<li><code>'KT256'</code></li>\n<li><code>'ML-DSA-44'</code><sup><a href=\"#user-content-fn-openssl35\" id=\"user-content-fnref-openssl35\" data-footnote-ref aria-describedby=\"footnote-label\">3</a></sup></li>\n<li><code>'ML-DSA-65'</code><sup><a href=\"#user-content-fn-openssl35\" id=\"user-content-fnref-openssl35-2\" data-footnote-ref aria-describedby=\"footnote-label\">3</a></sup></li>\n<li><code>'ML-DSA-87'</code><sup><a href=\"#user-content-fn-openssl35\" id=\"user-content-fnref-openssl35-3\" data-footnote-ref aria-describedby=\"footnote-label\">3</a></sup></li>\n<li><code>'ML-KEM-512'</code><sup><a href=\"#user-content-fn-openssl35\" id=\"user-content-fnref-openssl35-4\" data-footnote-ref aria-describedby=\"footnote-label\">3</a></sup></li>\n<li><code>'ML-KEM-768'</code><sup><a href=\"#user-content-fn-openssl35\" id=\"user-content-fnref-openssl35-5\" data-footnote-ref aria-describedby=\"footnote-label\">3</a></sup></li>\n<li><code>'ML-KEM-1024'</code><sup><a href=\"#user-content-fn-openssl35\" id=\"user-content-fnref-openssl35-6\" data-footnote-ref aria-describedby=\"footnote-label\">3</a></sup></li>\n<li><code>'MLKEM768-P256'</code><sup><a href=\"#user-content-fn-openssl35\" id=\"user-content-fnref-openssl35-7\" data-footnote-ref aria-describedby=\"footnote-label\">3</a></sup></li>\n<li><code>'MLKEM768-X25519'</code><sup><a href=\"#user-content-fn-openssl35\" id=\"user-content-fnref-openssl35-8\" data-footnote-ref aria-describedby=\"footnote-label\">3</a></sup></li>\n<li><code>'MLKEM1024-P384'</code><sup><a href=\"#user-content-fn-openssl35\" id=\"user-content-fnref-openssl35-9\" data-footnote-ref aria-describedby=\"footnote-label\">3</a></sup></li>\n<li><code>'SHA3-256'</code></li>\n<li><code>'SHA3-384'</code></li>\n<li><code>'SHA3-512'</code></li>\n<li><code>'TurboSHAKE128'</code></li>\n<li><code>'TurboSHAKE256'</code></li>\n</ul>\n<p>Key Formats:</p>\n<ul>\n<li><code>'raw-public'</code></li>\n<li><code>'raw-secret'</code></li>\n<li><code>'raw-seed'</code></li>\n</ul>\n<p>Methods:</p>\n<ul>\n<li><a href=\"#subtledecapsulatebitsdecapsulationalgorithm-decapsulationkey-ciphertext\"><code>subtle.decapsulateBits()</code></a></li>\n<li><a href=\"#subtledecapsulatekeydecapsulationalgorithm-decapsulationkey-ciphertext-sharedkeyalgorithm-extractable-keyusages\"><code>subtle.decapsulateKey()</code></a></li>\n<li><a href=\"#subtleencapsulatebitsencapsulationalgorithm-encapsulationkey\"><code>subtle.encapsulateBits()</code></a></li>\n<li><a href=\"#subtleencapsulatekeyencapsulationalgorithm-encapsulationkey-sharedkeyalgorithm-extractable-keyusages\"><code>subtle.encapsulateKey()</code></a></li>\n<li><a href=\"#subtlegetpublickeykey-keyusages\"><code>subtle.getPublicKey()</code></a></li>\n<li><a href=\"#static-method-subtlecryptosupportsoperation-algorithm-lengthoradditionalalgorithm\"><code>SubtleCrypto.supports()</code></a></li>\n</ul>",
+          "type": "module",
+          "displayName": "Modern Algorithms in the Web Cryptography API"
+        },
+        {
+          "textRaw": "Secure Curves in the Web Cryptography API",
+          "name": "secure_curves_in_the_web_cryptography_api",
+          "stability": 1,
+          "stabilityText": ".1 - Active development",
+          "desc": "<p>Node.js provides an implementation of the following features from the\n<a href=\"https://wicg.github.io/webcrypto-secure-curves/\">Secure Curves in the Web Cryptography API</a>\nWICG proposal:</p>\n<p>Algorithms:</p>\n<ul>\n<li><code>'Ed448'</code></li>\n<li><code>'X448'</code></li>\n</ul>\n<h2>Examples</h2>",
+          "modules": [
+            {
+              "textRaw": "Generating keys",
+              "name": "generating_keys",
+              "desc": "<p>The <a href=\"webcrypto.html#class-subtlecrypto\" class=\"type\">&lt;SubtleCrypto&gt;</a> class can be used to generate symmetric (secret) keys\nor asymmetric key pairs (public key and private key).</p>",
+              "modules": [
+                {
+                  "textRaw": "AES keys",
+                  "name": "aes_keys",
+                  "desc": "<pre><code class=\"language-js\">const { subtle } = globalThis.crypto;\n\nasync function generateAesKey(length = 256) {\n  const key = await subtle.generateKey({\n    name: 'AES-CBC',\n    length,\n  }, true, ['encrypt', 'decrypt']);\n\n  return key;\n}\n</code></pre>",
+                  "type": "module",
+                  "displayName": "AES keys"
+                },
+                {
+                  "textRaw": "ECDSA key pairs",
+                  "name": "ecdsa_key_pairs",
+                  "desc": "<pre><code class=\"language-js\">const { subtle } = globalThis.crypto;\n\nasync function generateEcKey(namedCurve = 'P-521') {\n  const {\n    publicKey,\n    privateKey,\n  } = await subtle.generateKey({\n    name: 'ECDSA',\n    namedCurve,\n  }, true, ['sign', 'verify']);\n\n  return { publicKey, privateKey };\n}\n</code></pre>",
+                  "type": "module",
+                  "displayName": "ECDSA key pairs"
+                },
+                {
+                  "textRaw": "Ed25519/X25519 key pairs",
+                  "name": "ed25519/x25519_key_pairs",
+                  "desc": "<pre><code class=\"language-js\">const { subtle } = globalThis.crypto;\n\nasync function generateEd25519Key() {\n  return subtle.generateKey({\n    name: 'Ed25519',\n  }, true, ['sign', 'verify']);\n}\n\nasync function generateX25519Key() {\n  return subtle.generateKey({\n    name: 'X25519',\n  }, true, ['deriveKey']);\n}\n</code></pre>",
+                  "type": "module",
+                  "displayName": "Ed25519/X25519 key pairs"
+                },
+                {
+                  "textRaw": "HMAC keys",
+                  "name": "hmac_keys",
+                  "desc": "<pre><code class=\"language-js\">const { subtle } = globalThis.crypto;\n\nasync function generateHmacKey(hash = 'SHA-256') {\n  const key = await subtle.generateKey({\n    name: 'HMAC',\n    hash,\n  }, true, ['sign', 'verify']);\n\n  return key;\n}\n</code></pre>",
+                  "type": "module",
+                  "displayName": "HMAC keys"
+                },
+                {
+                  "textRaw": "RSA key pairs",
+                  "name": "rsa_key_pairs",
+                  "desc": "<pre><code class=\"language-js\">const { subtle } = globalThis.crypto;\nconst publicExponent = new Uint8Array([1, 0, 1]);\n\nasync function generateRsaKey(modulusLength = 2048, hash = 'SHA-256') {\n  const {\n    publicKey,\n    privateKey,\n  } = await subtle.generateKey({\n    name: 'RSASSA-PKCS1-v1_5',\n    modulusLength,\n    publicExponent,\n    hash,\n  }, true, ['sign', 'verify']);\n\n  return { publicKey, privateKey };\n}\n</code></pre>",
+                  "type": "module",
+                  "displayName": "RSA key pairs"
+                }
+              ],
+              "type": "module",
+              "displayName": "Generating keys"
+            },
+            {
+              "textRaw": "Encryption and decryption",
+              "name": "encryption_and_decryption",
+              "desc": "<pre><code class=\"language-js\">const crypto = globalThis.crypto;\n\nasync function aesEncrypt(plaintext) {\n  const ec = new TextEncoder();\n  const key = await generateAesKey();\n  const iv = crypto.getRandomValues(new Uint8Array(16));\n\n  const ciphertext = await crypto.subtle.encrypt({\n    name: 'AES-CBC',\n    iv,\n  }, key, ec.encode(plaintext));\n\n  return {\n    key,\n    iv,\n    ciphertext,\n  };\n}\n\nasync function aesDecrypt(ciphertext, key, iv) {\n  const dec = new TextDecoder();\n  const plaintext = await crypto.subtle.decrypt({\n    name: 'AES-CBC',\n    iv,\n  }, key, ciphertext);\n\n  return dec.decode(plaintext);\n}\n</code></pre>",
+              "type": "module",
+              "displayName": "Encryption and decryption"
+            },
+            {
+              "textRaw": "Exporting and importing keys",
+              "name": "exporting_and_importing_keys",
+              "desc": "<pre><code class=\"language-js\">const { subtle } = globalThis.crypto;\n\nasync function generateAndExportHmacKey(format = 'jwk', hash = 'SHA-512') {\n  const key = await subtle.generateKey({\n    name: 'HMAC',\n    hash,\n  }, true, ['sign', 'verify']);\n\n  return subtle.exportKey(format, key);\n}\n\nasync function importHmacKey(keyData, format = 'jwk', hash = 'SHA-512') {\n  const key = await subtle.importKey(format, keyData, {\n    name: 'HMAC',\n    hash,\n  }, true, ['sign', 'verify']);\n\n  return key;\n}\n</code></pre>",
+              "type": "module",
+              "displayName": "Exporting and importing keys"
+            },
+            {
+              "textRaw": "Wrapping and unwrapping keys",
+              "name": "wrapping_and_unwrapping_keys",
+              "desc": "<pre><code class=\"language-js\">const { subtle } = globalThis.crypto;\n\nasync function generateAndWrapHmacKey(format = 'jwk', hash = 'SHA-512') {\n  const [\n    key,\n    wrappingKey,\n  ] = await Promise.all([\n    subtle.generateKey({\n      name: 'HMAC', hash,\n    }, true, ['sign', 'verify']),\n    subtle.generateKey({\n      name: 'AES-KW',\n      length: 256,\n    }, true, ['wrapKey', 'unwrapKey']),\n  ]);\n\n  const wrappedKey = await subtle.wrapKey(format, key, wrappingKey, 'AES-KW');\n\n  return { wrappedKey, wrappingKey };\n}\n\nasync function unwrapHmacKey(\n  wrappedKey,\n  wrappingKey,\n  format = 'jwk',\n  hash = 'SHA-512') {\n\n  const key = await subtle.unwrapKey(\n    format,\n    wrappedKey,\n    wrappingKey,\n    'AES-KW',\n    { name: 'HMAC', hash },\n    true,\n    ['sign', 'verify']);\n\n  return key;\n}\n</code></pre>",
+              "type": "module",
+              "displayName": "Wrapping and unwrapping keys"
+            },
+            {
+              "textRaw": "Sign and verify",
+              "name": "sign_and_verify",
+              "desc": "<pre><code class=\"language-js\">const { subtle } = globalThis.crypto;\n\nasync function sign(key, data) {\n  const ec = new TextEncoder();\n  const signature =\n    await subtle.sign('RSASSA-PKCS1-v1_5', key, ec.encode(data));\n  return signature;\n}\n\nasync function verify(key, signature, data) {\n  const ec = new TextEncoder();\n  const verified =\n    await subtle.verify(\n      'RSASSA-PKCS1-v1_5',\n      key,\n      signature,\n      ec.encode(data));\n  return verified;\n}\n</code></pre>",
+              "type": "module",
+              "displayName": "Sign and verify"
+            },
+            {
+              "textRaw": "Deriving bits and keys",
+              "name": "deriving_bits_and_keys",
+              "desc": "<pre><code class=\"language-js\">const { subtle } = globalThis.crypto;\n\nasync function pbkdf2(pass, salt, iterations = 1000, length = 256) {\n  const ec = new TextEncoder();\n  const key = await subtle.importKey(\n    'raw',\n    ec.encode(pass),\n    'PBKDF2',\n    false,\n    ['deriveBits']);\n  const bits = await subtle.deriveBits({\n    name: 'PBKDF2',\n    hash: 'SHA-512',\n    salt: ec.encode(salt),\n    iterations,\n  }, key, length);\n  return bits;\n}\n\nasync function pbkdf2Key(pass, salt, iterations = 1000, length = 256) {\n  const ec = new TextEncoder();\n  const keyMaterial = await subtle.importKey(\n    'raw',\n    ec.encode(pass),\n    'PBKDF2',\n    false,\n    ['deriveKey']);\n  const key = await subtle.deriveKey({\n    name: 'PBKDF2',\n    hash: 'SHA-512',\n    salt: ec.encode(salt),\n    iterations,\n  }, keyMaterial, {\n    name: 'AES-GCM',\n    length,\n  }, true, ['encrypt', 'decrypt']);\n  return key;\n}\n</code></pre>",
+              "type": "module",
+              "displayName": "Deriving bits and keys"
+            },
+            {
+              "textRaw": "Digest",
+              "name": "digest",
+              "desc": "<pre><code class=\"language-js\">const { subtle } = globalThis.crypto;\n\nasync function digest(data, algorithm = 'SHA-512') {\n  const ec = new TextEncoder();\n  const digest = await subtle.digest(algorithm, ec.encode(data));\n  return digest;\n}\n</code></pre>",
+              "type": "module",
+              "displayName": "Digest"
+            },
+            {
+              "textRaw": "Checking for runtime algorithm support",
+              "name": "checking_for_runtime_algorithm_support",
+              "desc": "<p><a href=\"#static-method-subtlecryptosupportsoperation-algorithm-lengthoradditionalalgorithm\"><code>SubtleCrypto.supports()</code></a> allows feature detection in Web Crypto API,\nwhich can be used to detect whether a given algorithm identifier\n(including its parameters) is supported for the given operation.</p>\n<p>This example derives a key from a password using Argon2, if available,\nor PBKDF2, otherwise; and then encrypts and decrypts some text with it\nusing AES-OCB, if available, and AES-GCM, otherwise.</p>\n<pre><code class=\"language-mjs\">const { SubtleCrypto, crypto } = globalThis;\n\nconst password = 'correct horse battery staple';\nconst derivationAlg =\n  SubtleCrypto.supports?.('importKey', 'Argon2id') ?\n    'Argon2id' :\n    'PBKDF2';\nconst encryptionAlg =\n  SubtleCrypto.supports?.('importKey', 'AES-OCB') ?\n    'AES-OCB' :\n    'AES-GCM';\nconst passwordKey = await crypto.subtle.importKey(\n  derivationAlg === 'Argon2id' ? 'raw-secret' : 'raw',\n  new TextEncoder().encode(password),\n  derivationAlg,\n  false,\n  ['deriveKey'],\n);\nconst nonce = crypto.getRandomValues(new Uint8Array(16));\nconst derivationParams =\n  derivationAlg === 'Argon2id' ?\n    {\n      nonce,\n      parallelism: 4,\n      memory: 2 ** 21,\n      passes: 1,\n    } :\n    {\n      salt: nonce,\n      iterations: 100_000,\n      hash: 'SHA-256',\n    };\nconst key = await crypto.subtle.deriveKey(\n  {\n    name: derivationAlg,\n    ...derivationParams,\n  },\n  passwordKey,\n  {\n    name: encryptionAlg,\n    length: 256,\n  },\n  false,\n  ['encrypt', 'decrypt'],\n);\nconst plaintext = 'Hello, world!';\nconst iv = crypto.getRandomValues(new Uint8Array(12));\nconst encrypted = await crypto.subtle.encrypt(\n  { name: encryptionAlg, iv },\n  key,\n  new TextEncoder().encode(plaintext),\n);\nconst decrypted = new TextDecoder().decode(await crypto.subtle.decrypt(\n  { name: encryptionAlg, iv },\n  key,\n  encrypted,\n));\n</code></pre>",
+              "type": "module",
+              "displayName": "Checking for runtime algorithm support"
+            }
+          ],
+          "type": "module",
+          "displayName": "Secure Curves in the Web Cryptography API"
+        },
+        {
+          "textRaw": "Algorithm support",
+          "name": "algorithm_support",
+          "desc": "<p>The following sections detail the algorithms supported by the Node.js Web\nCrypto API implementation and the APIs supported for each:</p>",
+          "modules": [
+            {
+              "textRaw": "Key Management APIs",
+              "name": "key_management_apis",
+              "desc": "<ul>\n<li><a href=\"#subtlegeneratekeyalgorithm-extractable-keyusages\"><code>subtle.generateKey()</code></a>, <a href=\"#subtleexportkeyformat-key\"><code>subtle.exportKey()</code></a>, and\n<a href=\"#subtleimportkeyformat-keydata-algorithm-extractable-keyusages\"><code>subtle.importKey()</code></a> support <code>'AES-CBC'</code>, <code>'AES-CTR'</code>, <code>'AES-GCM'</code>,\n<code>'AES-KW'</code>, <code>'AES-OCB'</code>, <code>'ChaCha20-Poly1305'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, <code>'HMAC'</code>,\n<code>'KMAC128'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-2\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, and <code>'KMAC256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-3\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>.</li>\n<li><a href=\"#subtleimportkeyformat-keydata-algorithm-extractable-keyusages\"><code>subtle.importKey()</code></a> supports <code>'Argon2d'</code>, <code>'Argon2i'</code>, <code>'Argon2id'</code>,\n<code>'HKDF'</code>, and <code>'PBKDF2'</code>.</li>\n<li><a href=\"#subtlegeneratekeyalgorithm-extractable-keyusages\"><code>subtle.generateKey()</code></a>, <a href=\"#subtleexportkeyformat-key\"><code>subtle.exportKey()</code></a>,\n<a href=\"#subtleimportkeyformat-keydata-algorithm-extractable-keyusages\"><code>subtle.importKey()</code></a>, and <a href=\"#subtlegetpublickeykey-keyusages\"><code>subtle.getPublicKey()</code></a> support <code>'ECDH'</code>,\n<code>'ECDSA'</code>, <code>'Ed25519'</code>, <code>'Ed448'</code><sup><a href=\"#user-content-fn-secure-curves\" id=\"user-content-fnref-secure-curves\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup>,\n<code>'ML-DSA-44'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-4\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, <code>'ML-DSA-65'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-5\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>,\n<code>'ML-DSA-87'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-6\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, <code>'ML-KEM-512'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-7\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>,\n<code>'ML-KEM-768'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-8\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, <code>'ML-KEM-1024'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-9\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>,\n<code>'MLKEM768-P256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-10\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, <code>'MLKEM768-X25519'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-11\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>,\n<code>'MLKEM1024-P384'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-12\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, <code>'RSA-OAEP'</code>, <code>'RSA-PSS'</code>,\n<code>'RSASSA-PKCS1-v1_5'</code>, <code>'X25519'</code>, and <code>'X448'</code><sup><a href=\"#user-content-fn-secure-curves\" id=\"user-content-fnref-secure-curves-2\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup>.</li>\n</ul>",
+              "type": "module",
+              "displayName": "Key Management APIs"
+            },
+            {
+              "textRaw": "Crypto Operation APIs",
+              "name": "crypto_operation_apis",
+              "desc": "<ul>\n<li><a href=\"#subtleencryptalgorithm-key-data\"><code>subtle.encrypt()</code></a> and <a href=\"#subtledecryptalgorithm-key-data\"><code>subtle.decrypt()</code></a> support <code>'AES-CBC'</code>,\n<code>'AES-CTR'</code>, <code>'AES-GCM'</code>, <code>'AES-OCB'</code>,\n<code>'ChaCha20-Poly1305'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, and <code>'RSA-OAEP'</code>.</li>\n<li><a href=\"#subtlesignalgorithm-key-data\"><code>subtle.sign()</code></a> and <a href=\"#subtleverifyalgorithm-key-signature-data\"><code>subtle.verify()</code></a> support <code>'ECDSA'</code>, <code>'Ed25519'</code>,\n<code>'Ed448'</code><sup><a href=\"#user-content-fn-secure-curves\" id=\"user-content-fnref-secure-curves\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup>, <code>'HMAC'</code>, <code>'KMAC128'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-2\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>,\n<code>'KMAC256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-3\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, <code>'ML-DSA-44'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-4\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>,\n<code>'ML-DSA-65'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-5\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, <code>'ML-DSA-87'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-6\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, <code>'RSA-PSS'</code>, and\n<code>'RSASSA-PKCS1-v1_5'</code>.</li>\n<li><a href=\"#subtlederivebitsalgorithm-basekey-length\"><code>subtle.deriveBits()</code></a> and <a href=\"#subtlederivekeyalgorithm-basekey-derivedkeytype-extractable-keyusages\"><code>subtle.deriveKey()</code></a> support <code>'Argon2d'</code>,\n<code>'Argon2i'</code>, <code>'Argon2id'</code>, <code>'ECDH'</code>, <code>'HKDF'</code>, <code>'PBKDF2'</code>, <code>'X25519'</code>, and\n<code>'X448'</code><sup><a href=\"#user-content-fn-secure-curves\" id=\"user-content-fnref-secure-curves-2\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup>.</li>\n<li><a href=\"#subtlewrapkeyformat-key-wrappingkey-wrapalgorithm\"><code>subtle.wrapKey()</code></a> and <a href=\"#subtleunwrapkeyformat-wrappedkey-unwrappingkey-unwrapalgorithm-unwrappedkeyalgorithm-extractable-keyusages\"><code>subtle.unwrapKey()</code></a> support <code>'AES-CBC'</code>,\n<code>'AES-CTR'</code>, <code>'AES-GCM'</code>, <code>'AES-KW'</code>, <code>'AES-OCB'</code>,\n<code>'ChaCha20-Poly1305'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-7\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, and <code>'RSA-OAEP'</code>.</li>\n<li><a href=\"#subtleencapsulatebitsencapsulationalgorithm-encapsulationkey\"><code>subtle.encapsulateBits()</code></a>, <a href=\"#subtledecapsulatebitsdecapsulationalgorithm-decapsulationkey-ciphertext\"><code>subtle.decapsulateBits()</code></a>,\n<a href=\"#subtleencapsulatekeyencapsulationalgorithm-encapsulationkey-sharedkeyalgorithm-extractable-keyusages\"><code>subtle.encapsulateKey()</code></a>, and <a href=\"#subtledecapsulatekeydecapsulationalgorithm-decapsulationkey-ciphertext-sharedkeyalgorithm-extractable-keyusages\"><code>subtle.decapsulateKey()</code></a> support\n<code>'ML-KEM-512'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-8\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, <code>'ML-KEM-768'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-9\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>,\n<code>'ML-KEM-1024'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-10\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, <code>'MLKEM768-P256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-11\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>,\n<code>'MLKEM768-X25519'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-12\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, and\n<code>'MLKEM1024-P384'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-13\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>.</li>\n<li><a href=\"#subtledigestalgorithm-data\"><code>subtle.digest()</code></a> supports <code>'cSHAKE128'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-14\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>,\n<code>'cSHAKE256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-15\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, <code>'KT128'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-16\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>,\n<code>'KT256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-17\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, <code>'SHA-1'</code>, <code>'SHA-256'</code>, <code>'SHA-384'</code>, <code>'SHA-512'</code>,\n<code>'SHA3-256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-18\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, <code>'SHA3-384'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-19\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>,\n<code>'SHA3-512'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-20\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, <code>'TurboSHAKE128'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-21\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, and\n<code>'TurboSHAKE256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-22\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>.</li>\n</ul>",
+              "type": "module",
+              "displayName": "Crypto Operation APIs"
+            },
+            {
+              "textRaw": "Key Formats",
+              "name": "key_formats",
+              "desc": "<p>The following list describes the formats supported by <a href=\"#subtleimportkeyformat-keydata-algorithm-extractable-keyusages\"><code>subtle.importKey()</code></a>\nand <a href=\"#subtleexportkeyformat-key\"><code>subtle.exportKey()</code></a>.</p>\n<ul>\n<li><strong><code>'AES-CBC'</code>, <code>'AES-CTR'</code>, <code>'AES-GCM'</code>, <code>'AES-KW'</code>, and <code>'HMAC'</code></strong> can\nbe imported and exported using <code>'jwk'</code>, <code>'raw'</code>, and\n<code>'raw-secret'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>.</li>\n<li><strong><code>'AES-OCB'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-2\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, <code>'ChaCha20-Poly1305'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-3\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>,\n<code>'KMAC128'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-4\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, and <code>'KMAC256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-5\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></strong> can be imported\nand exported using <code>'jwk'</code> and <code>'raw-secret'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-6\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>.</li>\n<li><strong><code>'Argon2d'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-7\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, <code>'Argon2i'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-8\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, and\n<code>'Argon2id'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-9\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></strong> can be imported using\n<code>'raw-secret'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-10\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>; export is not supported.</li>\n<li><strong><code>'ECDH'</code>, <code>'ECDSA'</code>, <code>'Ed25519'</code>, <code>'Ed448'</code><sup><a href=\"#user-content-fn-secure-curves\" id=\"user-content-fnref-secure-curves\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup>, <code>'X25519'</code>,\nand <code>'X448'</code><sup><a href=\"#user-content-fn-secure-curves\" id=\"user-content-fnref-secure-curves-2\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></strong> can be imported and exported using <code>'spki'</code>,\n<code>'pkcs8'</code>, <code>'jwk'</code>, <code>'raw'</code>, and <code>'raw-public'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-11\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>.</li>\n<li><strong><code>'HKDF'</code> and <code>'PBKDF2'</code></strong> can be imported using <code>'raw'</code> and\n<code>'raw-secret'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-12\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>; export is not supported.</li>\n<li><strong><code>'ML-DSA-44'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-13\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, <code>'ML-DSA-65'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-14\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>,\n<code>'ML-DSA-87'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-15\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, <code>'ML-KEM-512'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-16\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>,\n<code>'ML-KEM-768'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-17\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, and <code>'ML-KEM-1024'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-18\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></strong> can be\nimported and exported using <code>'spki'</code>, <code>'pkcs8'</code>, <code>'jwk'</code>,\n<code>'raw-public'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-19\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, and <code>'raw-seed'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-20\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>.</li>\n<li><strong><code>'MLKEM768-P256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-21\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>,\n<code>'MLKEM768-X25519'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-22\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, and\n<code>'MLKEM1024-P384'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-23\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></strong> can be imported and exported using\n<code>'jwk'</code>, <code>'raw-public'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-24\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, and <code>'raw-seed'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-25\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>.</li>\n<li><strong><code>'RSA-OAEP'</code>, <code>'RSA-PSS'</code>, and <code>'RSASSA-PKCS1-v1_5'</code></strong> can be imported\nand exported using <code>'spki'</code>, <code>'pkcs8'</code>, and <code>'jwk'</code>.</li>\n</ul>",
+              "type": "module",
+              "displayName": "Key Formats"
+            }
+          ],
+          "type": "module",
+          "displayName": "Algorithm support"
+        },
+        {
+          "textRaw": "Algorithm parameters",
+          "name": "algorithm_parameters",
+          "desc": "<p>The algorithm parameter objects define the methods and parameters used by\nthe various <a href=\"webcrypto.html#class-subtlecrypto\" class=\"type\">&lt;SubtleCrypto&gt;</a> methods. While described here as \"classes\", they\nare simple JavaScript dictionary objects.</p>",
+          "classes": [
+            {
+              "textRaw": "Class: `Algorithm`",
+              "type": "class",
+              "name": "Algorithm",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`name` Type: {string}",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  }
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `AeadParams`",
+              "type": "class",
+              "name": "AeadParams",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`additionalData` Type: {ArrayBuffer|TypedArray|DataView|Buffer|undefined}",
+                  "type": "ArrayBuffer|TypedArray|DataView|Buffer|undefined",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>Extra input that is not encrypted but is included in the authentication\nof the data. The use of <code>additionalData</code> is optional.</p>"
+                },
+                {
+                  "textRaw": "`iv` Type: {ArrayBuffer|TypedArray|DataView|Buffer}",
+                  "type": "ArrayBuffer|TypedArray|DataView|Buffer",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>The initialization vector must be unique for every encryption operation using a\ngiven key.</p>"
+                },
+                {
+                  "textRaw": "`name` Type: {string} Must be `'AES-GCM'`, `'AES-OCB'`, or `'ChaCha20-Poly1305'`.",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be `'AES-GCM'`, `'AES-OCB'`, or `'ChaCha20-Poly1305'`."
+                },
+                {
+                  "textRaw": "`tagLength` Type: {number} The size in bits of the generated authentication tag.",
+                  "type": "number",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "The size in bits of the generated authentication tag."
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `AesDerivedKeyParams`",
+              "type": "class",
+              "name": "AesDerivedKeyParams",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`name` Type: {string} Must be one of `'AES-CBC'`, `'AES-CTR'`, `'AES-GCM'`, `'AES-OCB'`, or `'AES-KW'`",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be one of `'AES-CBC'`, `'AES-CTR'`, `'AES-GCM'`, `'AES-OCB'`, or `'AES-KW'`"
+                },
+                {
+                  "textRaw": "`length` Type: {number}",
+                  "type": "number",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>The length of the AES key to be derived. This must be either <code>128</code>, <code>192</code>,\nor <code>256</code>.</p>"
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `AesCbcParams`",
+              "type": "class",
+              "name": "AesCbcParams",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`iv` Type: {ArrayBuffer|TypedArray|DataView|Buffer}",
+                  "type": "ArrayBuffer|TypedArray|DataView|Buffer",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>Provides the initialization vector. It must be exactly 16-bytes in length\nand should be unpredictable and cryptographically random.</p>"
+                },
+                {
+                  "textRaw": "`name` Type: {string} Must be `'AES-CBC'`.",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be `'AES-CBC'`."
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `AesCtrParams`",
+              "type": "class",
+              "name": "AesCtrParams",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`counter` Type: {ArrayBuffer|TypedArray|DataView|Buffer}",
+                  "type": "ArrayBuffer|TypedArray|DataView|Buffer",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>The initial value of the counter block. This must be exactly 16 bytes long.</p>\n<p>The <code>AES-CTR</code> method uses the rightmost <code>length</code> bits of the block as the\ncounter and the remaining bits as the nonce.</p>"
+                },
+                {
+                  "textRaw": "`length` Type: {number} The number of bits in the `aesCtrParams.counter` that are to be used as the counter.",
+                  "type": "number",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "The number of bits in the `aesCtrParams.counter` that are to be used as the counter."
+                },
+                {
+                  "textRaw": "`name` Type: {string} Must be `'AES-CTR'`.",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be `'AES-CTR'`."
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `AesKeyAlgorithm`",
+              "type": "class",
+              "name": "AesKeyAlgorithm",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`length` Type: {number}",
+                  "type": "number",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>The length of the AES key in bits.</p>"
+                },
+                {
+                  "textRaw": "`name` Type: {string}",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  }
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `AesKeyGenParams`",
+              "type": "class",
+              "name": "AesKeyGenParams",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`length` Type: {number}",
+                  "type": "number",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>The length of the AES key to be generated. This must be either <code>128</code>, <code>192</code>,\nor <code>256</code>.</p>"
+                },
+                {
+                  "textRaw": "`name` Type: {string} Must be one of `'AES-CBC'`, `'AES-CTR'`, `'AES-GCM'`, or `'AES-KW'`",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be one of `'AES-CBC'`, `'AES-CTR'`, `'AES-GCM'`, or `'AES-KW'`"
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `Argon2Params`",
+              "type": "class",
+              "name": "Argon2Params",
+              "meta": {
+                "added": [
+                  "v24.8.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`associatedData` Type: {ArrayBuffer|TypedArray|DataView|Buffer}",
+                  "type": "ArrayBuffer|TypedArray|DataView|Buffer",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.8.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>Represents the optional associated data.</p>"
+                },
+                {
+                  "textRaw": "`memory` Type: {number}",
+                  "type": "number",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.8.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>Represents the memory size in kibibytes. It must be at least 8 times the degree of parallelism.</p>"
+                },
+                {
+                  "textRaw": "`name` Type: {string} Must be one of `'Argon2d'`, `'Argon2i'`, or `'Argon2id'`.",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.8.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be one of `'Argon2d'`, `'Argon2i'`, or `'Argon2id'`."
+                },
+                {
+                  "textRaw": "`nonce` Type: {ArrayBuffer|TypedArray|DataView|Buffer}",
+                  "type": "ArrayBuffer|TypedArray|DataView|Buffer",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.8.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>Represents the nonce, which is a salt for password hashing applications.</p>"
+                },
+                {
+                  "textRaw": "`parallelism` Type: {number}",
+                  "type": "number",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.8.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>Represents the degree of parallelism.</p>"
+                },
+                {
+                  "textRaw": "`passes` Type: {number}",
+                  "type": "number",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.8.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>Represents the number of passes.</p>"
+                },
+                {
+                  "textRaw": "`secretValue` Type: {ArrayBuffer|TypedArray|DataView|Buffer}",
+                  "type": "ArrayBuffer|TypedArray|DataView|Buffer",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.8.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>Represents the optional secret value.</p>"
+                },
+                {
+                  "textRaw": "`version` Type: {number}",
+                  "type": "number",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.8.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>Represents the Argon2 version number. The default and currently only defined version is <code>19</code> (<code>0x13</code>).</p>"
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `ContextParams`",
+              "type": "class",
+              "name": "ContextParams",
+              "meta": {
+                "added": [
+                  "v24.7.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`name` Type: {string} Must be `'Ed448'`[^secure-curves], `'ML-DSA-44'`[^modern-algos], `'ML-DSA-65'`[^modern-algos], or `'ML-DSA-87'`[^modern-algos].",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.7.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be `'Ed448'`[^secure-curves], `'ML-DSA-44'`[^modern-algos], `'ML-DSA-65'`[^modern-algos], or `'ML-DSA-87'`[^modern-algos]."
+                },
+                {
+                  "textRaw": "`context` Type: {ArrayBuffer|TypedArray|DataView|Buffer|undefined}",
+                  "type": "ArrayBuffer|TypedArray|DataView|Buffer|undefined",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.7.0"
+                    ],
+                    "changes": [
+                      {
+                        "version": "v24.8.0",
+                        "pr-url": "https://github.com/nodejs/node/pull/59570",
+                        "description": "Non-empty context is now supported."
+                      }
+                    ]
+                  },
+                  "desc": "<p>The <code>context</code> member represents the optional context data to associate with\nthe message.</p>"
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `CShakeParams`",
+              "type": "class",
+              "name": "CShakeParams",
+              "meta": {
+                "added": [
+                  "v24.7.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.15.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/61875",
+                    "description": "Renamed `cShakeParams.length` to `cShakeParams.outputLength`."
+                  }
+                ]
+              },
+              "desc": "<p>When both <code>functionName</code> and <code>customization</code> are empty or <code>undefined</code>, cSHAKE is\nequivalent to plain SHAKE.</p>",
+              "properties": [
+                {
+                  "textRaw": "`name` Type: {string} Must be `'cSHAKE128'`[^modern-algos] or `'cSHAKE256'`[^modern-algos].",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.7.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be `'cSHAKE128'`[^modern-algos] or `'cSHAKE256'`[^modern-algos]."
+                },
+                {
+                  "textRaw": "`outputLength` Type: {number} represents the requested output length in bits. Must be a multiple of 8.",
+                  "type": "number",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.15.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "represents the requested output length in bits. Must be a multiple of 8."
+                },
+                {
+                  "textRaw": "`functionName` Type: {ArrayBuffer|TypedArray|DataView|Buffer|undefined}",
+                  "type": "ArrayBuffer|TypedArray|DataView|Buffer|undefined",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.7.0"
+                    ],
+                    "changes": [
+                      {
+                        "version": "v24.19.0",
+                        "pr-url": "https://github.com/nodejs/node/pull/63988",
+                        "description": "Named cSHAKE variants are now accepted."
+                      }
+                    ]
+                  },
+                  "desc": "<p>The <code>functionName</code> member represents the NIST function-name byte string used to\ndomain-separate functions built on top of cSHAKE. Non-empty values require\nOpenSSL 4.0 or later. Accepted values are:</p>\n<ul>\n<li>empty or <code>undefined</code></li>\n<li>the ASCII byte sequence <code>'KMAC'</code></li>\n<li>the ASCII byte sequence <code>'TupleHash'</code></li>\n<li>the ASCII byte sequence <code>'ParallelHash'</code></li>\n</ul>"
+                },
+                {
+                  "textRaw": "`customization` Type: {ArrayBuffer|TypedArray|DataView|Buffer|undefined}",
+                  "type": "ArrayBuffer|TypedArray|DataView|Buffer|undefined",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.7.0"
+                    ],
+                    "changes": [
+                      {
+                        "version": "v24.19.0",
+                        "pr-url": "https://github.com/nodejs/node/pull/63988",
+                        "description": "Non-empty customization is now supported."
+                      }
+                    ]
+                  },
+                  "desc": "<p>The <code>customization</code> member represents the customization data. Non-empty values\nrequire OpenSSL 4.0 or later. Accepted values are:</p>\n<ul>\n<li>empty or <code>undefined</code></li>\n<li>up to 512 bytes of data without null bytes</li>\n</ul>"
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `EcdhKeyDeriveParams`",
+              "type": "class",
+              "name": "EcdhKeyDeriveParams",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`name` Type: {string} Must be `'ECDH'`, `'X25519'`, or `'X448'`[^secure-curves].",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be `'ECDH'`, `'X25519'`, or `'X448'`[^secure-curves]."
+                },
+                {
+                  "textRaw": "`public` Type: {CryptoKey}",
+                  "type": "CryptoKey",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>ECDH key derivation operates by taking as input one party's private key and\nanother party's public key -- using both to generate a common shared secret.\nThe <code>ecdhKeyDeriveParams.public</code> property is set to the other party's public\nkey.</p>"
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `EcdsaParams`",
+              "type": "class",
+              "name": "EcdsaParams",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`hash` Type: {string|Algorithm}",
+                  "type": "string|Algorithm",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": [
+                      {
+                        "version": "v24.7.0",
+                        "pr-url": "https://github.com/nodejs/node/pull/59365",
+                        "description": "SHA-3 algorithms are now supported."
+                      }
+                    ]
+                  },
+                  "desc": "<p>If represented as a <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a>, the value must be one of:</p>\n<ul>\n<li><code>'SHA-1'</code></li>\n<li><code>'SHA-256'</code></li>\n<li><code>'SHA-384'</code></li>\n<li><code>'SHA-512'</code></li>\n<li><code>'SHA3-256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'SHA3-384'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-2\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'SHA3-512'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-3\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n</ul>\n<p>If represented as an <a href=\"webcrypto.html#class-algorithm\" class=\"type\">&lt;Algorithm&gt;</a>, the object's <code>name</code> property\nmust be one of the above listed values.</p>"
+                },
+                {
+                  "textRaw": "`name` Type: {string} Must be `'ECDSA'`.",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be `'ECDSA'`."
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `EcKeyAlgorithm`",
+              "type": "class",
+              "name": "EcKeyAlgorithm",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`name` Type: {string}",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  }
+                },
+                {
+                  "textRaw": "`namedCurve` Type: {string}",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  }
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `EcKeyGenParams`",
+              "type": "class",
+              "name": "EcKeyGenParams",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`name` Type: {string} Must be one of `'ECDSA'` or `'ECDH'`.",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be one of `'ECDSA'` or `'ECDH'`."
+                },
+                {
+                  "textRaw": "`namedCurve` Type: {string} Must be one of `'P-256'`, `'P-384'`, `'P-521'`.",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be one of `'P-256'`, `'P-384'`, `'P-521'`."
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `EcKeyImportParams`",
+              "type": "class",
+              "name": "EcKeyImportParams",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`name` Type: {string} Must be one of `'ECDSA'` or `'ECDH'`.",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be one of `'ECDSA'` or `'ECDH'`."
+                },
+                {
+                  "textRaw": "`namedCurve` Type: {string} Must be one of `'P-256'`, `'P-384'`, `'P-521'`.",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be one of `'P-256'`, `'P-384'`, `'P-521'`."
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `EncapsulatedBits`",
+              "type": "class",
+              "name": "EncapsulatedBits",
+              "meta": {
+                "added": [
+                  "v24.7.0"
+                ],
+                "changes": []
+              },
+              "desc": "<p>A temporary symmetric secret key (represented as <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer\" class=\"type\">&lt;ArrayBuffer&gt;</a>) for message encryption\nand the ciphertext (that can be transmitted to the message recipient along with the\nmessage) encrypted by this shared key. The recipient uses their private key to determine\nwhat the shared key is which then allows them to decrypt the message.</p>",
+              "properties": [
+                {
+                  "textRaw": "`ciphertext` Type: {ArrayBuffer}",
+                  "type": "ArrayBuffer",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.7.0"
+                    ],
+                    "changes": []
+                  }
+                },
+                {
+                  "textRaw": "`sharedKey` Type: {ArrayBuffer}",
+                  "type": "ArrayBuffer",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.7.0"
+                    ],
+                    "changes": []
+                  }
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `EncapsulatedKey`",
+              "type": "class",
+              "name": "EncapsulatedKey",
+              "meta": {
+                "added": [
+                  "v24.7.0"
+                ],
+                "changes": []
+              },
+              "desc": "<p>A temporary symmetric secret key (represented as <a href=\"webcrypto.html#class-cryptokey\" class=\"type\">&lt;CryptoKey&gt;</a>) for message encryption\nand the ciphertext (that can be transmitted to the message recipient along with the\nmessage) encrypted by this shared key. The recipient uses their private key to determine\nwhat the shared key is which then allows them to decrypt the message.</p>",
+              "properties": [
+                {
+                  "textRaw": "`ciphertext` Type: {ArrayBuffer}",
+                  "type": "ArrayBuffer",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.7.0"
+                    ],
+                    "changes": []
+                  }
+                },
+                {
+                  "textRaw": "`sharedKey` Type: {CryptoKey}",
+                  "type": "CryptoKey",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.7.0"
+                    ],
+                    "changes": []
+                  }
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `HkdfParams`",
+              "type": "class",
+              "name": "HkdfParams",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`hash` Type: {string|Algorithm}",
+                  "type": "string|Algorithm",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": [
+                      {
+                        "version": "v24.7.0",
+                        "pr-url": "https://github.com/nodejs/node/pull/59365",
+                        "description": "SHA-3 algorithms are now supported."
+                      }
+                    ]
+                  },
+                  "desc": "<p>If represented as a <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a>, the value must be one of:</p>\n<ul>\n<li><code>'SHA-1'</code></li>\n<li><code>'SHA-256'</code></li>\n<li><code>'SHA-384'</code></li>\n<li><code>'SHA-512'</code></li>\n<li><code>'SHA3-256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'SHA3-384'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-2\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'SHA3-512'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-3\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n</ul>\n<p>If represented as an <a href=\"webcrypto.html#class-algorithm\" class=\"type\">&lt;Algorithm&gt;</a>, the object's <code>name</code> property\nmust be one of the above listed values.</p>"
+                },
+                {
+                  "textRaw": "`info` Type: {ArrayBuffer|TypedArray|DataView|Buffer}",
+                  "type": "ArrayBuffer|TypedArray|DataView|Buffer",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>Provides application-specific contextual input to the HKDF algorithm.\nThis can be zero-length but must be provided.</p>"
+                },
+                {
+                  "textRaw": "`name` Type: {string} Must be `'HKDF'`.",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be `'HKDF'`."
+                },
+                {
+                  "textRaw": "`salt` Type: {ArrayBuffer|TypedArray|DataView|Buffer}",
+                  "type": "ArrayBuffer|TypedArray|DataView|Buffer",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>The salt value significantly improves the strength of the HKDF algorithm.\nIt should be random or pseudorandom and should be the same length as the\noutput of the digest function (for instance, if using <code>'SHA-256'</code> as the\ndigest, the salt should be 256-bits of random data).</p>"
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `HmacImportParams`",
+              "type": "class",
+              "name": "HmacImportParams",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`hash` Type: {string|Algorithm}",
+                  "type": "string|Algorithm",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": [
+                      {
+                        "version": "v24.7.0",
+                        "pr-url": "https://github.com/nodejs/node/pull/59365",
+                        "description": "SHA-3 algorithms are now supported."
+                      }
+                    ]
+                  },
+                  "desc": "<p>If represented as a <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a>, the value must be one of:</p>\n<ul>\n<li><code>'SHA-1'</code></li>\n<li><code>'SHA-256'</code></li>\n<li><code>'SHA-384'</code></li>\n<li><code>'SHA-512'</code></li>\n<li><code>'SHA3-256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'SHA3-384'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-2\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'SHA3-512'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-3\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n</ul>\n<p>If represented as an <a href=\"webcrypto.html#class-algorithm\" class=\"type\">&lt;Algorithm&gt;</a>, the object's <code>name</code> property\nmust be one of the above listed values.</p>"
+                },
+                {
+                  "textRaw": "`length` Type: {number}",
+                  "type": "number",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>The optional number of bits in the HMAC key. This is optional and should\nbe omitted for most cases.</p>"
+                },
+                {
+                  "textRaw": "`name` Type: {string} Must be `'HMAC'`.",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be `'HMAC'`."
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `HmacKeyAlgorithm`",
+              "type": "class",
+              "name": "HmacKeyAlgorithm",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`hash` Type: {Algorithm}",
+                  "type": "Algorithm",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>The length of the HMAC key in bits.</p>"
+                },
+                {
+                  "textRaw": "`length` Type: {number}",
+                  "type": "number",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>The length of the HMAC key in bits.</p>"
+                },
+                {
+                  "textRaw": "`name` Type: {string}",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  }
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `HmacKeyGenParams`",
+              "type": "class",
+              "name": "HmacKeyGenParams",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`hash` Type: {string|Algorithm}",
+                  "type": "string|Algorithm",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": [
+                      {
+                        "version": "v24.7.0",
+                        "pr-url": "https://github.com/nodejs/node/pull/59365",
+                        "description": "SHA-3 algorithms are now supported."
+                      }
+                    ]
+                  },
+                  "desc": "<p>If represented as a <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a>, the value must be one of:</p>\n<ul>\n<li><code>'SHA-1'</code></li>\n<li><code>'SHA-256'</code></li>\n<li><code>'SHA-384'</code></li>\n<li><code>'SHA-512'</code></li>\n<li><code>'SHA3-256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'SHA3-384'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-2\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'SHA3-512'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-3\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n</ul>\n<p>If represented as an <a href=\"webcrypto.html#class-algorithm\" class=\"type\">&lt;Algorithm&gt;</a>, the object's <code>name</code> property\nmust be one of the above listed values.</p>"
+                },
+                {
+                  "textRaw": "`length` Type: {number}",
+                  "type": "number",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>The number of bits to generate for the HMAC key. If omitted,\nthe length will be determined by the hash algorithm used.\nThis is optional and should be omitted for most cases.</p>"
+                },
+                {
+                  "textRaw": "`name` Type: {string} Must be `'HMAC'`.",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be `'HMAC'`."
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `KeyAlgorithm`",
+              "type": "class",
+              "name": "KeyAlgorithm",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`name` Type: {string}",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  }
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `KangarooTwelveParams`",
+              "type": "class",
+              "name": "KangarooTwelveParams",
+              "meta": {
+                "added": [
+                  "v24.18.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`customization` Type: {ArrayBuffer|TypedArray|DataView|Buffer|undefined}",
+                  "type": "ArrayBuffer|TypedArray|DataView|Buffer|undefined",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.18.0"
+                    ],
+                    "changes": [
+                      {
+                        "version": "v24.20.0",
+                        "pr-url": "https://github.com/nodejs/node/pull/64557",
+                        "description": "Limit customization to 512 bytes."
+                      }
+                    ]
+                  },
+                  "desc": "<p>The optional customization string for KangarooTwelve. It must not exceed 512\nbytes.</p>"
+                },
+                {
+                  "textRaw": "`name` Type: {string} Must be `'KT128'`[^modern-algos] or `'KT256'`[^modern-algos]",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.18.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be `'KT128'`[^modern-algos] or `'KT256'`[^modern-algos]"
+                },
+                {
+                  "textRaw": "`outputLength` Type: {number} represents the requested output length in bits.",
+                  "type": "number",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.18.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "represents the requested output length in bits."
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `KmacImportParams`",
+              "type": "class",
+              "name": "KmacImportParams",
+              "meta": {
+                "added": [
+                  "v24.8.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`length` Type: {number}",
+                  "type": "number",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.8.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>The optional number of bits in the KMAC key. This is optional and should\nbe omitted for most cases. The key length must be at least 32 and a multiple of 8.</p>"
+                },
+                {
+                  "textRaw": "`name` Type: {string} Must be `'KMAC128'` or `'KMAC256'`.",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.8.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be `'KMAC128'` or `'KMAC256'`."
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `KmacKeyAlgorithm`",
+              "type": "class",
+              "name": "KmacKeyAlgorithm",
+              "meta": {
+                "added": [
+                  "v24.8.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`length` Type: {number}",
+                  "type": "number",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.8.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>The length of the KMAC key in bits.</p>"
+                },
+                {
+                  "textRaw": "`name` Type: {string}",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.8.0"
+                    ],
+                    "changes": []
+                  }
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `KmacKeyGenParams`",
+              "type": "class",
+              "name": "KmacKeyGenParams",
+              "meta": {
+                "added": [
+                  "v24.8.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`length` Type: {number}",
+                  "type": "number",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.8.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>The number of bits to generate for the KMAC key. If omitted,\nthe length will be determined by the KMAC algorithm used.\nThis is optional and should be omitted for most cases. Must be at least 32 and a\nmultiple of 8.</p>"
+                },
+                {
+                  "textRaw": "`name` Type: {string} Must be `'KMAC128'` or `'KMAC256'`.",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.8.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be `'KMAC128'` or `'KMAC256'`."
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `KmacParams`",
+              "type": "class",
+              "name": "KmacParams",
+              "meta": {
+                "added": [
+                  "v24.8.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.15.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/61875",
+                    "description": "Renamed `kmacParams.length` to `kmacParams.outputLength`."
+                  }
+                ]
+              },
+              "properties": [
+                {
+                  "textRaw": "`algorithm` Type: {string} Must be `'KMAC128'` or `'KMAC256'`.",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.8.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be `'KMAC128'` or `'KMAC256'`."
+                },
+                {
+                  "textRaw": "`outputLength` Type: {number} represents the requested output length in bits. Must be a multiple of 8.",
+                  "type": "number",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.15.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "represents the requested output length in bits. Must be a multiple of 8."
+                },
+                {
+                  "textRaw": "`customization` Type: {ArrayBuffer|TypedArray|DataView|Buffer|undefined}",
+                  "type": "ArrayBuffer|TypedArray|DataView|Buffer|undefined",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.8.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>The <code>customization</code> member represents the optional customization string.</p>"
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `Pbkdf2Params`",
+              "type": "class",
+              "name": "Pbkdf2Params",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`hash` Type: {string|Algorithm}",
+                  "type": "string|Algorithm",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": [
+                      {
+                        "version": "v24.7.0",
+                        "pr-url": "https://github.com/nodejs/node/pull/59365",
+                        "description": "SHA-3 algorithms are now supported."
+                      }
+                    ]
+                  },
+                  "desc": "<p>If represented as a <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a>, the value must be one of:</p>\n<ul>\n<li><code>'SHA-1'</code></li>\n<li><code>'SHA-256'</code></li>\n<li><code>'SHA-384'</code></li>\n<li><code>'SHA-512'</code></li>\n<li><code>'SHA3-256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'SHA3-384'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-2\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'SHA3-512'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-3\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n</ul>\n<p>If represented as an <a href=\"webcrypto.html#class-algorithm\" class=\"type\">&lt;Algorithm&gt;</a>, the object's <code>name</code> property\nmust be one of the above listed values.</p>"
+                },
+                {
+                  "textRaw": "`iterations` Type: {number}",
+                  "type": "number",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>The number of iterations the PBKDF2 algorithm should make when deriving bits.</p>"
+                },
+                {
+                  "textRaw": "`name` Type: {string} Must be `'PBKDF2'`.",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be `'PBKDF2'`."
+                },
+                {
+                  "textRaw": "`salt` Type: {ArrayBuffer|TypedArray|DataView|Buffer}",
+                  "type": "ArrayBuffer|TypedArray|DataView|Buffer",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>Should be at least 16 random or pseudorandom bytes.</p>"
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `RsaHashedImportParams`",
+              "type": "class",
+              "name": "RsaHashedImportParams",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`hash` Type: {string|Algorithm}",
+                  "type": "string|Algorithm",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": [
+                      {
+                        "version": "v24.7.0",
+                        "pr-url": "https://github.com/nodejs/node/pull/59365",
+                        "description": "SHA-3 algorithms are now supported."
+                      }
+                    ]
+                  },
+                  "desc": "<p>If represented as a <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a>, the value must be one of:</p>\n<ul>\n<li><code>'SHA-1'</code></li>\n<li><code>'SHA-256'</code></li>\n<li><code>'SHA-384'</code></li>\n<li><code>'SHA-512'</code></li>\n<li><code>'SHA3-256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'SHA3-384'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-2\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'SHA3-512'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-3\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n</ul>\n<p>If represented as an <a href=\"webcrypto.html#class-algorithm\" class=\"type\">&lt;Algorithm&gt;</a>, the object's <code>name</code> property\nmust be one of the above listed values.</p>"
+                },
+                {
+                  "textRaw": "`name` Type: {string} Must be one of `'RSASSA-PKCS1-v1_5'`, `'RSA-PSS'`, or `'RSA-OAEP'`.",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be one of `'RSASSA-PKCS1-v1_5'`, `'RSA-PSS'`, or `'RSA-OAEP'`."
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `RsaHashedKeyAlgorithm`",
+              "type": "class",
+              "name": "RsaHashedKeyAlgorithm",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`hash` Type: {Algorithm}",
+                  "type": "Algorithm",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>The length in bits of the RSA modulus.</p>"
+                },
+                {
+                  "textRaw": "`modulusLength` Type: {number}",
+                  "type": "number",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>The length in bits of the RSA modulus.</p>"
+                },
+                {
+                  "textRaw": "`name` Type: {string}",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>The RSA public exponent.</p>"
+                },
+                {
+                  "textRaw": "`publicExponent` Type: {Uint8Array}",
+                  "type": "Uint8Array",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>The RSA public exponent.</p>"
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `RsaHashedKeyGenParams`",
+              "type": "class",
+              "name": "RsaHashedKeyGenParams",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`hash` Type: {string|Algorithm}",
+                  "type": "string|Algorithm",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": [
+                      {
+                        "version": "v24.7.0",
+                        "pr-url": "https://github.com/nodejs/node/pull/59365",
+                        "description": "SHA-3 algorithms are now supported."
+                      }
+                    ]
+                  },
+                  "desc": "<p>If represented as a <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a>, the value must be one of:</p>\n<ul>\n<li><code>'SHA-1'</code></li>\n<li><code>'SHA-256'</code></li>\n<li><code>'SHA-384'</code></li>\n<li><code>'SHA-512'</code></li>\n<li><code>'SHA3-256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'SHA3-384'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-2\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'SHA3-512'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-3\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n</ul>\n<p>If represented as an <a href=\"webcrypto.html#class-algorithm\" class=\"type\">&lt;Algorithm&gt;</a>, the object's <code>name</code> property\nmust be one of the above listed values.</p>"
+                },
+                {
+                  "textRaw": "`modulusLength` Type: {number}",
+                  "type": "number",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>The length in bits of the RSA modulus. As a best practice, this should be\nat least <code>2048</code>.</p>"
+                },
+                {
+                  "textRaw": "`name` Type: {string} Must be one of `'RSASSA-PKCS1-v1_5'`, `'RSA-PSS'`, or `'RSA-OAEP'`.",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be one of `'RSASSA-PKCS1-v1_5'`, `'RSA-PSS'`, or `'RSA-OAEP'`."
+                },
+                {
+                  "textRaw": "`publicExponent` Type: {Uint8Array}",
+                  "type": "Uint8Array",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>The RSA public exponent. This must be a <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array\" class=\"type\">&lt;Uint8Array&gt;</a> containing a big-endian,\nunsigned integer that must fit within 32-bits. The <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array\" class=\"type\">&lt;Uint8Array&gt;</a> may contain an\narbitrary number of leading zero-bits. The value must be a prime number. Unless\nthere is reason to use a different value, use <code>new Uint8Array([1, 0, 1])</code>\n(65537) as the public exponent.</p>"
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `RsaOaepParams`",
+              "type": "class",
+              "name": "RsaOaepParams",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`label` Type: {ArrayBuffer|TypedArray|DataView|Buffer}",
+                  "type": "ArrayBuffer|TypedArray|DataView|Buffer",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>An additional collection of bytes that will not be encrypted, but will be bound\nto the generated ciphertext.</p>\n<p>The <code>rsaOaepParams.label</code> parameter is optional.</p>"
+                },
+                {
+                  "textRaw": "`name` Type: {string} must be `'RSA-OAEP'`.",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "must be `'RSA-OAEP'`."
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `RsaPssParams`",
+              "type": "class",
+              "name": "RsaPssParams",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`name` Type: {string} Must be `'RSA-PSS'`.",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be `'RSA-PSS'`."
+                },
+                {
+                  "textRaw": "`saltLength` Type: {number}",
+                  "type": "number",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v15.0.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>The length (in bytes) of the random salt to use.</p>"
+                }
+              ]
+            },
+            {
+              "textRaw": "Class: `TurboShakeParams`",
+              "type": "class",
+              "name": "TurboShakeParams",
+              "meta": {
+                "added": [
+                  "v24.18.0"
+                ],
+                "changes": []
+              },
+              "properties": [
+                {
+                  "textRaw": "`domainSeparation` Type: {number|undefined}",
+                  "type": "number|undefined",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.18.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "<p>The optional domain separation byte (0x01-0x7f). Defaults to <code>0x1f</code>.</p>"
+                },
+                {
+                  "textRaw": "`name` Type: {string} Must be `'TurboSHAKE128'`[^modern-algos] or `'TurboSHAKE256'`[^modern-algos]",
+                  "type": "string",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.18.0"
+                    ],
+                    "changes": []
+                  },
+                  "desc": "Must be `'TurboSHAKE128'`[^modern-algos] or `'TurboSHAKE256'`[^modern-algos]"
+                },
+                {
+                  "textRaw": "`outputLength` Type: {number} represents the requested output length in bits.",
+                  "type": "number",
+                  "name": "Type",
+                  "meta": {
+                    "added": [
+                      "v24.18.0"
+                    ],
+                    "changes": []
+                  },
+                  "shortDesc": "represents the requested output length in bits."
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "Algorithm parameters"
+        }
+      ],
+      "classes": [
+        {
+          "textRaw": "Class: `Crypto`",
+          "type": "class",
+          "name": "Crypto",
+          "meta": {
+            "added": [
+              "v15.0.0"
+            ],
+            "changes": []
+          },
+          "desc": "<p><code>globalThis.crypto</code> is an instance of the <code>Crypto</code>\nclass. <code>Crypto</code> is a singleton that provides access to the remainder of the\ncrypto API.</p>",
+          "properties": [
+            {
+              "textRaw": "`subtle` Type: {SubtleCrypto}",
+              "type": "SubtleCrypto",
+              "name": "Type",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "desc": "<p>Provides access to the <code>SubtleCrypto</code> API.</p>"
+            }
+          ],
+          "methods": [
+            {
+              "textRaw": "`crypto.getRandomValues(typedArray)`",
+              "type": "method",
+              "name": "getRandomValues",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {Buffer|TypedArray}",
+                    "name": "return",
+                    "type": "Buffer|TypedArray"
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`typedArray` {Buffer|TypedArray}",
+                      "name": "typedArray",
+                      "type": "Buffer|TypedArray"
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>Generates cryptographically strong random values. The given <code>typedArray</code> is\nfilled with random values, and a reference to <code>typedArray</code> is returned.</p>\n<p>The given <code>typedArray</code> must be an integer-based instance of <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray\" class=\"type\">&lt;TypedArray&gt;</a>,\ni.e. <code>Float32Array</code> and <code>Float64Array</code> are not accepted.</p>\n<p>An error will be thrown if the given <code>typedArray</code> is larger than 65,536 bytes.</p>"
+            },
+            {
+              "textRaw": "`crypto.randomUUID()`",
+              "type": "method",
+              "name": "randomUUID",
+              "meta": {
+                "added": [
+                  "v16.7.0"
+                ],
+                "changes": []
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {string}",
+                    "name": "return",
+                    "type": "string"
+                  },
+                  "params": []
+                }
+              ],
+              "desc": "<p>Generates a random <a href=\"https://www.rfc-editor.org/rfc/rfc4122.txt\">RFC 4122</a> version 4 UUID. The UUID is generated using a\ncryptographic pseudorandom number generator.</p>"
+            }
+          ]
+        },
+        {
+          "textRaw": "Class: `CryptoKey`",
+          "type": "class",
+          "name": "CryptoKey",
+          "meta": {
+            "added": [
+              "v15.0.0"
+            ],
+            "changes": []
+          },
+          "properties": [
+            {
+              "textRaw": "`cryptoKey.algorithm`",
+              "name": "algorithm",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "desc": "<!--lint disable maximum-line-length remark-lint-->\n<ul>\n<li>Type: <a href=\"webcrypto.html#class-keyalgorithm\" class=\"type\">&lt;KeyAlgorithm&gt;</a> | <a href=\"webcrypto.html#class-rsahashedkeyalgorithm\" class=\"type\">&lt;RsaHashedKeyAlgorithm&gt;</a> | <a href=\"webcrypto.html#class-eckeyalgorithm\" class=\"type\">&lt;EcKeyAlgorithm&gt;</a> | <a href=\"webcrypto.html#class-aeskeyalgorithm\" class=\"type\">&lt;AesKeyAlgorithm&gt;</a> | <a href=\"webcrypto.html#class-hmackeyalgorithm\" class=\"type\">&lt;HmacKeyAlgorithm&gt;</a> | <a href=\"webcrypto.html#class-kmackeyalgorithm\" class=\"type\">&lt;KmacKeyAlgorithm&gt;</a></li>\n</ul>\n<!--lint enable maximum-line-length remark-lint-->\n<p>An object detailing the algorithm for which the key can be used along with\nadditional algorithm-specific parameters.</p>\n<p>Read-only.</p>"
+            },
+            {
+              "textRaw": "`extractable` Type: {boolean}",
+              "type": "boolean",
+              "name": "Type",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "desc": "<p>When <code>true</code>, the <a href=\"webcrypto.html#class-cryptokey\" class=\"type\">&lt;CryptoKey&gt;</a> can be extracted using either\n<a href=\"#subtleexportkeyformat-key\"><code>subtle.exportKey()</code></a> or <a href=\"#subtlewrapkeyformat-key-wrappingkey-wrapalgorithm\"><code>subtle.wrapKey()</code></a>.</p>\n<p>Read-only.</p>"
+            },
+            {
+              "textRaw": "`type` Type: {string} One of `'secret'`, `'private'`, or `'public'`.",
+              "type": "string",
+              "name": "Type",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "desc": "<p>A string identifying whether the key is a symmetric (<code>'secret'</code>) or\nasymmetric (<code>'private'</code> or <code>'public'</code>) key.</p>",
+              "shortDesc": "One of `'secret'`, `'private'`, or `'public'`."
+            },
+            {
+              "textRaw": "`usages` Type: {string\\[]}",
+              "type": "string\\[]",
+              "name": "Type",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "desc": "<p>An array of strings identifying the operations for which the\nkey may be used.</p>\n<p>The possible usages are:</p>\n<ul>\n<li><code>'encrypt'</code> - Enable using the key with <a href=\"#subtleencryptalgorithm-key-data\"><code>subtle.encrypt()</code></a></li>\n<li><code>'decrypt'</code> - Enable using the key with <a href=\"#subtledecryptalgorithm-key-data\"><code>subtle.decrypt()</code></a></li>\n<li><code>'sign'</code> - Enable using the key with <a href=\"#subtlesignalgorithm-key-data\"><code>subtle.sign()</code></a></li>\n<li><code>'verify'</code> - Enable using the key with <a href=\"#subtleverifyalgorithm-key-signature-data\"><code>subtle.verify()</code></a></li>\n<li><code>'deriveKey'</code> - Enable using the key with <a href=\"#subtlederivekeyalgorithm-basekey-derivedkeytype-extractable-keyusages\"><code>subtle.deriveKey()</code></a></li>\n<li><code>'deriveBits'</code> - Enable using the key with <a href=\"#subtlederivebitsalgorithm-basekey-length\"><code>subtle.deriveBits()</code></a></li>\n<li><code>'encapsulateBits'</code> - Enable using the key with <a href=\"#subtleencapsulatebitsencapsulationalgorithm-encapsulationkey\"><code>subtle.encapsulateBits()</code></a></li>\n<li><code>'decapsulateBits'</code> - Enable using the key with <a href=\"#subtledecapsulatebitsdecapsulationalgorithm-decapsulationkey-ciphertext\"><code>subtle.decapsulateBits()</code></a></li>\n<li><code>'encapsulateKey'</code> - Enable using the key with <a href=\"#subtleencapsulatekeyencapsulationalgorithm-encapsulationkey-sharedkeyalgorithm-extractable-keyusages\"><code>subtle.encapsulateKey()</code></a></li>\n<li><code>'decapsulateKey'</code> - Enable using the key with <a href=\"#subtledecapsulatekeydecapsulationalgorithm-decapsulationkey-ciphertext-sharedkeyalgorithm-extractable-keyusages\"><code>subtle.decapsulateKey()</code></a></li>\n<li><code>'wrapKey'</code> - Enable using the key with <a href=\"#subtlewrapkeyformat-key-wrappingkey-wrapalgorithm\"><code>subtle.wrapKey()</code></a></li>\n<li><code>'unwrapKey'</code> - Enable using the key with <a href=\"#subtleunwrapkeyformat-wrappedkey-unwrappingkey-unwrapalgorithm-unwrappedkeyalgorithm-extractable-keyusages\"><code>subtle.unwrapKey()</code></a></li>\n</ul>\n<p>Valid key usages depend on the key algorithm (identified by\n<code>cryptokey.algorithm.name</code>). See <a href=\"#crypto-operation-apis\">Crypto operation APIs</a> for the operations\nsupported by each key algorithm.</p>"
+            }
+          ]
+        },
+        {
+          "textRaw": "Class: `CryptoKeyPair`",
+          "type": "class",
+          "name": "CryptoKeyPair",
+          "meta": {
+            "added": [
+              "v15.0.0"
+            ],
+            "changes": []
+          },
+          "desc": "<p>The <code>CryptoKeyPair</code> is a simple dictionary object with <code>publicKey</code> and\n<code>privateKey</code> properties, representing an asymmetric key pair.</p>",
+          "properties": [
+            {
+              "textRaw": "`privateKey` Type: {CryptoKey} A {CryptoKey} whose `type` will be `'private'`.",
+              "type": "CryptoKey",
+              "name": "Type",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "desc": "A {CryptoKey} whose `type` will be `'private'`."
+            },
+            {
+              "textRaw": "`publicKey` Type: {CryptoKey} A {CryptoKey} whose `type` will be `'public'`.",
+              "type": "CryptoKey",
+              "name": "Type",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": []
+              },
+              "desc": "A {CryptoKey} whose `type` will be `'public'`."
+            }
+          ]
+        },
+        {
+          "textRaw": "Class: `SubtleCrypto`",
+          "type": "class",
+          "name": "SubtleCrypto",
+          "meta": {
+            "added": [
+              "v15.0.0"
+            ],
+            "changes": []
+          },
+          "classMethods": [
+            {
+              "textRaw": "Static method: `SubtleCrypto.supports(operation, algorithm[, lengthOrAdditionalAlgorithm])`",
+              "type": "classMethod",
+              "name": "supports",
+              "meta": {
+                "added": [
+                  "v24.7.0"
+                ],
+                "changes": []
+              },
+              "stability": 1,
+              "stabilityText": ".1 - Active development",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ],
+              "desc": "<!--lint disable maximum-line-length remark-lint-->\n<ul>\n<li><code>operation</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a> \"encrypt\", \"decrypt\", \"sign\", \"verify\", \"digest\", \"generateKey\", \"deriveKey\", \"deriveBits\", \"importKey\", \"exportKey\", \"getPublicKey\", \"wrapKey\", \"unwrapKey\", \"encapsulateBits\", \"encapsulateKey\", \"decapsulateBits\", or \"decapsulateKey\"</li>\n<li><code>algorithm</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a> | <a href=\"webcrypto.html#class-algorithm\" class=\"type\">&lt;Algorithm&gt;</a></li>\n<li><code>lengthOrAdditionalAlgorithm</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#null_type\" class=\"type\">&lt;null&gt;</a> | <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type\" class=\"type\">&lt;number&gt;</a> | <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a> | <a href=\"webcrypto.html#class-algorithm\" class=\"type\">&lt;Algorithm&gt;</a> | <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#undefined_type\" class=\"type\">&lt;undefined&gt;</a> Depending on the operation this is either ignored, the value of the length argument when operation is \"deriveBits\", the algorithm of key to be derived when operation is \"deriveKey\", the algorithm of key to be exported before wrapping when operation is \"wrapKey\", the algorithm of key to be imported after unwrapping when operation is \"unwrapKey\", or the algorithm of key to be imported after en/decapsulating a key when operation is \"encapsulateKey\" or \"decapsulateKey\". <strong>Default:</strong> <code>null</code> when operation is \"deriveBits\", <code>undefined</code> otherwise.</li>\n<li>Returns: <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type\" class=\"type\">&lt;boolean&gt;</a> Indicating whether the implementation supports the given operation</li>\n</ul>\n<!--lint enable maximum-line-length remark-lint-->\n<p>Allows feature detection in Web Crypto API,\nwhich can be used to detect whether a given algorithm identifier\n(including its parameters) is supported for the given operation.</p>\n<p>See <a href=\"#checking-for-runtime-algorithm-support\">Checking for runtime algorithm support</a> for an example use of this method.</p>"
+            }
+          ],
+          "methods": [
+            {
+              "textRaw": "`subtle.decapsulateBits(decapsulationAlgorithm, decapsulationKey, ciphertext)`",
+              "type": "method",
+              "name": "decapsulateBits",
+              "meta": {
+                "added": [
+                  "v24.7.0"
+                ],
+                "changes": []
+              },
+              "stability": 1,
+              "stabilityText": ".1 - Active development",
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {Promise} Fulfills with {ArrayBuffer} upon success.",
+                    "name": "return",
+                    "type": "Promise",
+                    "desc": "Fulfills with {ArrayBuffer} upon success."
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`decapsulationAlgorithm` {string|Algorithm}",
+                      "name": "decapsulationAlgorithm",
+                      "type": "string|Algorithm"
+                    },
+                    {
+                      "textRaw": "`decapsulationKey` {CryptoKey}",
+                      "name": "decapsulationKey",
+                      "type": "CryptoKey"
+                    },
+                    {
+                      "textRaw": "`ciphertext` {ArrayBuffer|TypedArray|DataView|Buffer}",
+                      "name": "ciphertext",
+                      "type": "ArrayBuffer|TypedArray|DataView|Buffer"
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>A message recipient uses their asymmetric private key to decrypt an\n\"encapsulated key\" (ciphertext), thereby recovering a temporary symmetric\nkey (represented as <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer\" class=\"type\">&lt;ArrayBuffer&gt;</a>) which is then used to decrypt a message.</p>\n<p>The algorithms currently supported include:</p>\n<ul>\n<li><code>'ML-KEM-512'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'ML-KEM-768'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-2\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'ML-KEM-1024'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-3\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'MLKEM768-P256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-4\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'MLKEM768-X25519'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-5\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'MLKEM1024-P384'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-6\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n</ul>"
+            },
+            {
+              "textRaw": "`subtle.decapsulateKey(decapsulationAlgorithm, decapsulationKey, ciphertext, sharedKeyAlgorithm, extractable, keyUsages)`",
+              "type": "method",
+              "name": "decapsulateKey",
+              "meta": {
+                "added": [
+                  "v24.7.0"
+                ],
+                "changes": []
+              },
+              "stability": 1,
+              "stabilityText": ".1 - Active development",
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {Promise} Fulfills with {CryptoKey} upon success.",
+                    "name": "return",
+                    "type": "Promise",
+                    "desc": "Fulfills with {CryptoKey} upon success."
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`decapsulationAlgorithm` {string|Algorithm}",
+                      "name": "decapsulationAlgorithm",
+                      "type": "string|Algorithm"
+                    },
+                    {
+                      "textRaw": "`decapsulationKey` {CryptoKey}",
+                      "name": "decapsulationKey",
+                      "type": "CryptoKey"
+                    },
+                    {
+                      "textRaw": "`ciphertext` {ArrayBuffer|TypedArray|DataView|Buffer}",
+                      "name": "ciphertext",
+                      "type": "ArrayBuffer|TypedArray|DataView|Buffer"
+                    },
+                    {
+                      "textRaw": "`sharedKeyAlgorithm` {string|Algorithm|HmacImportParams|AesDerivedKeyParams|KmacImportParams}",
+                      "name": "sharedKeyAlgorithm",
+                      "type": "string|Algorithm|HmacImportParams|AesDerivedKeyParams|KmacImportParams"
+                    },
+                    {
+                      "textRaw": "`extractable` {boolean}",
+                      "name": "extractable",
+                      "type": "boolean"
+                    },
+                    {
+                      "textRaw": "`keyUsages` {string\\[]} See [Key usages][].",
+                      "name": "keyUsages",
+                      "type": "string\\[]",
+                      "desc": "See [Key usages][]."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>A message recipient uses their asymmetric private key to decrypt an\n\"encapsulated key\" (ciphertext), thereby recovering a temporary symmetric\nkey (represented as <a href=\"webcrypto.html#class-cryptokey\" class=\"type\">&lt;CryptoKey&gt;</a>) which is then used to decrypt a message.</p>\n<p>The algorithms currently supported include:</p>\n<ul>\n<li><code>'ML-KEM-512'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'ML-KEM-768'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-2\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'ML-KEM-1024'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-3\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'MLKEM768-P256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-4\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'MLKEM768-X25519'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-5\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'MLKEM1024-P384'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-6\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n</ul>"
+            },
+            {
+              "textRaw": "`subtle.decrypt(algorithm, key, data)`",
+              "type": "method",
+              "name": "decrypt",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.7.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59539",
+                    "description": "AES-OCB algorithm is now supported."
+                  },
+                  {
+                    "version": "v24.7.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59365",
+                    "description": "ChaCha20-Poly1305 algorithm is now supported."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {Promise} Fulfills with an {ArrayBuffer} upon success.",
+                    "name": "return",
+                    "type": "Promise",
+                    "desc": "Fulfills with an {ArrayBuffer} upon success."
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`algorithm` {RsaOaepParams|AesCtrParams|AesCbcParams|AeadParams}",
+                      "name": "algorithm",
+                      "type": "RsaOaepParams|AesCtrParams|AesCbcParams|AeadParams"
+                    },
+                    {
+                      "textRaw": "`key` {CryptoKey}",
+                      "name": "key",
+                      "type": "CryptoKey"
+                    },
+                    {
+                      "textRaw": "`data` {ArrayBuffer|TypedArray|DataView|Buffer}",
+                      "name": "data",
+                      "type": "ArrayBuffer|TypedArray|DataView|Buffer"
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>Using the method and parameters specified in <code>algorithm</code> and the keying\nmaterial provided by <code>key</code>, this method attempts to decipher the\nprovided <code>data</code>. If successful, the returned promise will be resolved with\nan <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer\" class=\"type\">&lt;ArrayBuffer&gt;</a> containing the plaintext result.</p>\n<p>The algorithms currently supported include:</p>\n<ul>\n<li><code>'AES-CBC'</code></li>\n<li><code>'AES-CTR'</code></li>\n<li><code>'AES-GCM'</code></li>\n<li><code>'AES-OCB'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'ChaCha20-Poly1305'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-2\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'RSA-OAEP'</code></li>\n</ul>"
+            },
+            {
+              "textRaw": "`subtle.deriveBits(algorithm, baseKey[, length])`",
+              "type": "method",
+              "name": "deriveBits",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.8.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59544",
+                    "description": "Argon2 algorithms are now supported."
+                  },
+                  {
+                    "version": [
+                      "v22.5.0",
+                      "v20.17.0",
+                      "v18.20.5"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/53601",
+                    "description": "The length parameter is now optional for `'ECDH'`, `'X25519'`, and `'X448'`."
+                  },
+                  {
+                    "version": [
+                      "v18.4.0",
+                      "v16.17.0"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/42507",
+                    "description": "Added `'X25519'`, and `'X448'` algorithms."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "params": []
+                }
+              ],
+              "desc": "<!--lint disable maximum-line-length remark-lint-->\n<ul>\n<li><code>algorithm</code> <a href=\"webcrypto.html#class-ecdhkeyderiveparams\" class=\"type\">&lt;EcdhKeyDeriveParams&gt;</a> | <a href=\"webcrypto.html#class-hkdfparams\" class=\"type\">&lt;HkdfParams&gt;</a> | <a href=\"webcrypto.html#class-pbkdf2params\" class=\"type\">&lt;Pbkdf2Params&gt;</a> | <a href=\"webcrypto.html#class-argon2params\" class=\"type\">&lt;Argon2Params&gt;</a></li>\n<li><code>baseKey</code> <a href=\"webcrypto.html#class-cryptokey\" class=\"type\">&lt;CryptoKey&gt;</a></li>\n<li><code>length</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type\" class=\"type\">&lt;number&gt;</a> | <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#null_type\" class=\"type\">&lt;null&gt;</a> <strong>Default:</strong> <code>null</code></li>\n<li>Returns: <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise\" class=\"type\">&lt;Promise&gt;</a> Fulfills with an <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer\" class=\"type\">&lt;ArrayBuffer&gt;</a> upon success.</li>\n</ul>\n<!--lint enable maximum-line-length remark-lint-->\n<p>Using the method and parameters specified in <code>algorithm</code> and the keying\nmaterial provided by <code>baseKey</code>, this method attempts to generate\n<code>length</code> bits.</p>\n<p>When <code>length</code> is not provided or <code>null</code> the maximum number of bits for a given\nalgorithm is generated. This is allowed for the <code>'ECDH'</code>, <code>'X25519'</code>, and <code>'X448'</code><sup><a href=\"#user-content-fn-secure-curves\" id=\"user-content-fnref-secure-curves\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>\nalgorithms, for other algorithms <code>length</code> is required to be a number.</p>\n<p>If successful, the returned promise will be resolved with an <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer\" class=\"type\">&lt;ArrayBuffer&gt;</a>\ncontaining the generated data.</p>\n<p>The algorithms currently supported include:</p>\n<ul>\n<li><code>'Argon2d'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'Argon2i'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-2\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'Argon2id'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-3\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'ECDH'</code></li>\n<li><code>'HKDF'</code></li>\n<li><code>'PBKDF2'</code></li>\n<li><code>'X25519'</code></li>\n<li><code>'X448'</code><sup><a href=\"#user-content-fn-secure-curves\" id=\"user-content-fnref-secure-curves-2\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n</ul>"
+            },
+            {
+              "textRaw": "`subtle.deriveKey(algorithm, baseKey, derivedKeyType, extractable, keyUsages)`",
+              "type": "method",
+              "name": "deriveKey",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.8.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59544",
+                    "description": "Argon2 algorithms are now supported."
+                  },
+                  {
+                    "version": [
+                      "v18.4.0",
+                      "v16.17.0"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/42507",
+                    "description": "Added `'X25519'`, and `'X448'` algorithms."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "params": []
+                }
+              ],
+              "desc": "<!--lint disable maximum-line-length remark-lint-->\n<ul>\n<li><code>algorithm</code> <a href=\"webcrypto.html#class-ecdhkeyderiveparams\" class=\"type\">&lt;EcdhKeyDeriveParams&gt;</a> | <a href=\"webcrypto.html#class-hkdfparams\" class=\"type\">&lt;HkdfParams&gt;</a> | <a href=\"webcrypto.html#class-pbkdf2params\" class=\"type\">&lt;Pbkdf2Params&gt;</a> | <a href=\"webcrypto.html#class-argon2params\" class=\"type\">&lt;Argon2Params&gt;</a></li>\n<li><code>baseKey</code> <a href=\"webcrypto.html#class-cryptokey\" class=\"type\">&lt;CryptoKey&gt;</a></li>\n<li><code>derivedKeyType</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a> | <a href=\"webcrypto.html#class-algorithm\" class=\"type\">&lt;Algorithm&gt;</a> | <a href=\"webcrypto.html#class-hmacimportparams\" class=\"type\">&lt;HmacImportParams&gt;</a> | <a href=\"webcrypto.html#class-aesderivedkeyparams\" class=\"type\">&lt;AesDerivedKeyParams&gt;</a> | <a href=\"webcrypto.html#class-kmacimportparams\" class=\"type\">&lt;KmacImportParams&gt;</a></li>\n<li><code>extractable</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type\" class=\"type\">&lt;boolean&gt;</a></li>\n<li><code>keyUsages</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string[]&gt;</a> See <a href=\"#cryptokeyusages\">Key usages</a>.</li>\n<li>Returns: <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise\" class=\"type\">&lt;Promise&gt;</a> Fulfills with a <a href=\"webcrypto.html#class-cryptokey\" class=\"type\">&lt;CryptoKey&gt;</a> upon success.</li>\n</ul>\n<!--lint enable maximum-line-length remark-lint-->\n<p>Using the method and parameters specified in <code>algorithm</code>, and the keying\nmaterial provided by <code>baseKey</code>, this method attempts to generate\na new <a href=\"webcrypto.html#class-cryptokey\" class=\"type\">&lt;CryptoKey&gt;</a> based on the method and parameters in <code>derivedKeyType</code>.</p>\n<p>Calling this method is equivalent to calling <a href=\"#subtlederivebitsalgorithm-basekey-length\"><code>subtle.deriveBits()</code></a> to\ngenerate raw keying material, then passing the result into the\n<a href=\"#subtleimportkeyformat-keydata-algorithm-extractable-keyusages\"><code>subtle.importKey()</code></a> method using the <code>derivedKeyType</code>, <code>extractable</code>, and\n<code>keyUsages</code> parameters as input.</p>\n<p>The algorithms currently supported include:</p>\n<ul>\n<li><code>'Argon2d'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'Argon2i'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-2\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'Argon2id'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-3\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'ECDH'</code></li>\n<li><code>'HKDF'</code></li>\n<li><code>'PBKDF2'</code></li>\n<li><code>'X25519'</code></li>\n<li><code>'X448'</code><sup><a href=\"#user-content-fn-secure-curves\" id=\"user-content-fnref-secure-curves\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n</ul>"
+            },
+            {
+              "textRaw": "`subtle.digest(algorithm, data)`",
+              "type": "method",
+              "name": "digest",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.18.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/62183",
+                    "description": "TurboSHAKE and KangarooTwelve algorithms are now supported."
+                  },
+                  {
+                    "version": "v24.7.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59365",
+                    "description": "SHA-3 algorithms are now supported."
+                  },
+                  {
+                    "version": "v24.7.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59365",
+                    "description": "SHAKE algorithms are now supported."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {Promise} Fulfills with an {ArrayBuffer} upon success.",
+                    "name": "return",
+                    "type": "Promise",
+                    "desc": "Fulfills with an {ArrayBuffer} upon success."
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`algorithm` {string|Algorithm|CShakeParams|TurboShakeParams|KangarooTwelveParams}",
+                      "name": "algorithm",
+                      "type": "string|Algorithm|CShakeParams|TurboShakeParams|KangarooTwelveParams"
+                    },
+                    {
+                      "textRaw": "`data` {ArrayBuffer|TypedArray|DataView|Buffer}",
+                      "name": "data",
+                      "type": "ArrayBuffer|TypedArray|DataView|Buffer"
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>Using the method identified by <code>algorithm</code>, this method attempts to\ngenerate a digest of <code>data</code>. If successful, the returned promise is resolved\nwith an <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer\" class=\"type\">&lt;ArrayBuffer&gt;</a> containing the computed digest.</p>\n<p>If <code>algorithm</code> is provided as a <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a>, it must be one of:</p>\n<ul>\n<li><code>'cSHAKE128'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'cSHAKE256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-2\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'KT128'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-3\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'KT256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-4\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'SHA-1'</code></li>\n<li><code>'SHA-256'</code></li>\n<li><code>'SHA-384'</code></li>\n<li><code>'SHA-512'</code></li>\n<li><code>'SHA3-256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-5\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'SHA3-384'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-6\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'SHA3-512'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-7\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'TurboSHAKE128'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-8\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'TurboSHAKE256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-9\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n</ul>\n<p>If <code>algorithm</code> is provided as an <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object\" class=\"type\">&lt;Object&gt;</a>, it must have a <code>name</code> property\nwhose value is one of the above.</p>"
+            },
+            {
+              "textRaw": "`subtle.encapsulateBits(encapsulationAlgorithm, encapsulationKey)`",
+              "type": "method",
+              "name": "encapsulateBits",
+              "meta": {
+                "added": [
+                  "v24.7.0"
+                ],
+                "changes": []
+              },
+              "stability": 1,
+              "stabilityText": ".1 - Active development",
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {Promise} Fulfills with {EncapsulatedBits} upon success.",
+                    "name": "return",
+                    "type": "Promise",
+                    "desc": "Fulfills with {EncapsulatedBits} upon success."
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`encapsulationAlgorithm` {string|Algorithm}",
+                      "name": "encapsulationAlgorithm",
+                      "type": "string|Algorithm"
+                    },
+                    {
+                      "textRaw": "`encapsulationKey` {CryptoKey}",
+                      "name": "encapsulationKey",
+                      "type": "CryptoKey"
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>Uses a message recipient's asymmetric public key to encrypt a temporary symmetric key.\nThis encrypted key is the \"encapsulated key\" represented as <a href=\"webcrypto.html#class-encapsulatedbits\" class=\"type\">&lt;EncapsulatedBits&gt;</a>.</p>\n<p>The algorithms currently supported include:</p>\n<ul>\n<li><code>'ML-KEM-512'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'ML-KEM-768'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-2\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'ML-KEM-1024'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-3\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'MLKEM768-P256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-4\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'MLKEM768-X25519'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-5\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'MLKEM1024-P384'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-6\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n</ul>"
+            },
+            {
+              "textRaw": "`subtle.encapsulateKey(encapsulationAlgorithm, encapsulationKey, sharedKeyAlgorithm, extractable, keyUsages)`",
+              "type": "method",
+              "name": "encapsulateKey",
+              "meta": {
+                "added": [
+                  "v24.7.0"
+                ],
+                "changes": []
+              },
+              "stability": 1,
+              "stabilityText": ".1 - Active development",
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {Promise} Fulfills with {EncapsulatedKey} upon success.",
+                    "name": "return",
+                    "type": "Promise",
+                    "desc": "Fulfills with {EncapsulatedKey} upon success."
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`encapsulationAlgorithm` {string|Algorithm}",
+                      "name": "encapsulationAlgorithm",
+                      "type": "string|Algorithm"
+                    },
+                    {
+                      "textRaw": "`encapsulationKey` {CryptoKey}",
+                      "name": "encapsulationKey",
+                      "type": "CryptoKey"
+                    },
+                    {
+                      "textRaw": "`sharedKeyAlgorithm` {string|Algorithm|HmacImportParams|AesDerivedKeyParams|KmacImportParams}",
+                      "name": "sharedKeyAlgorithm",
+                      "type": "string|Algorithm|HmacImportParams|AesDerivedKeyParams|KmacImportParams"
+                    },
+                    {
+                      "textRaw": "`extractable` {boolean}",
+                      "name": "extractable",
+                      "type": "boolean"
+                    },
+                    {
+                      "textRaw": "`keyUsages` {string\\[]} See [Key usages][].",
+                      "name": "keyUsages",
+                      "type": "string\\[]",
+                      "desc": "See [Key usages][]."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>Uses a message recipient's asymmetric public key to encrypt a temporary symmetric key.\nThis encrypted key is the \"encapsulated key\" represented as <a href=\"webcrypto.html#class-encapsulatedkey\" class=\"type\">&lt;EncapsulatedKey&gt;</a>.</p>\n<p>The algorithms currently supported include:</p>\n<ul>\n<li><code>'ML-KEM-512'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'ML-KEM-768'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-2\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'ML-KEM-1024'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-3\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'MLKEM768-P256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-4\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'MLKEM768-X25519'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-5\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'MLKEM1024-P384'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-6\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n</ul>"
+            },
+            {
+              "textRaw": "`subtle.encrypt(algorithm, key, data)`",
+              "type": "method",
+              "name": "encrypt",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.7.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59539",
+                    "description": "AES-OCB algorithm is now supported."
+                  },
+                  {
+                    "version": "v24.7.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59365",
+                    "description": "ChaCha20-Poly1305 algorithm is now supported."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {Promise} Fulfills with an {ArrayBuffer} upon success.",
+                    "name": "return",
+                    "type": "Promise",
+                    "desc": "Fulfills with an {ArrayBuffer} upon success."
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`algorithm` {RsaOaepParams|AesCtrParams|AesCbcParams|AeadParams}",
+                      "name": "algorithm",
+                      "type": "RsaOaepParams|AesCtrParams|AesCbcParams|AeadParams"
+                    },
+                    {
+                      "textRaw": "`key` {CryptoKey}",
+                      "name": "key",
+                      "type": "CryptoKey"
+                    },
+                    {
+                      "textRaw": "`data` {ArrayBuffer|TypedArray|DataView|Buffer}",
+                      "name": "data",
+                      "type": "ArrayBuffer|TypedArray|DataView|Buffer"
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>Using the method and parameters specified by <code>algorithm</code> and the keying\nmaterial provided by <code>key</code>, this method attempts to encipher <code>data</code>.\nIf successful, the returned promise is resolved with an <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer\" class=\"type\">&lt;ArrayBuffer&gt;</a>\ncontaining the encrypted result.</p>\n<p>The algorithms currently supported include:</p>\n<ul>\n<li><code>'AES-CBC'</code></li>\n<li><code>'AES-CTR'</code></li>\n<li><code>'AES-GCM'</code></li>\n<li><code>'AES-OCB'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'ChaCha20-Poly1305'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-2\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'RSA-OAEP'</code></li>\n</ul>"
+            },
+            {
+              "textRaw": "`subtle.exportKey(format, key)`",
+              "type": "method",
+              "name": "exportKey",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.22.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/65759",
+                    "description": "Hybrid KEM algorithms are now supported."
+                  },
+                  {
+                    "version": "v24.18.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/62706",
+                    "description": "Added JWK format support for ML-KEM key types."
+                  },
+                  {
+                    "version": "v24.8.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59647",
+                    "description": "KMAC algorithms are now supported."
+                  },
+                  {
+                    "version": "v24.7.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59569",
+                    "description": "ML-KEM algorithms are now supported."
+                  },
+                  {
+                    "version": "v24.7.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59365",
+                    "description": "ChaCha20-Poly1305 algorithm is now supported."
+                  },
+                  {
+                    "version": "v24.7.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59365",
+                    "description": "ML-DSA algorithms are now supported."
+                  },
+                  {
+                    "version": [
+                      "v18.4.0",
+                      "v16.17.0"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/42507",
+                    "description": "Added `'Ed25519'`, `'Ed448'`, `'X25519'`, and `'X448'` algorithms."
+                  },
+                  {
+                    "version": "v15.9.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/37203",
+                    "description": "Removed `'NODE-DSA'` JWK export."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {Promise} Fulfills with an {ArrayBuffer|Object} upon success.",
+                    "name": "return",
+                    "type": "Promise",
+                    "desc": "Fulfills with an {ArrayBuffer|Object} upon success."
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`format` {string} Must be one of `'raw'`, `'pkcs8'`, `'spki'`, `'jwk'`, `'raw-secret'`[^modern-algos], `'raw-public'`[^modern-algos], or `'raw-seed'`[^modern-algos].",
+                      "name": "format",
+                      "type": "string",
+                      "desc": "Must be one of `'raw'`, `'pkcs8'`, `'spki'`, `'jwk'`, `'raw-secret'`[^modern-algos], `'raw-public'`[^modern-algos], or `'raw-seed'`[^modern-algos]."
+                    },
+                    {
+                      "textRaw": "`key` {CryptoKey}",
+                      "name": "key",
+                      "type": "CryptoKey"
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>Exports the given key into the specified format, if supported.</p>\n<p>If the <a href=\"webcrypto.html#class-cryptokey\" class=\"type\">&lt;CryptoKey&gt;</a> is not extractable, the returned promise will reject.</p>\n<p>When <code>format</code> is either <code>'pkcs8'</code> or <code>'spki'</code> and the export is successful,\nthe returned promise will be resolved with an <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer\" class=\"type\">&lt;ArrayBuffer&gt;</a> containing the\nexported key data.</p>\n<p>When <code>format</code> is <code>'jwk'</code> and the export is successful, the returned promise\nwill be resolved with a JavaScript object conforming to the <a href=\"https://tools.ietf.org/html/rfc7517\">JSON Web Key</a>\nspecification.</p>\n<p>See <a href=\"#key-formats\">Key formats</a> for the formats supported by each algorithm.</p>"
+            },
+            {
+              "textRaw": "`subtle.getPublicKey(key, keyUsages)`",
+              "type": "method",
+              "name": "getPublicKey",
+              "meta": {
+                "added": [
+                  "v24.7.0"
+                ],
+                "changes": []
+              },
+              "stability": 1,
+              "stabilityText": ".1 - Active development",
+              "signatures": [
+                {
+                  "return": {
+                    "textRaw": "Returns: {Promise} Fulfills with a {CryptoKey} upon success.",
+                    "name": "return",
+                    "type": "Promise",
+                    "desc": "Fulfills with a {CryptoKey} upon success."
+                  },
+                  "params": [
+                    {
+                      "textRaw": "`key` {CryptoKey} A private key from which to derive the corresponding public key.",
+                      "name": "key",
+                      "type": "CryptoKey",
+                      "desc": "A private key from which to derive the corresponding public key."
+                    },
+                    {
+                      "textRaw": "`keyUsages` {string\\[]} See [Key usages][].",
+                      "name": "keyUsages",
+                      "type": "string\\[]",
+                      "desc": "See [Key usages][]."
+                    }
+                  ]
+                }
+              ],
+              "desc": "<p>Derives the public key from a given private key.</p>"
+            },
+            {
+              "textRaw": "`subtle.generateKey(algorithm, extractable, keyUsages)`",
+              "type": "method",
+              "name": "generateKey",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.22.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/65759",
+                    "description": "Hybrid KEM algorithms are now supported."
+                  },
+                  {
+                    "version": "v24.8.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59647",
+                    "description": "KMAC algorithms are now supported."
+                  },
+                  {
+                    "version": "v24.7.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59569",
+                    "description": "ML-KEM algorithms are now supported."
+                  },
+                  {
+                    "version": "v24.7.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59365",
+                    "description": "ChaCha20-Poly1305 algorithm is now supported."
+                  },
+                  {
+                    "version": "v24.7.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59365",
+                    "description": "ML-DSA algorithms are now supported."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "params": []
+                }
+              ],
+              "desc": "<!--lint disable maximum-line-length remark-lint-->\n<ul>\n<li><code>algorithm</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a> | <a href=\"webcrypto.html#class-algorithm\" class=\"type\">&lt;Algorithm&gt;</a> | <a href=\"webcrypto.html#class-rsahashedkeygenparams\" class=\"type\">&lt;RsaHashedKeyGenParams&gt;</a> | <a href=\"webcrypto.html#class-eckeygenparams\" class=\"type\">&lt;EcKeyGenParams&gt;</a> | <a href=\"webcrypto.html#class-hmackeygenparams\" class=\"type\">&lt;HmacKeyGenParams&gt;</a> | <a href=\"webcrypto.html#class-aeskeygenparams\" class=\"type\">&lt;AesKeyGenParams&gt;</a> | <a href=\"webcrypto.html#class-kmackeygenparams\" class=\"type\">&lt;KmacKeyGenParams&gt;</a></li>\n</ul>\n<!--lint enable maximum-line-length remark-lint-->\n<ul>\n<li><code>extractable</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type\" class=\"type\">&lt;boolean&gt;</a></li>\n<li><code>keyUsages</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string[]&gt;</a> See <a href=\"#cryptokeyusages\">Key usages</a>.</li>\n<li>Returns: <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise\" class=\"type\">&lt;Promise&gt;</a> Fulfills with a <a href=\"webcrypto.html#class-cryptokey\" class=\"type\">&lt;CryptoKey&gt;</a> | <a href=\"webcrypto.html#class-cryptokeypair\" class=\"type\">&lt;CryptoKeyPair&gt;</a> upon success.</li>\n</ul>\n<p>Using the parameters provided in <code>algorithm</code>, this method\nattempts to generate new keying material. Depending on the algorithm used\neither a single <a href=\"webcrypto.html#class-cryptokey\" class=\"type\">&lt;CryptoKey&gt;</a> or a <a href=\"webcrypto.html#class-cryptokeypair\" class=\"type\">&lt;CryptoKeyPair&gt;</a> is generated.</p>\n<p>The <a href=\"webcrypto.html#class-cryptokeypair\" class=\"type\">&lt;CryptoKeyPair&gt;</a> (public and private key) generating algorithms supported\ninclude:</p>\n<ul>\n<li><code>'ECDH'</code></li>\n<li><code>'ECDSA'</code></li>\n<li><code>'Ed25519'</code></li>\n<li><code>'Ed448'</code><sup><a href=\"#user-content-fn-secure-curves\" id=\"user-content-fnref-secure-curves\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'ML-DSA-44'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'ML-DSA-65'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-2\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'ML-DSA-87'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-3\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'ML-KEM-512'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-4\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'ML-KEM-768'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-5\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'ML-KEM-1024'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-6\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'MLKEM768-P256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-7\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'MLKEM768-X25519'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-8\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'MLKEM1024-P384'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-9\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'RSA-OAEP'</code></li>\n<li><code>'RSA-PSS'</code></li>\n<li><code>'RSASSA-PKCS1-v1_5'</code></li>\n<li><code>'X25519'</code></li>\n<li><code>'X448'</code><sup><a href=\"#user-content-fn-secure-curves\" id=\"user-content-fnref-secure-curves-2\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n</ul>\n<p>The <a href=\"webcrypto.html#class-cryptokey\" class=\"type\">&lt;CryptoKey&gt;</a> (secret key) generating algorithms supported include:</p>\n<ul>\n<li><code>'AES-CBC'</code></li>\n<li><code>'AES-CTR'</code></li>\n<li><code>'AES-GCM'</code></li>\n<li><code>'AES-KW'</code></li>\n<li><code>'AES-OCB'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-10\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'ChaCha20-Poly1305'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-11\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'HMAC'</code></li>\n<li><code>'KMAC128'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-12\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'KMAC256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-13\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n</ul>"
+            },
+            {
+              "textRaw": "`subtle.importKey(format, keyData, algorithm, extractable, keyUsages)`",
+              "type": "method",
+              "name": "importKey",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.22.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/65759",
+                    "description": "Hybrid KEM algorithms are now supported."
+                  },
+                  {
+                    "version": "v24.18.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/62706",
+                    "description": "Added JWK format support for ML-KEM key types."
+                  },
+                  {
+                    "version": "v24.15.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/62218",
+                    "description": "Importing ML-DSA and ML-KEM PKCS#8 keys without a seed is no longer supported."
+                  },
+                  {
+                    "version": "v24.8.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59647",
+                    "description": "KMAC algorithms are now supported."
+                  },
+                  {
+                    "version": "v24.7.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59569",
+                    "description": "ML-KEM algorithms are now supported."
+                  },
+                  {
+                    "version": "v24.7.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59365",
+                    "description": "ChaCha20-Poly1305 algorithm is now supported."
+                  },
+                  {
+                    "version": "v24.7.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59365",
+                    "description": "ML-DSA algorithms are now supported."
+                  },
+                  {
+                    "version": [
+                      "v18.4.0",
+                      "v16.17.0"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/42507",
+                    "description": "Added `'Ed25519'`, `'Ed448'`, `'X25519'`, and `'X448'` algorithms."
+                  },
+                  {
+                    "version": "v15.9.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/37203",
+                    "description": "Removed `'NODE-DSA'` JWK import."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "textRaw": "`format` {string} Must be one of `'raw'`, `'pkcs8'`, `'spki'`, `'jwk'`, `'raw-secret'`[^modern-algos], `'raw-public'`[^modern-algos], or `'raw-seed'`[^modern-algos].",
+                      "name": "format",
+                      "type": "string",
+                      "desc": "Must be one of `'raw'`, `'pkcs8'`, `'spki'`, `'jwk'`, `'raw-secret'`[^modern-algos], `'raw-public'`[^modern-algos], or `'raw-seed'`[^modern-algos]."
+                    },
+                    {
+                      "textRaw": "`keyData` {ArrayBuffer|TypedArray|DataView|Buffer|Object}",
+                      "name": "keyData",
+                      "type": "ArrayBuffer|TypedArray|DataView|Buffer|Object"
+                    }
+                  ]
+                }
+              ],
+              "desc": "<!--lint disable maximum-line-length remark-lint-->\n<ul>\n<li><code>algorithm</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a> | <a href=\"webcrypto.html#class-algorithm\" class=\"type\">&lt;Algorithm&gt;</a> | <a href=\"webcrypto.html#class-rsahashedimportparams\" class=\"type\">&lt;RsaHashedImportParams&gt;</a> | <a href=\"webcrypto.html#class-eckeyimportparams\" class=\"type\">&lt;EcKeyImportParams&gt;</a> | <a href=\"webcrypto.html#class-hmacimportparams\" class=\"type\">&lt;HmacImportParams&gt;</a> | <a href=\"webcrypto.html#class-kmacimportparams\" class=\"type\">&lt;KmacImportParams&gt;</a></li>\n</ul>\n<!--lint enable maximum-line-length remark-lint-->\n<ul>\n<li><code>extractable</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type\" class=\"type\">&lt;boolean&gt;</a></li>\n<li><code>keyUsages</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string[]&gt;</a> See <a href=\"#cryptokeyusages\">Key usages</a>.</li>\n<li>Returns: <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise\" class=\"type\">&lt;Promise&gt;</a> Fulfills with a <a href=\"webcrypto.html#class-cryptokey\" class=\"type\">&lt;CryptoKey&gt;</a> upon success.</li>\n</ul>\n<p>This method attempts to interpret the provided <code>keyData</code>\nas the given <code>format</code> to create a <a href=\"webcrypto.html#class-cryptokey\" class=\"type\">&lt;CryptoKey&gt;</a> instance using the provided\n<code>algorithm</code>, <code>extractable</code>, and <code>keyUsages</code> arguments. If the import is\nsuccessful, the returned promise will be resolved with a <a href=\"webcrypto.html#class-cryptokey\" class=\"type\">&lt;CryptoKey&gt;</a>\nrepresentation of the key material.</p>\n<p>If importing KDF algorithm keys, <code>extractable</code> must be <code>false</code>.</p>\n<p>See <a href=\"#key-formats\">Key formats</a> for the algorithms and formats currently supported.</p>"
+            },
+            {
+              "textRaw": "`subtle.sign(algorithm, key, data)`",
+              "type": "method",
+              "name": "sign",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.8.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59647",
+                    "description": "KMAC algorithms are now supported."
+                  },
+                  {
+                    "version": "v24.7.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59365",
+                    "description": "ML-DSA algorithms are now supported."
+                  },
+                  {
+                    "version": [
+                      "v18.4.0",
+                      "v16.17.0"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/42507",
+                    "description": "Added `'Ed25519'`, and `'Ed448'` algorithms."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "params": []
+                }
+              ],
+              "desc": "<!--lint disable maximum-line-length remark-lint-->\n<ul>\n<li><code>algorithm</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a> | <a href=\"webcrypto.html#class-algorithm\" class=\"type\">&lt;Algorithm&gt;</a> | <a href=\"webcrypto.html#class-rsapssparams\" class=\"type\">&lt;RsaPssParams&gt;</a> | <a href=\"webcrypto.html#class-ecdsaparams\" class=\"type\">&lt;EcdsaParams&gt;</a> | <a href=\"webcrypto.html#class-contextparams\" class=\"type\">&lt;ContextParams&gt;</a> | <a href=\"webcrypto.html#class-kmacparams\" class=\"type\">&lt;KmacParams&gt;</a></li>\n<li><code>key</code> <a href=\"webcrypto.html#class-cryptokey\" class=\"type\">&lt;CryptoKey&gt;</a></li>\n<li><code>data</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer\" class=\"type\">&lt;ArrayBuffer&gt;</a> | <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray\" class=\"type\">&lt;TypedArray&gt;</a> | <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView\" class=\"type\">&lt;DataView&gt;</a> | <a href=\"buffer.html#class-buffer\" class=\"type\">&lt;Buffer&gt;</a></li>\n<li>Returns: <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise\" class=\"type\">&lt;Promise&gt;</a> Fulfills with an <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer\" class=\"type\">&lt;ArrayBuffer&gt;</a> upon success.</li>\n</ul>\n<!--lint enable maximum-line-length remark-lint-->\n<p>Using the method and parameters given by <code>algorithm</code> and the keying material\nprovided by <code>key</code>, this method attempts to generate a cryptographic\nsignature of <code>data</code>. If successful, the returned promise is resolved with\nan <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer\" class=\"type\">&lt;ArrayBuffer&gt;</a> containing the generated signature.</p>\n<p>The algorithms currently supported include:</p>\n<ul>\n<li><code>'ECDSA'</code></li>\n<li><code>'Ed25519'</code></li>\n<li><code>'Ed448'</code><sup><a href=\"#user-content-fn-secure-curves\" id=\"user-content-fnref-secure-curves\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'HMAC'</code></li>\n<li><code>'KMAC128'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'KMAC256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-2\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'ML-DSA-44'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-3\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'ML-DSA-65'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-4\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'ML-DSA-87'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-5\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'RSA-PSS'</code></li>\n<li><code>'RSASSA-PKCS1-v1_5'</code></li>\n</ul>"
+            },
+            {
+              "textRaw": "`subtle.unwrapKey(format, wrappedKey, unwrappingKey, unwrapAlgorithm, unwrappedKeyAlgorithm, extractable, keyUsages)`",
+              "type": "method",
+              "name": "unwrapKey",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.7.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59539",
+                    "description": "AES-OCB algorithm is now supported."
+                  },
+                  {
+                    "version": "v24.7.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59365",
+                    "description": "ChaCha20-Poly1305 algorithm is now supported."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "textRaw": "`format` {string} Must be one of `'raw'`, `'pkcs8'`, `'spki'`, `'jwk'`, `'raw-secret'`[^modern-algos], `'raw-public'`[^modern-algos], or `'raw-seed'`[^modern-algos].",
+                      "name": "format",
+                      "type": "string",
+                      "desc": "Must be one of `'raw'`, `'pkcs8'`, `'spki'`, `'jwk'`, `'raw-secret'`[^modern-algos], `'raw-public'`[^modern-algos], or `'raw-seed'`[^modern-algos]."
+                    },
+                    {
+                      "textRaw": "`wrappedKey` {ArrayBuffer|TypedArray|DataView|Buffer}",
+                      "name": "wrappedKey",
+                      "type": "ArrayBuffer|TypedArray|DataView|Buffer"
+                    },
+                    {
+                      "textRaw": "`unwrappingKey` {CryptoKey}",
+                      "name": "unwrappingKey",
+                      "type": "CryptoKey"
+                    }
+                  ]
+                }
+              ],
+              "desc": "<!--lint disable maximum-line-length remark-lint-->\n<ul>\n<li><code>unwrapAlgorithm</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a> | <a href=\"webcrypto.html#class-algorithm\" class=\"type\">&lt;Algorithm&gt;</a> | <a href=\"webcrypto.html#class-rsaoaepparams\" class=\"type\">&lt;RsaOaepParams&gt;</a> | <a href=\"webcrypto.html#class-aesctrparams\" class=\"type\">&lt;AesCtrParams&gt;</a> | <a href=\"webcrypto.html#class-aescbcparams\" class=\"type\">&lt;AesCbcParams&gt;</a> | <a href=\"webcrypto.html#class-aeadparams\" class=\"type\">&lt;AeadParams&gt;</a></li>\n<li><code>unwrappedKeyAlgorithm</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a> | <a href=\"webcrypto.html#class-algorithm\" class=\"type\">&lt;Algorithm&gt;</a> | <a href=\"webcrypto.html#class-rsahashedimportparams\" class=\"type\">&lt;RsaHashedImportParams&gt;</a> | <a href=\"webcrypto.html#class-eckeyimportparams\" class=\"type\">&lt;EcKeyImportParams&gt;</a> | <a href=\"webcrypto.html#class-hmacimportparams\" class=\"type\">&lt;HmacImportParams&gt;</a> | <a href=\"webcrypto.html#class-kmacimportparams\" class=\"type\">&lt;KmacImportParams&gt;</a></li>\n</ul>\n<!--lint enable maximum-line-length remark-lint-->\n<ul>\n<li><code>extractable</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type\" class=\"type\">&lt;boolean&gt;</a></li>\n<li><code>keyUsages</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string[]&gt;</a> See <a href=\"#cryptokeyusages\">Key usages</a>.</li>\n<li>Returns: <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise\" class=\"type\">&lt;Promise&gt;</a> Fulfills with a <a href=\"webcrypto.html#class-cryptokey\" class=\"type\">&lt;CryptoKey&gt;</a> upon success.</li>\n</ul>\n<p>In cryptography, \"wrapping a key\" refers to exporting and then encrypting the\nkeying material. This method attempts to decrypt a wrapped\nkey and create a <a href=\"webcrypto.html#class-cryptokey\" class=\"type\">&lt;CryptoKey&gt;</a> instance. It is equivalent to calling\n<a href=\"#subtledecryptalgorithm-key-data\"><code>subtle.decrypt()</code></a> first on the encrypted key data (using the <code>wrappedKey</code>,\n<code>unwrapAlgorithm</code>, and <code>unwrappingKey</code> arguments as input) then passing the results\nto the <a href=\"#subtleimportkeyformat-keydata-algorithm-extractable-keyusages\"><code>subtle.importKey()</code></a> method using the <code>unwrappedKeyAlgorithm</code>,\n<code>extractable</code>, and <code>keyUsages</code> arguments as inputs. If successful, the returned\npromise is resolved with a <a href=\"webcrypto.html#class-cryptokey\" class=\"type\">&lt;CryptoKey&gt;</a> object.</p>\n<p>The wrapping algorithms currently supported include:</p>\n<ul>\n<li><code>'AES-CBC'</code></li>\n<li><code>'AES-CTR'</code></li>\n<li><code>'AES-GCM'</code></li>\n<li><code>'AES-KW'</code></li>\n<li><code>'AES-OCB'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'ChaCha20-Poly1305'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-2\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'RSA-OAEP'</code></li>\n</ul>\n<p>The unwrapped key algorithms supported include:</p>\n<ul>\n<li><code>'AES-CBC'</code></li>\n<li><code>'AES-CTR'</code></li>\n<li><code>'AES-GCM'</code></li>\n<li><code>'AES-KW'</code></li>\n<li><code>'AES-OCB'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-3\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'ChaCha20-Poly1305'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-4\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'ECDH'</code></li>\n<li><code>'ECDSA'</code></li>\n<li><code>'Ed25519'</code></li>\n<li><code>'Ed448'</code><sup><a href=\"#user-content-fn-secure-curves\" id=\"user-content-fnref-secure-curves\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'HMAC'</code></li>\n<li><code>'KMAC128'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-5\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'KMAC256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-6\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'ML-DSA-44'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-7\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'ML-DSA-65'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-8\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'ML-DSA-87'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-9\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'ML-KEM-512'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-10\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'ML-KEM-768'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-11\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'ML-KEM-1024'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-12\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'MLKEM768-P256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-13\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'MLKEM768-X25519'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-14\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'MLKEM1024-P384'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-15\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'RSA-OAEP'</code></li>\n<li><code>'RSA-PSS'</code></li>\n<li><code>'RSASSA-PKCS1-v1_5'</code></li>\n<li><code>'X25519'</code></li>\n<li><code>'X448'</code><sup><a href=\"#user-content-fn-secure-curves\" id=\"user-content-fnref-secure-curves-2\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n</ul>"
+            },
+            {
+              "textRaw": "`subtle.verify(algorithm, key, signature, data)`",
+              "type": "method",
+              "name": "verify",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.8.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59647",
+                    "description": "KMAC algorithms are now supported."
+                  },
+                  {
+                    "version": "v24.7.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59365",
+                    "description": "ML-DSA algorithms are now supported."
+                  },
+                  {
+                    "version": [
+                      "v18.4.0",
+                      "v16.17.0"
+                    ],
+                    "pr-url": "https://github.com/nodejs/node/pull/42507",
+                    "description": "Added `'Ed25519'`, and `'Ed448'` algorithms."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "params": []
+                }
+              ],
+              "desc": "<!--lint disable maximum-line-length remark-lint-->\n<ul>\n<li><code>algorithm</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a> | <a href=\"webcrypto.html#class-algorithm\" class=\"type\">&lt;Algorithm&gt;</a> | <a href=\"webcrypto.html#class-rsapssparams\" class=\"type\">&lt;RsaPssParams&gt;</a> | <a href=\"webcrypto.html#class-ecdsaparams\" class=\"type\">&lt;EcdsaParams&gt;</a> | <a href=\"webcrypto.html#class-contextparams\" class=\"type\">&lt;ContextParams&gt;</a> | <a href=\"webcrypto.html#class-kmacparams\" class=\"type\">&lt;KmacParams&gt;</a></li>\n<li><code>key</code> <a href=\"webcrypto.html#class-cryptokey\" class=\"type\">&lt;CryptoKey&gt;</a></li>\n<li><code>signature</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer\" class=\"type\">&lt;ArrayBuffer&gt;</a> | <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray\" class=\"type\">&lt;TypedArray&gt;</a> | <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView\" class=\"type\">&lt;DataView&gt;</a> | <a href=\"buffer.html#class-buffer\" class=\"type\">&lt;Buffer&gt;</a></li>\n<li><code>data</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer\" class=\"type\">&lt;ArrayBuffer&gt;</a> | <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray\" class=\"type\">&lt;TypedArray&gt;</a> | <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView\" class=\"type\">&lt;DataView&gt;</a> | <a href=\"buffer.html#class-buffer\" class=\"type\">&lt;Buffer&gt;</a></li>\n<li>Returns: <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise\" class=\"type\">&lt;Promise&gt;</a> Fulfills with a <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#boolean_type\" class=\"type\">&lt;boolean&gt;</a> upon success.</li>\n</ul>\n<!--lint enable maximum-line-length remark-lint-->\n<p>Using the method and parameters given in <code>algorithm</code> and the keying material\nprovided by <code>key</code>, this method attempts to verify that <code>signature</code> is\na valid cryptographic signature of <code>data</code>. The returned promise is resolved\nwith either <code>true</code> or <code>false</code>.</p>\n<p>The algorithms currently supported include:</p>\n<ul>\n<li><code>'ECDSA'</code></li>\n<li><code>'Ed25519'</code></li>\n<li><code>'Ed448'</code><sup><a href=\"#user-content-fn-secure-curves\" id=\"user-content-fnref-secure-curves\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'HMAC'</code></li>\n<li><code>'KMAC128'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'KMAC256'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-2\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'ML-DSA-44'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-3\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'ML-DSA-65'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-4\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'ML-DSA-87'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-5\" data-footnote-ref aria-describedby=\"footnote-label\">2</a></sup></li>\n<li><code>'RSA-PSS'</code></li>\n<li><code>'RSASSA-PKCS1-v1_5'</code></li>\n</ul>"
+            },
+            {
+              "textRaw": "`subtle.wrapKey(format, key, wrappingKey, wrapAlgorithm)`",
+              "type": "method",
+              "name": "wrapKey",
+              "meta": {
+                "added": [
+                  "v15.0.0"
+                ],
+                "changes": [
+                  {
+                    "version": "v24.7.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59539",
+                    "description": "AES-OCB algorithm is now supported."
+                  },
+                  {
+                    "version": "v24.7.0",
+                    "pr-url": "https://github.com/nodejs/node/pull/59365",
+                    "description": "ChaCha20-Poly1305 algorithm is now supported."
+                  }
+                ]
+              },
+              "signatures": [
+                {
+                  "params": []
+                }
+              ],
+              "desc": "<!--lint disable maximum-line-length remark-lint-->\n<ul>\n<li><code>format</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a> Must be one of <code>'raw'</code>, <code>'pkcs8'</code>, <code>'spki'</code>, <code>'jwk'</code>, <code>'raw-secret'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>,\n<code>'raw-public'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-2\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>, or <code>'raw-seed'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-3\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup>.</li>\n<li><code>key</code> <a href=\"webcrypto.html#class-cryptokey\" class=\"type\">&lt;CryptoKey&gt;</a></li>\n<li><code>wrappingKey</code> <a href=\"webcrypto.html#class-cryptokey\" class=\"type\">&lt;CryptoKey&gt;</a></li>\n<li><code>wrapAlgorithm</code> <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#string_type\" class=\"type\">&lt;string&gt;</a> | <a href=\"webcrypto.html#class-algorithm\" class=\"type\">&lt;Algorithm&gt;</a> | <a href=\"webcrypto.html#class-rsaoaepparams\" class=\"type\">&lt;RsaOaepParams&gt;</a> | <a href=\"webcrypto.html#class-aesctrparams\" class=\"type\">&lt;AesCtrParams&gt;</a> | <a href=\"webcrypto.html#class-aescbcparams\" class=\"type\">&lt;AesCbcParams&gt;</a> | <a href=\"webcrypto.html#class-aeadparams\" class=\"type\">&lt;AeadParams&gt;</a></li>\n<li>Returns: <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise\" class=\"type\">&lt;Promise&gt;</a> Fulfills with an <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer\" class=\"type\">&lt;ArrayBuffer&gt;</a> upon success.</li>\n</ul>\n<!--lint enable maximum-line-length remark-lint-->\n<p>In cryptography, \"wrapping a key\" refers to exporting and then encrypting the\nkeying material. This method exports the keying material into\nthe format identified by <code>format</code>, then encrypts it using the method and\nparameters specified by <code>wrapAlgorithm</code> and the keying material provided by\n<code>wrappingKey</code>. It is the equivalent to calling <a href=\"#subtleexportkeyformat-key\"><code>subtle.exportKey()</code></a> using\n<code>format</code> and <code>key</code> as the arguments, then passing the result to the\n<a href=\"#subtleencryptalgorithm-key-data\"><code>subtle.encrypt()</code></a> method using <code>wrappingKey</code> and <code>wrapAlgorithm</code> as inputs. If\nsuccessful, the returned promise will be resolved with an <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer\" class=\"type\">&lt;ArrayBuffer&gt;</a>\ncontaining the encrypted key data.</p>\n<p>The wrapping algorithms currently supported include:</p>\n<ul>\n<li><code>'AES-CBC'</code></li>\n<li><code>'AES-CTR'</code></li>\n<li><code>'AES-GCM'</code></li>\n<li><code>'AES-KW'</code></li>\n<li><code>'AES-OCB'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-4\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'ChaCha20-Poly1305'</code><sup><a href=\"#user-content-fn-modern-algos\" id=\"user-content-fnref-modern-algos-5\" data-footnote-ref aria-describedby=\"footnote-label\">1</a></sup></li>\n<li><code>'RSA-OAEP'</code></li>\n</ul>"
+            }
+          ]
+        }
+      ],
+      "type": "module",
+      "displayName": "Web Crypto API"
+    }
+  ]
+}

@@ -2,7 +2,7 @@ const npa = require('npm-package-arg')
 const npmFetch = require('npm-registry-fetch')
 const pacote = require('pacote')
 const { log, output } = require('proc-log')
-const otplease = require('../utils/otplease.js')
+const { otplease } = require('../utils/auth.js')
 const pkgJson = require('@npmcli/package-json')
 const BaseCommand = require('../base-cmd.js')
 const { redact } = require('@npmcli/redact')
@@ -63,6 +63,7 @@ class Owner extends BaseCommand {
       const data = await pacote.packument(spec, {
         ...npm.flatOptions,
         fullMetadata: true,
+        _isRoot: true,
       })
       if (data && data.maintainers && data.maintainers.length) {
         return data.maintainers.map(m => m.name)
@@ -112,7 +113,13 @@ class Owner extends BaseCommand {
     const spec = npa(pkg)
 
     try {
-      const packumentOpts = { ...this.npm.flatOptions, fullMetadata: true, preferOnline: true }
+      const packumentOpts = {
+        ...this.npm.flatOptions,
+        fullMetadata:
+        true,
+        preferOnline: true,
+        _isRoot: true,
+      }
       const { maintainers } = await pacote.packument(spec, packumentOpts)
       if (!maintainers || !maintainers.length) {
         output.standard('no admin found')
@@ -153,7 +160,10 @@ class Owner extends BaseCommand {
     let u
 
     try {
-      u = await npmFetch.json(uri, this.npm.flatOptions)
+      u = await npmFetch.json(uri, {
+        ...this.npm.flatOptions,
+        spec,
+      })
     } catch (err) {
       log.error('owner mutate', `Error getting user data for ${user}`)
       throw err
@@ -166,6 +176,7 @@ class Owner extends BaseCommand {
       ...this.npm.flatOptions,
       fullMetadata: true,
       preferOnline: true,
+      _isRoot: true,
     })
 
     const owners = data.maintainers || []

@@ -25,9 +25,6 @@
  * SPDX-License-Identifier: MIT
  */
 
-#include "ares_setup.h"
-
-#include "ares.h"
 #include "ares_private.h"
 
 /* library-private global and unique instance vars */
@@ -39,7 +36,6 @@
 /* library-private global vars with source visibility restricted to this file */
 
 static unsigned int ares_initialized;
-static int          ares_init_flags;
 
 /* library-private global vars with visibility across the whole library */
 
@@ -55,8 +51,6 @@ static void        *default_malloc(size_t size)
   return malloc(size);
 }
 
-#if defined(WIN32)
-/* We need indirections to handle Windows DLL rules. */
 static void *default_realloc(void *p, size_t size)
 {
   return realloc(p, size);
@@ -66,13 +60,25 @@ static void default_free(void *p)
 {
   free(p);
 }
-#else
-#  define default_realloc realloc
-#  define default_free    free
-#endif
-void *(*ares_malloc)(size_t size)             = default_malloc;
-void *(*ares_realloc)(void *ptr, size_t size) = default_realloc;
-void (*ares_free)(void *ptr)                  = default_free;
+
+static void *(*__ares_malloc)(size_t size)             = default_malloc;
+static void *(*__ares_realloc)(void *ptr, size_t size) = default_realloc;
+static void (*__ares_free)(void *ptr)                  = default_free;
+
+void *ares_malloc(size_t size)
+{
+  return __ares_malloc(size);
+}
+
+void *ares_realloc(void *ptr, size_t size)
+{
+  return __ares_realloc(ptr, size);
+}
+
+void ares_free(void *ptr)
+{
+  __ares_free(ptr);
+}
 
 void *ares_malloc_zero(size_t size)
 {
@@ -98,6 +104,27 @@ void *ares_realloc_zero(void *ptr, size_t orig_size, size_t new_size)
   return p;
 }
 
+void *ares_malloc_zero_array(size_t num, size_t size)
+{
+  size_t total;
+  if (ares_size_t_mul_overflow(num, size, &total)) {
+    return NULL;
+  }
+  return ares_malloc_zero(total);
+}
+
+void *ares_realloc_zero_array(void *ptr, size_t orig_num, size_t new_num,
+                              size_t size)
+{
+  size_t orig_total;
+  size_t new_total;
+  if (ares_size_t_mul_overflow(orig_num, size, &orig_total) ||
+      ares_size_t_mul_overflow(new_num, size, &new_total)) {
+    return NULL;
+  }
+  return ares_realloc_zero(ptr, orig_total, new_total);
+}
+
 int ares_library_init(int flags)
 {
   if (ares_initialized) {
@@ -107,8 +134,7 @@ int ares_library_init(int flags)
   ares_initialized++;
 
   /* NOTE: ARES_LIB_INIT_WIN32 flag no longer used */
-
-  ares_init_flags = flags;
+  (void)flags;
 
   return ARES_SUCCESS;
 }
@@ -118,13 +144,13 @@ int ares_library_init_mem(int flags, void *(*amalloc)(size_t size),
                           void *(*arealloc)(void *ptr, size_t size))
 {
   if (amalloc) {
-    ares_malloc = amalloc;
+    __ares_malloc = amalloc;
   }
   if (arealloc) {
-    ares_realloc = arealloc;
+    __ares_realloc = arealloc;
   }
   if (afree) {
-    ares_free = afree;
+    __ares_free = afree;
   }
   return ares_library_init(flags);
 }
@@ -145,10 +171,9 @@ void ares_library_cleanup(void)
   ares_library_cleanup_android();
 #endif
 
-  ares_init_flags = ARES_LIB_INIT_NONE;
-  ares_malloc     = malloc;
-  ares_realloc    = realloc;
-  ares_free       = free;
+  __ares_malloc  = default_malloc;
+  __ares_realloc = default_realloc;
+  __ares_free    = default_free;
 }
 
 int ares_library_initialized(void)

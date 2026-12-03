@@ -31,12 +31,16 @@
 #include "ngtcp2_log.h"
 #include "ngtcp2_macro.h"
 #include "ngtcp2_addr.h"
+#include "ngtcp2_str.h"
 
-void ngtcp2_pv_entry_init(ngtcp2_pv_entry *pvent, const uint8_t *data,
+void ngtcp2_pv_entry_init(ngtcp2_pv_entry *pvent,
+                          const ngtcp2_path_challenge_data *data,
                           ngtcp2_tstamp expiry, uint8_t flags) {
-  memcpy(pvent->data, data, sizeof(pvent->data));
-  pvent->expiry = expiry;
-  pvent->flags = flags;
+  *pvent = (ngtcp2_pv_entry){
+    .expiry = expiry,
+    .flags = flags,
+    .data = *data,
+  };
 }
 
 int ngtcp2_pv_new(ngtcp2_pv **ppv, const ngtcp2_dcid *dcid,
@@ -70,7 +74,7 @@ void ngtcp2_pv_del(ngtcp2_pv *pv) {
   ngtcp2_mem_free(pv->mem, pv);
 }
 
-void ngtcp2_pv_add_entry(ngtcp2_pv *pv, const uint8_t *data,
+void ngtcp2_pv_add_entry(ngtcp2_pv *pv, const ngtcp2_path_challenge_data *data,
                          ngtcp2_tstamp expiry, uint8_t flags,
                          ngtcp2_tstamp ts) {
   ngtcp2_pv_entry *ent;
@@ -88,7 +92,8 @@ void ngtcp2_pv_add_entry(ngtcp2_pv *pv, const uint8_t *data,
   --pv->probe_pkt_left;
 }
 
-int ngtcp2_pv_validate(ngtcp2_pv *pv, uint8_t *pflags, const uint8_t *data) {
+int ngtcp2_pv_validate(ngtcp2_pv *pv, uint8_t *pflags,
+                       const ngtcp2_path_challenge_data *data) {
   size_t len = ngtcp2_ringbuf_len(&pv->ents.rb);
   size_t i;
   ngtcp2_pv_entry *ent;
@@ -99,7 +104,7 @@ int ngtcp2_pv_validate(ngtcp2_pv *pv, uint8_t *pflags, const uint8_t *data) {
 
   for (i = 0; i < len; ++i) {
     ent = ngtcp2_ringbuf_get(&pv->ents.rb, i);
-    if (memcmp(ent->data, data, sizeof(ent->data)) == 0) {
+    if (ngtcp2_cmemeq(ent->data.data, data->data, sizeof(ent->data.data))) {
       *pflags = ent->flags;
       ngtcp2_log_info(pv->log, NGTCP2_LOG_EVENT_PTV, "path has been validated");
       return 0;
@@ -112,7 +117,12 @@ int ngtcp2_pv_validate(ngtcp2_pv *pv, uint8_t *pflags, const uint8_t *data) {
 void ngtcp2_pv_handle_entry_expiry(ngtcp2_pv *pv, ngtcp2_tstamp ts) {
   ngtcp2_pv_entry *ent;
 
-  if (ngtcp2_ringbuf_len(&pv->ents.rb) == 0) {
+  /* Do not start new round until at least one PATH_CHALLENGE is sent
+     in the current round.  It might not be sent (e.g., server is
+     blocked by anti-amplification limit), and the last entry remains
+     expired. */
+  if (ngtcp2_ringbuf_len(&pv->ents.rb) == 0 ||
+      pv->probe_pkt_left == NGTCP2_PV_NUM_PROBE_PKT) {
     return;
   }
 
@@ -123,6 +133,8 @@ void ngtcp2_pv_handle_entry_expiry(ngtcp2_pv *pv, ngtcp2_tstamp ts) {
   }
 
   ++pv->round;
+  pv->round = ngtcp2_min(pv->round, 10);
+
   pv->probe_pkt_left = NGTCP2_PV_NUM_PROBE_PKT;
 }
 
@@ -151,12 +163,20 @@ int ngtcp2_pv_validation_timed_out(ngtcp2_pv *pv, ngtcp2_tstamp ts) {
 ngtcp2_tstamp ngtcp2_pv_next_expiry(ngtcp2_pv *pv) {
   ngtcp2_pv_entry *ent;
 
-  if ((pv->flags & NGTCP2_PV_FLAG_CANCEL_TIMER) ||
-      ngtcp2_ringbuf_len(&pv->ents.rb) == 0) {
+  if (ngtcp2_ringbuf_len(&pv->ents.rb) == 0) {
     return UINT64_MAX;
   }
 
   ent = ngtcp2_ringbuf_get(&pv->ents.rb, ngtcp2_ringbuf_len(&pv->ents.rb) - 1);
+
+  if (pv->flags & NGTCP2_PV_FLAG_CANCEL_TIMER) {
+    /* The timer of the last entry has expired, but a new
+       PATH_CHALLENGE might never be sent (e.g., server is blocked by
+       anti-amplification limit), which leaves no timer armed.  Keep
+       the timer for the timeout of path validation armed, which is
+       the value ngtcp2_pv_validation_timed_out compares with. */
+    return ngtcp2_max(pv->started_ts + pv->timeout, ent->expiry);
+  }
 
   return ent->expiry;
 }
@@ -169,4 +189,11 @@ void ngtcp2_pv_cancel_expired_timer(ngtcp2_pv *pv, ngtcp2_tstamp ts) {
   }
 
   pv->flags |= NGTCP2_PV_FLAG_CANCEL_TIMER;
+}
+
+void ngtcp2_pv_set_fallback(ngtcp2_pv *pv, const ngtcp2_dcid *dcid,
+                            ngtcp2_duration pto) {
+  pv->flags |= NGTCP2_PV_FLAG_FALLBACK_PRESENT;
+  ngtcp2_dcid_copy(&pv->fallback_dcid, dcid);
+  pv->fallback_pto = pto;
 }

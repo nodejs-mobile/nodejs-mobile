@@ -1,10 +1,10 @@
 # Usage and example
 
-## Usage
-
 <!--introduced_in=v0.10.0-->
 
 <!--type=misc-->
+
+## Usage
 
 `node [options] [V8 options] [script.js | -e "script" | - ] [arguments]`
 
@@ -15,37 +15,30 @@ Please see the [Command-line options][] document for more information.
 An example of a [web server][] written with Node.js which responds with
 `'Hello, World!'`:
 
-Commands in this document start with `$` or `>` to replicate how they would
-appear in a user's terminal. Do not include the `$` and `>` characters. They are
-there to show the start of each command.
-
-Lines that don't start with `$` or `>` character show the output of the previous
-command.
-
 First, make sure to have downloaded and installed Node.js. See
-[Installing Node.js via package manager][] for further install information.
+[Installing Node.js][] for further install information.
 
 Now, create an empty project folder called `projects`, then navigate into it.
 
 Linux and Mac:
 
-```console
-$ mkdir ~/projects
-$ cd ~/projects
+```bash
+mkdir ~/projects
+cd ~/projects
 ```
 
 Windows CMD:
 
-```console
-> mkdir %USERPROFILE%\projects
-> cd %USERPROFILE%\projects
+```powershell
+mkdir %USERPROFILE%\projects
+cd %USERPROFILE%\projects
 ```
 
 Windows PowerShell:
 
-```console
-> mkdir $env:USERPROFILE\projects
-> cd $env:USERPROFILE\projects
+```powershell
+mkdir $env:USERPROFILE\projects
+cd $env:USERPROFILE\projects
 ```
 
 Next, create a new source file in the `projects`
@@ -71,10 +64,11 @@ server.listen(port, hostname, () => {
 });
 ```
 
-Save the file, go back to the terminal window, and enter the following command:
+Save the file. Then, in the terminal window, to run the `hello-world.js` file,
+enter:
 
-```console
-$ node hello-world.js
+```bash
+node hello-world.js
 ```
 
 Output like this should appear in the terminal:
@@ -89,5 +83,5 @@ If the browser displays the string `Hello, World!`, that indicates
 the server is working.
 
 [Command-line options]: cli.md#options
-[Installing Node.js via package manager]: https://nodejs.org/en/download/package-manager/
+[Installing Node.js]: https://nodejs.org/en/download
 [web server]: http.md

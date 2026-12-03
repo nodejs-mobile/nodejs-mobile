@@ -8,13 +8,28 @@ if (!common.hasCrypto)
 const assert = require('assert');
 
 const webidl = require('internal/crypto/webidl');
-const { subtle } = require('node:crypto').webcrypto;
+const { subtle } = globalThis.crypto;
 const { generateKeySync } = require('crypto');
 
 const { converters } = webidl;
 const prefix = "Failed to execute 'fn' on 'interface'";
 const context = '1st argument';
 const opts = { prefix, context };
+
+function asIdlDictionary(value) {
+  return { __proto__: null, ...value };
+}
+
+function assertIdlDictionary(actual, expected) {
+  assert.deepStrictEqual(actual, asIdlDictionary(expected));
+}
+
+function assertJsonWebKey(actual, expected) {
+  const idlDictionary = asIdlDictionary(expected);
+  if (idlDictionary.oth !== undefined)
+    idlDictionary.oth = idlDictionary.oth.map(asIdlDictionary);
+  assert.deepStrictEqual(actual, idlDictionary);
+}
 
 // Required arguments.length
 {
@@ -104,6 +119,104 @@ const opts = { prefix, context };
   }
 }
 
+// [EnforceRange] integer dictionary members
+{
+  const kOctetMax = 2 ** 8 - 1;
+  const kUnsignedShortMax = 2 ** 16 - 1;
+  const kUnsignedLongMax = 2 ** 32 - 1;
+  const empty = Buffer.alloc(0);
+  const rsaKeyGen = {
+    name: 'RSA-PSS',
+    modulusLength: 2048,
+    publicExponent: new Uint8Array([1, 0, 1]),
+  };
+  const aesKeyParams = { name: 'AES-GCM', length: 128 };
+  const hmacKeyParams = {
+    name: 'HMAC',
+    hash: 'SHA-256',
+    length: 128,
+  };
+  const kmacKeyParams = { name: 'KMAC128', length: 128 };
+  const cases = [
+    ['RsaKeyGenParams', rsaKeyGen,
+     { modulusLength: kUnsignedLongMax }],
+    ['RsaHashedKeyGenParams', { ...rsaKeyGen, hash: 'SHA-256' },
+     { modulusLength: kUnsignedLongMax }],
+    ['AesKeyGenParams', aesKeyParams,
+     { length: kUnsignedShortMax }],
+    ['RsaPssParams', { name: 'RSA-PSS', saltLength: 20 },
+     { saltLength: kUnsignedLongMax }],
+    ['HmacKeyGenParams', hmacKeyParams,
+     { length: kUnsignedLongMax }],
+    ['HmacImportParams', hmacKeyParams,
+     { length: kUnsignedLongMax }],
+    ['CShakeParams', { name: 'cSHAKE128', outputLength: 256 },
+     { outputLength: kUnsignedLongMax }],
+    ['Pbkdf2Params', {
+      name: 'PBKDF2',
+      salt: empty,
+      iterations: 1,
+      hash: 'SHA-256',
+    }, { iterations: kUnsignedLongMax }],
+    ['AesDerivedKeyParams', aesKeyParams,
+     { length: kUnsignedShortMax }],
+    ['AeadParams', {
+      name: 'AES-GCM',
+      iv: Buffer.alloc(12),
+      tagLength: 128,
+    }, { tagLength: kOctetMax }],
+    ['AesCtrParams', {
+      name: 'AES-CTR',
+      counter: Buffer.alloc(16),
+      length: 128,
+    }, { length: kOctetMax }],
+    ['Argon2Params', {
+      name: 'Argon2id',
+      nonce: Buffer.alloc(8),
+      parallelism: 1,
+      memory: 8,
+      passes: 1,
+      version: 0x13,
+    }, {
+      parallelism: kUnsignedLongMax,
+      memory: kUnsignedLongMax,
+      passes: kUnsignedLongMax,
+      version: kOctetMax,
+    }],
+    ['KmacKeyGenParams', kmacKeyParams,
+     { length: kUnsignedLongMax }],
+    ['KmacImportParams', kmacKeyParams,
+     { length: kUnsignedLongMax }],
+    ['KmacParams', { name: 'KMAC128', outputLength: 256 },
+     { outputLength: kUnsignedLongMax }],
+    ['KangarooTwelveParams', { name: 'KT128', outputLength: 256 },
+     { outputLength: kUnsignedLongMax }],
+    ['TurboShakeParams', {
+      name: 'TurboSHAKE128',
+      outputLength: 256,
+      domainSeparation: 0x1f,
+    }, {
+      outputLength: kUnsignedLongMax,
+      domainSeparation: kOctetMax,
+    }],
+  ];
+
+  for (const [dictionary, base, members] of cases) {
+    const converter = converters[dictionary];
+    assertIdlDictionary(converter(base, opts), base);
+
+    for (const [member, max] of Object.entries(members)) {
+      assert.throws(
+        () => converter({ ...base, [member]: -1 }, opts), {
+          name: 'TypeError',
+          code: 'ERR_OUT_OF_RANGE',
+          message: `${prefix}: ${member} in ${context} is outside ` +
+                   `the expected range of 0 to ${max}.`,
+        });
+    }
+  }
+}
+
 // DOMString
 {
   assert.strictEqual(converters.DOMString(1), '1');
@@ -158,6 +271,14 @@ const opts = { prefix, context };
     code: 'ERR_INVALID_ARG_TYPE',
     message: `${prefix}: ${context} is a view on a SharedArrayBuffer, which is not allowed.`
   });
+
+  {
+    const resizable = new ArrayBuffer(8, { maxByteLength: 16 });
+    const view = new Uint8Array(resizable);
+
+    // TODO(panva): Reject resizable backing stores in a semver-major
+    assert.deepStrictEqual(converters.BigInteger(view), view);
+  }
 }
 
 // BufferSource
@@ -194,6 +315,39 @@ const opts = { prefix, context };
     code: 'ERR_INVALID_ARG_TYPE',
     message: `${prefix}: ${context} is a view on a SharedArrayBuffer, which is not allowed.`
   });
+
+  {
+    const resizable = new ArrayBuffer(8, { maxByteLength: 16 });
+    const view = new Uint8Array(resizable);
+    const dataView = new DataView(resizable);
+
+    // TODO(panva): Reject resizable backing stores in a semver-major by
+    // removing the crypto/webidl BufferSource override.
+    assert.deepStrictEqual(converters.BufferSource(resizable), resizable);
+    assert.deepStrictEqual(converters.BufferSource(view), view);
+    assert.deepStrictEqual(converters.BufferSource(dataView), dataView);
+    const resizableError = {
+      name: 'TypeError',
+      code: 'ERR_INVALID_ARG_TYPE',
+      message: `${prefix}: ${context} is backed by a resizable ` +
+        'ArrayBuffer, which is not allowed.',
+    };
+    assert.throws(() => converters.BufferSource(resizable, {
+      __proto__: null,
+      ...opts,
+      allowResizable: false,
+    }), resizableError);
+    assert.throws(() => converters.BufferSource(view, {
+      __proto__: null,
+      ...opts,
+      allowResizable: false,
+    }), resizableError);
+    assert.throws(() => converters.BufferSource(dataView, {
+      __proto__: null,
+      ...opts,
+      allowResizable: false,
+    }), resizableError);
+  }
 }
 
 // CryptoKey
@@ -231,14 +385,23 @@ const opts = { prefix, context };
     { oth: [] },
     { oth: [{ r: '', d: '', t: '' }] },
   ]) {
-    assert.deepStrictEqual(converters.JsonWebKey(good), good);
-    assert.deepStrictEqual(converters.JsonWebKey({ ...good, filtered: 'out' }), good);
+    assertJsonWebKey(converters.JsonWebKey(good), good);
+    assertJsonWebKey(converters.JsonWebKey({ ...good, filtered: 'out' }), good);
   }
 }
 
 // KeyFormat
 {
-  for (const good of ['jwk', 'spki', 'pkcs8', 'raw']) {
+  for (const good of [
+    'jwk',
+    'spki',
+    'pkcs8',
+    'raw',
+    'raw-public',
+    'raw-seed',
+    'raw-secret',
+    'raw-private',
+  ]) {
     assert.strictEqual(converters.KeyFormat(good), good);
   }
 
@@ -246,7 +409,7 @@ const opts = { prefix, context };
     assert.throws(() => converters.KeyFormat(bad, opts), {
       name: 'TypeError',
       code: 'ERR_INVALID_ARG_VALUE',
-      message: `${prefix}: ${context} value '${bad}' is not a valid enum value of type KeyFormat.`,
+      message: `${prefix}: ${context} '${bad}' is not a valid enum value of type KeyFormat.`,
     });
   }
 }
@@ -262,6 +425,10 @@ const opts = { prefix, context };
     'deriveBits',
     'wrapKey',
     'unwrapKey',
+    'encapsulateBits',
+    'decapsulateBits',
+    'encapsulateKey',
+    'decapsulateKey',
   ]) {
     assert.strictEqual(converters.KeyUsage(good), good);
   }
@@ -270,7 +437,7 @@ const opts = { prefix, context };
     assert.throws(() => converters.KeyUsage(bad, opts), {
       name: 'TypeError',
       code: 'ERR_INVALID_ARG_VALUE',
-      message: `${prefix}: ${context} value '${bad}' is not a valid enum value of type KeyUsage.`,
+      message: `${prefix}: ${context} '${bad}' is not a valid enum value of type KeyUsage.`,
     });
   }
 }
@@ -278,12 +445,12 @@ const opts = { prefix, context };
 // Algorithm
 {
   const good = { name: 'RSA-PSS' };
-  assert.deepStrictEqual(converters.Algorithm({ ...good, filtered: 'out' }, opts), good);
+  assertIdlDictionary(converters.Algorithm({ ...good, filtered: 'out' }, opts), good);
 
   assert.throws(() => converters.Algorithm({}, opts), {
     name: 'TypeError',
     code: 'ERR_MISSING_OPTION',
-    message: `${prefix}: ${context} can not be converted to 'Algorithm' because 'name' is required in 'Algorithm'.`,
+    message: `${prefix}: ${context} cannot be converted to 'Algorithm' because 'name' is required in 'Algorithm'.`,
   });
 }
 
@@ -303,12 +470,12 @@ const opts = { prefix, context };
       publicExponent: new Uint8Array([1, 0, 1]),
     },
   ]) {
-    assert.deepStrictEqual(converters.RsaHashedKeyGenParams({ ...good, filtered: 'out' }, opts), good);
+    assertIdlDictionary(converters.RsaHashedKeyGenParams({ ...good, filtered: 'out' }, opts), good);
     for (const required of ['hash', 'publicExponent', 'modulusLength']) {
       assert.throws(() => converters.RsaHashedKeyGenParams({ ...good, [required]: undefined }, opts), {
         name: 'TypeError',
         code: 'ERR_MISSING_OPTION',
-        message: `${prefix}: ${context} can not be converted to 'RsaHashedKeyGenParams' because '${required}' is required in 'RsaHashedKeyGenParams'.`,
+        message: `${prefix}: ${context} cannot be converted to 'RsaHashedKeyGenParams' because '${required}' is required in 'RsaHashedKeyGenParams'.`,
       });
     }
   }
@@ -320,11 +487,11 @@ const opts = { prefix, context };
     { name: 'RSA-OAEP', hash: { name: 'SHA-1' } },
     { name: 'RSA-OAEP', hash: 'SHA-1' },
   ]) {
-    assert.deepStrictEqual(converters.RsaHashedImportParams({ ...good, filtered: 'out' }, opts), good);
+    assertIdlDictionary(converters.RsaHashedImportParams({ ...good, filtered: 'out' }, opts), good);
     assert.throws(() => converters.RsaHashedImportParams({ ...good, hash: undefined }, opts), {
       name: 'TypeError',
       code: 'ERR_MISSING_OPTION',
-      message: `${prefix}: ${context} can not be converted to 'RsaHashedImportParams' because 'hash' is required in 'RsaHashedImportParams'.`,
+      message: `${prefix}: ${context} cannot be converted to 'RsaHashedImportParams' because 'hash' is required in 'RsaHashedImportParams'.`,
     });
   }
 }
@@ -332,19 +499,19 @@ const opts = { prefix, context };
 // RsaPssParams
 {
   const good = { name: 'RSA-PSS', saltLength: 20 };
-  assert.deepStrictEqual(converters.RsaPssParams({ ...good, filtered: 'out' }, opts), good);
+  assertIdlDictionary(converters.RsaPssParams({ ...good, filtered: 'out' }, opts), good);
 
   assert.throws(() => converters.RsaPssParams({ ...good, saltLength: undefined }, opts), {
     name: 'TypeError',
     code: 'ERR_MISSING_OPTION',
-    message: `${prefix}: ${context} can not be converted to 'RsaPssParams' because 'saltLength' is required in 'RsaPssParams'.`,
+    message: `${prefix}: ${context} cannot be converted to 'RsaPssParams' because 'saltLength' is required in 'RsaPssParams'.`,
   });
 }
 
 // RsaOaepParams
 {
   for (const good of [{ name: 'RSA-OAEP' }, { name: 'RSA-OAEP', label: Buffer.alloc(0) }]) {
-    assert.deepStrictEqual(converters.RsaOaepParams({ ...good, filtered: 'out' }, opts), good);
+    assertIdlDictionary(converters.RsaOaepParams({ ...good, filtered: 'out' }, opts), good);
   }
 }
 
@@ -354,12 +521,12 @@ const opts = { prefix, context };
     const { [name]: converter } = converters;
 
     const good = { name: 'ECDSA', namedCurve: 'P-256' };
-    assert.deepStrictEqual(converter({ ...good, filtered: 'out' }, opts), good);
+    assertIdlDictionary(converter({ ...good, filtered: 'out' }, opts), good);
 
     assert.throws(() => converter({ ...good, namedCurve: undefined }, opts), {
       name: 'TypeError',
       code: 'ERR_MISSING_OPTION',
-      message: `${prefix}: ${context} can not be converted to '${name}' because 'namedCurve' is required in '${name}'.`,
+      message: `${prefix}: ${context} cannot be converted to '${name}' because 'namedCurve' is required in '${name}'.`,
     });
   }
 }
@@ -370,11 +537,11 @@ const opts = { prefix, context };
     { name: 'ECDSA', hash: { name: 'SHA-1' } },
     { name: 'ECDSA', hash: 'SHA-1' },
   ]) {
-    assert.deepStrictEqual(converters.EcdsaParams({ ...good, filtered: 'out' }, opts), good);
+    assertIdlDictionary(converters.EcdsaParams({ ...good, filtered: 'out' }, opts), good);
     assert.throws(() => converters.EcdsaParams({ ...good, hash: undefined }, opts), {
       name: 'TypeError',
       code: 'ERR_MISSING_OPTION',
-      message: `${prefix}: ${context} can not be converted to 'EcdsaParams' because 'hash' is required in 'EcdsaParams'.`,
+      message: `${prefix}: ${context} cannot be converted to 'EcdsaParams' because 'hash' is required in 'EcdsaParams'.`,
     });
   }
 }
@@ -386,15 +553,15 @@ const opts = { prefix, context };
 
     for (const good of [
       { name: 'HMAC', hash: { name: 'SHA-1' } },
-      { name: 'HMAC', hash: { name: 'SHA-1' }, length: 20 },
+      { name: 'HMAC', hash: { name: 'SHA-1' }, length: 32 },
       { name: 'HMAC', hash: 'SHA-1' },
-      { name: 'HMAC', hash: 'SHA-1', length: 20 },
+      { name: 'HMAC', hash: 'SHA-1', length: 32 },
     ]) {
-      assert.deepStrictEqual(converter({ ...good, filtered: 'out' }, opts), good);
+      assertIdlDictionary(converter({ ...good, filtered: 'out' }, opts), good);
       assert.throws(() => converter({ ...good, hash: undefined }, opts), {
         name: 'TypeError',
         code: 'ERR_MISSING_OPTION',
-        message: `${prefix}: ${context} can not be converted to '${name}' because 'hash' is required in '${name}'.`,
+        message: `${prefix}: ${context} cannot be converted to '${name}' because 'hash' is required in '${name}'.`,
       });
     }
   }
@@ -406,12 +573,12 @@ const opts = { prefix, context };
     const { [name]: converter } = converters;
 
     const good = { name: 'AES-CBC', length: 128 };
-    assert.deepStrictEqual(converter({ ...good, filtered: 'out' }, opts), good);
+    assertIdlDictionary(converter({ ...good, filtered: 'out' }, opts), good);
 
     assert.throws(() => converter({ ...good, length: undefined }, opts), {
       name: 'TypeError',
       code: 'ERR_MISSING_OPTION',
-      message: `${prefix}: ${context} can not be converted to '${name}' because 'length' is required in '${name}'.`,
+      message: `${prefix}: ${context} cannot be converted to '${name}' because 'length' is required in '${name}'.`,
     });
   }
 }
@@ -422,12 +589,12 @@ const opts = { prefix, context };
     { name: 'HKDF', hash: { name: 'SHA-1' }, salt: Buffer.alloc(0), info: Buffer.alloc(0) },
     { name: 'HKDF', hash: 'SHA-1', salt: Buffer.alloc(0), info: Buffer.alloc(0) },
   ]) {
-    assert.deepStrictEqual(converters.HkdfParams({ ...good, filtered: 'out' }, opts), good);
+    assertIdlDictionary(converters.HkdfParams({ ...good, filtered: 'out' }, opts), good);
     for (const required of ['hash', 'salt', 'info']) {
       assert.throws(() => converters.HkdfParams({ ...good, [required]: undefined }, opts), {
         name: 'TypeError',
         code: 'ERR_MISSING_OPTION',
-        message: `${prefix}: ${context} can not be converted to 'HkdfParams' because '${required}' is required in 'HkdfParams'.`,
+        message: `${prefix}: ${context} cannot be converted to 'HkdfParams' because '${required}' is required in 'HkdfParams'.`,
       });
     }
   }
@@ -439,56 +606,96 @@ const opts = { prefix, context };
     { name: 'PBKDF2', hash: { name: 'SHA-1' }, iterations: 5, salt: Buffer.alloc(0) },
     { name: 'PBKDF2', hash: 'SHA-1', iterations: 5, salt: Buffer.alloc(0) },
   ]) {
-    assert.deepStrictEqual(converters.Pbkdf2Params({ ...good, filtered: 'out' }, opts), good);
+    assertIdlDictionary(converters.Pbkdf2Params({ ...good, filtered: 'out' }, opts), good);
     for (const required of ['hash', 'iterations', 'salt']) {
       assert.throws(() => converters.Pbkdf2Params({ ...good, [required]: undefined }, opts), {
         name: 'TypeError',
         code: 'ERR_MISSING_OPTION',
-        message: `${prefix}: ${context} can not be converted to 'Pbkdf2Params' because '${required}' is required in 'Pbkdf2Params'.`,
+        message: `${prefix}: ${context} cannot be converted to 'Pbkdf2Params' because '${required}' is required in 'Pbkdf2Params'.`,
       });
     }
   }
 }
 
+// Argon2Params
+{
+  const good = {
+    name: 'Argon2id',
+    memory: 8,
+    nonce: Buffer.alloc(8),
+    parallelism: 1,
+    passes: 1,
+  };
+
+  assertIdlDictionary(converters.Argon2Params({ ...good, filtered: 'out' }, opts), good);
+
+  assertIdlDictionary(
+    converters.Argon2Params({
+      ...good,
+      associatedData: Buffer.alloc(0),
+      secretValue: Buffer.alloc(0),
+    }, opts),
+    {
+      ...good,
+      associatedData: Buffer.alloc(0),
+      secretValue: Buffer.alloc(0),
+    });
+
+  for (const required of ['memory', 'nonce', 'parallelism', 'passes']) {
+    assert.throws(() => converters.Argon2Params({ ...good, [required]: undefined }, opts), {
+      name: 'TypeError',
+      code: 'ERR_MISSING_OPTION',
+      message: `${prefix}: ${context} cannot be converted to 'Argon2Params' because '${required}' is required in 'Argon2Params'.`,
+    });
+  }
+
+  const zeroPasses = converters.Argon2Params({ ...good, passes: 0 }, opts);
+  assert.strictEqual(zeroPasses.passes, 0);
+  assert.throws(() => webidl.validators.Argon2Params(zeroPasses), {
+    name: 'OperationError',
+    message: 'passes must be > 0',
+  });
+}
+
 // AesCbcParams
 {
-  const good = { name: 'AES-CBC', iv: Buffer.alloc(0) };
-  assert.deepStrictEqual(converters.AesCbcParams({ ...good, filtered: 'out' }, opts), good);
+  const good = { name: 'AES-CBC', iv: Buffer.alloc(16) };
+  assertIdlDictionary(converters.AesCbcParams({ ...good, filtered: 'out' }, opts), good);
 
   assert.throws(() => converters.AesCbcParams({ ...good, iv: undefined }, opts), {
     name: 'TypeError',
     code: 'ERR_MISSING_OPTION',
-    message: `${prefix}: ${context} can not be converted to 'AesCbcParams' because 'iv' is required in 'AesCbcParams'.`,
+    message: `${prefix}: ${context} cannot be converted to 'AesCbcParams' because 'iv' is required in 'AesCbcParams'.`,
   });
 }
 
-// AesGcmParams
+// AeadParams
 {
   for (const good of [
     { name: 'AES-GCM', iv: Buffer.alloc(0) },
-    { name: 'AES-GCM', iv: Buffer.alloc(0), tagLength: 16 },
-    { name: 'AES-GCM', iv: Buffer.alloc(0), tagLength: 16, additionalData: Buffer.alloc(0) },
+    { name: 'AES-GCM', iv: Buffer.alloc(0), tagLength: 64 },
+    { name: 'AES-GCM', iv: Buffer.alloc(0), tagLength: 64, additionalData: Buffer.alloc(0) },
   ]) {
-    assert.deepStrictEqual(converters.AesGcmParams({ ...good, filtered: 'out' }, opts), good);
+    assertIdlDictionary(converters.AeadParams({ ...good, filtered: 'out' }, opts), good);
 
-    assert.throws(() => converters.AesGcmParams({ ...good, iv: undefined }, opts), {
+    assert.throws(() => converters.AeadParams({ ...good, iv: undefined }, opts), {
       name: 'TypeError',
       code: 'ERR_MISSING_OPTION',
-      message: `${prefix}: ${context} can not be converted to 'AesGcmParams' because 'iv' is required in 'AesGcmParams'.`,
+      message: `${prefix}: ${context} cannot be converted to 'AeadParams' because 'iv' is required in 'AeadParams'.`,
     });
   }
 }
 
 // AesCtrParams
 {
-  const good = { name: 'AES-CTR', counter: Buffer.alloc(0), length: 20 };
-  assert.deepStrictEqual(converters.AesCtrParams({ ...good, filtered: 'out' }, opts), good);
+  const good = { name: 'AES-CTR', counter: Buffer.alloc(16), length: 20 };
+  assertIdlDictionary(converters.AesCtrParams({ ...good, filtered: 'out' }, opts), good);
 
   for (const required of ['counter', 'length']) {
     assert.throws(() => converters.AesCtrParams({ ...good, [required]: undefined }, opts), {
       name: 'TypeError',
       code: 'ERR_MISSING_OPTION',
-      message: `${prefix}: ${context} can not be converted to 'AesCtrParams' because '${required}' is required in 'AesCtrParams'.`,
+      message: `${prefix}: ${context} cannot be converted to 'AesCtrParams' because '${required}' is required in 'AesCtrParams'.`,
     });
   }
 }
@@ -497,22 +704,46 @@ const opts = { prefix, context };
 {
   subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']).then((kp) => {
     const good = { name: 'ECDH', public: kp.publicKey };
-    assert.deepStrictEqual(converters.EcdhKeyDeriveParams({ ...good, filtered: 'out' }, opts), good);
+    assertIdlDictionary(converters.EcdhKeyDeriveParams({ ...good, filtered: 'out' }, opts), good);
 
     assert.throws(() => converters.EcdhKeyDeriveParams({ ...good, public: undefined }, opts), {
       name: 'TypeError',
       code: 'ERR_MISSING_OPTION',
-      message: `${prefix}: ${context} can not be converted to 'EcdhKeyDeriveParams' because 'public' is required in 'EcdhKeyDeriveParams'.`,
+      message: `${prefix}: ${context} cannot be converted to 'EcdhKeyDeriveParams' because 'public' is required in 'EcdhKeyDeriveParams'.`,
     });
   }).then(common.mustCall());
 }
 
-// Ed448Params
+// ContextParams
 {
   for (const good of [
     { name: 'Ed448', context: new Uint8Array() },
     { name: 'Ed448' },
   ]) {
-    assert.deepStrictEqual(converters.Ed448Params({ ...good, filtered: 'out' }, opts), good);
+    assertIdlDictionary(converters.ContextParams({ ...good, filtered: 'out' }, opts), good);
   }
+}
+
+// Argon2Params
+{
+  const maxParallelism = 2 ** 24 - 1;
+  const good = {
+    name: 'Argon2id',
+    nonce: Buffer.alloc(8),
+    parallelism: maxParallelism,
+    memory: 8 * maxParallelism,
+    passes: 1,
+  };
+  assertIdlDictionary(converters.Argon2Params({ ...good, filtered: 'out' }, opts), good);
+
+  const excessiveParallelism = converters.Argon2Params({
+    ...good,
+    parallelism: maxParallelism + 1,
+    memory: 8 * (maxParallelism + 1),
+  }, opts);
+  assert.strictEqual(excessiveParallelism.parallelism, maxParallelism + 1);
+  assert.throws(() => webidl.validators.Argon2Params(excessiveParallelism), {
+    name: 'OperationError',
+    message: 'parallelism must be > 0 and <= 16777215',
+  });
 }

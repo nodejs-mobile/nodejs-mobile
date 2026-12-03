@@ -18,6 +18,7 @@ our %config = (
     "ARFLAGS" => [
         "qc"
     ],
+    "ASFLAGS" => [],
     "CC" => "gcc",
     "CFLAGS" => [
         "-Wall -O3"
@@ -30,14 +31,16 @@ our %config = (
         "-Wall -O3"
     ],
     "FIPSKEY" => "f4556650ac31d35461610bac4ed81b1a181b2d8a43ea2854cbae22ca74560813",
+    "FIPS_VENDOR" => "OpenSSL FIPS Provider",
     "HASHBANGPERL" => "/usr/bin/env perl",
     "LDFLAGS" => [],
     "LDLIBS" => [],
+    "OBJCOPY" => "objcopy",
     "PERL" => "/usr/bin/perl",
     "RANLIB" => "ranlib",
     "RC" => "windres",
     "RCFLAGS" => [],
-    "api" => "30000",
+    "api" => "30500",
     "b32" => "0",
     "b64" => "0",
     "b64l" => "1",
@@ -57,13 +60,14 @@ our %config = (
         "fuzz/build.info",
         "providers/build.info",
         "doc/build.info",
-        "test/build.info",
         "engines/build.info",
+        "exporters/build.info",
         "crypto/objects/build.info",
         "crypto/buffer/build.info",
         "crypto/bio/build.info",
         "crypto/stack/build.info",
         "crypto/lhash/build.info",
+        "crypto/hashtable/build.info",
         "crypto/rand/build.info",
         "crypto/evp/build.info",
         "crypto/asn1/build.info",
@@ -81,6 +85,7 @@ our %config = (
         "crypto/md5/build.info",
         "crypto/sha/build.info",
         "crypto/mdc2/build.info",
+        "crypto/ml_kem/build.info",
         "crypto/hmac/build.info",
         "crypto/ripemd/build.info",
         "crypto/whrlpool/build.info",
@@ -109,6 +114,7 @@ our %config = (
         "crypto/dso/build.info",
         "crypto/engine/build.info",
         "crypto/err/build.info",
+        "crypto/comp/build.info",
         "crypto/http/build.info",
         "crypto/ocsp/build.info",
         "crypto/cms/build.info",
@@ -122,11 +128,20 @@ our %config = (
         "crypto/cmp/build.info",
         "crypto/encode_decode/build.info",
         "crypto/ffc/build.info",
+        "crypto/hpke/build.info",
+        "crypto/thread/build.info",
+        "crypto/ml_dsa/build.info",
+        "crypto/slh_dsa/build.info",
+        "crypto/rbtree/build.info",
+        "ssl/record/build.info",
+        "ssl/rio/build.info",
+        "ssl/quic/build.info",
         "apps/lib/build.info",
         "providers/common/build.info",
         "providers/implementations/build.info",
         "providers/fips/build.info",
         "doc/man1/build.info",
+        "ssl/record/methods/build.info",
         "providers/common/der/build.info",
         "providers/implementations/digests/build.info",
         "providers/implementations/ciphers/build.info",
@@ -140,9 +155,10 @@ our %config = (
         "providers/implementations/encode_decode/build.info",
         "providers/implementations/storemgmt/build.info",
         "providers/implementations/kem/build.info",
+        "providers/implementations/skeymgmt/build.info",
         "providers/implementations/rands/seeding/build.info"
     ],
-    "build_metadata" => "+quic",
+    "build_metadata" => "",
     "build_type" => "release",
     "builddir" => ".",
     "cflags" => [
@@ -159,7 +175,7 @@ our %config = (
     ],
     "dynamic_engines" => "0",
     "ex_libs" => [],
-    "full_version" => "3.0.13+quic",
+    "full_version" => "3.5.9",
     "includes" => [],
     "lflags" => [],
     "lib_defines" => [
@@ -168,37 +184,49 @@ our %config = (
     "libdir" => "",
     "major" => "3",
     "makedep_scheme" => "gcc",
-    "minor" => "0",
+    "minor" => "5",
     "openssl_api_defines" => [
-        "OPENSSL_CONFIGURED_API=30000"
+        "OPENSSL_CONFIGURED_API=30500"
     ],
     "openssl_feature_defines" => [
         "OPENSSL_RAND_SEED_OS",
         "OPENSSL_THREADS",
         "OPENSSL_NO_AFALGENG",
         "OPENSSL_NO_ASAN",
-        "OPENSSL_NO_COMP",
+        "OPENSSL_NO_BROTLI_DYNAMIC",
         "OPENSSL_NO_CRYPTO_MDEBUG",
         "OPENSSL_NO_CRYPTO_MDEBUG_BACKTRACE",
+        "OPENSSL_NO_DEMOS",
         "OPENSSL_NO_DEVCRYPTOENG",
         "OPENSSL_NO_EC_NISTP_64_GCC_128",
         "OPENSSL_NO_EGD",
         "OPENSSL_NO_EXTERNAL_TESTS",
+        "OPENSSL_NO_FIPS_JITTER",
         "OPENSSL_NO_FUZZ_AFL",
         "OPENSSL_NO_FUZZ_LIBFUZZER",
+        "OPENSSL_NO_H3DEMO",
+        "OPENSSL_NO_HQINTEROP",
+        "OPENSSL_NO_JITTER",
         "OPENSSL_NO_KTLS",
         "OPENSSL_NO_LOADERENG",
         "OPENSSL_NO_MD2",
         "OPENSSL_NO_MSAN",
+        "OPENSSL_NO_PIE",
         "OPENSSL_NO_RC5",
         "OPENSSL_NO_SCTP",
         "OPENSSL_NO_SSL3",
         "OPENSSL_NO_SSL3_METHOD",
+        "OPENSSL_NO_SSLKEYLOG",
+        "OPENSSL_NO_TESTS",
+        "OPENSSL_NO_TFO",
         "OPENSSL_NO_TRACE",
         "OPENSSL_NO_UBSAN",
         "OPENSSL_NO_UNIT_TEST",
         "OPENSSL_NO_UPLINK",
         "OPENSSL_NO_WEAK_SSL_CIPHERS",
+        "OPENSSL_NO_WINSTORE",
+        "OPENSSL_NO_ZLIB_DYNAMIC",
+        "OPENSSL_NO_ZSTD_DYNAMIC",
         "OPENSSL_NO_DYNAMIC_ENGINE"
     ],
     "openssl_other_defines" => [
@@ -206,17 +234,23 @@ our %config = (
     ],
     "openssl_sys_defines" => [],
     "openssldir" => "",
-    "options" => "enable-ssl-trace enable-fips no-afalgeng no-asan no-buildtest-c++ no-comp no-crypto-mdebug no-crypto-mdebug-backtrace no-devcryptoeng no-dynamic-engine no-ec_nistp_64_gcc_128 no-egd no-external-tests no-fuzz-afl no-fuzz-libfuzzer no-ktls no-loadereng no-md2 no-msan no-rc5 no-sctp no-shared no-ssl3 no-ssl3-method no-trace no-ubsan no-unit-test no-uplink no-weak-ssl-ciphers no-zlib no-zlib-dynamic",
-    "patch" => "13",
+    "options" => "enable-ssl-trace enable-fips enable-zlib --with-zlib-include=../../zlib enable-brotli --with-brotli-include=../../brotli/c/include enable-zstd --with-zstd-include=../../zstd/lib no-afalgeng no-asan no-brotli-dynamic no-buildtest-c++ no-crypto-mdebug no-crypto-mdebug-backtrace no-demos no-devcryptoeng no-dynamic-engine no-ec_nistp_64_gcc_128 no-egd no-external-tests no-fips-jitter no-fuzz-afl no-fuzz-libfuzzer no-h3demo no-hqinterop no-jitter no-ktls no-loadereng no-md2 no-msan no-pie no-rc5 no-sctp no-shared no-ssl3 no-ssl3-method no-sslkeylog no-tests no-tfo no-trace no-ubsan no-unit-test no-uplink no-weak-ssl-ciphers no-winstore no-zlib-dynamic no-zstd-dynamic",
+    "patch" => "9",
     "perl_archname" => "x86_64-linux-gnu-thread-multi",
     "perl_cmd" => "/usr/bin/perl",
     "perl_version" => "5.34.0",
     "perlargv" => [
-        "no-comp",
+        "no-tests",
         "no-shared",
         "no-afalgeng",
         "enable-ssl-trace",
         "enable-fips",
+        "zlib",
+        "--with-zlib-include=../../zlib",
+        "enable-brotli",
+        "--with-brotli-include=../../brotli/c/include",
+        "enable-zstd",
+        "--with-zstd-include=../../zstd/lib",
         "linux-aarch64"
     ],
     "perlenv" => {
@@ -240,6 +274,7 @@ our %config = (
         "LDLIBS" => undef,
         "MT" => undef,
         "MTFLAGS" => undef,
+        "OBJCOPY" => undef,
         "OPENSSL_LOCAL_CONFIG_DIR" => undef,
         "PERL" => undef,
         "RANLIB" => undef,
@@ -259,11 +294,11 @@ our %config = (
     "prerelease" => "",
     "processor" => "",
     "rc4_int" => "unsigned char",
-    "release_date" => "30 Jan 2024",
-    "shlib_version" => "81.3",
+    "release_date" => "29 Sep 2026",
+    "shlib_version" => "3",
     "sourcedir" => ".",
     "target" => "linux-aarch64",
-    "version" => "3.0.13"
+    "version" => "3.5.9"
 );
 our %target = (
     "AR" => "ar",
@@ -273,6 +308,7 @@ our %target = (
     "CXX" => "g++",
     "CXXFLAGS" => "-Wall -O3",
     "HASHBANGPERL" => "/usr/bin/env perl",
+    "OBJCOPY" => "objcopy",
     "RANLIB" => "ranlib",
     "RC" => "windres",
     "_conf_fname_int" => [
@@ -284,6 +320,8 @@ our %target = (
         "Configurations/shared-info.pl"
     ],
     "asm_arch" => "aarch64",
+    "bin_cflags" => "",
+    "bin_lflags" => "",
     "bn_ops" => "SIXTY_FOUR_BIT_LONG RC4_CHAR",
     "build_file" => "Makefile",
     "build_scheme" => [
@@ -294,7 +332,10 @@ our %target = (
     "cppflags" => "",
     "cxxflags" => "-std=c++11 -pthread",
     "defines" => [
-        "OPENSSL_BUILDING_OPENSSL"
+        "OPENSSL_BUILDING_OPENSSL",
+        "BROTLI",
+        "ZLIB",
+        "ZSTD"
     ],
     "disable" => [],
     "dso_ldflags" => "-Wl,-z,defs",
@@ -302,8 +343,12 @@ our %target = (
     "enable" => [
         "afalgeng"
     ],
-    "ex_libs" => "-ldl -pthread",
-    "includes" => [],
+    "ex_libs" => "-lz -lbrotlienc -lbrotlidec -lbrotlicommon -lm -lzstd -ldl -pthread",
+    "includes" => [
+        "../../brotli/c/include",
+        "../../zlib",
+        "../../zstd/lib"
+    ],
     "lflags" => "",
     "lib_cflags" => "",
     "lib_cppflags" => "-DOPENSSL_USE_NODELETE",
@@ -328,20 +373,26 @@ our %target = (
 our @disablables = (
     "acvp-tests",
     "afalgeng",
+    "apps",
+    "argon2",
     "aria",
     "asan",
     "asm",
     "async",
+    "atexit",
     "autoalginit",
     "autoerrinit",
     "autoload-config",
     "bf",
     "blake2",
+    "brotli",
+    "brotli-dynamic",
     "buildtest-c++",
     "bulk",
     "cached-fetch",
     "camellia",
     "capieng",
+    "winstore",
     "cast",
     "chacha",
     "cmac",
@@ -350,11 +401,16 @@ our @disablables = (
     "comp",
     "crypto-mdebug",
     "ct",
+    "default-thread-pool",
+    "demos",
+    "h3demo",
+    "hqinterop",
     "deprecated",
     "des",
     "devcryptoeng",
     "dgram",
     "dh",
+    "docs",
     "dsa",
     "dso",
     "dtls",
@@ -364,6 +420,7 @@ our @disablables = (
     "ec_nistp_64_gcc_128",
     "ecdh",
     "ecdsa",
+    "ecx",
     "egd",
     "engine",
     "err",
@@ -371,10 +428,15 @@ our @disablables = (
     "filenames",
     "fips",
     "fips-securitychecks",
+    "fips-post",
+    "fips-jitter",
     "fuzz-afl",
     "fuzz-libfuzzer",
     "gost",
+    "http",
     "idea",
+    "integrity-only-ciphers",
+    "jitter",
     "ktls",
     "legacy",
     "loadereng",
@@ -382,6 +444,8 @@ our @disablables = (
     "md2",
     "md4",
     "mdc2",
+    "ml-dsa",
+    "ml-kem",
     "module",
     "msan",
     "multiblock",
@@ -390,11 +454,13 @@ our @disablables = (
     "ocsp",
     "padlockeng",
     "pic",
+    "pie",
     "pinshared",
     "poly1305",
     "posix-io",
     "psk",
     "quic",
+    "unstable-qlog",
     "rc2",
     "rc4",
     "rc5",
@@ -408,7 +474,9 @@ our @disablables = (
     "shared",
     "siphash",
     "siv",
+    "slh-dsa",
     "sm2",
+    "sm2-precomp",
     "sm3",
     "sm4",
     "sock",
@@ -419,9 +487,13 @@ our @disablables = (
     "ssl-trace",
     "static-engine",
     "stdio",
+    "sslkeylog",
     "tests",
+    "tfo",
+    "thread-pool",
     "threads",
     "tls",
+    "tls-deprecated-ec",
     "trace",
     "ts",
     "ubsan",
@@ -432,6 +504,8 @@ our @disablables = (
     "whirlpool",
     "zlib",
     "zlib-dynamic",
+    "zstd",
+    "zstd-dynamic",
     "ssl3",
     "ssl3-method",
     "tls1",
@@ -452,35 +526,49 @@ our @disablables_int = (
 our %disabled = (
     "afalgeng" => "option",
     "asan" => "default",
+    "brotli-dynamic" => "default",
     "buildtest-c++" => "default",
-    "comp" => "option",
     "crypto-mdebug" => "default",
     "crypto-mdebug-backtrace" => "default",
+    "demos" => "default",
     "devcryptoeng" => "default",
     "dynamic-engine" => "cascade",
     "ec_nistp_64_gcc_128" => "default",
     "egd" => "default",
     "external-tests" => "default",
+    "fips-jitter" => "default",
     "fuzz-afl" => "default",
     "fuzz-libfuzzer" => "default",
+    "h3demo" => "default",
+    "hqinterop" => "default",
+    "jitter" => "default",
     "ktls" => "default",
     "loadereng" => "cascade",
     "md2" => "default",
     "msan" => "default",
+    "pie" => "default",
     "rc5" => "default",
     "sctp" => "default",
     "shared" => "option",
     "ssl3" => "default",
     "ssl3-method" => "default",
+    "sslkeylog" => "default",
+    "tests" => "option",
+    "tfo" => "default",
     "trace" => "default",
     "ubsan" => "default",
     "unit-test" => "default",
     "uplink" => "no uplink_arch",
     "weak-ssl-ciphers" => "default",
-    "zlib" => "default",
-    "zlib-dynamic" => "default"
+    "winstore" => "not-windows",
+    "zlib-dynamic" => "default",
+    "zstd-dynamic" => "default"
 );
-our %withargs = ();
+our %withargs = (
+    "brotli_include" => "../../brotli/c/include",
+    "zlib_include" => "../../zlib",
+    "zstd_include" => "../../zstd/lib"
+);
 our %unified_info = (
     "attributes" => {
         "depends" => {
@@ -704,6 +792,11 @@ our %unified_info = (
                     "pod" => "1"
                 }
             },
+            "doc/man1/openssl-skeyutl.pod" => {
+                "doc/man1/openssl-skeyutl.pod.in" => {
+                    "pod" => "1"
+                }
+            },
             "doc/man1/openssl-smime.pod" => {
                 "doc/man1/openssl-smime.pod.in" => {
                     "pod" => "1"
@@ -761,6 +854,21 @@ our %unified_info = (
             }
         },
         "generate" => {
+            "exporters/OpenSSLConfig.cmake" => {
+                "exporter" => "cmake"
+            },
+            "exporters/OpenSSLConfigVersion.cmake" => {
+                "exporter" => "cmake"
+            },
+            "exporters/libcrypto.pc" => {
+                "exporter" => "pkg-config"
+            },
+            "exporters/libssl.pc" => {
+                "exporter" => "pkg-config"
+            },
+            "exporters/openssl.pc" => {
+                "exporter" => "pkg-config"
+            },
             "include/openssl/configuration.h" => {
                 "skip" => "1"
             }
@@ -781,790 +889,13 @@ our %unified_info = (
             "providers/liblegacy.a" => {
                 "noinst" => "1"
             },
-            "test/libtestutil.a" => {
-                "has_main" => "1",
+            "providers/libtemplate.a" => {
                 "noinst" => "1"
             }
         },
         "modules" => {
             "providers/fips" => {
                 "fips" => "1"
-            },
-            "test/p_minimal" => {
-                "noinst" => "1"
-            },
-            "test/p_test" => {
-                "noinst" => "1"
-            }
-        },
-        "programs" => {
-            "fuzz/asn1-test" => {
-                "noinst" => "1"
-            },
-            "fuzz/asn1parse-test" => {
-                "noinst" => "1"
-            },
-            "fuzz/bignum-test" => {
-                "noinst" => "1"
-            },
-            "fuzz/bndiv-test" => {
-                "noinst" => "1"
-            },
-            "fuzz/client-test" => {
-                "noinst" => "1"
-            },
-            "fuzz/cmp-test" => {
-                "noinst" => "1"
-            },
-            "fuzz/cms-test" => {
-                "noinst" => "1"
-            },
-            "fuzz/conf-test" => {
-                "noinst" => "1"
-            },
-            "fuzz/crl-test" => {
-                "noinst" => "1"
-            },
-            "fuzz/ct-test" => {
-                "noinst" => "1"
-            },
-            "fuzz/server-test" => {
-                "noinst" => "1"
-            },
-            "fuzz/x509-test" => {
-                "noinst" => "1"
-            },
-            "test/aborttest" => {
-                "noinst" => "1"
-            },
-            "test/acvp_test" => {
-                "noinst" => "1"
-            },
-            "test/aesgcmtest" => {
-                "noinst" => "1"
-            },
-            "test/afalgtest" => {
-                "noinst" => "1"
-            },
-            "test/algorithmid_test" => {
-                "noinst" => "1"
-            },
-            "test/asn1_decode_test" => {
-                "noinst" => "1"
-            },
-            "test/asn1_dsa_internal_test" => {
-                "noinst" => "1"
-            },
-            "test/asn1_encode_test" => {
-                "noinst" => "1"
-            },
-            "test/asn1_internal_test" => {
-                "noinst" => "1"
-            },
-            "test/asn1_stable_parse_test" => {
-                "noinst" => "1"
-            },
-            "test/asn1_string_table_test" => {
-                "noinst" => "1"
-            },
-            "test/asn1_time_test" => {
-                "noinst" => "1"
-            },
-            "test/asynciotest" => {
-                "noinst" => "1"
-            },
-            "test/asynctest" => {
-                "noinst" => "1"
-            },
-            "test/bad_dtls_test" => {
-                "noinst" => "1"
-            },
-            "test/bftest" => {
-                "noinst" => "1"
-            },
-            "test/bio_callback_test" => {
-                "noinst" => "1"
-            },
-            "test/bio_core_test" => {
-                "noinst" => "1"
-            },
-            "test/bio_enc_test" => {
-                "noinst" => "1"
-            },
-            "test/bio_memleak_test" => {
-                "noinst" => "1"
-            },
-            "test/bio_prefix_text" => {
-                "noinst" => "1"
-            },
-            "test/bio_readbuffer_test" => {
-                "noinst" => "1"
-            },
-            "test/bioprinttest" => {
-                "noinst" => "1"
-            },
-            "test/bn_internal_test" => {
-                "noinst" => "1"
-            },
-            "test/bntest" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_aes" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_async" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_blowfish" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_bn" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_buffer" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_camellia" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_cast" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_cmac" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_cmp_util" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_conf_api" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_conftypes" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_core" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_core_dispatch" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_core_names" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_core_object" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_cryptoerr_legacy" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_decoder" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_des" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_dh" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_dsa" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_dtls1" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_e_os2" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_ebcdic" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_ec" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_ecdh" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_ecdsa" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_encoder" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_engine" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_evp" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_fips_names" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_hmac" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_http" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_idea" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_kdf" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_macros" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_md4" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_md5" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_mdc2" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_modes" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_obj_mac" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_objects" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_ossl_typ" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_param_build" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_params" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_pem" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_pem2" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_prov_ssl" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_provider" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_quic" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_rand" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_rc2" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_rc4" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_ripemd" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_rsa" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_seed" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_self_test" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_sha" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_srtp" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_ssl2" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_sslerr_legacy" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_stack" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_store" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_symhacks" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_tls1" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_ts" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_txt_db" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_types" => {
-                "noinst" => "1"
-            },
-            "test/buildtest_c_whrlpool" => {
-                "noinst" => "1"
-            },
-            "test/casttest" => {
-                "noinst" => "1"
-            },
-            "test/chacha_internal_test" => {
-                "noinst" => "1"
-            },
-            "test/cipher_overhead_test" => {
-                "noinst" => "1"
-            },
-            "test/cipherbytes_test" => {
-                "noinst" => "1"
-            },
-            "test/cipherlist_test" => {
-                "noinst" => "1"
-            },
-            "test/ciphername_test" => {
-                "noinst" => "1"
-            },
-            "test/clienthellotest" => {
-                "noinst" => "1"
-            },
-            "test/cmactest" => {
-                "noinst" => "1"
-            },
-            "test/cmp_asn_test" => {
-                "noinst" => "1"
-            },
-            "test/cmp_client_test" => {
-                "noinst" => "1"
-            },
-            "test/cmp_ctx_test" => {
-                "noinst" => "1"
-            },
-            "test/cmp_hdr_test" => {
-                "noinst" => "1"
-            },
-            "test/cmp_msg_test" => {
-                "noinst" => "1"
-            },
-            "test/cmp_protect_test" => {
-                "noinst" => "1"
-            },
-            "test/cmp_server_test" => {
-                "noinst" => "1"
-            },
-            "test/cmp_status_test" => {
-                "noinst" => "1"
-            },
-            "test/cmp_vfy_test" => {
-                "noinst" => "1"
-            },
-            "test/cmsapitest" => {
-                "noinst" => "1"
-            },
-            "test/conf_include_test" => {
-                "noinst" => "1"
-            },
-            "test/confdump" => {
-                "noinst" => "1"
-            },
-            "test/constant_time_test" => {
-                "noinst" => "1"
-            },
-            "test/context_internal_test" => {
-                "noinst" => "1"
-            },
-            "test/crltest" => {
-                "noinst" => "1"
-            },
-            "test/ct_test" => {
-                "noinst" => "1"
-            },
-            "test/ctype_internal_test" => {
-                "noinst" => "1"
-            },
-            "test/curve448_internal_test" => {
-                "noinst" => "1"
-            },
-            "test/d2i_test" => {
-                "noinst" => "1"
-            },
-            "test/danetest" => {
-                "noinst" => "1"
-            },
-            "test/defltfips_test" => {
-                "noinst" => "1"
-            },
-            "test/destest" => {
-                "noinst" => "1"
-            },
-            "test/dhtest" => {
-                "noinst" => "1"
-            },
-            "test/drbgtest" => {
-                "noinst" => "1"
-            },
-            "test/dsa_no_digest_size_test" => {
-                "noinst" => "1"
-            },
-            "test/dsatest" => {
-                "noinst" => "1"
-            },
-            "test/dtls_mtu_test" => {
-                "noinst" => "1"
-            },
-            "test/dtlstest" => {
-                "noinst" => "1"
-            },
-            "test/dtlsv1listentest" => {
-                "noinst" => "1"
-            },
-            "test/ec_internal_test" => {
-                "noinst" => "1"
-            },
-            "test/ecdsatest" => {
-                "noinst" => "1"
-            },
-            "test/ecstresstest" => {
-                "noinst" => "1"
-            },
-            "test/ectest" => {
-                "noinst" => "1"
-            },
-            "test/endecode_test" => {
-                "noinst" => "1"
-            },
-            "test/endecoder_legacy_test" => {
-                "noinst" => "1"
-            },
-            "test/enginetest" => {
-                "noinst" => "1"
-            },
-            "test/errtest" => {
-                "noinst" => "1"
-            },
-            "test/evp_extra_test" => {
-                "noinst" => "1"
-            },
-            "test/evp_extra_test2" => {
-                "noinst" => "1"
-            },
-            "test/evp_fetch_prov_test" => {
-                "noinst" => "1"
-            },
-            "test/evp_kdf_test" => {
-                "noinst" => "1"
-            },
-            "test/evp_libctx_test" => {
-                "noinst" => "1"
-            },
-            "test/evp_pkey_ctx_new_from_name" => {
-                "noinst" => "1"
-            },
-            "test/evp_pkey_dparams_test" => {
-                "noinst" => "1"
-            },
-            "test/evp_pkey_provided_test" => {
-                "noinst" => "1"
-            },
-            "test/evp_test" => {
-                "noinst" => "1"
-            },
-            "test/exdatatest" => {
-                "noinst" => "1"
-            },
-            "test/exptest" => {
-                "noinst" => "1"
-            },
-            "test/ext_internal_test" => {
-                "noinst" => "1"
-            },
-            "test/fatalerrtest" => {
-                "noinst" => "1"
-            },
-            "test/ffc_internal_test" => {
-                "noinst" => "1"
-            },
-            "test/fips_version_test" => {
-                "noinst" => "1"
-            },
-            "test/gmdifftest" => {
-                "noinst" => "1"
-            },
-            "test/hexstr_test" => {
-                "noinst" => "1"
-            },
-            "test/hmactest" => {
-                "noinst" => "1"
-            },
-            "test/http_test" => {
-                "noinst" => "1"
-            },
-            "test/ideatest" => {
-                "noinst" => "1"
-            },
-            "test/igetest" => {
-                "noinst" => "1"
-            },
-            "test/keymgmt_internal_test" => {
-                "noinst" => "1"
-            },
-            "test/lhash_test" => {
-                "noinst" => "1"
-            },
-            "test/localetest" => {
-                "noinst" => "1"
-            },
-            "test/mdc2_internal_test" => {
-                "noinst" => "1"
-            },
-            "test/mdc2test" => {
-                "noinst" => "1"
-            },
-            "test/memleaktest" => {
-                "noinst" => "1"
-            },
-            "test/modes_internal_test" => {
-                "noinst" => "1"
-            },
-            "test/namemap_internal_test" => {
-                "noinst" => "1"
-            },
-            "test/nodefltctxtest" => {
-                "noinst" => "1"
-            },
-            "test/ocspapitest" => {
-                "noinst" => "1"
-            },
-            "test/ossl_store_test" => {
-                "noinst" => "1"
-            },
-            "test/packettest" => {
-                "noinst" => "1"
-            },
-            "test/param_build_test" => {
-                "noinst" => "1"
-            },
-            "test/params_api_test" => {
-                "noinst" => "1"
-            },
-            "test/params_conversion_test" => {
-                "noinst" => "1"
-            },
-            "test/params_test" => {
-                "noinst" => "1"
-            },
-            "test/pbelutest" => {
-                "noinst" => "1"
-            },
-            "test/pbetest" => {
-                "noinst" => "1"
-            },
-            "test/pem_read_depr_test" => {
-                "noinst" => "1"
-            },
-            "test/pemtest" => {
-                "noinst" => "1"
-            },
-            "test/pkcs12_format_test" => {
-                "noinst" => "1"
-            },
-            "test/pkcs7_test" => {
-                "noinst" => "1"
-            },
-            "test/pkey_meth_kdf_test" => {
-                "noinst" => "1"
-            },
-            "test/pkey_meth_test" => {
-                "noinst" => "1"
-            },
-            "test/poly1305_internal_test" => {
-                "noinst" => "1"
-            },
-            "test/property_test" => {
-                "noinst" => "1"
-            },
-            "test/prov_config_test" => {
-                "noinst" => "1"
-            },
-            "test/provfetchtest" => {
-                "noinst" => "1"
-            },
-            "test/provider_fallback_test" => {
-                "noinst" => "1"
-            },
-            "test/provider_internal_test" => {
-                "noinst" => "1"
-            },
-            "test/provider_pkey_test" => {
-                "noinst" => "1"
-            },
-            "test/provider_status_test" => {
-                "noinst" => "1"
-            },
-            "test/provider_test" => {
-                "noinst" => "1"
-            },
-            "test/punycode_test" => {
-                "noinst" => "1"
-            },
-            "test/rand_status_test" => {
-                "noinst" => "1"
-            },
-            "test/rand_test" => {
-                "noinst" => "1"
-            },
-            "test/rc2test" => {
-                "noinst" => "1"
-            },
-            "test/rc4test" => {
-                "noinst" => "1"
-            },
-            "test/rc5test" => {
-                "noinst" => "1"
-            },
-            "test/rdrand_sanitytest" => {
-                "noinst" => "1"
-            },
-            "test/recordlentest" => {
-                "noinst" => "1"
-            },
-            "test/rsa_complex" => {
-                "noinst" => "1"
-            },
-            "test/rsa_mp_test" => {
-                "noinst" => "1"
-            },
-            "test/rsa_sp800_56b_test" => {
-                "noinst" => "1"
-            },
-            "test/rsa_test" => {
-                "noinst" => "1"
-            },
-            "test/sanitytest" => {
-                "noinst" => "1"
-            },
-            "test/secmemtest" => {
-                "noinst" => "1"
-            },
-            "test/servername_test" => {
-                "noinst" => "1"
-            },
-            "test/sha_test" => {
-                "noinst" => "1"
-            },
-            "test/siphash_internal_test" => {
-                "noinst" => "1"
-            },
-            "test/sm2_internal_test" => {
-                "noinst" => "1"
-            },
-            "test/sm3_internal_test" => {
-                "noinst" => "1"
-            },
-            "test/sm4_internal_test" => {
-                "noinst" => "1"
-            },
-            "test/sparse_array_test" => {
-                "noinst" => "1"
-            },
-            "test/srptest" => {
-                "noinst" => "1"
-            },
-            "test/ssl_cert_table_internal_test" => {
-                "noinst" => "1"
-            },
-            "test/ssl_ctx_test" => {
-                "noinst" => "1"
-            },
-            "test/ssl_old_test" => {
-                "noinst" => "1"
-            },
-            "test/ssl_test" => {
-                "noinst" => "1"
-            },
-            "test/ssl_test_ctx_test" => {
-                "noinst" => "1"
-            },
-            "test/sslapitest" => {
-                "noinst" => "1"
-            },
-            "test/sslbuffertest" => {
-                "noinst" => "1"
-            },
-            "test/sslcorrupttest" => {
-                "noinst" => "1"
-            },
-            "test/stack_test" => {
-                "noinst" => "1"
-            },
-            "test/sysdefaulttest" => {
-                "noinst" => "1"
-            },
-            "test/test_test" => {
-                "noinst" => "1"
-            },
-            "test/threadstest" => {
-                "noinst" => "1"
-            },
-            "test/threadstest_fips" => {
-                "noinst" => "1"
-            },
-            "test/time_offset_test" => {
-                "noinst" => "1"
-            },
-            "test/tls13ccstest" => {
-                "noinst" => "1"
-            },
-            "test/tls13encryptiontest" => {
-                "noinst" => "1"
-            },
-            "test/trace_api_test" => {
-                "noinst" => "1"
-            },
-            "test/uitest" => {
-                "noinst" => "1"
-            },
-            "test/upcallstest" => {
-                "noinst" => "1"
-            },
-            "test/user_property_test" => {
-                "noinst" => "1"
-            },
-            "test/v3ext" => {
-                "noinst" => "1"
-            },
-            "test/v3nametest" => {
-                "noinst" => "1"
-            },
-            "test/verify_extra_test" => {
-                "noinst" => "1"
-            },
-            "test/versions" => {
-                "noinst" => "1"
-            },
-            "test/wpackettest" => {
-                "noinst" => "1"
-            },
-            "test/x509_check_cert_pkey_test" => {
-                "noinst" => "1"
-            },
-            "test/x509_dup_cert_test" => {
-                "noinst" => "1"
-            },
-            "test/x509_internal_test" => {
-                "noinst" => "1"
-            },
-            "test/x509_time_test" => {
-                "noinst" => "1"
-            },
-            "test/x509aux" => {
-                "noinst" => "1"
             }
         },
         "scripts" => {
@@ -1598,15 +929,21 @@ our %unified_info = (
     },
     "defines" => {
         "libcrypto" => [
+            "BSAES_ASM",
             "ECP_NISTZ256_ASM",
+            "ECP_SM2P256_ASM",
             "KECCAK1600_ASM",
+            "MD5_ASM",
             "OPENSSL_BN_ASM_MONT",
             "OPENSSL_CPUID_OBJ",
+            "OPENSSL_SM3_ASM",
             "POLY1305_ASM",
             "SHA1_ASM",
             "SHA256_ASM",
             "SHA512_ASM",
-            "VPAES_ASM"
+            "SM4_ASM",
+            "VPAES_ASM",
+            "VPSM4_ASM"
         ],
         "providers/fips" => [
             "FIPS_MODULE"
@@ -1616,16 +953,22 @@ our %unified_info = (
             "OPENSSL_CPUID_OBJ"
         ],
         "providers/libdefault.a" => [
+            "BSAES_ASM",
             "ECP_NISTZ256_ASM",
+            "ECP_SM2P256_ASM",
             "KECCAK1600_ASM",
             "OPENSSL_CPUID_OBJ",
             "SHA1_ASM",
             "SHA256_ASM",
             "SHA512_ASM",
-            "VPAES_ASM"
+            "SM4_ASM",
+            "VPAES_ASM",
+            "VPSM4_ASM"
         ],
         "providers/libfips.a" => [
+            "BSAES_ASM",
             "ECP_NISTZ256_ASM",
+            "ECP_SM2P256_ASM",
             "FIPS_MODULE",
             "KECCAK1600_ASM",
             "OPENSSL_BN_ASM_MONT",
@@ -1633,28 +976,31 @@ our %unified_info = (
             "SHA1_ASM",
             "SHA256_ASM",
             "SHA512_ASM",
-            "VPAES_ASM"
+            "SM4_ASM",
+            "VPAES_ASM",
+            "VPSM4_ASM"
         ],
-        "test/evp_extra_test" => [
-            "STATIC_LEGACY"
-        ],
-        "test/provider_internal_test" => [
-            "PROVIDER_INIT_FUNCTION_NAME=p_test_init"
-        ],
-        "test/provider_test" => [
-            "PROVIDER_INIT_FUNCTION_NAME=p_test_init"
+        "providers/liblegacy.a" => [
+            "MD5_ASM"
         ]
     },
     "depends" => {
         "" => [
+            "OpenSSLConfigVersion.cmake",
+            "crypto/params_idx.c",
+            "exporters/OpenSSLConfigVersion.cmake",
+            "exporters/openssl.pc",
             "include/crypto/bn_conf.h",
             "include/crypto/dso_conf.h",
+            "include/internal/param_names.h",
             "include/openssl/asn1.h",
             "include/openssl/asn1t.h",
             "include/openssl/bio.h",
             "include/openssl/cmp.h",
             "include/openssl/cms.h",
+            "include/openssl/comp.h",
             "include/openssl/conf.h",
+            "include/openssl/core_names.h",
             "include/openssl/crmf.h",
             "include/openssl/crypto.h",
             "include/openssl/ct.h",
@@ -1671,12 +1017,17 @@ our %unified_info = (
             "include/openssl/ssl.h",
             "include/openssl/ui.h",
             "include/openssl/x509.h",
+            "include/openssl/x509_acert.h",
             "include/openssl/x509_vfy.h",
             "include/openssl/x509v3.h",
-            "test/provider_internal_test.cnf"
+            "openssl.pc"
         ],
-        "apps/lib/cmp_client_test-bin-cmp_mock_srv.o" => [
-            "apps/progs.h"
+        "OpenSSLConfig.cmake" => [
+            "builddata.pm"
+        ],
+        "OpenSSLConfigVersion.cmake" => [
+            "OpenSSLConfig.cmake",
+            "builddata.pm"
         ],
         "apps/lib/openssl-bin-cmp_mock_srv.o" => [
             "apps/progs.h"
@@ -1820,6 +1171,9 @@ our %unified_info = (
         "apps/openssl-bin-sess_id.o" => [
             "apps/progs.h"
         ],
+        "apps/openssl-bin-skeyutl.o" => [
+            "apps/progs.h"
+        ],
         "apps/openssl-bin-smime.o" => [
             "apps/progs.h"
         ],
@@ -1907,6 +1261,9 @@ our %unified_info = (
         ],
         "crypto/libcrypto-lib-info.o" => [
             "crypto/buildinf.h"
+        ],
+        "crypto/params_idx.c" => [
+            "util/perl|OpenSSL/paramnames.pm"
         ],
         "crypto/rc4/rc4-586.S" => [
             "crypto/perlasm/x86asm.pl"
@@ -2073,6 +1430,9 @@ our %unified_info = (
         "doc/html/man1/openssl-sess_id.html" => [
             "doc/man1/openssl-sess_id.pod"
         ],
+        "doc/html/man1/openssl-skeyutl.html" => [
+            "doc/man1/openssl-skeyutl.pod"
+        ],
         "doc/html/man1/openssl-smime.html" => [
             "doc/man1/openssl-smime.pod"
         ],
@@ -2214,6 +1574,9 @@ our %unified_info = (
         "doc/html/man3/BIO_get_ex_new_index.html" => [
             "doc/man3/BIO_get_ex_new_index.pod"
         ],
+        "doc/html/man3/BIO_get_rpoll_descriptor.html" => [
+            "doc/man3/BIO_get_rpoll_descriptor.pod"
+        ],
         "doc/html/man3/BIO_meth_new.html" => [
             "doc/man3/BIO_meth_new.pod"
         ],
@@ -2250,6 +1613,9 @@ our %unified_info = (
         "doc/html/man3/BIO_s_datagram.html" => [
             "doc/man3/BIO_s_datagram.pod"
         ],
+        "doc/html/man3/BIO_s_dgram_pair.html" => [
+            "doc/man3/BIO_s_dgram_pair.pod"
+        ],
         "doc/html/man3/BIO_s_fd.html" => [
             "doc/man3/BIO_s_fd.pod"
         ],
@@ -2265,8 +1631,14 @@ our %unified_info = (
         "doc/html/man3/BIO_s_socket.html" => [
             "doc/man3/BIO_s_socket.pod"
         ],
+        "doc/html/man3/BIO_sendmmsg.html" => [
+            "doc/man3/BIO_sendmmsg.pod"
+        ],
         "doc/html/man3/BIO_set_callback.html" => [
             "doc/man3/BIO_set_callback.pod"
+        ],
+        "doc/html/man3/BIO_set_flags.html" => [
+            "doc/man3/BIO_set_flags.pod"
         ],
         "doc/html/man3/BIO_should_retry.html" => [
             "doc/man3/BIO_should_retry.pod"
@@ -2337,11 +1709,17 @@ our %unified_info = (
         "doc/html/man3/BUF_MEM_new.html" => [
             "doc/man3/BUF_MEM_new.pod"
         ],
+        "doc/html/man3/CMAC_CTX.html" => [
+            "doc/man3/CMAC_CTX.pod"
+        ],
         "doc/html/man3/CMS_EncryptedData_decrypt.html" => [
             "doc/man3/CMS_EncryptedData_decrypt.pod"
         ],
         "doc/html/man3/CMS_EncryptedData_encrypt.html" => [
             "doc/man3/CMS_EncryptedData_encrypt.pod"
+        ],
+        "doc/html/man3/CMS_EncryptedData_set1_key.html" => [
+            "doc/man3/CMS_EncryptedData_set1_key.pod"
         ],
         "doc/html/man3/CMS_EnvelopedData_create.html" => [
             "doc/man3/CMS_EnvelopedData_create.pod"
@@ -2402,6 +1780,9 @@ our %unified_info = (
         ],
         "doc/html/man3/CMS_verify_receipt.html" => [
             "doc/man3/CMS_verify_receipt.pod"
+        ],
+        "doc/html/man3/COMP_CTX_new.html" => [
+            "doc/man3/COMP_CTX_new.pod"
         ],
         "doc/html/man3/CONF_modules_free.html" => [
             "doc/man3/CONF_modules_free.pod"
@@ -2502,6 +1883,12 @@ our %unified_info = (
         "doc/html/man3/DTLS_set_timer_cb.html" => [
             "doc/man3/DTLS_set_timer_cb.pod"
         ],
+        "doc/html/man3/DTLSv1_get_timeout.html" => [
+            "doc/man3/DTLSv1_get_timeout.pod"
+        ],
+        "doc/html/man3/DTLSv1_handle_timeout.html" => [
+            "doc/man3/DTLSv1_handle_timeout.pod"
+        ],
         "doc/html/man3/DTLSv1_listen.html" => [
             "doc/man3/DTLSv1_listen.pod"
         ],
@@ -2577,6 +1964,9 @@ our %unified_info = (
         "doc/html/man3/EVP_BytesToKey.html" => [
             "doc/man3/EVP_BytesToKey.pod"
         ],
+        "doc/html/man3/EVP_CIPHER_CTX_get_app_data.html" => [
+            "doc/man3/EVP_CIPHER_CTX_get_app_data.pod"
+        ],
         "doc/html/man3/EVP_CIPHER_CTX_get_cipher_data.html" => [
             "doc/man3/EVP_CIPHER_CTX_get_cipher_data.pod"
         ],
@@ -2639,6 +2029,9 @@ our %unified_info = (
         ],
         "doc/html/man3/EVP_PKEY_CTX_get0_pkey.html" => [
             "doc/man3/EVP_PKEY_CTX_get0_pkey.pod"
+        ],
+        "doc/html/man3/EVP_PKEY_CTX_get_algor.html" => [
+            "doc/man3/EVP_PKEY_CTX_get_algor.pod"
         ],
         "doc/html/man3/EVP_PKEY_CTX_new.html" => [
             "doc/man3/EVP_PKEY_CTX_new.pod"
@@ -2757,6 +2150,12 @@ our %unified_info = (
         "doc/html/man3/EVP_SIGNATURE.html" => [
             "doc/man3/EVP_SIGNATURE.pod"
         ],
+        "doc/html/man3/EVP_SKEY.html" => [
+            "doc/man3/EVP_SKEY.pod"
+        ],
+        "doc/html/man3/EVP_SKEYMGMT.html" => [
+            "doc/man3/EVP_SKEYMGMT.pod"
+        ],
         "doc/html/man3/EVP_SealInit.html" => [
             "doc/man3/EVP_SealInit.pod"
         ],
@@ -2844,6 +2243,9 @@ our %unified_info = (
         "doc/html/man3/EVP_whirlpool.html" => [
             "doc/man3/EVP_whirlpool.pod"
         ],
+        "doc/html/man3/GENERAL_NAME.html" => [
+            "doc/man3/GENERAL_NAME.pod"
+        ],
         "doc/html/man3/HMAC.html" => [
             "doc/man3/HMAC.pod"
         ],
@@ -2852,6 +2254,9 @@ our %unified_info = (
         ],
         "doc/html/man3/MDC2_Init.html" => [
             "doc/man3/MDC2_Init.pod"
+        ],
+        "doc/html/man3/NAME_CONSTRAINTS_check.html" => [
+            "doc/man3/NAME_CONSTRAINTS_check.pod"
         ],
         "doc/html/man3/NCONF_new_ex.html" => [
             "doc/man3/NCONF_new_ex.pod"
@@ -2889,6 +2294,9 @@ our %unified_info = (
         "doc/html/man3/OPENSSL_LH_stats.html" => [
             "doc/man3/OPENSSL_LH_stats.pod"
         ],
+        "doc/html/man3/OPENSSL_armcap.html" => [
+            "doc/man3/OPENSSL_armcap.pod"
+        ],
         "doc/html/man3/OPENSSL_config.html" => [
             "doc/man3/OPENSSL_config.pod"
         ],
@@ -2916,8 +2324,17 @@ our %unified_info = (
         "doc/html/man3/OPENSSL_load_builtin_modules.html" => [
             "doc/man3/OPENSSL_load_builtin_modules.pod"
         ],
+        "doc/html/man3/OPENSSL_load_u16_le.html" => [
+            "doc/man3/OPENSSL_load_u16_le.pod"
+        ],
         "doc/html/man3/OPENSSL_malloc.html" => [
             "doc/man3/OPENSSL_malloc.pod"
+        ],
+        "doc/html/man3/OPENSSL_ppccap.html" => [
+            "doc/man3/OPENSSL_ppccap.pod"
+        ],
+        "doc/html/man3/OPENSSL_riscvcap.html" => [
+            "doc/man3/OPENSSL_riscvcap.pod"
         ],
         "doc/html/man3/OPENSSL_s390xcap.html" => [
             "doc/man3/OPENSSL_s390xcap.pod"
@@ -2934,11 +2351,17 @@ our %unified_info = (
         "doc/html/man3/OSSL_CALLBACK.html" => [
             "doc/man3/OSSL_CALLBACK.pod"
         ],
+        "doc/html/man3/OSSL_CMP_ATAV_set0.html" => [
+            "doc/man3/OSSL_CMP_ATAV_set0.pod"
+        ],
         "doc/html/man3/OSSL_CMP_CTX_new.html" => [
             "doc/man3/OSSL_CMP_CTX_new.pod"
         ],
         "doc/html/man3/OSSL_CMP_HDR_get0_transactionID.html" => [
             "doc/man3/OSSL_CMP_HDR_get0_transactionID.pod"
+        ],
+        "doc/html/man3/OSSL_CMP_ITAV_new_caCerts.html" => [
+            "doc/man3/OSSL_CMP_ITAV_new_caCerts.pod"
         ],
         "doc/html/man3/OSSL_CMP_ITAV_set0.html" => [
             "doc/man3/OSSL_CMP_ITAV_set0.pod"
@@ -3009,8 +2432,17 @@ our %unified_info = (
         "doc/html/man3/OSSL_ENCODER_to_bio.html" => [
             "doc/man3/OSSL_ENCODER_to_bio.pod"
         ],
+        "doc/html/man3/OSSL_ERR_STATE_save.html" => [
+            "doc/man3/OSSL_ERR_STATE_save.pod"
+        ],
         "doc/html/man3/OSSL_ESS_check_signing_certs.html" => [
             "doc/man3/OSSL_ESS_check_signing_certs.pod"
+        ],
+        "doc/html/man3/OSSL_GENERAL_NAMES_print.html" => [
+            "doc/man3/OSSL_GENERAL_NAMES_print.pod"
+        ],
+        "doc/html/man3/OSSL_HPKE_CTX_new.html" => [
+            "doc/man3/OSSL_HPKE_CTX_new.pod"
         ],
         "doc/html/man3/OSSL_HTTP_REQ_CTX.html" => [
             "doc/man3/OSSL_HTTP_REQ_CTX.pod"
@@ -3021,11 +2453,23 @@ our %unified_info = (
         "doc/html/man3/OSSL_HTTP_transfer.html" => [
             "doc/man3/OSSL_HTTP_transfer.pod"
         ],
+        "doc/html/man3/OSSL_IETF_ATTR_SYNTAX.html" => [
+            "doc/man3/OSSL_IETF_ATTR_SYNTAX.pod"
+        ],
+        "doc/html/man3/OSSL_IETF_ATTR_SYNTAX_print.html" => [
+            "doc/man3/OSSL_IETF_ATTR_SYNTAX_print.pod"
+        ],
+        "doc/html/man3/OSSL_INDICATOR_set_callback.html" => [
+            "doc/man3/OSSL_INDICATOR_set_callback.pod"
+        ],
         "doc/html/man3/OSSL_ITEM.html" => [
             "doc/man3/OSSL_ITEM.pod"
         ],
         "doc/html/man3/OSSL_LIB_CTX.html" => [
             "doc/man3/OSSL_LIB_CTX.pod"
+        ],
+        "doc/html/man3/OSSL_LIB_CTX_set_conf_diagnostics.html" => [
+            "doc/man3/OSSL_LIB_CTX_set_conf_diagnostics.pod"
         ],
         "doc/html/man3/OSSL_PARAM.html" => [
             "doc/man3/OSSL_PARAM.pod"
@@ -3042,8 +2486,14 @@ our %unified_info = (
         "doc/html/man3/OSSL_PARAM_int.html" => [
             "doc/man3/OSSL_PARAM_int.pod"
         ],
+        "doc/html/man3/OSSL_PARAM_print_to_bio.html" => [
+            "doc/man3/OSSL_PARAM_print_to_bio.pod"
+        ],
         "doc/html/man3/OSSL_PROVIDER.html" => [
             "doc/man3/OSSL_PROVIDER.pod"
+        ],
+        "doc/html/man3/OSSL_QUIC_client_method.html" => [
+            "doc/man3/OSSL_QUIC_client_method.pod"
         ],
         "doc/html/man3/OSSL_SELF_TEST_new.html" => [
             "doc/man3/OSSL_SELF_TEST_new.pod"
@@ -3069,6 +2519,9 @@ our %unified_info = (
         "doc/html/man3/OSSL_STORE_open.html" => [
             "doc/man3/OSSL_STORE_open.pod"
         ],
+        "doc/html/man3/OSSL_sleep.html" => [
+            "doc/man3/OSSL_sleep.pod"
+        ],
         "doc/html/man3/OSSL_trace_enabled.html" => [
             "doc/man3/OSSL_trace_enabled.pod"
         ],
@@ -3083,6 +2536,9 @@ our %unified_info = (
         ],
         "doc/html/man3/OpenSSL_version.html" => [
             "doc/man3/OpenSSL_version.pod"
+        ],
+        "doc/html/man3/PBMAC1_get1_pbkdf2_param.html" => [
+            "doc/man3/PBMAC1_get1_pbkdf2_param.pod"
         ],
         "doc/html/man3/PEM_X509_INFO_read_bio_ex.html" => [
             "doc/man3/PEM_X509_INFO_read_bio_ex.pod"
@@ -3119,6 +2575,9 @@ our %unified_info = (
         ],
         "doc/html/man3/PKCS12_SAFEBAG_get1_cert.html" => [
             "doc/man3/PKCS12_SAFEBAG_get1_cert.pod"
+        ],
+        "doc/html/man3/PKCS12_SAFEBAG_set0_attrs.html" => [
+            "doc/man3/PKCS12_SAFEBAG_set0_attrs.pod"
         ],
         "doc/html/man3/PKCS12_add1_attr_by_NID.html" => [
             "doc/man3/PKCS12_add1_attr_by_NID.pod"
@@ -3393,6 +2852,9 @@ our %unified_info = (
         "doc/html/man3/SSL_CTX_set0_CA_list.html" => [
             "doc/man3/SSL_CTX_set0_CA_list.pod"
         ],
+        "doc/html/man3/SSL_CTX_set1_cert_comp_preference.html" => [
+            "doc/man3/SSL_CTX_set1_cert_comp_preference.pod"
+        ],
         "doc/html/man3/SSL_CTX_set1_curves.html" => [
             "doc/man3/SSL_CTX_set1_curves.pod"
         ],
@@ -3432,6 +2894,9 @@ our %unified_info = (
         "doc/html/man3/SSL_CTX_set_default_passwd_cb.html" => [
             "doc/man3/SSL_CTX_set_default_passwd_cb.pod"
         ],
+        "doc/html/man3/SSL_CTX_set_domain_flags.html" => [
+            "doc/man3/SSL_CTX_set_domain_flags.pod"
+        ],
         "doc/html/man3/SSL_CTX_set_generate_session_id.html" => [
             "doc/man3/SSL_CTX_set_generate_session_id.pod"
         ],
@@ -3453,6 +2918,9 @@ our %unified_info = (
         "doc/html/man3/SSL_CTX_set_msg_callback.html" => [
             "doc/man3/SSL_CTX_set_msg_callback.pod"
         ],
+        "doc/html/man3/SSL_CTX_set_new_pending_conn_cb.html" => [
+            "doc/man3/SSL_CTX_set_new_pending_conn_cb.pod"
+        ],
         "doc/html/man3/SSL_CTX_set_num_tickets.html" => [
             "doc/man3/SSL_CTX_set_num_tickets.pod"
         ],
@@ -3461,9 +2929,6 @@ our %unified_info = (
         ],
         "doc/html/man3/SSL_CTX_set_psk_client_callback.html" => [
             "doc/man3/SSL_CTX_set_psk_client_callback.pod"
-        ],
-        "doc/html/man3/SSL_CTX_set_quic_method.html" => [
-            "doc/man3/SSL_CTX_set_quic_method.pod"
         ],
         "doc/html/man3/SSL_CTX_set_quiet_shutdown.html" => [
             "doc/man3/SSL_CTX_set_quiet_shutdown.pod"
@@ -3570,6 +3035,9 @@ our %unified_info = (
         "doc/html/man3/SSL_accept.html" => [
             "doc/man3/SSL_accept.pod"
         ],
+        "doc/html/man3/SSL_accept_stream.html" => [
+            "doc/man3/SSL_accept_stream.pod"
+        ],
         "doc/html/man3/SSL_alert_type_string.html" => [
             "doc/man3/SSL_alert_type_string.pod"
         ],
@@ -3597,8 +3065,20 @@ our %unified_info = (
         "doc/html/man3/SSL_free.html" => [
             "doc/man3/SSL_free.pod"
         ],
+        "doc/html/man3/SSL_get0_connection.html" => [
+            "doc/man3/SSL_get0_connection.pod"
+        ],
+        "doc/html/man3/SSL_get0_group_name.html" => [
+            "doc/man3/SSL_get0_group_name.pod"
+        ],
+        "doc/html/man3/SSL_get0_peer_rpk.html" => [
+            "doc/man3/SSL_get0_peer_rpk.pod"
+        ],
         "doc/html/man3/SSL_get0_peer_scts.html" => [
             "doc/man3/SSL_get0_peer_scts.pod"
+        ],
+        "doc/html/man3/SSL_get1_builtin_sigalgs.html" => [
+            "doc/man3/SSL_get1_builtin_sigalgs.pod"
         ],
         "doc/html/man3/SSL_get_SSL_CTX.html" => [
             "doc/man3/SSL_get_SSL_CTX.pod"
@@ -3615,6 +3095,9 @@ our %unified_info = (
         "doc/html/man3/SSL_get_client_random.html" => [
             "doc/man3/SSL_get_client_random.pod"
         ],
+        "doc/html/man3/SSL_get_conn_close_info.html" => [
+            "doc/man3/SSL_get_conn_close_info.pod"
+        ],
         "doc/html/man3/SSL_get_current_cipher.html" => [
             "doc/man3/SSL_get_current_cipher.pod"
         ],
@@ -3624,11 +3107,17 @@ our %unified_info = (
         "doc/html/man3/SSL_get_error.html" => [
             "doc/man3/SSL_get_error.pod"
         ],
+        "doc/html/man3/SSL_get_event_timeout.html" => [
+            "doc/man3/SSL_get_event_timeout.pod"
+        ],
         "doc/html/man3/SSL_get_extms_support.html" => [
             "doc/man3/SSL_get_extms_support.pod"
         ],
         "doc/html/man3/SSL_get_fd.html" => [
             "doc/man3/SSL_get_fd.pod"
+        ],
+        "doc/html/man3/SSL_get_handshake_rtt.html" => [
+            "doc/man3/SSL_get_handshake_rtt.pod"
         ],
         "doc/html/man3/SSL_get_peer_cert_chain.html" => [
             "doc/man3/SSL_get_peer_cert_chain.pod"
@@ -3648,11 +3137,23 @@ our %unified_info = (
         "doc/html/man3/SSL_get_rbio.html" => [
             "doc/man3/SSL_get_rbio.pod"
         ],
+        "doc/html/man3/SSL_get_rpoll_descriptor.html" => [
+            "doc/man3/SSL_get_rpoll_descriptor.pod"
+        ],
         "doc/html/man3/SSL_get_session.html" => [
             "doc/man3/SSL_get_session.pod"
         ],
         "doc/html/man3/SSL_get_shared_sigalgs.html" => [
             "doc/man3/SSL_get_shared_sigalgs.pod"
+        ],
+        "doc/html/man3/SSL_get_stream_id.html" => [
+            "doc/man3/SSL_get_stream_id.pod"
+        ],
+        "doc/html/man3/SSL_get_stream_read_state.html" => [
+            "doc/man3/SSL_get_stream_read_state.pod"
+        ],
+        "doc/html/man3/SSL_get_value_uint.html" => [
+            "doc/man3/SSL_get_value_uint.pod"
         ],
         "doc/html/man3/SSL_get_verify_result.html" => [
             "doc/man3/SSL_get_verify_result.pod"
@@ -3663,8 +3164,14 @@ our %unified_info = (
         "doc/html/man3/SSL_group_to_name.html" => [
             "doc/man3/SSL_group_to_name.pod"
         ],
+        "doc/html/man3/SSL_handle_events.html" => [
+            "doc/man3/SSL_handle_events.pod"
+        ],
         "doc/html/man3/SSL_in_init.html" => [
             "doc/man3/SSL_in_init.pod"
+        ],
+        "doc/html/man3/SSL_inject_net_dgram.html" => [
+            "doc/man3/SSL_inject_net_dgram.pod"
         ],
         "doc/html/man3/SSL_key_update.html" => [
             "doc/man3/SSL_key_update.pod"
@@ -3678,8 +3185,20 @@ our %unified_info = (
         "doc/html/man3/SSL_new.html" => [
             "doc/man3/SSL_new.pod"
         ],
+        "doc/html/man3/SSL_new_domain.html" => [
+            "doc/man3/SSL_new_domain.pod"
+        ],
+        "doc/html/man3/SSL_new_listener.html" => [
+            "doc/man3/SSL_new_listener.pod"
+        ],
+        "doc/html/man3/SSL_new_stream.html" => [
+            "doc/man3/SSL_new_stream.pod"
+        ],
         "doc/html/man3/SSL_pending.html" => [
             "doc/man3/SSL_pending.pod"
+        ],
+        "doc/html/man3/SSL_poll.html" => [
+            "doc/man3/SSL_poll.pod"
         ],
         "doc/html/man3/SSL_read.html" => [
             "doc/man3/SSL_read.pod"
@@ -3696,23 +3215,44 @@ our %unified_info = (
         "doc/html/man3/SSL_set1_host.html" => [
             "doc/man3/SSL_set1_host.pod"
         ],
+        "doc/html/man3/SSL_set1_initial_peer_addr.html" => [
+            "doc/man3/SSL_set1_initial_peer_addr.pod"
+        ],
+        "doc/html/man3/SSL_set1_server_cert_type.html" => [
+            "doc/man3/SSL_set1_server_cert_type.pod"
+        ],
         "doc/html/man3/SSL_set_async_callback.html" => [
             "doc/man3/SSL_set_async_callback.pod"
         ],
         "doc/html/man3/SSL_set_bio.html" => [
             "doc/man3/SSL_set_bio.pod"
         ],
+        "doc/html/man3/SSL_set_blocking_mode.html" => [
+            "doc/man3/SSL_set_blocking_mode.pod"
+        ],
         "doc/html/man3/SSL_set_connect_state.html" => [
             "doc/man3/SSL_set_connect_state.pod"
         ],
+        "doc/html/man3/SSL_set_default_stream_mode.html" => [
+            "doc/man3/SSL_set_default_stream_mode.pod"
+        ],
         "doc/html/man3/SSL_set_fd.html" => [
             "doc/man3/SSL_set_fd.pod"
+        ],
+        "doc/html/man3/SSL_set_incoming_stream_policy.html" => [
+            "doc/man3/SSL_set_incoming_stream_policy.pod"
+        ],
+        "doc/html/man3/SSL_set_quic_tls_cbs.html" => [
+            "doc/man3/SSL_set_quic_tls_cbs.pod"
         ],
         "doc/html/man3/SSL_set_retry_verify.html" => [
             "doc/man3/SSL_set_retry_verify.pod"
         ],
         "doc/html/man3/SSL_set_session.html" => [
             "doc/man3/SSL_set_session.pod"
+        ],
+        "doc/html/man3/SSL_set_session_secret_cb.html" => [
+            "doc/man3/SSL_set_session_secret_cb.pod"
         ],
         "doc/html/man3/SSL_set_shutdown.html" => [
             "doc/man3/SSL_set_shutdown.pod"
@@ -3726,6 +3266,12 @@ our %unified_info = (
         "doc/html/man3/SSL_state_string.html" => [
             "doc/man3/SSL_state_string.pod"
         ],
+        "doc/html/man3/SSL_stream_conclude.html" => [
+            "doc/man3/SSL_stream_conclude.pod"
+        ],
+        "doc/html/man3/SSL_stream_reset.html" => [
+            "doc/man3/SSL_stream_reset.pod"
+        ],
         "doc/html/man3/SSL_want.html" => [
             "doc/man3/SSL_want.pod"
         ],
@@ -3735,8 +3281,8 @@ our %unified_info = (
         "doc/html/man3/TS_RESP_CTX_new.html" => [
             "doc/man3/TS_RESP_CTX_new.pod"
         ],
-        "doc/html/man3/TS_VERIFY_CTX_set_certs.html" => [
-            "doc/man3/TS_VERIFY_CTX_set_certs.pod"
+        "doc/html/man3/TS_VERIFY_CTX.html" => [
+            "doc/man3/TS_VERIFY_CTX.pod"
         ],
         "doc/html/man3/UI_STRING.html" => [
             "doc/man3/UI_STRING.pod"
@@ -3750,11 +3296,32 @@ our %unified_info = (
         "doc/html/man3/UI_new.html" => [
             "doc/man3/UI_new.pod"
         ],
+        "doc/html/man3/X509V3_EXT_nconf_nid.html" => [
+            "doc/man3/X509V3_EXT_nconf_nid.pod"
+        ],
+        "doc/html/man3/X509V3_EXT_print.html" => [
+            "doc/man3/X509V3_EXT_print.pod"
+        ],
         "doc/html/man3/X509V3_get_d2i.html" => [
             "doc/man3/X509V3_get_d2i.pod"
         ],
         "doc/html/man3/X509V3_set_ctx.html" => [
             "doc/man3/X509V3_set_ctx.pod"
+        ],
+        "doc/html/man3/X509_ACERT_add1_attr.html" => [
+            "doc/man3/X509_ACERT_add1_attr.pod"
+        ],
+        "doc/html/man3/X509_ACERT_add_attr_nconf.html" => [
+            "doc/man3/X509_ACERT_add_attr_nconf.pod"
+        ],
+        "doc/html/man3/X509_ACERT_get0_holder_baseCertId.html" => [
+            "doc/man3/X509_ACERT_get0_holder_baseCertId.pod"
+        ],
+        "doc/html/man3/X509_ACERT_get_attr.html" => [
+            "doc/man3/X509_ACERT_get_attr.pod"
+        ],
+        "doc/html/man3/X509_ACERT_print_ex.html" => [
+            "doc/man3/X509_ACERT_print_ex.pod"
         ],
         "doc/html/man3/X509_ALGOR_dup.html" => [
             "doc/man3/X509_ALGOR_dup.pod"
@@ -3803,6 +3370,9 @@ our %unified_info = (
         ],
         "doc/html/man3/X509_SIG_get0.html" => [
             "doc/man3/X509_SIG_get0.pod"
+        ],
+        "doc/html/man3/X509_STORE_CTX_get_by_subject.html" => [
+            "doc/man3/X509_STORE_CTX_get_by_subject.pod"
         ],
         "doc/html/man3/X509_STORE_CTX_get_error.html" => [
             "doc/man3/X509_STORE_CTX_get_error.pod"
@@ -3869,6 +3439,9 @@ our %unified_info = (
         ],
         "doc/html/man3/X509_get0_uids.html" => [
             "doc/man3/X509_get0_uids.pod"
+        ],
+        "doc/html/man3/X509_get_default_cert_file.html" => [
+            "doc/man3/X509_get_default_cert_file.pod"
         ],
         "doc/html/man3/X509_get_extension_flags.html" => [
             "doc/man3/X509_get_extension_flags.pod"
@@ -3993,8 +3566,14 @@ our %unified_info = (
         "doc/html/man7/EVP_CIPHER-SM4.html" => [
             "doc/man7/EVP_CIPHER-SM4.pod"
         ],
+        "doc/html/man7/EVP_KDF-ARGON2.html" => [
+            "doc/man7/EVP_KDF-ARGON2.pod"
+        ],
         "doc/html/man7/EVP_KDF-HKDF.html" => [
             "doc/man7/EVP_KDF-HKDF.pod"
+        ],
+        "doc/html/man7/EVP_KDF-HMAC-DRBG.html" => [
+            "doc/man7/EVP_KDF-HMAC-DRBG.pod"
         ],
         "doc/html/man7/EVP_KDF-KB.html" => [
             "doc/man7/EVP_KDF-KB.pod"
@@ -4010,6 +3589,9 @@ our %unified_info = (
         ],
         "doc/html/man7/EVP_KDF-PKCS12KDF.html" => [
             "doc/man7/EVP_KDF-PKCS12KDF.pod"
+        ],
+        "doc/html/man7/EVP_KDF-PVKKDF.html" => [
+            "doc/man7/EVP_KDF-PVKKDF.pod"
         ],
         "doc/html/man7/EVP_KDF-SCRYPT.html" => [
             "doc/man7/EVP_KDF-SCRYPT.pod"
@@ -4035,8 +3617,17 @@ our %unified_info = (
         "doc/html/man7/EVP_KDF-X963.html" => [
             "doc/man7/EVP_KDF-X963.pod"
         ],
+        "doc/html/man7/EVP_KEM-EC.html" => [
+            "doc/man7/EVP_KEM-EC.pod"
+        ],
+        "doc/html/man7/EVP_KEM-ML-KEM.html" => [
+            "doc/man7/EVP_KEM-ML-KEM.pod"
+        ],
         "doc/html/man7/EVP_KEM-RSA.html" => [
             "doc/man7/EVP_KEM-RSA.pod"
+        ],
+        "doc/html/man7/EVP_KEM-X25519.html" => [
+            "doc/man7/EVP_KEM-X25519.pod"
         ],
         "doc/html/man7/EVP_KEYEXCH-DH.html" => [
             "doc/man7/EVP_KEYEXCH-DH.pod"
@@ -4070,6 +3661,9 @@ our %unified_info = (
         ],
         "doc/html/man7/EVP_MD-BLAKE2.html" => [
             "doc/man7/EVP_MD-BLAKE2.pod"
+        ],
+        "doc/html/man7/EVP_MD-KECCAK.html" => [
+            "doc/man7/EVP_MD-KECCAK.pod"
         ],
         "doc/html/man7/EVP_MD-MD2.html" => [
             "doc/man7/EVP_MD-MD2.pod"
@@ -4128,14 +3722,26 @@ our %unified_info = (
         "doc/html/man7/EVP_PKEY-HMAC.html" => [
             "doc/man7/EVP_PKEY-HMAC.pod"
         ],
+        "doc/html/man7/EVP_PKEY-ML-DSA.html" => [
+            "doc/man7/EVP_PKEY-ML-DSA.pod"
+        ],
+        "doc/html/man7/EVP_PKEY-ML-KEM.html" => [
+            "doc/man7/EVP_PKEY-ML-KEM.pod"
+        ],
         "doc/html/man7/EVP_PKEY-RSA.html" => [
             "doc/man7/EVP_PKEY-RSA.pod"
+        ],
+        "doc/html/man7/EVP_PKEY-SLH-DSA.html" => [
+            "doc/man7/EVP_PKEY-SLH-DSA.pod"
         ],
         "doc/html/man7/EVP_PKEY-SM2.html" => [
             "doc/man7/EVP_PKEY-SM2.pod"
         ],
         "doc/html/man7/EVP_PKEY-X25519.html" => [
             "doc/man7/EVP_PKEY-X25519.pod"
+        ],
+        "doc/html/man7/EVP_RAND-CRNG-TEST.html" => [
+            "doc/man7/EVP_RAND-CRNG-TEST.pod"
         ],
         "doc/html/man7/EVP_RAND-CTR-DRBG.html" => [
             "doc/man7/EVP_RAND-CTR-DRBG.pod"
@@ -4145,6 +3751,9 @@ our %unified_info = (
         ],
         "doc/html/man7/EVP_RAND-HMAC-DRBG.html" => [
             "doc/man7/EVP_RAND-HMAC-DRBG.pod"
+        ],
+        "doc/html/man7/EVP_RAND-JITTER.html" => [
+            "doc/man7/EVP_RAND-JITTER.pod"
         ],
         "doc/html/man7/EVP_RAND-SEED-SRC.html" => [
             "doc/man7/EVP_RAND-SEED-SRC.pod"
@@ -4167,8 +3776,14 @@ our %unified_info = (
         "doc/html/man7/EVP_SIGNATURE-HMAC.html" => [
             "doc/man7/EVP_SIGNATURE-HMAC.pod"
         ],
+        "doc/html/man7/EVP_SIGNATURE-ML-DSA.html" => [
+            "doc/man7/EVP_SIGNATURE-ML-DSA.pod"
+        ],
         "doc/html/man7/EVP_SIGNATURE-RSA.html" => [
             "doc/man7/EVP_SIGNATURE-RSA.pod"
+        ],
+        "doc/html/man7/EVP_SIGNATURE-SLH-DSA.html" => [
+            "doc/man7/EVP_SIGNATURE-SLH-DSA.pod"
         ],
         "doc/html/man7/OSSL_PROVIDER-FIPS.html" => [
             "doc/man7/OSSL_PROVIDER-FIPS.pod"
@@ -4185,6 +3800,9 @@ our %unified_info = (
         "doc/html/man7/OSSL_PROVIDER-null.html" => [
             "doc/man7/OSSL_PROVIDER-null.pod"
         ],
+        "doc/html/man7/OSSL_STORE-winstore.html" => [
+            "doc/man7/OSSL_STORE-winstore.pod"
+        ],
         "doc/html/man7/RAND.html" => [
             "doc/man7/RAND.pod"
         ],
@@ -4196,9 +3814,6 @@ our %unified_info = (
         ],
         "doc/html/man7/bio.html" => [
             "doc/man7/bio.pod"
-        ],
-        "doc/html/man7/crypto.html" => [
-            "doc/man7/crypto.pod"
         ],
         "doc/html/man7/ct.html" => [
             "doc/man7/ct.pod"
@@ -4230,9 +3845,6 @@ our %unified_info = (
         "doc/html/man7/life_cycle-rand.html" => [
             "doc/man7/life_cycle-rand.pod"
         ],
-        "doc/html/man7/migration_guide.html" => [
-            "doc/man7/migration_guide.pod"
-        ],
         "doc/html/man7/openssl-core.h.html" => [
             "doc/man7/openssl-core.h.pod"
         ],
@@ -4248,11 +3860,65 @@ our %unified_info = (
         "doc/html/man7/openssl-glossary.html" => [
             "doc/man7/openssl-glossary.pod"
         ],
+        "doc/html/man7/openssl-qlog.html" => [
+            "doc/man7/openssl-qlog.pod"
+        ],
+        "doc/html/man7/openssl-quic-concurrency.html" => [
+            "doc/man7/openssl-quic-concurrency.pod"
+        ],
+        "doc/html/man7/openssl-quic.html" => [
+            "doc/man7/openssl-quic.pod"
+        ],
         "doc/html/man7/openssl-threads.html" => [
             "doc/man7/openssl-threads.pod"
         ],
         "doc/html/man7/openssl_user_macros.html" => [
             "doc/man7/openssl_user_macros.pod"
+        ],
+        "doc/html/man7/ossl-guide-introduction.html" => [
+            "doc/man7/ossl-guide-introduction.pod"
+        ],
+        "doc/html/man7/ossl-guide-libcrypto-introduction.html" => [
+            "doc/man7/ossl-guide-libcrypto-introduction.pod"
+        ],
+        "doc/html/man7/ossl-guide-libraries-introduction.html" => [
+            "doc/man7/ossl-guide-libraries-introduction.pod"
+        ],
+        "doc/html/man7/ossl-guide-libssl-introduction.html" => [
+            "doc/man7/ossl-guide-libssl-introduction.pod"
+        ],
+        "doc/html/man7/ossl-guide-migration.html" => [
+            "doc/man7/ossl-guide-migration.pod"
+        ],
+        "doc/html/man7/ossl-guide-quic-client-block.html" => [
+            "doc/man7/ossl-guide-quic-client-block.pod"
+        ],
+        "doc/html/man7/ossl-guide-quic-client-non-block.html" => [
+            "doc/man7/ossl-guide-quic-client-non-block.pod"
+        ],
+        "doc/html/man7/ossl-guide-quic-introduction.html" => [
+            "doc/man7/ossl-guide-quic-introduction.pod"
+        ],
+        "doc/html/man7/ossl-guide-quic-multi-stream.html" => [
+            "doc/man7/ossl-guide-quic-multi-stream.pod"
+        ],
+        "doc/html/man7/ossl-guide-quic-server-block.html" => [
+            "doc/man7/ossl-guide-quic-server-block.pod"
+        ],
+        "doc/html/man7/ossl-guide-quic-server-non-block.html" => [
+            "doc/man7/ossl-guide-quic-server-non-block.pod"
+        ],
+        "doc/html/man7/ossl-guide-tls-client-block.html" => [
+            "doc/man7/ossl-guide-tls-client-block.pod"
+        ],
+        "doc/html/man7/ossl-guide-tls-client-non-block.html" => [
+            "doc/man7/ossl-guide-tls-client-non-block.pod"
+        ],
+        "doc/html/man7/ossl-guide-tls-introduction.html" => [
+            "doc/man7/ossl-guide-tls-introduction.pod"
+        ],
+        "doc/html/man7/ossl-guide-tls-server-block.html" => [
+            "doc/man7/ossl-guide-tls-server-block.pod"
         ],
         "doc/html/man7/ossl_store-file.html" => [
             "doc/man7/ossl_store-file.pod"
@@ -4308,6 +3974,9 @@ our %unified_info = (
         "doc/html/man7/provider-signature.html" => [
             "doc/man7/provider-signature.pod"
         ],
+        "doc/html/man7/provider-skeymgmt.html" => [
+            "doc/man7/provider-skeymgmt.pod"
+        ],
         "doc/html/man7/provider-storemgmt.html" => [
             "doc/man7/provider-storemgmt.pod"
         ],
@@ -4316,9 +3985,6 @@ our %unified_info = (
         ],
         "doc/html/man7/proxy-certificates.html" => [
             "doc/man7/proxy-certificates.pod"
-        ],
-        "doc/html/man7/ssl.html" => [
-            "doc/man7/ssl.pod"
         ],
         "doc/html/man7/x509.html" => [
             "doc/man7/x509.pod"
@@ -4467,6 +4133,9 @@ our %unified_info = (
         "doc/man/man1/openssl-sess_id.1" => [
             "doc/man1/openssl-sess_id.pod"
         ],
+        "doc/man/man1/openssl-skeyutl.1" => [
+            "doc/man1/openssl-skeyutl.pod"
+        ],
         "doc/man/man1/openssl-smime.1" => [
             "doc/man1/openssl-smime.pod"
         ],
@@ -4608,6 +4277,9 @@ our %unified_info = (
         "doc/man/man3/BIO_get_ex_new_index.3" => [
             "doc/man3/BIO_get_ex_new_index.pod"
         ],
+        "doc/man/man3/BIO_get_rpoll_descriptor.3" => [
+            "doc/man3/BIO_get_rpoll_descriptor.pod"
+        ],
         "doc/man/man3/BIO_meth_new.3" => [
             "doc/man3/BIO_meth_new.pod"
         ],
@@ -4644,6 +4316,9 @@ our %unified_info = (
         "doc/man/man3/BIO_s_datagram.3" => [
             "doc/man3/BIO_s_datagram.pod"
         ],
+        "doc/man/man3/BIO_s_dgram_pair.3" => [
+            "doc/man3/BIO_s_dgram_pair.pod"
+        ],
         "doc/man/man3/BIO_s_fd.3" => [
             "doc/man3/BIO_s_fd.pod"
         ],
@@ -4659,8 +4334,14 @@ our %unified_info = (
         "doc/man/man3/BIO_s_socket.3" => [
             "doc/man3/BIO_s_socket.pod"
         ],
+        "doc/man/man3/BIO_sendmmsg.3" => [
+            "doc/man3/BIO_sendmmsg.pod"
+        ],
         "doc/man/man3/BIO_set_callback.3" => [
             "doc/man3/BIO_set_callback.pod"
+        ],
+        "doc/man/man3/BIO_set_flags.3" => [
+            "doc/man3/BIO_set_flags.pod"
         ],
         "doc/man/man3/BIO_should_retry.3" => [
             "doc/man3/BIO_should_retry.pod"
@@ -4731,11 +4412,17 @@ our %unified_info = (
         "doc/man/man3/BUF_MEM_new.3" => [
             "doc/man3/BUF_MEM_new.pod"
         ],
+        "doc/man/man3/CMAC_CTX.3" => [
+            "doc/man3/CMAC_CTX.pod"
+        ],
         "doc/man/man3/CMS_EncryptedData_decrypt.3" => [
             "doc/man3/CMS_EncryptedData_decrypt.pod"
         ],
         "doc/man/man3/CMS_EncryptedData_encrypt.3" => [
             "doc/man3/CMS_EncryptedData_encrypt.pod"
+        ],
+        "doc/man/man3/CMS_EncryptedData_set1_key.3" => [
+            "doc/man3/CMS_EncryptedData_set1_key.pod"
         ],
         "doc/man/man3/CMS_EnvelopedData_create.3" => [
             "doc/man3/CMS_EnvelopedData_create.pod"
@@ -4796,6 +4483,9 @@ our %unified_info = (
         ],
         "doc/man/man3/CMS_verify_receipt.3" => [
             "doc/man3/CMS_verify_receipt.pod"
+        ],
+        "doc/man/man3/COMP_CTX_new.3" => [
+            "doc/man3/COMP_CTX_new.pod"
         ],
         "doc/man/man3/CONF_modules_free.3" => [
             "doc/man3/CONF_modules_free.pod"
@@ -4896,6 +4586,12 @@ our %unified_info = (
         "doc/man/man3/DTLS_set_timer_cb.3" => [
             "doc/man3/DTLS_set_timer_cb.pod"
         ],
+        "doc/man/man3/DTLSv1_get_timeout.3" => [
+            "doc/man3/DTLSv1_get_timeout.pod"
+        ],
+        "doc/man/man3/DTLSv1_handle_timeout.3" => [
+            "doc/man3/DTLSv1_handle_timeout.pod"
+        ],
         "doc/man/man3/DTLSv1_listen.3" => [
             "doc/man3/DTLSv1_listen.pod"
         ],
@@ -4971,6 +4667,9 @@ our %unified_info = (
         "doc/man/man3/EVP_BytesToKey.3" => [
             "doc/man3/EVP_BytesToKey.pod"
         ],
+        "doc/man/man3/EVP_CIPHER_CTX_get_app_data.3" => [
+            "doc/man3/EVP_CIPHER_CTX_get_app_data.pod"
+        ],
         "doc/man/man3/EVP_CIPHER_CTX_get_cipher_data.3" => [
             "doc/man3/EVP_CIPHER_CTX_get_cipher_data.pod"
         ],
@@ -5033,6 +4732,9 @@ our %unified_info = (
         ],
         "doc/man/man3/EVP_PKEY_CTX_get0_pkey.3" => [
             "doc/man3/EVP_PKEY_CTX_get0_pkey.pod"
+        ],
+        "doc/man/man3/EVP_PKEY_CTX_get_algor.3" => [
+            "doc/man3/EVP_PKEY_CTX_get_algor.pod"
         ],
         "doc/man/man3/EVP_PKEY_CTX_new.3" => [
             "doc/man3/EVP_PKEY_CTX_new.pod"
@@ -5151,6 +4853,12 @@ our %unified_info = (
         "doc/man/man3/EVP_SIGNATURE.3" => [
             "doc/man3/EVP_SIGNATURE.pod"
         ],
+        "doc/man/man3/EVP_SKEY.3" => [
+            "doc/man3/EVP_SKEY.pod"
+        ],
+        "doc/man/man3/EVP_SKEYMGMT.3" => [
+            "doc/man3/EVP_SKEYMGMT.pod"
+        ],
         "doc/man/man3/EVP_SealInit.3" => [
             "doc/man3/EVP_SealInit.pod"
         ],
@@ -5238,6 +4946,9 @@ our %unified_info = (
         "doc/man/man3/EVP_whirlpool.3" => [
             "doc/man3/EVP_whirlpool.pod"
         ],
+        "doc/man/man3/GENERAL_NAME.3" => [
+            "doc/man3/GENERAL_NAME.pod"
+        ],
         "doc/man/man3/HMAC.3" => [
             "doc/man3/HMAC.pod"
         ],
@@ -5246,6 +4957,9 @@ our %unified_info = (
         ],
         "doc/man/man3/MDC2_Init.3" => [
             "doc/man3/MDC2_Init.pod"
+        ],
+        "doc/man/man3/NAME_CONSTRAINTS_check.3" => [
+            "doc/man3/NAME_CONSTRAINTS_check.pod"
         ],
         "doc/man/man3/NCONF_new_ex.3" => [
             "doc/man3/NCONF_new_ex.pod"
@@ -5283,6 +4997,9 @@ our %unified_info = (
         "doc/man/man3/OPENSSL_LH_stats.3" => [
             "doc/man3/OPENSSL_LH_stats.pod"
         ],
+        "doc/man/man3/OPENSSL_armcap.3" => [
+            "doc/man3/OPENSSL_armcap.pod"
+        ],
         "doc/man/man3/OPENSSL_config.3" => [
             "doc/man3/OPENSSL_config.pod"
         ],
@@ -5310,8 +5027,17 @@ our %unified_info = (
         "doc/man/man3/OPENSSL_load_builtin_modules.3" => [
             "doc/man3/OPENSSL_load_builtin_modules.pod"
         ],
+        "doc/man/man3/OPENSSL_load_u16_le.3" => [
+            "doc/man3/OPENSSL_load_u16_le.pod"
+        ],
         "doc/man/man3/OPENSSL_malloc.3" => [
             "doc/man3/OPENSSL_malloc.pod"
+        ],
+        "doc/man/man3/OPENSSL_ppccap.3" => [
+            "doc/man3/OPENSSL_ppccap.pod"
+        ],
+        "doc/man/man3/OPENSSL_riscvcap.3" => [
+            "doc/man3/OPENSSL_riscvcap.pod"
         ],
         "doc/man/man3/OPENSSL_s390xcap.3" => [
             "doc/man3/OPENSSL_s390xcap.pod"
@@ -5328,11 +5054,17 @@ our %unified_info = (
         "doc/man/man3/OSSL_CALLBACK.3" => [
             "doc/man3/OSSL_CALLBACK.pod"
         ],
+        "doc/man/man3/OSSL_CMP_ATAV_set0.3" => [
+            "doc/man3/OSSL_CMP_ATAV_set0.pod"
+        ],
         "doc/man/man3/OSSL_CMP_CTX_new.3" => [
             "doc/man3/OSSL_CMP_CTX_new.pod"
         ],
         "doc/man/man3/OSSL_CMP_HDR_get0_transactionID.3" => [
             "doc/man3/OSSL_CMP_HDR_get0_transactionID.pod"
+        ],
+        "doc/man/man3/OSSL_CMP_ITAV_new_caCerts.3" => [
+            "doc/man3/OSSL_CMP_ITAV_new_caCerts.pod"
         ],
         "doc/man/man3/OSSL_CMP_ITAV_set0.3" => [
             "doc/man3/OSSL_CMP_ITAV_set0.pod"
@@ -5403,8 +5135,17 @@ our %unified_info = (
         "doc/man/man3/OSSL_ENCODER_to_bio.3" => [
             "doc/man3/OSSL_ENCODER_to_bio.pod"
         ],
+        "doc/man/man3/OSSL_ERR_STATE_save.3" => [
+            "doc/man3/OSSL_ERR_STATE_save.pod"
+        ],
         "doc/man/man3/OSSL_ESS_check_signing_certs.3" => [
             "doc/man3/OSSL_ESS_check_signing_certs.pod"
+        ],
+        "doc/man/man3/OSSL_GENERAL_NAMES_print.3" => [
+            "doc/man3/OSSL_GENERAL_NAMES_print.pod"
+        ],
+        "doc/man/man3/OSSL_HPKE_CTX_new.3" => [
+            "doc/man3/OSSL_HPKE_CTX_new.pod"
         ],
         "doc/man/man3/OSSL_HTTP_REQ_CTX.3" => [
             "doc/man3/OSSL_HTTP_REQ_CTX.pod"
@@ -5415,11 +5156,23 @@ our %unified_info = (
         "doc/man/man3/OSSL_HTTP_transfer.3" => [
             "doc/man3/OSSL_HTTP_transfer.pod"
         ],
+        "doc/man/man3/OSSL_IETF_ATTR_SYNTAX.3" => [
+            "doc/man3/OSSL_IETF_ATTR_SYNTAX.pod"
+        ],
+        "doc/man/man3/OSSL_IETF_ATTR_SYNTAX_print.3" => [
+            "doc/man3/OSSL_IETF_ATTR_SYNTAX_print.pod"
+        ],
+        "doc/man/man3/OSSL_INDICATOR_set_callback.3" => [
+            "doc/man3/OSSL_INDICATOR_set_callback.pod"
+        ],
         "doc/man/man3/OSSL_ITEM.3" => [
             "doc/man3/OSSL_ITEM.pod"
         ],
         "doc/man/man3/OSSL_LIB_CTX.3" => [
             "doc/man3/OSSL_LIB_CTX.pod"
+        ],
+        "doc/man/man3/OSSL_LIB_CTX_set_conf_diagnostics.3" => [
+            "doc/man3/OSSL_LIB_CTX_set_conf_diagnostics.pod"
         ],
         "doc/man/man3/OSSL_PARAM.3" => [
             "doc/man3/OSSL_PARAM.pod"
@@ -5436,8 +5189,14 @@ our %unified_info = (
         "doc/man/man3/OSSL_PARAM_int.3" => [
             "doc/man3/OSSL_PARAM_int.pod"
         ],
+        "doc/man/man3/OSSL_PARAM_print_to_bio.3" => [
+            "doc/man3/OSSL_PARAM_print_to_bio.pod"
+        ],
         "doc/man/man3/OSSL_PROVIDER.3" => [
             "doc/man3/OSSL_PROVIDER.pod"
+        ],
+        "doc/man/man3/OSSL_QUIC_client_method.3" => [
+            "doc/man3/OSSL_QUIC_client_method.pod"
         ],
         "doc/man/man3/OSSL_SELF_TEST_new.3" => [
             "doc/man3/OSSL_SELF_TEST_new.pod"
@@ -5463,6 +5222,9 @@ our %unified_info = (
         "doc/man/man3/OSSL_STORE_open.3" => [
             "doc/man3/OSSL_STORE_open.pod"
         ],
+        "doc/man/man3/OSSL_sleep.3" => [
+            "doc/man3/OSSL_sleep.pod"
+        ],
         "doc/man/man3/OSSL_trace_enabled.3" => [
             "doc/man3/OSSL_trace_enabled.pod"
         ],
@@ -5477,6 +5239,9 @@ our %unified_info = (
         ],
         "doc/man/man3/OpenSSL_version.3" => [
             "doc/man3/OpenSSL_version.pod"
+        ],
+        "doc/man/man3/PBMAC1_get1_pbkdf2_param.3" => [
+            "doc/man3/PBMAC1_get1_pbkdf2_param.pod"
         ],
         "doc/man/man3/PEM_X509_INFO_read_bio_ex.3" => [
             "doc/man3/PEM_X509_INFO_read_bio_ex.pod"
@@ -5513,6 +5278,9 @@ our %unified_info = (
         ],
         "doc/man/man3/PKCS12_SAFEBAG_get1_cert.3" => [
             "doc/man3/PKCS12_SAFEBAG_get1_cert.pod"
+        ],
+        "doc/man/man3/PKCS12_SAFEBAG_set0_attrs.3" => [
+            "doc/man3/PKCS12_SAFEBAG_set0_attrs.pod"
         ],
         "doc/man/man3/PKCS12_add1_attr_by_NID.3" => [
             "doc/man3/PKCS12_add1_attr_by_NID.pod"
@@ -5787,6 +5555,9 @@ our %unified_info = (
         "doc/man/man3/SSL_CTX_set0_CA_list.3" => [
             "doc/man3/SSL_CTX_set0_CA_list.pod"
         ],
+        "doc/man/man3/SSL_CTX_set1_cert_comp_preference.3" => [
+            "doc/man3/SSL_CTX_set1_cert_comp_preference.pod"
+        ],
         "doc/man/man3/SSL_CTX_set1_curves.3" => [
             "doc/man3/SSL_CTX_set1_curves.pod"
         ],
@@ -5826,6 +5597,9 @@ our %unified_info = (
         "doc/man/man3/SSL_CTX_set_default_passwd_cb.3" => [
             "doc/man3/SSL_CTX_set_default_passwd_cb.pod"
         ],
+        "doc/man/man3/SSL_CTX_set_domain_flags.3" => [
+            "doc/man3/SSL_CTX_set_domain_flags.pod"
+        ],
         "doc/man/man3/SSL_CTX_set_generate_session_id.3" => [
             "doc/man3/SSL_CTX_set_generate_session_id.pod"
         ],
@@ -5847,6 +5621,9 @@ our %unified_info = (
         "doc/man/man3/SSL_CTX_set_msg_callback.3" => [
             "doc/man3/SSL_CTX_set_msg_callback.pod"
         ],
+        "doc/man/man3/SSL_CTX_set_new_pending_conn_cb.3" => [
+            "doc/man3/SSL_CTX_set_new_pending_conn_cb.pod"
+        ],
         "doc/man/man3/SSL_CTX_set_num_tickets.3" => [
             "doc/man3/SSL_CTX_set_num_tickets.pod"
         ],
@@ -5855,9 +5632,6 @@ our %unified_info = (
         ],
         "doc/man/man3/SSL_CTX_set_psk_client_callback.3" => [
             "doc/man3/SSL_CTX_set_psk_client_callback.pod"
-        ],
-        "doc/man/man3/SSL_CTX_set_quic_method.3" => [
-            "doc/man3/SSL_CTX_set_quic_method.pod"
         ],
         "doc/man/man3/SSL_CTX_set_quiet_shutdown.3" => [
             "doc/man3/SSL_CTX_set_quiet_shutdown.pod"
@@ -5964,6 +5738,9 @@ our %unified_info = (
         "doc/man/man3/SSL_accept.3" => [
             "doc/man3/SSL_accept.pod"
         ],
+        "doc/man/man3/SSL_accept_stream.3" => [
+            "doc/man3/SSL_accept_stream.pod"
+        ],
         "doc/man/man3/SSL_alert_type_string.3" => [
             "doc/man3/SSL_alert_type_string.pod"
         ],
@@ -5991,8 +5768,20 @@ our %unified_info = (
         "doc/man/man3/SSL_free.3" => [
             "doc/man3/SSL_free.pod"
         ],
+        "doc/man/man3/SSL_get0_connection.3" => [
+            "doc/man3/SSL_get0_connection.pod"
+        ],
+        "doc/man/man3/SSL_get0_group_name.3" => [
+            "doc/man3/SSL_get0_group_name.pod"
+        ],
+        "doc/man/man3/SSL_get0_peer_rpk.3" => [
+            "doc/man3/SSL_get0_peer_rpk.pod"
+        ],
         "doc/man/man3/SSL_get0_peer_scts.3" => [
             "doc/man3/SSL_get0_peer_scts.pod"
+        ],
+        "doc/man/man3/SSL_get1_builtin_sigalgs.3" => [
+            "doc/man3/SSL_get1_builtin_sigalgs.pod"
         ],
         "doc/man/man3/SSL_get_SSL_CTX.3" => [
             "doc/man3/SSL_get_SSL_CTX.pod"
@@ -6009,6 +5798,9 @@ our %unified_info = (
         "doc/man/man3/SSL_get_client_random.3" => [
             "doc/man3/SSL_get_client_random.pod"
         ],
+        "doc/man/man3/SSL_get_conn_close_info.3" => [
+            "doc/man3/SSL_get_conn_close_info.pod"
+        ],
         "doc/man/man3/SSL_get_current_cipher.3" => [
             "doc/man3/SSL_get_current_cipher.pod"
         ],
@@ -6018,11 +5810,17 @@ our %unified_info = (
         "doc/man/man3/SSL_get_error.3" => [
             "doc/man3/SSL_get_error.pod"
         ],
+        "doc/man/man3/SSL_get_event_timeout.3" => [
+            "doc/man3/SSL_get_event_timeout.pod"
+        ],
         "doc/man/man3/SSL_get_extms_support.3" => [
             "doc/man3/SSL_get_extms_support.pod"
         ],
         "doc/man/man3/SSL_get_fd.3" => [
             "doc/man3/SSL_get_fd.pod"
+        ],
+        "doc/man/man3/SSL_get_handshake_rtt.3" => [
+            "doc/man3/SSL_get_handshake_rtt.pod"
         ],
         "doc/man/man3/SSL_get_peer_cert_chain.3" => [
             "doc/man3/SSL_get_peer_cert_chain.pod"
@@ -6042,11 +5840,23 @@ our %unified_info = (
         "doc/man/man3/SSL_get_rbio.3" => [
             "doc/man3/SSL_get_rbio.pod"
         ],
+        "doc/man/man3/SSL_get_rpoll_descriptor.3" => [
+            "doc/man3/SSL_get_rpoll_descriptor.pod"
+        ],
         "doc/man/man3/SSL_get_session.3" => [
             "doc/man3/SSL_get_session.pod"
         ],
         "doc/man/man3/SSL_get_shared_sigalgs.3" => [
             "doc/man3/SSL_get_shared_sigalgs.pod"
+        ],
+        "doc/man/man3/SSL_get_stream_id.3" => [
+            "doc/man3/SSL_get_stream_id.pod"
+        ],
+        "doc/man/man3/SSL_get_stream_read_state.3" => [
+            "doc/man3/SSL_get_stream_read_state.pod"
+        ],
+        "doc/man/man3/SSL_get_value_uint.3" => [
+            "doc/man3/SSL_get_value_uint.pod"
         ],
         "doc/man/man3/SSL_get_verify_result.3" => [
             "doc/man3/SSL_get_verify_result.pod"
@@ -6057,8 +5867,14 @@ our %unified_info = (
         "doc/man/man3/SSL_group_to_name.3" => [
             "doc/man3/SSL_group_to_name.pod"
         ],
+        "doc/man/man3/SSL_handle_events.3" => [
+            "doc/man3/SSL_handle_events.pod"
+        ],
         "doc/man/man3/SSL_in_init.3" => [
             "doc/man3/SSL_in_init.pod"
+        ],
+        "doc/man/man3/SSL_inject_net_dgram.3" => [
+            "doc/man3/SSL_inject_net_dgram.pod"
         ],
         "doc/man/man3/SSL_key_update.3" => [
             "doc/man3/SSL_key_update.pod"
@@ -6072,8 +5888,20 @@ our %unified_info = (
         "doc/man/man3/SSL_new.3" => [
             "doc/man3/SSL_new.pod"
         ],
+        "doc/man/man3/SSL_new_domain.3" => [
+            "doc/man3/SSL_new_domain.pod"
+        ],
+        "doc/man/man3/SSL_new_listener.3" => [
+            "doc/man3/SSL_new_listener.pod"
+        ],
+        "doc/man/man3/SSL_new_stream.3" => [
+            "doc/man3/SSL_new_stream.pod"
+        ],
         "doc/man/man3/SSL_pending.3" => [
             "doc/man3/SSL_pending.pod"
+        ],
+        "doc/man/man3/SSL_poll.3" => [
+            "doc/man3/SSL_poll.pod"
         ],
         "doc/man/man3/SSL_read.3" => [
             "doc/man3/SSL_read.pod"
@@ -6090,23 +5918,44 @@ our %unified_info = (
         "doc/man/man3/SSL_set1_host.3" => [
             "doc/man3/SSL_set1_host.pod"
         ],
+        "doc/man/man3/SSL_set1_initial_peer_addr.3" => [
+            "doc/man3/SSL_set1_initial_peer_addr.pod"
+        ],
+        "doc/man/man3/SSL_set1_server_cert_type.3" => [
+            "doc/man3/SSL_set1_server_cert_type.pod"
+        ],
         "doc/man/man3/SSL_set_async_callback.3" => [
             "doc/man3/SSL_set_async_callback.pod"
         ],
         "doc/man/man3/SSL_set_bio.3" => [
             "doc/man3/SSL_set_bio.pod"
         ],
+        "doc/man/man3/SSL_set_blocking_mode.3" => [
+            "doc/man3/SSL_set_blocking_mode.pod"
+        ],
         "doc/man/man3/SSL_set_connect_state.3" => [
             "doc/man3/SSL_set_connect_state.pod"
         ],
+        "doc/man/man3/SSL_set_default_stream_mode.3" => [
+            "doc/man3/SSL_set_default_stream_mode.pod"
+        ],
         "doc/man/man3/SSL_set_fd.3" => [
             "doc/man3/SSL_set_fd.pod"
+        ],
+        "doc/man/man3/SSL_set_incoming_stream_policy.3" => [
+            "doc/man3/SSL_set_incoming_stream_policy.pod"
+        ],
+        "doc/man/man3/SSL_set_quic_tls_cbs.3" => [
+            "doc/man3/SSL_set_quic_tls_cbs.pod"
         ],
         "doc/man/man3/SSL_set_retry_verify.3" => [
             "doc/man3/SSL_set_retry_verify.pod"
         ],
         "doc/man/man3/SSL_set_session.3" => [
             "doc/man3/SSL_set_session.pod"
+        ],
+        "doc/man/man3/SSL_set_session_secret_cb.3" => [
+            "doc/man3/SSL_set_session_secret_cb.pod"
         ],
         "doc/man/man3/SSL_set_shutdown.3" => [
             "doc/man3/SSL_set_shutdown.pod"
@@ -6120,6 +5969,12 @@ our %unified_info = (
         "doc/man/man3/SSL_state_string.3" => [
             "doc/man3/SSL_state_string.pod"
         ],
+        "doc/man/man3/SSL_stream_conclude.3" => [
+            "doc/man3/SSL_stream_conclude.pod"
+        ],
+        "doc/man/man3/SSL_stream_reset.3" => [
+            "doc/man3/SSL_stream_reset.pod"
+        ],
         "doc/man/man3/SSL_want.3" => [
             "doc/man3/SSL_want.pod"
         ],
@@ -6129,8 +5984,8 @@ our %unified_info = (
         "doc/man/man3/TS_RESP_CTX_new.3" => [
             "doc/man3/TS_RESP_CTX_new.pod"
         ],
-        "doc/man/man3/TS_VERIFY_CTX_set_certs.3" => [
-            "doc/man3/TS_VERIFY_CTX_set_certs.pod"
+        "doc/man/man3/TS_VERIFY_CTX.3" => [
+            "doc/man3/TS_VERIFY_CTX.pod"
         ],
         "doc/man/man3/UI_STRING.3" => [
             "doc/man3/UI_STRING.pod"
@@ -6144,11 +5999,32 @@ our %unified_info = (
         "doc/man/man3/UI_new.3" => [
             "doc/man3/UI_new.pod"
         ],
+        "doc/man/man3/X509V3_EXT_nconf_nid.3" => [
+            "doc/man3/X509V3_EXT_nconf_nid.pod"
+        ],
+        "doc/man/man3/X509V3_EXT_print.3" => [
+            "doc/man3/X509V3_EXT_print.pod"
+        ],
         "doc/man/man3/X509V3_get_d2i.3" => [
             "doc/man3/X509V3_get_d2i.pod"
         ],
         "doc/man/man3/X509V3_set_ctx.3" => [
             "doc/man3/X509V3_set_ctx.pod"
+        ],
+        "doc/man/man3/X509_ACERT_add1_attr.3" => [
+            "doc/man3/X509_ACERT_add1_attr.pod"
+        ],
+        "doc/man/man3/X509_ACERT_add_attr_nconf.3" => [
+            "doc/man3/X509_ACERT_add_attr_nconf.pod"
+        ],
+        "doc/man/man3/X509_ACERT_get0_holder_baseCertId.3" => [
+            "doc/man3/X509_ACERT_get0_holder_baseCertId.pod"
+        ],
+        "doc/man/man3/X509_ACERT_get_attr.3" => [
+            "doc/man3/X509_ACERT_get_attr.pod"
+        ],
+        "doc/man/man3/X509_ACERT_print_ex.3" => [
+            "doc/man3/X509_ACERT_print_ex.pod"
         ],
         "doc/man/man3/X509_ALGOR_dup.3" => [
             "doc/man3/X509_ALGOR_dup.pod"
@@ -6197,6 +6073,9 @@ our %unified_info = (
         ],
         "doc/man/man3/X509_SIG_get0.3" => [
             "doc/man3/X509_SIG_get0.pod"
+        ],
+        "doc/man/man3/X509_STORE_CTX_get_by_subject.3" => [
+            "doc/man3/X509_STORE_CTX_get_by_subject.pod"
         ],
         "doc/man/man3/X509_STORE_CTX_get_error.3" => [
             "doc/man3/X509_STORE_CTX_get_error.pod"
@@ -6263,6 +6142,9 @@ our %unified_info = (
         ],
         "doc/man/man3/X509_get0_uids.3" => [
             "doc/man3/X509_get0_uids.pod"
+        ],
+        "doc/man/man3/X509_get_default_cert_file.3" => [
+            "doc/man3/X509_get_default_cert_file.pod"
         ],
         "doc/man/man3/X509_get_extension_flags.3" => [
             "doc/man3/X509_get_extension_flags.pod"
@@ -6387,8 +6269,14 @@ our %unified_info = (
         "doc/man/man7/EVP_CIPHER-SM4.7" => [
             "doc/man7/EVP_CIPHER-SM4.pod"
         ],
+        "doc/man/man7/EVP_KDF-ARGON2.7" => [
+            "doc/man7/EVP_KDF-ARGON2.pod"
+        ],
         "doc/man/man7/EVP_KDF-HKDF.7" => [
             "doc/man7/EVP_KDF-HKDF.pod"
+        ],
+        "doc/man/man7/EVP_KDF-HMAC-DRBG.7" => [
+            "doc/man7/EVP_KDF-HMAC-DRBG.pod"
         ],
         "doc/man/man7/EVP_KDF-KB.7" => [
             "doc/man7/EVP_KDF-KB.pod"
@@ -6404,6 +6292,9 @@ our %unified_info = (
         ],
         "doc/man/man7/EVP_KDF-PKCS12KDF.7" => [
             "doc/man7/EVP_KDF-PKCS12KDF.pod"
+        ],
+        "doc/man/man7/EVP_KDF-PVKKDF.7" => [
+            "doc/man7/EVP_KDF-PVKKDF.pod"
         ],
         "doc/man/man7/EVP_KDF-SCRYPT.7" => [
             "doc/man7/EVP_KDF-SCRYPT.pod"
@@ -6429,8 +6320,17 @@ our %unified_info = (
         "doc/man/man7/EVP_KDF-X963.7" => [
             "doc/man7/EVP_KDF-X963.pod"
         ],
+        "doc/man/man7/EVP_KEM-EC.7" => [
+            "doc/man7/EVP_KEM-EC.pod"
+        ],
+        "doc/man/man7/EVP_KEM-ML-KEM.7" => [
+            "doc/man7/EVP_KEM-ML-KEM.pod"
+        ],
         "doc/man/man7/EVP_KEM-RSA.7" => [
             "doc/man7/EVP_KEM-RSA.pod"
+        ],
+        "doc/man/man7/EVP_KEM-X25519.7" => [
+            "doc/man7/EVP_KEM-X25519.pod"
         ],
         "doc/man/man7/EVP_KEYEXCH-DH.7" => [
             "doc/man7/EVP_KEYEXCH-DH.pod"
@@ -6464,6 +6364,9 @@ our %unified_info = (
         ],
         "doc/man/man7/EVP_MD-BLAKE2.7" => [
             "doc/man7/EVP_MD-BLAKE2.pod"
+        ],
+        "doc/man/man7/EVP_MD-KECCAK.7" => [
+            "doc/man7/EVP_MD-KECCAK.pod"
         ],
         "doc/man/man7/EVP_MD-MD2.7" => [
             "doc/man7/EVP_MD-MD2.pod"
@@ -6522,14 +6425,26 @@ our %unified_info = (
         "doc/man/man7/EVP_PKEY-HMAC.7" => [
             "doc/man7/EVP_PKEY-HMAC.pod"
         ],
+        "doc/man/man7/EVP_PKEY-ML-DSA.7" => [
+            "doc/man7/EVP_PKEY-ML-DSA.pod"
+        ],
+        "doc/man/man7/EVP_PKEY-ML-KEM.7" => [
+            "doc/man7/EVP_PKEY-ML-KEM.pod"
+        ],
         "doc/man/man7/EVP_PKEY-RSA.7" => [
             "doc/man7/EVP_PKEY-RSA.pod"
+        ],
+        "doc/man/man7/EVP_PKEY-SLH-DSA.7" => [
+            "doc/man7/EVP_PKEY-SLH-DSA.pod"
         ],
         "doc/man/man7/EVP_PKEY-SM2.7" => [
             "doc/man7/EVP_PKEY-SM2.pod"
         ],
         "doc/man/man7/EVP_PKEY-X25519.7" => [
             "doc/man7/EVP_PKEY-X25519.pod"
+        ],
+        "doc/man/man7/EVP_RAND-CRNG-TEST.7" => [
+            "doc/man7/EVP_RAND-CRNG-TEST.pod"
         ],
         "doc/man/man7/EVP_RAND-CTR-DRBG.7" => [
             "doc/man7/EVP_RAND-CTR-DRBG.pod"
@@ -6539,6 +6454,9 @@ our %unified_info = (
         ],
         "doc/man/man7/EVP_RAND-HMAC-DRBG.7" => [
             "doc/man7/EVP_RAND-HMAC-DRBG.pod"
+        ],
+        "doc/man/man7/EVP_RAND-JITTER.7" => [
+            "doc/man7/EVP_RAND-JITTER.pod"
         ],
         "doc/man/man7/EVP_RAND-SEED-SRC.7" => [
             "doc/man7/EVP_RAND-SEED-SRC.pod"
@@ -6561,8 +6479,14 @@ our %unified_info = (
         "doc/man/man7/EVP_SIGNATURE-HMAC.7" => [
             "doc/man7/EVP_SIGNATURE-HMAC.pod"
         ],
+        "doc/man/man7/EVP_SIGNATURE-ML-DSA.7" => [
+            "doc/man7/EVP_SIGNATURE-ML-DSA.pod"
+        ],
         "doc/man/man7/EVP_SIGNATURE-RSA.7" => [
             "doc/man7/EVP_SIGNATURE-RSA.pod"
+        ],
+        "doc/man/man7/EVP_SIGNATURE-SLH-DSA.7" => [
+            "doc/man7/EVP_SIGNATURE-SLH-DSA.pod"
         ],
         "doc/man/man7/OSSL_PROVIDER-FIPS.7" => [
             "doc/man7/OSSL_PROVIDER-FIPS.pod"
@@ -6579,6 +6503,9 @@ our %unified_info = (
         "doc/man/man7/OSSL_PROVIDER-null.7" => [
             "doc/man7/OSSL_PROVIDER-null.pod"
         ],
+        "doc/man/man7/OSSL_STORE-winstore.7" => [
+            "doc/man7/OSSL_STORE-winstore.pod"
+        ],
         "doc/man/man7/RAND.7" => [
             "doc/man7/RAND.pod"
         ],
@@ -6590,9 +6517,6 @@ our %unified_info = (
         ],
         "doc/man/man7/bio.7" => [
             "doc/man7/bio.pod"
-        ],
-        "doc/man/man7/crypto.7" => [
-            "doc/man7/crypto.pod"
         ],
         "doc/man/man7/ct.7" => [
             "doc/man7/ct.pod"
@@ -6624,9 +6548,6 @@ our %unified_info = (
         "doc/man/man7/life_cycle-rand.7" => [
             "doc/man7/life_cycle-rand.pod"
         ],
-        "doc/man/man7/migration_guide.7" => [
-            "doc/man7/migration_guide.pod"
-        ],
         "doc/man/man7/openssl-core.h.7" => [
             "doc/man7/openssl-core.h.pod"
         ],
@@ -6642,11 +6563,65 @@ our %unified_info = (
         "doc/man/man7/openssl-glossary.7" => [
             "doc/man7/openssl-glossary.pod"
         ],
+        "doc/man/man7/openssl-qlog.7" => [
+            "doc/man7/openssl-qlog.pod"
+        ],
+        "doc/man/man7/openssl-quic-concurrency.7" => [
+            "doc/man7/openssl-quic-concurrency.pod"
+        ],
+        "doc/man/man7/openssl-quic.7" => [
+            "doc/man7/openssl-quic.pod"
+        ],
         "doc/man/man7/openssl-threads.7" => [
             "doc/man7/openssl-threads.pod"
         ],
         "doc/man/man7/openssl_user_macros.7" => [
             "doc/man7/openssl_user_macros.pod"
+        ],
+        "doc/man/man7/ossl-guide-introduction.7" => [
+            "doc/man7/ossl-guide-introduction.pod"
+        ],
+        "doc/man/man7/ossl-guide-libcrypto-introduction.7" => [
+            "doc/man7/ossl-guide-libcrypto-introduction.pod"
+        ],
+        "doc/man/man7/ossl-guide-libraries-introduction.7" => [
+            "doc/man7/ossl-guide-libraries-introduction.pod"
+        ],
+        "doc/man/man7/ossl-guide-libssl-introduction.7" => [
+            "doc/man7/ossl-guide-libssl-introduction.pod"
+        ],
+        "doc/man/man7/ossl-guide-migration.7" => [
+            "doc/man7/ossl-guide-migration.pod"
+        ],
+        "doc/man/man7/ossl-guide-quic-client-block.7" => [
+            "doc/man7/ossl-guide-quic-client-block.pod"
+        ],
+        "doc/man/man7/ossl-guide-quic-client-non-block.7" => [
+            "doc/man7/ossl-guide-quic-client-non-block.pod"
+        ],
+        "doc/man/man7/ossl-guide-quic-introduction.7" => [
+            "doc/man7/ossl-guide-quic-introduction.pod"
+        ],
+        "doc/man/man7/ossl-guide-quic-multi-stream.7" => [
+            "doc/man7/ossl-guide-quic-multi-stream.pod"
+        ],
+        "doc/man/man7/ossl-guide-quic-server-block.7" => [
+            "doc/man7/ossl-guide-quic-server-block.pod"
+        ],
+        "doc/man/man7/ossl-guide-quic-server-non-block.7" => [
+            "doc/man7/ossl-guide-quic-server-non-block.pod"
+        ],
+        "doc/man/man7/ossl-guide-tls-client-block.7" => [
+            "doc/man7/ossl-guide-tls-client-block.pod"
+        ],
+        "doc/man/man7/ossl-guide-tls-client-non-block.7" => [
+            "doc/man7/ossl-guide-tls-client-non-block.pod"
+        ],
+        "doc/man/man7/ossl-guide-tls-introduction.7" => [
+            "doc/man7/ossl-guide-tls-introduction.pod"
+        ],
+        "doc/man/man7/ossl-guide-tls-server-block.7" => [
+            "doc/man7/ossl-guide-tls-server-block.pod"
         ],
         "doc/man/man7/ossl_store-file.7" => [
             "doc/man7/ossl_store-file.pod"
@@ -6702,6 +6677,9 @@ our %unified_info = (
         "doc/man/man7/provider-signature.7" => [
             "doc/man7/provider-signature.pod"
         ],
+        "doc/man/man7/provider-skeymgmt.7" => [
+            "doc/man7/provider-skeymgmt.pod"
+        ],
         "doc/man/man7/provider-storemgmt.7" => [
             "doc/man7/provider-storemgmt.pod"
         ],
@@ -6710,9 +6688,6 @@ our %unified_info = (
         ],
         "doc/man/man7/proxy-certificates.7" => [
             "doc/man7/proxy-certificates.pod"
-        ],
-        "doc/man/man7/ssl.7" => [
-            "doc/man7/ssl.pod"
         ],
         "doc/man/man7/x509.7" => [
             "doc/man7/x509.pod"
@@ -6893,6 +6868,10 @@ our %unified_info = (
             "doc/man1/openssl-sess_id.pod.in",
             "doc/perlvars.pm"
         ],
+        "doc/man1/openssl-skeyutl.pod" => [
+            "doc/man1/openssl-skeyutl.pod.in",
+            "doc/perlvars.pm"
+        ],
         "doc/man1/openssl-smime.pod" => [
             "doc/man1/openssl-smime.pod.in",
             "doc/perlvars.pm"
@@ -6932,48 +6911,36 @@ our %unified_info = (
         "doc/man7/openssl_user_macros.pod" => [
             "doc/man7/openssl_user_macros.pod.in"
         ],
-        "fuzz/asn1-test" => [
-            "libcrypto",
-            "libssl"
+        "exporters/OpenSSLConfig.cmake" => [
+            "installdata.pm"
         ],
-        "fuzz/asn1parse-test" => [
-            "libcrypto"
+        "exporters/OpenSSLConfigVersion.cmake" => [
+            "exporters/OpenSSLConfig.cmake",
+            "installdata.pm"
         ],
-        "fuzz/bignum-test" => [
-            "libcrypto"
+        "exporters/libcrypto.pc" => [
+            "installdata.pm"
         ],
-        "fuzz/bndiv-test" => [
-            "libcrypto"
+        "exporters/libssl.pc" => [
+            "installdata.pm"
         ],
-        "fuzz/client-test" => [
-            "libcrypto",
-            "libssl"
+        "exporters/openssl.pc" => [
+            "exporters/libcrypto.pc",
+            "exporters/libssl.pc",
+            "installdata.pm"
         ],
-        "fuzz/cmp-test" => [
-            "libcrypto.a"
+        "include/internal/param_names.h" => [
+            "util/perl|OpenSSL/paramnames.pm"
         ],
-        "fuzz/cms-test" => [
-            "libcrypto"
-        ],
-        "fuzz/conf-test" => [
-            "libcrypto"
-        ],
-        "fuzz/crl-test" => [
-            "libcrypto"
-        ],
-        "fuzz/ct-test" => [
-            "libcrypto"
-        ],
-        "fuzz/server-test" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "fuzz/x509-test" => [
-            "libcrypto"
+        "include/openssl/core_names.h" => [
+            "util/perl|OpenSSL/paramnames.pm"
         ],
         "libcrypto.ld" => [
             "configdata.pm",
             "util/perl/OpenSSL/Ordinals.pm"
+        ],
+        "libcrypto.pc" => [
+            "builddata.pm"
         ],
         "libssl" => [
             "libcrypto"
@@ -6981,6 +6948,14 @@ our %unified_info = (
         "libssl.ld" => [
             "configdata.pm",
             "util/perl/OpenSSL/Ordinals.pm"
+        ],
+        "libssl.pc" => [
+            "builddata.pm"
+        ],
+        "openssl.pc" => [
+            "builddata.pm",
+            "libcrypto.pc",
+            "libssl.pc"
         ],
         "providers/common/der/der_digests_gen.c" => [
             "providers/common/der/DIGESTS.asn1",
@@ -6999,9 +6974,17 @@ our %unified_info = (
             "providers/common/der/ECX.asn1",
             "providers/common/der/oids_to_c.pm"
         ],
+        "providers/common/der/der_ml_dsa_gen.c" => [
+            "providers/common/der/ML_DSA.asn1",
+            "providers/common/der/oids_to_c.pm"
+        ],
         "providers/common/der/der_rsa_gen.c" => [
             "providers/common/der/NIST.asn1",
             "providers/common/der/RSA.asn1",
+            "providers/common/der/oids_to_c.pm"
+        ],
+        "providers/common/der/der_slh_dsa_gen.c" => [
+            "providers/common/der/SLH_DSA.asn1",
             "providers/common/der/oids_to_c.pm"
         ],
         "providers/common/der/der_sm2_gen.c" => [
@@ -7043,12 +7026,24 @@ our %unified_info = (
         "providers/common/der/libcommon-lib-der_ecx_key.o" => [
             "providers/common/include/prov/der_ecx.h"
         ],
+        "providers/common/der/libcommon-lib-der_ml_dsa_gen.o" => [
+            "providers/common/include/prov/der_ml_dsa.h"
+        ],
+        "providers/common/der/libcommon-lib-der_ml_dsa_key.o" => [
+            "providers/common/include/prov/der_ml_dsa.h"
+        ],
         "providers/common/der/libcommon-lib-der_rsa_gen.o" => [
             "providers/common/include/prov/der_rsa.h"
         ],
         "providers/common/der/libcommon-lib-der_rsa_key.o" => [
             "providers/common/include/prov/der_digests.h",
             "providers/common/include/prov/der_rsa.h"
+        ],
+        "providers/common/der/libcommon-lib-der_slh_dsa_gen.o" => [
+            "providers/common/include/prov/der_slh_dsa.h"
+        ],
+        "providers/common/der/libcommon-lib-der_slh_dsa_key.o" => [
+            "providers/common/include/prov/der_slh_dsa.h"
         ],
         "providers/common/der/libcommon-lib-der_wrap_gen.o" => [
             "providers/common/include/prov/der_wrap.h"
@@ -7089,9 +7084,17 @@ our %unified_info = (
             "providers/common/der/ECX.asn1",
             "providers/common/der/oids_to_c.pm"
         ],
+        "providers/common/include/prov/der_ml_dsa.h" => [
+            "providers/common/der/ML_DSA.asn1",
+            "providers/common/der/oids_to_c.pm"
+        ],
         "providers/common/include/prov/der_rsa.h" => [
             "providers/common/der/NIST.asn1",
             "providers/common/der/RSA.asn1",
+            "providers/common/der/oids_to_c.pm"
+        ],
+        "providers/common/include/prov/der_slh_dsa.h" => [
+            "providers/common/der/SLH_DSA.asn1",
             "providers/common/der/oids_to_c.pm"
         ],
         "providers/common/include/prov/der_sm2.h" => [
@@ -7126,8 +7129,14 @@ our %unified_info = (
         "providers/implementations/signature/libdefault-lib-eddsa_sig.o" => [
             "providers/common/include/prov/der_ecx.h"
         ],
+        "providers/implementations/signature/libdefault-lib-ml_dsa_sig.o" => [
+            "providers/common/include/prov/der_ml_dsa.h"
+        ],
         "providers/implementations/signature/libdefault-lib-rsa_sig.o" => [
             "providers/common/include/prov/der_rsa.h"
+        ],
+        "providers/implementations/signature/libdefault-lib-slh_dsa_sig.o" => [
+            "providers/common/include/prov/der_slh_dsa.h"
         ],
         "providers/implementations/signature/libdefault-lib-sm2_sig.o" => [
             "providers/common/include/prov/der_sm2.h"
@@ -7141,8 +7150,14 @@ our %unified_info = (
         "providers/implementations/signature/libfips-lib-eddsa_sig.o" => [
             "providers/common/include/prov/der_ecx.h"
         ],
+        "providers/implementations/signature/libfips-lib-ml_dsa_sig.o" => [
+            "providers/common/include/prov/der_ml_dsa.h"
+        ],
         "providers/implementations/signature/libfips-lib-rsa_sig.o" => [
             "providers/common/include/prov/der_rsa.h"
+        ],
+        "providers/implementations/signature/libfips-lib-slh_dsa_sig.o" => [
+            "providers/common/include/prov/der_slh_dsa.h"
         ],
         "providers/legacy" => [
             "libcrypto",
@@ -7156,1004 +7171,6 @@ our %unified_info = (
         ],
         "providers/liblegacy.a" => [
             "providers/libcommon.a"
-        ],
-        "test/aborttest" => [
-            "libcrypto"
-        ],
-        "test/acvp_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/aesgcmtest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/afalgtest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/algorithmid_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/asn1_decode_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/asn1_dsa_internal_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/asn1_encode_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/asn1_internal_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/asn1_stable_parse_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/asn1_string_table_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/asn1_time_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/asynciotest" => [
-            "libcrypto",
-            "libssl",
-            "test/libtestutil.a"
-        ],
-        "test/asynctest" => [
-            "libcrypto"
-        ],
-        "test/bad_dtls_test" => [
-            "libcrypto",
-            "libssl",
-            "test/libtestutil.a"
-        ],
-        "test/bftest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/bio_callback_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/bio_core_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/bio_enc_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/bio_memleak_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/bio_prefix_text" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/bio_readbuffer_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/bioprinttest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/bn_internal_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/bntest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/buildtest_c_aes" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_async" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_blowfish" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_bn" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_buffer" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_camellia" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_cast" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_cmac" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_cmp_util" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_conf_api" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_conftypes" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_core" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_core_dispatch" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_core_names" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_core_object" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_cryptoerr_legacy" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_decoder" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_des" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_dh" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_dsa" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_dtls1" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_e_os2" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_ebcdic" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_ec" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_ecdh" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_ecdsa" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_encoder" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_engine" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_evp" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_fips_names" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_hmac" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_http" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_idea" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_kdf" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_macros" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_md4" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_md5" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_mdc2" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_modes" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_obj_mac" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_objects" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_ossl_typ" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_param_build" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_params" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_pem" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_pem2" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_prov_ssl" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_provider" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_quic" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_rand" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_rc2" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_rc4" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_ripemd" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_rsa" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_seed" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_self_test" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_sha" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_srtp" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_ssl2" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_sslerr_legacy" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_stack" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_store" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_symhacks" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_tls1" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_ts" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_txt_db" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_types" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/buildtest_c_whrlpool" => [
-            "libcrypto",
-            "libssl"
-        ],
-        "test/casttest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/chacha_internal_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/cipher_overhead_test" => [
-            "libcrypto.a",
-            "libssl.a",
-            "test/libtestutil.a"
-        ],
-        "test/cipherbytes_test" => [
-            "libcrypto",
-            "libssl",
-            "test/libtestutil.a"
-        ],
-        "test/cipherlist_test" => [
-            "libcrypto",
-            "libssl",
-            "test/libtestutil.a"
-        ],
-        "test/ciphername_test" => [
-            "libcrypto",
-            "libssl",
-            "test/libtestutil.a"
-        ],
-        "test/clienthellotest" => [
-            "libcrypto",
-            "libssl",
-            "test/libtestutil.a"
-        ],
-        "test/cmactest" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/cmp_asn_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/cmp_client_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/cmp_ctx_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/cmp_hdr_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/cmp_msg_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/cmp_protect_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/cmp_server_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/cmp_status_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/cmp_vfy_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/cmsapitest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/conf_include_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/confdump" => [
-            "libcrypto"
-        ],
-        "test/constant_time_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/context_internal_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/crltest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/ct_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/ctype_internal_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/curve448_internal_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/d2i_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/danetest" => [
-            "libcrypto",
-            "libssl",
-            "test/libtestutil.a"
-        ],
-        "test/defltfips_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/destest" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/dhtest" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/drbgtest" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/dsa_no_digest_size_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/dsatest" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/dtls_mtu_test" => [
-            "libcrypto",
-            "libssl",
-            "test/libtestutil.a"
-        ],
-        "test/dtlstest" => [
-            "libcrypto",
-            "libssl",
-            "test/libtestutil.a"
-        ],
-        "test/dtlsv1listentest" => [
-            "libssl",
-            "test/libtestutil.a"
-        ],
-        "test/ec_internal_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/ecdsatest" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/ecstresstest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/ectest" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/endecode_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/endecoder_legacy_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/enginetest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/errtest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/evp_extra_test" => [
-            "libcrypto.a",
-            "providers/libcommon.a",
-            "providers/liblegacy.a",
-            "test/libtestutil.a"
-        ],
-        "test/evp_extra_test2" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/evp_fetch_prov_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/evp_kdf_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/evp_libctx_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/evp_pkey_ctx_new_from_name" => [
-            "libcrypto"
-        ],
-        "test/evp_pkey_dparams_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/evp_pkey_provided_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/evp_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/exdatatest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/exptest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/ext_internal_test" => [
-            "libcrypto.a",
-            "libssl.a",
-            "test/libtestutil.a"
-        ],
-        "test/fatalerrtest" => [
-            "libcrypto",
-            "libssl",
-            "test/libtestutil.a"
-        ],
-        "test/ffc_internal_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/fips_version_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/gmdifftest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/hexstr_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/hmactest" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/http_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/ideatest" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/igetest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/keymgmt_internal_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/lhash_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/libtestutil.a" => [
-            "libcrypto"
-        ],
-        "test/localetest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/mdc2_internal_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/mdc2test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/memleaktest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/modes_internal_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/namemap_internal_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/nodefltctxtest" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/ocspapitest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/ossl_store_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/packettest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/param_build_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/params_api_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/params_conversion_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/params_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/pbelutest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/pbetest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/pem_read_depr_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/pemtest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/pkcs12_format_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/pkcs7_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/pkey_meth_kdf_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/pkey_meth_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/poly1305_internal_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/property_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/prov_config_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/provfetchtest" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/provider_fallback_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/provider_internal_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/provider_pkey_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/provider_status_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/provider_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/punycode_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/rand_status_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/rand_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/rc2test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/rc4test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/rc5test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/rdrand_sanitytest" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/recordlentest" => [
-            "libcrypto",
-            "libssl",
-            "test/libtestutil.a"
-        ],
-        "test/rsa_mp_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/rsa_sp800_56b_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/rsa_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/sanitytest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/secmemtest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/servername_test" => [
-            "libcrypto",
-            "libssl",
-            "test/libtestutil.a"
-        ],
-        "test/sha_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/siphash_internal_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/sm2_internal_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/sm3_internal_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/sm4_internal_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/sparse_array_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/srptest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/ssl_cert_table_internal_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/ssl_ctx_test" => [
-            "libcrypto",
-            "libssl",
-            "test/libtestutil.a"
-        ],
-        "test/ssl_old_test" => [
-            "libcrypto.a",
-            "libssl.a",
-            "test/libtestutil.a"
-        ],
-        "test/ssl_test" => [
-            "libcrypto",
-            "libssl",
-            "test/libtestutil.a"
-        ],
-        "test/ssl_test_ctx_test" => [
-            "libcrypto",
-            "libssl",
-            "test/libtestutil.a"
-        ],
-        "test/sslapitest" => [
-            "libcrypto",
-            "libssl",
-            "test/libtestutil.a"
-        ],
-        "test/sslbuffertest" => [
-            "libcrypto",
-            "libssl",
-            "test/libtestutil.a"
-        ],
-        "test/sslcorrupttest" => [
-            "libcrypto",
-            "libssl",
-            "test/libtestutil.a"
-        ],
-        "test/stack_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/sysdefaulttest" => [
-            "libcrypto",
-            "libssl",
-            "test/libtestutil.a"
-        ],
-        "test/test_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/threadstest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/threadstest_fips" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/time_offset_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/tls13ccstest" => [
-            "libcrypto",
-            "libssl",
-            "test/libtestutil.a"
-        ],
-        "test/tls13encryptiontest" => [
-            "libcrypto.a",
-            "libssl.a",
-            "test/libtestutil.a"
-        ],
-        "test/trace_api_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/uitest" => [
-            "libcrypto",
-            "libssl",
-            "test/libtestutil.a"
-        ],
-        "test/upcallstest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/user_property_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/v3ext" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/v3nametest" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/verify_extra_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/versions" => [
-            "libcrypto"
-        ],
-        "test/wpackettest" => [
-            "libcrypto.a",
-            "libssl.a",
-            "test/libtestutil.a"
-        ],
-        "test/x509_check_cert_pkey_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/x509_dup_cert_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/x509_internal_test" => [
-            "libcrypto.a",
-            "test/libtestutil.a"
-        ],
-        "test/x509_time_test" => [
-            "libcrypto",
-            "test/libtestutil.a"
-        ],
-        "test/x509aux" => [
-            "libcrypto",
-            "test/libtestutil.a"
         ],
         "util/wrap.pl" => [
             "configdata.pm"
@@ -8174,36 +7191,32 @@ our %unified_info = (
         "apps/lib" => {
             "deps" => [
                 "apps/lib/openssl-bin-cmp_mock_srv.o",
-                "apps/lib/cmp_client_test-bin-cmp_mock_srv.o",
-                "apps/lib/uitest-bin-apps_ui.o",
                 "apps/lib/libapps-lib-app_libctx.o",
                 "apps/lib/libapps-lib-app_params.o",
                 "apps/lib/libapps-lib-app_provider.o",
                 "apps/lib/libapps-lib-app_rand.o",
                 "apps/lib/libapps-lib-app_x509.o",
                 "apps/lib/libapps-lib-apps.o",
+                "apps/lib/libapps-lib-apps_opt_printf.o",
                 "apps/lib/libapps-lib-apps_ui.o",
                 "apps/lib/libapps-lib-columns.o",
                 "apps/lib/libapps-lib-engine.o",
                 "apps/lib/libapps-lib-engine_loader.o",
                 "apps/lib/libapps-lib-fmt.o",
                 "apps/lib/libapps-lib-http_server.o",
+                "apps/lib/libapps-lib-log.o",
                 "apps/lib/libapps-lib-names.o",
                 "apps/lib/libapps-lib-opt.o",
                 "apps/lib/libapps-lib-s_cb.o",
                 "apps/lib/libapps-lib-s_socket.o",
-                "apps/lib/libapps-lib-tlssrp_depr.o",
-                "apps/lib/libtestutil-lib-opt.o"
+                "apps/lib/libapps-lib-tlssrp_depr.o"
             ],
             "products" => {
                 "bin" => [
-                    "apps/openssl",
-                    "test/cmp_client_test",
-                    "test/uitest"
+                    "apps/openssl"
                 ],
                 "lib" => [
-                    "apps/libapps.a",
-                    "test/libtestutil.a"
+                    "apps/libapps.a"
                 ]
             }
         },
@@ -8213,6 +7226,7 @@ our %unified_info = (
                 "crypto/libcrypto-lib-armcap.o",
                 "crypto/libcrypto-lib-asn1_dsa.o",
                 "crypto/libcrypto-lib-bsearch.o",
+                "crypto/libcrypto-lib-comp_methods.o",
                 "crypto/libcrypto-lib-context.o",
                 "crypto/libcrypto-lib-core_algorithm.o",
                 "crypto/libcrypto-lib-core_fetch.o",
@@ -8222,10 +7236,13 @@ our %unified_info = (
                 "crypto/libcrypto-lib-cryptlib.o",
                 "crypto/libcrypto-lib-ctype.o",
                 "crypto/libcrypto-lib-cversion.o",
+                "crypto/libcrypto-lib-defaults.o",
                 "crypto/libcrypto-lib-der_writer.o",
+                "crypto/libcrypto-lib-deterministic_nonce.o",
                 "crypto/libcrypto-lib-ebcdic.o",
                 "crypto/libcrypto-lib-ex_data.o",
                 "crypto/libcrypto-lib-getenv.o",
+                "crypto/libcrypto-lib-indicator_core.o",
                 "crypto/libcrypto-lib-info.o",
                 "crypto/libcrypto-lib-init.o",
                 "crypto/libcrypto-lib-initthread.o",
@@ -8242,6 +7259,7 @@ our %unified_info = (
                 "crypto/libcrypto-lib-params.o",
                 "crypto/libcrypto-lib-params_dup.o",
                 "crypto/libcrypto-lib-params_from_text.o",
+                "crypto/libcrypto-lib-params_idx.o",
                 "crypto/libcrypto-lib-passphrase.o",
                 "crypto/libcrypto-lib-provider.o",
                 "crypto/libcrypto-lib-provider_child.o",
@@ -8249,12 +7267,16 @@ our %unified_info = (
                 "crypto/libcrypto-lib-provider_core.o",
                 "crypto/libcrypto-lib-provider_predefined.o",
                 "crypto/libcrypto-lib-punycode.o",
+                "crypto/libcrypto-lib-quic_vlint.o",
                 "crypto/libcrypto-lib-self_test_core.o",
+                "crypto/libcrypto-lib-sleep.o",
                 "crypto/libcrypto-lib-sparse_array.o",
+                "crypto/libcrypto-lib-ssl_err.o",
                 "crypto/libcrypto-lib-threads_lib.o",
                 "crypto/libcrypto-lib-threads_none.o",
                 "crypto/libcrypto-lib-threads_pthread.o",
                 "crypto/libcrypto-lib-threads_win.o",
+                "crypto/libcrypto-lib-time.o",
                 "crypto/libcrypto-lib-trace.o",
                 "crypto/libcrypto-lib-uid.o",
                 "crypto/libfips-lib-arm64cpuid.o",
@@ -8278,6 +7300,7 @@ our %unified_info = (
                 "crypto/libfips-lib-params.o",
                 "crypto/libfips-lib-params_dup.o",
                 "crypto/libfips-lib-params_from_text.o",
+                "crypto/libfips-lib-params_idx.o",
                 "crypto/libfips-lib-provider_core.o",
                 "crypto/libfips-lib-provider_predefined.o",
                 "crypto/libfips-lib-self_test_core.o",
@@ -8285,7 +7308,8 @@ our %unified_info = (
                 "crypto/libfips-lib-threads_lib.o",
                 "crypto/libfips-lib-threads_none.o",
                 "crypto/libfips-lib-threads_pthread.o",
-                "crypto/libfips-lib-threads_win.o"
+                "crypto/libfips-lib-threads_win.o",
+                "crypto/libfips-lib-time.o"
             ],
             "products" => {
                 "lib" => [
@@ -8305,12 +7329,14 @@ our %unified_info = (
                 "crypto/aes/libcrypto-lib-aes_ofb.o",
                 "crypto/aes/libcrypto-lib-aes_wrap.o",
                 "crypto/aes/libcrypto-lib-aesv8-armx.o",
+                "crypto/aes/libcrypto-lib-bsaes-armv8.o",
                 "crypto/aes/libcrypto-lib-vpaes-armv8.o",
                 "crypto/aes/libfips-lib-aes_cbc.o",
                 "crypto/aes/libfips-lib-aes_core.o",
                 "crypto/aes/libfips-lib-aes_ecb.o",
                 "crypto/aes/libfips-lib-aes_misc.o",
                 "crypto/aes/libfips-lib-aesv8-armx.o",
+                "crypto/aes/libfips-lib-bsaes-armv8.o",
                 "crypto/aes/libfips-lib-vpaes-armv8.o"
             ],
             "products" => {
@@ -8463,6 +7489,7 @@ our %unified_info = (
                 "crypto/bio/libcrypto-lib-bss_conn.o",
                 "crypto/bio/libcrypto-lib-bss_core.o",
                 "crypto/bio/libcrypto-lib-bss_dgram.o",
+                "crypto/bio/libcrypto-lib-bss_dgram_pair.o",
                 "crypto/bio/libcrypto-lib-bss_fd.o",
                 "crypto/bio/libcrypto-lib-bss_file.o",
                 "crypto/bio/libcrypto-lib-bss_log.o",
@@ -8595,6 +7622,7 @@ our %unified_info = (
         },
         "crypto/chacha" => {
             "deps" => [
+                "crypto/chacha/libcrypto-lib-chacha-armv8-sve.o",
                 "crypto/chacha/libcrypto-lib-chacha-armv8.o"
             ],
             "products" => {
@@ -8621,6 +7649,7 @@ our %unified_info = (
                 "crypto/cmp/libcrypto-lib-cmp_client.o",
                 "crypto/cmp/libcrypto-lib-cmp_ctx.o",
                 "crypto/cmp/libcrypto-lib-cmp_err.o",
+                "crypto/cmp/libcrypto-lib-cmp_genm.o",
                 "crypto/cmp/libcrypto-lib-cmp_hdr.o",
                 "crypto/cmp/libcrypto-lib-cmp_http.o",
                 "crypto/cmp/libcrypto-lib-cmp_msg.o",
@@ -8655,6 +7684,20 @@ our %unified_info = (
                 "crypto/cms/libcrypto-lib-cms_rsa.o",
                 "crypto/cms/libcrypto-lib-cms_sd.o",
                 "crypto/cms/libcrypto-lib-cms_smime.o"
+            ],
+            "products" => {
+                "lib" => [
+                    "libcrypto"
+                ]
+            }
+        },
+        "crypto/comp" => {
+            "deps" => [
+                "crypto/comp/libcrypto-lib-c_brotli.o",
+                "crypto/comp/libcrypto-lib-c_zlib.o",
+                "crypto/comp/libcrypto-lib-c_zstd.o",
+                "crypto/comp/libcrypto-lib-comp_err.o",
+                "crypto/comp/libcrypto-lib-comp_lib.o"
             ],
             "products" => {
                 "lib" => [
@@ -8856,6 +7899,9 @@ our %unified_info = (
                 "crypto/ec/libcrypto-lib-ecp_nistz256-armv8.o",
                 "crypto/ec/libcrypto-lib-ecp_nistz256.o",
                 "crypto/ec/libcrypto-lib-ecp_oct.o",
+                "crypto/ec/libcrypto-lib-ecp_sm2p256-armv8.o",
+                "crypto/ec/libcrypto-lib-ecp_sm2p256.o",
+                "crypto/ec/libcrypto-lib-ecp_sm2p256_table.o",
                 "crypto/ec/libcrypto-lib-ecp_smpl.o",
                 "crypto/ec/libcrypto-lib-ecx_backend.o",
                 "crypto/ec/libcrypto-lib-ecx_key.o",
@@ -8883,6 +7929,9 @@ our %unified_info = (
                 "crypto/ec/libfips-lib-ecp_nistz256-armv8.o",
                 "crypto/ec/libfips-lib-ecp_nistz256.o",
                 "crypto/ec/libfips-lib-ecp_oct.o",
+                "crypto/ec/libfips-lib-ecp_sm2p256-armv8.o",
+                "crypto/ec/libfips-lib-ecp_sm2p256.o",
+                "crypto/ec/libfips-lib-ecp_sm2p256_table.o",
                 "crypto/ec/libfips-lib-ecp_smpl.o",
                 "crypto/ec/libfips-lib-ecx_backend.o",
                 "crypto/ec/libfips-lib-ecx_key.o"
@@ -8992,7 +8041,9 @@ our %unified_info = (
                 "crypto/err/libcrypto-lib-err_all.o",
                 "crypto/err/libcrypto-lib-err_all_legacy.o",
                 "crypto/err/libcrypto-lib-err_blocks.o",
-                "crypto/err/libcrypto-lib-err_prn.o"
+                "crypto/err/libcrypto-lib-err_mark.o",
+                "crypto/err/libcrypto-lib-err_prn.o",
+                "crypto/err/libcrypto-lib-err_save.o"
             ],
             "products" => {
                 "lib" => [
@@ -9093,7 +8144,9 @@ our %unified_info = (
                 "crypto/evp/libcrypto-lib-pmeth_check.o",
                 "crypto/evp/libcrypto-lib-pmeth_gn.o",
                 "crypto/evp/libcrypto-lib-pmeth_lib.o",
+                "crypto/evp/libcrypto-lib-s_lib.o",
                 "crypto/evp/libcrypto-lib-signature.o",
+                "crypto/evp/libcrypto-lib-skeymgmt_meth.o",
                 "crypto/evp/libfips-lib-asymcipher.o",
                 "crypto/evp/libfips-lib-dh_support.o",
                 "crypto/evp/libfips-lib-digest.o",
@@ -9109,14 +8162,15 @@ our %unified_info = (
                 "crypto/evp/libfips-lib-kem.o",
                 "crypto/evp/libfips-lib-keymgmt_lib.o",
                 "crypto/evp/libfips-lib-keymgmt_meth.o",
-                "crypto/evp/libfips-lib-m_sigver.o",
                 "crypto/evp/libfips-lib-mac_lib.o",
                 "crypto/evp/libfips-lib-mac_meth.o",
                 "crypto/evp/libfips-lib-p_lib.o",
                 "crypto/evp/libfips-lib-pmeth_check.o",
                 "crypto/evp/libfips-lib-pmeth_gn.o",
                 "crypto/evp/libfips-lib-pmeth_lib.o",
-                "crypto/evp/libfips-lib-signature.o"
+                "crypto/evp/libfips-lib-s_lib.o",
+                "crypto/evp/libfips-lib-signature.o",
+                "crypto/evp/libfips-lib-skeymgmt_meth.o"
             ],
             "products" => {
                 "lib" => [
@@ -9149,6 +8203,20 @@ our %unified_info = (
                 ]
             }
         },
+        "crypto/hashtable" => {
+            "deps" => [
+                "crypto/hashtable/libcrypto-lib-hashfunc.o",
+                "crypto/hashtable/libcrypto-lib-hashtable.o",
+                "crypto/hashtable/libfips-lib-hashfunc.o",
+                "crypto/hashtable/libfips-lib-hashtable.o"
+            ],
+            "products" => {
+                "lib" => [
+                    "libcrypto",
+                    "providers/libfips.a"
+                ]
+            }
+        },
         "crypto/hmac" => {
             "deps" => [
                 "crypto/hmac/libcrypto-lib-hmac.o",
@@ -9158,6 +8226,17 @@ our %unified_info = (
                 "lib" => [
                     "libcrypto",
                     "providers/libfips.a"
+                ]
+            }
+        },
+        "crypto/hpke" => {
+            "deps" => [
+                "crypto/hpke/libcrypto-lib-hpke.o",
+                "crypto/hpke/libcrypto-lib-hpke_util.o"
+            ],
+            "products" => {
+                "lib" => [
+                    "libcrypto"
                 ]
             }
         },
@@ -9223,6 +8302,7 @@ our %unified_info = (
         },
         "crypto/md5" => {
             "deps" => [
+                "crypto/md5/libcrypto-lib-md5-aarch64.o",
                 "crypto/md5/libcrypto-lib-md5_dgst.o",
                 "crypto/md5/libcrypto-lib-md5_one.o",
                 "crypto/md5/libcrypto-lib-md5_sha1.o"
@@ -9244,8 +8324,47 @@ our %unified_info = (
                 ]
             }
         },
+        "crypto/ml_dsa" => {
+            "deps" => [
+                "crypto/ml_dsa/libcrypto-lib-ml_dsa_encoders.o",
+                "crypto/ml_dsa/libcrypto-lib-ml_dsa_key.o",
+                "crypto/ml_dsa/libcrypto-lib-ml_dsa_key_compress.o",
+                "crypto/ml_dsa/libcrypto-lib-ml_dsa_matrix.o",
+                "crypto/ml_dsa/libcrypto-lib-ml_dsa_ntt.o",
+                "crypto/ml_dsa/libcrypto-lib-ml_dsa_params.o",
+                "crypto/ml_dsa/libcrypto-lib-ml_dsa_sample.o",
+                "crypto/ml_dsa/libcrypto-lib-ml_dsa_sign.o",
+                "crypto/ml_dsa/libfips-lib-ml_dsa_encoders.o",
+                "crypto/ml_dsa/libfips-lib-ml_dsa_key.o",
+                "crypto/ml_dsa/libfips-lib-ml_dsa_key_compress.o",
+                "crypto/ml_dsa/libfips-lib-ml_dsa_matrix.o",
+                "crypto/ml_dsa/libfips-lib-ml_dsa_ntt.o",
+                "crypto/ml_dsa/libfips-lib-ml_dsa_params.o",
+                "crypto/ml_dsa/libfips-lib-ml_dsa_sample.o",
+                "crypto/ml_dsa/libfips-lib-ml_dsa_sign.o"
+            ],
+            "products" => {
+                "lib" => [
+                    "libcrypto",
+                    "providers/libfips.a"
+                ]
+            }
+        },
+        "crypto/ml_kem" => {
+            "deps" => [
+                "crypto/ml_kem/libcrypto-lib-ml_kem.o",
+                "crypto/ml_kem/libfips-lib-ml_kem.o"
+            ],
+            "products" => {
+                "lib" => [
+                    "libcrypto",
+                    "providers/libfips.a"
+                ]
+            }
+        },
         "crypto/modes" => {
             "deps" => [
+                "crypto/modes/libcrypto-lib-aes-gcm-armv8-unroll8_64.o",
                 "crypto/modes/libcrypto-lib-aes-gcm-armv8_64.o",
                 "crypto/modes/libcrypto-lib-cbc128.o",
                 "crypto/modes/libcrypto-lib-ccm128.o",
@@ -9259,6 +8378,8 @@ our %unified_info = (
                 "crypto/modes/libcrypto-lib-siv128.o",
                 "crypto/modes/libcrypto-lib-wrap128.o",
                 "crypto/modes/libcrypto-lib-xts128.o",
+                "crypto/modes/libcrypto-lib-xts128gb.o",
+                "crypto/modes/libfips-lib-aes-gcm-armv8-unroll8_64.o",
                 "crypto/modes/libfips-lib-aes-gcm-armv8_64.o",
                 "crypto/modes/libfips-lib-cbc128.o",
                 "crypto/modes/libfips-lib-ccm128.o",
@@ -9268,7 +8389,8 @@ our %unified_info = (
                 "crypto/modes/libfips-lib-ghashv8-armx.o",
                 "crypto/modes/libfips-lib-ofb128.o",
                 "crypto/modes/libfips-lib-wrap128.o",
-                "crypto/modes/libfips-lib-xts128.o"
+                "crypto/modes/libfips-lib-xts128.o",
+                "crypto/modes/libfips-lib-xts128gb.o"
             ],
             "products" => {
                 "lib" => [
@@ -9412,6 +8534,7 @@ our %unified_info = (
                 "crypto/rand/libcrypto-lib-rand_lib.o",
                 "crypto/rand/libcrypto-lib-rand_meth.o",
                 "crypto/rand/libcrypto-lib-rand_pool.o",
+                "crypto/rand/libcrypto-lib-rand_uniform.o",
                 "crypto/rand/libcrypto-lib-randfile.o",
                 "crypto/rand/libfips-lib-rand_lib.o"
             ],
@@ -9419,6 +8542,16 @@ our %unified_info = (
                 "lib" => [
                     "libcrypto",
                     "providers/libfips.a"
+                ]
+            }
+        },
+        "crypto/rbtree" => {
+            "deps" => [
+                "crypto/rbtree/libcrypto-lib-rbtree.o"
+            ],
+            "products" => {
+                "lib" => [
+                    "libcrypto"
                 ]
             }
         },
@@ -9562,6 +8695,36 @@ our %unified_info = (
                 ]
             }
         },
+        "crypto/slh_dsa" => {
+            "deps" => [
+                "crypto/slh_dsa/libcrypto-lib-slh_adrs.o",
+                "crypto/slh_dsa/libcrypto-lib-slh_dsa.o",
+                "crypto/slh_dsa/libcrypto-lib-slh_dsa_hash_ctx.o",
+                "crypto/slh_dsa/libcrypto-lib-slh_dsa_key.o",
+                "crypto/slh_dsa/libcrypto-lib-slh_fors.o",
+                "crypto/slh_dsa/libcrypto-lib-slh_hash.o",
+                "crypto/slh_dsa/libcrypto-lib-slh_hypertree.o",
+                "crypto/slh_dsa/libcrypto-lib-slh_params.o",
+                "crypto/slh_dsa/libcrypto-lib-slh_wots.o",
+                "crypto/slh_dsa/libcrypto-lib-slh_xmss.o",
+                "crypto/slh_dsa/libfips-lib-slh_adrs.o",
+                "crypto/slh_dsa/libfips-lib-slh_dsa.o",
+                "crypto/slh_dsa/libfips-lib-slh_dsa_hash_ctx.o",
+                "crypto/slh_dsa/libfips-lib-slh_dsa_key.o",
+                "crypto/slh_dsa/libfips-lib-slh_fors.o",
+                "crypto/slh_dsa/libfips-lib-slh_hash.o",
+                "crypto/slh_dsa/libfips-lib-slh_hypertree.o",
+                "crypto/slh_dsa/libfips-lib-slh_params.o",
+                "crypto/slh_dsa/libfips-lib-slh_wots.o",
+                "crypto/slh_dsa/libfips-lib-slh_xmss.o"
+            ],
+            "products" => {
+                "lib" => [
+                    "libcrypto",
+                    "providers/libfips.a"
+                ]
+            }
+        },
         "crypto/sm2" => {
             "deps" => [
                 "crypto/sm2/libcrypto-lib-sm2_crypt.o",
@@ -9578,6 +8741,7 @@ our %unified_info = (
         "crypto/sm3" => {
             "deps" => [
                 "crypto/sm3/libcrypto-lib-legacy_sm3.o",
+                "crypto/sm3/libcrypto-lib-sm3-armv8.o",
                 "crypto/sm3/libcrypto-lib-sm3.o"
             ],
             "products" => {
@@ -9588,7 +8752,10 @@ our %unified_info = (
         },
         "crypto/sm4" => {
             "deps" => [
-                "crypto/sm4/libcrypto-lib-sm4.o"
+                "crypto/sm4/libcrypto-lib-sm4-armv8.o",
+                "crypto/sm4/libcrypto-lib-sm4.o",
+                "crypto/sm4/libcrypto-lib-vpsm4-armv8.o",
+                "crypto/sm4/libcrypto-lib-vpsm4_ex-armv8.o"
             ],
             "products" => {
                 "lib" => [
@@ -9632,6 +8799,38 @@ our %unified_info = (
             "products" => {
                 "lib" => [
                     "libcrypto"
+                ]
+            }
+        },
+        "crypto/thread" => {
+            "deps" => [
+                "crypto/thread/libcrypto-lib-api.o",
+                "crypto/thread/libcrypto-lib-arch.o",
+                "crypto/thread/libcrypto-lib-internal.o",
+                "crypto/thread/libfips-lib-api.o",
+                "crypto/thread/libfips-lib-arch.o",
+                "crypto/thread/libfips-lib-internal.o"
+            ],
+            "products" => {
+                "lib" => [
+                    "libcrypto",
+                    "providers/libfips.a"
+                ]
+            }
+        },
+        "crypto/thread/arch" => {
+            "deps" => [
+                "crypto/thread/arch/libcrypto-lib-thread_none.o",
+                "crypto/thread/arch/libcrypto-lib-thread_posix.o",
+                "crypto/thread/arch/libcrypto-lib-thread_win.o",
+                "crypto/thread/arch/libfips-lib-thread_none.o",
+                "crypto/thread/arch/libfips-lib-thread_posix.o",
+                "crypto/thread/arch/libfips-lib-thread_win.o"
+            ],
+            "products" => {
+                "lib" => [
+                    "libcrypto",
+                    "providers/libfips.a"
                 ]
             }
         },
@@ -9701,14 +8900,22 @@ our %unified_info = (
                 "crypto/x509/libcrypto-lib-pcy_map.o",
                 "crypto/x509/libcrypto-lib-pcy_node.o",
                 "crypto/x509/libcrypto-lib-pcy_tree.o",
+                "crypto/x509/libcrypto-lib-t_acert.o",
                 "crypto/x509/libcrypto-lib-t_crl.o",
                 "crypto/x509/libcrypto-lib-t_req.o",
                 "crypto/x509/libcrypto-lib-t_x509.o",
+                "crypto/x509/libcrypto-lib-v3_aaa.o",
+                "crypto/x509/libcrypto-lib-v3_ac_tgt.o",
                 "crypto/x509/libcrypto-lib-v3_addr.o",
                 "crypto/x509/libcrypto-lib-v3_admis.o",
                 "crypto/x509/libcrypto-lib-v3_akeya.o",
                 "crypto/x509/libcrypto-lib-v3_akid.o",
                 "crypto/x509/libcrypto-lib-v3_asid.o",
+                "crypto/x509/libcrypto-lib-v3_attrdesc.o",
+                "crypto/x509/libcrypto-lib-v3_attrmap.o",
+                "crypto/x509/libcrypto-lib-v3_audit_id.o",
+                "crypto/x509/libcrypto-lib-v3_authattid.o",
+                "crypto/x509/libcrypto-lib-v3_battcons.o",
                 "crypto/x509/libcrypto-lib-v3_bcons.o",
                 "crypto/x509/libcrypto-lib-v3_bitst.o",
                 "crypto/x509/libcrypto-lib-v3_conf.o",
@@ -9717,12 +8924,17 @@ our %unified_info = (
                 "crypto/x509/libcrypto-lib-v3_enum.o",
                 "crypto/x509/libcrypto-lib-v3_extku.o",
                 "crypto/x509/libcrypto-lib-v3_genn.o",
+                "crypto/x509/libcrypto-lib-v3_group_ac.o",
                 "crypto/x509/libcrypto-lib-v3_ia5.o",
+                "crypto/x509/libcrypto-lib-v3_ind_iss.o",
                 "crypto/x509/libcrypto-lib-v3_info.o",
                 "crypto/x509/libcrypto-lib-v3_int.o",
+                "crypto/x509/libcrypto-lib-v3_iobo.o",
                 "crypto/x509/libcrypto-lib-v3_ist.o",
                 "crypto/x509/libcrypto-lib-v3_lib.o",
                 "crypto/x509/libcrypto-lib-v3_ncons.o",
+                "crypto/x509/libcrypto-lib-v3_no_ass.o",
+                "crypto/x509/libcrypto-lib-v3_no_rev_avail.o",
                 "crypto/x509/libcrypto-lib-v3_pci.o",
                 "crypto/x509/libcrypto-lib-v3_pcia.o",
                 "crypto/x509/libcrypto-lib-v3_pcons.o",
@@ -9730,13 +8942,20 @@ our %unified_info = (
                 "crypto/x509/libcrypto-lib-v3_pmaps.o",
                 "crypto/x509/libcrypto-lib-v3_prn.o",
                 "crypto/x509/libcrypto-lib-v3_purp.o",
+                "crypto/x509/libcrypto-lib-v3_rolespec.o",
                 "crypto/x509/libcrypto-lib-v3_san.o",
+                "crypto/x509/libcrypto-lib-v3_sda.o",
+                "crypto/x509/libcrypto-lib-v3_single_use.o",
                 "crypto/x509/libcrypto-lib-v3_skid.o",
+                "crypto/x509/libcrypto-lib-v3_soa_id.o",
                 "crypto/x509/libcrypto-lib-v3_sxnet.o",
+                "crypto/x509/libcrypto-lib-v3_timespec.o",
                 "crypto/x509/libcrypto-lib-v3_tlsf.o",
+                "crypto/x509/libcrypto-lib-v3_usernotice.o",
                 "crypto/x509/libcrypto-lib-v3_utf8.o",
                 "crypto/x509/libcrypto-lib-v3_utl.o",
                 "crypto/x509/libcrypto-lib-v3err.o",
+                "crypto/x509/libcrypto-lib-x509_acert.o",
                 "crypto/x509/libcrypto-lib-x509_att.o",
                 "crypto/x509/libcrypto-lib-x509_cmp.o",
                 "crypto/x509/libcrypto-lib-x509_d2.o",
@@ -9754,6 +8973,7 @@ our %unified_info = (
                 "crypto/x509/libcrypto-lib-x509_v3.o",
                 "crypto/x509/libcrypto-lib-x509_vfy.o",
                 "crypto/x509/libcrypto-lib-x509_vpm.o",
+                "crypto/x509/libcrypto-lib-x509aset.o",
                 "crypto/x509/libcrypto-lib-x509cset.o",
                 "crypto/x509/libcrypto-lib-x509name.o",
                 "crypto/x509/libcrypto-lib-x509rset.o",
@@ -9763,6 +8983,7 @@ our %unified_info = (
                 "crypto/x509/libcrypto-lib-x_attrib.o",
                 "crypto/x509/libcrypto-lib-x_crl.o",
                 "crypto/x509/libcrypto-lib-x_exten.o",
+                "crypto/x509/libcrypto-lib-x_ietfatt.o",
                 "crypto/x509/libcrypto-lib-x_name.o",
                 "crypto/x509/libcrypto-lib-x_pubkey.o",
                 "crypto/x509/libcrypto-lib-x_req.o",
@@ -9786,27 +9007,8 @@ our %unified_info = (
                 ]
             }
         },
-        "fuzz" => {
-            "products" => {
-                "bin" => [
-                    "fuzz/asn1-test",
-                    "fuzz/asn1parse-test",
-                    "fuzz/bignum-test",
-                    "fuzz/bndiv-test",
-                    "fuzz/client-test",
-                    "fuzz/cmp-test",
-                    "fuzz/cms-test",
-                    "fuzz/conf-test",
-                    "fuzz/crl-test",
-                    "fuzz/ct-test",
-                    "fuzz/server-test",
-                    "fuzz/x509-test"
-                ]
-            }
-        },
         "providers" => {
             "deps" => [
-                "providers/evp_extra_test-bin-legacyprov.o",
                 "providers/libcrypto-lib-baseprov.o",
                 "providers/libcrypto-lib-defltprov.o",
                 "providers/libcrypto-lib-nullprov.o",
@@ -9814,9 +9016,6 @@ our %unified_info = (
                 "providers/libdefault.a"
             ],
             "products" => {
-                "bin" => [
-                    "test/evp_extra_test"
-                ],
                 "dso" => [
                     "providers/fips",
                     "providers/legacy"
@@ -9866,8 +9065,12 @@ our %unified_info = (
                 "providers/common/der/libcommon-lib-der_ec_sig.o",
                 "providers/common/der/libcommon-lib-der_ecx_gen.o",
                 "providers/common/der/libcommon-lib-der_ecx_key.o",
+                "providers/common/der/libcommon-lib-der_ml_dsa_gen.o",
+                "providers/common/der/libcommon-lib-der_ml_dsa_key.o",
                 "providers/common/der/libcommon-lib-der_rsa_gen.o",
                 "providers/common/der/libcommon-lib-der_rsa_key.o",
+                "providers/common/der/libcommon-lib-der_slh_dsa_gen.o",
+                "providers/common/der/libcommon-lib-der_slh_dsa_key.o",
                 "providers/common/der/libcommon-lib-der_wrap_gen.o",
                 "providers/common/der/libdefault-lib-der_rsa_sig.o",
                 "providers/common/der/libdefault-lib-der_sm2_gen.o",
@@ -9886,6 +9089,7 @@ our %unified_info = (
         "providers/fips" => {
             "deps" => [
                 "providers/fips/fips-dso-fips_entry.o",
+                "providers/fips/libfips-lib-fipsindicator.o",
                 "providers/fips/libfips-lib-fipsprov.o",
                 "providers/fips/libfips-lib-self_test.o",
                 "providers/fips/libfips-lib-self_test_kats.o"
@@ -9914,11 +9118,8 @@ our %unified_info = (
         },
         "providers/implementations/ciphers" => {
             "deps" => [
-                "providers/implementations/ciphers/libcommon-lib-ciphercommon.o",
                 "providers/implementations/ciphers/libcommon-lib-ciphercommon_block.o",
-                "providers/implementations/ciphers/libcommon-lib-ciphercommon_ccm.o",
                 "providers/implementations/ciphers/libcommon-lib-ciphercommon_ccm_hw.o",
-                "providers/implementations/ciphers/libcommon-lib-ciphercommon_gcm.o",
                 "providers/implementations/ciphers/libcommon-lib-ciphercommon_gcm_hw.o",
                 "providers/implementations/ciphers/libcommon-lib-ciphercommon_hw.o",
                 "providers/implementations/ciphers/libdefault-lib-cipher_aes.o",
@@ -9929,6 +9130,9 @@ our %unified_info = (
                 "providers/implementations/ciphers/libdefault-lib-cipher_aes_ccm_hw.o",
                 "providers/implementations/ciphers/libdefault-lib-cipher_aes_gcm.o",
                 "providers/implementations/ciphers/libdefault-lib-cipher_aes_gcm_hw.o",
+                "providers/implementations/ciphers/libdefault-lib-cipher_aes_gcm_siv.o",
+                "providers/implementations/ciphers/libdefault-lib-cipher_aes_gcm_siv_hw.o",
+                "providers/implementations/ciphers/libdefault-lib-cipher_aes_gcm_siv_polyval.o",
                 "providers/implementations/ciphers/libdefault-lib-cipher_aes_hw.o",
                 "providers/implementations/ciphers/libdefault-lib-cipher_aes_ocb.o",
                 "providers/implementations/ciphers/libdefault-lib-cipher_aes_ocb_hw.o",
@@ -9953,7 +9157,13 @@ our %unified_info = (
                 "providers/implementations/ciphers/libdefault-lib-cipher_cts.o",
                 "providers/implementations/ciphers/libdefault-lib-cipher_null.o",
                 "providers/implementations/ciphers/libdefault-lib-cipher_sm4.o",
+                "providers/implementations/ciphers/libdefault-lib-cipher_sm4_ccm.o",
+                "providers/implementations/ciphers/libdefault-lib-cipher_sm4_ccm_hw.o",
+                "providers/implementations/ciphers/libdefault-lib-cipher_sm4_gcm.o",
+                "providers/implementations/ciphers/libdefault-lib-cipher_sm4_gcm_hw.o",
                 "providers/implementations/ciphers/libdefault-lib-cipher_sm4_hw.o",
+                "providers/implementations/ciphers/libdefault-lib-cipher_sm4_xts.o",
+                "providers/implementations/ciphers/libdefault-lib-cipher_sm4_xts_hw.o",
                 "providers/implementations/ciphers/libdefault-lib-cipher_tdes.o",
                 "providers/implementations/ciphers/libdefault-lib-cipher_tdes_common.o",
                 "providers/implementations/ciphers/libdefault-lib-cipher_tdes_default.o",
@@ -9961,6 +9171,9 @@ our %unified_info = (
                 "providers/implementations/ciphers/libdefault-lib-cipher_tdes_hw.o",
                 "providers/implementations/ciphers/libdefault-lib-cipher_tdes_wrap.o",
                 "providers/implementations/ciphers/libdefault-lib-cipher_tdes_wrap_hw.o",
+                "providers/implementations/ciphers/libdefault-lib-ciphercommon.o",
+                "providers/implementations/ciphers/libdefault-lib-ciphercommon_ccm.o",
+                "providers/implementations/ciphers/libdefault-lib-ciphercommon_gcm.o",
                 "providers/implementations/ciphers/libfips-lib-cipher_aes.o",
                 "providers/implementations/ciphers/libfips-lib-cipher_aes_cbc_hmac_sha.o",
                 "providers/implementations/ciphers/libfips-lib-cipher_aes_cbc_hmac_sha1_hw.o",
@@ -9980,6 +9193,9 @@ our %unified_info = (
                 "providers/implementations/ciphers/libfips-lib-cipher_tdes.o",
                 "providers/implementations/ciphers/libfips-lib-cipher_tdes_common.o",
                 "providers/implementations/ciphers/libfips-lib-cipher_tdes_hw.o",
+                "providers/implementations/ciphers/libfips-lib-ciphercommon.o",
+                "providers/implementations/ciphers/libfips-lib-ciphercommon_ccm.o",
+                "providers/implementations/ciphers/libfips-lib-ciphercommon_gcm.o",
                 "providers/implementations/ciphers/liblegacy-lib-cipher_blowfish.o",
                 "providers/implementations/ciphers/liblegacy-lib-cipher_blowfish_hw.o",
                 "providers/implementations/ciphers/liblegacy-lib-cipher_cast5.o",
@@ -9998,7 +9214,8 @@ our %unified_info = (
                 "providers/implementations/ciphers/liblegacy-lib-cipher_rc4_hw.o",
                 "providers/implementations/ciphers/liblegacy-lib-cipher_seed.o",
                 "providers/implementations/ciphers/liblegacy-lib-cipher_seed_hw.o",
-                "providers/implementations/ciphers/liblegacy-lib-cipher_tdes_common.o"
+                "providers/implementations/ciphers/liblegacy-lib-cipher_tdes_common.o",
+                "providers/implementations/ciphers/liblegacy-lib-ciphercommon.o"
             ],
             "products" => {
                 "lib" => [
@@ -10011,10 +9228,10 @@ our %unified_info = (
         },
         "providers/implementations/digests" => {
             "deps" => [
-                "providers/implementations/digests/libcommon-lib-digestcommon.o",
                 "providers/implementations/digests/libdefault-lib-blake2_prov.o",
                 "providers/implementations/digests/libdefault-lib-blake2b_prov.o",
                 "providers/implementations/digests/libdefault-lib-blake2s_prov.o",
+                "providers/implementations/digests/libdefault-lib-digestcommon.o",
                 "providers/implementations/digests/libdefault-lib-md5_prov.o",
                 "providers/implementations/digests/libdefault-lib-md5_sha1_prov.o",
                 "providers/implementations/digests/libdefault-lib-null_prov.o",
@@ -10022,8 +9239,10 @@ our %unified_info = (
                 "providers/implementations/digests/libdefault-lib-sha2_prov.o",
                 "providers/implementations/digests/libdefault-lib-sha3_prov.o",
                 "providers/implementations/digests/libdefault-lib-sm3_prov.o",
+                "providers/implementations/digests/libfips-lib-digestcommon.o",
                 "providers/implementations/digests/libfips-lib-sha2_prov.o",
                 "providers/implementations/digests/libfips-lib-sha3_prov.o",
+                "providers/implementations/digests/liblegacy-lib-digestcommon.o",
                 "providers/implementations/digests/liblegacy-lib-md4_prov.o",
                 "providers/implementations/digests/liblegacy-lib-mdc2_prov.o",
                 "providers/implementations/digests/liblegacy-lib-ripemd_prov.o",
@@ -10031,7 +9250,6 @@ our %unified_info = (
             ],
             "products" => {
                 "lib" => [
-                    "providers/libcommon.a",
                     "providers/libdefault.a",
                     "providers/libfips.a",
                     "providers/liblegacy.a"
@@ -10050,7 +9268,10 @@ our %unified_info = (
                 "providers/implementations/encode_decode/libdefault-lib-encode_key2blob.o",
                 "providers/implementations/encode_decode/libdefault-lib-encode_key2ms.o",
                 "providers/implementations/encode_decode/libdefault-lib-encode_key2text.o",
-                "providers/implementations/encode_decode/libdefault-lib-endecoder_common.o"
+                "providers/implementations/encode_decode/libdefault-lib-endecoder_common.o",
+                "providers/implementations/encode_decode/libdefault-lib-ml_common_codecs.o",
+                "providers/implementations/encode_decode/libdefault-lib-ml_dsa_codecs.o",
+                "providers/implementations/encode_decode/libdefault-lib-ml_kem_codecs.o"
             ],
             "products" => {
                 "lib" => [
@@ -10078,7 +9299,9 @@ our %unified_info = (
         },
         "providers/implementations/kdfs" => {
             "deps" => [
+                "providers/implementations/kdfs/libdefault-lib-argon2.o",
                 "providers/implementations/kdfs/libdefault-lib-hkdf.o",
+                "providers/implementations/kdfs/libdefault-lib-hmacdrbg_kdf.o",
                 "providers/implementations/kdfs/libdefault-lib-kbkdf.o",
                 "providers/implementations/kdfs/libdefault-lib-krb5kdf.o",
                 "providers/implementations/kdfs/libdefault-lib-pbkdf2.o",
@@ -10097,7 +9320,8 @@ our %unified_info = (
                 "providers/implementations/kdfs/libfips-lib-sskdf.o",
                 "providers/implementations/kdfs/libfips-lib-tls1_prf.o",
                 "providers/implementations/kdfs/libfips-lib-x942kdf.o",
-                "providers/implementations/kdfs/liblegacy-lib-pbkdf1.o"
+                "providers/implementations/kdfs/liblegacy-lib-pbkdf1.o",
+                "providers/implementations/kdfs/liblegacy-lib-pvkkdf.o"
             ],
             "products" => {
                 "lib" => [
@@ -10109,13 +9333,22 @@ our %unified_info = (
         },
         "providers/implementations/kem" => {
             "deps" => [
+                "providers/implementations/kem/libdefault-lib-ec_kem.o",
+                "providers/implementations/kem/libdefault-lib-ecx_kem.o",
+                "providers/implementations/kem/libdefault-lib-kem_util.o",
+                "providers/implementations/kem/libdefault-lib-ml_kem_kem.o",
+                "providers/implementations/kem/libdefault-lib-mlx_kem.o",
                 "providers/implementations/kem/libdefault-lib-rsa_kem.o",
-                "providers/implementations/kem/libfips-lib-rsa_kem.o"
+                "providers/implementations/kem/libfips-lib-ml_kem_kem.o",
+                "providers/implementations/kem/libfips-lib-mlx_kem.o",
+                "providers/implementations/kem/libfips-lib-rsa_kem.o",
+                "providers/implementations/kem/libtemplate-lib-template_kem.o"
             ],
             "products" => {
                 "lib" => [
                     "providers/libdefault.a",
-                    "providers/libfips.a"
+                    "providers/libfips.a",
+                    "providers/libtemplate.a"
                 ]
             }
         },
@@ -10127,19 +9360,29 @@ our %unified_info = (
                 "providers/implementations/keymgmt/libdefault-lib-ecx_kmgmt.o",
                 "providers/implementations/keymgmt/libdefault-lib-kdf_legacy_kmgmt.o",
                 "providers/implementations/keymgmt/libdefault-lib-mac_legacy_kmgmt.o",
+                "providers/implementations/keymgmt/libdefault-lib-ml_dsa_kmgmt.o",
+                "providers/implementations/keymgmt/libdefault-lib-ml_kem_kmgmt.o",
+                "providers/implementations/keymgmt/libdefault-lib-mlx_kmgmt.o",
                 "providers/implementations/keymgmt/libdefault-lib-rsa_kmgmt.o",
+                "providers/implementations/keymgmt/libdefault-lib-slh_dsa_kmgmt.o",
                 "providers/implementations/keymgmt/libfips-lib-dh_kmgmt.o",
                 "providers/implementations/keymgmt/libfips-lib-dsa_kmgmt.o",
                 "providers/implementations/keymgmt/libfips-lib-ec_kmgmt.o",
                 "providers/implementations/keymgmt/libfips-lib-ecx_kmgmt.o",
                 "providers/implementations/keymgmt/libfips-lib-kdf_legacy_kmgmt.o",
                 "providers/implementations/keymgmt/libfips-lib-mac_legacy_kmgmt.o",
-                "providers/implementations/keymgmt/libfips-lib-rsa_kmgmt.o"
+                "providers/implementations/keymgmt/libfips-lib-ml_dsa_kmgmt.o",
+                "providers/implementations/keymgmt/libfips-lib-ml_kem_kmgmt.o",
+                "providers/implementations/keymgmt/libfips-lib-mlx_kmgmt.o",
+                "providers/implementations/keymgmt/libfips-lib-rsa_kmgmt.o",
+                "providers/implementations/keymgmt/libfips-lib-slh_dsa_kmgmt.o",
+                "providers/implementations/keymgmt/libtemplate-lib-template_kmgmt.o"
             ],
             "products" => {
                 "lib" => [
                     "providers/libdefault.a",
-                    "providers/libfips.a"
+                    "providers/libfips.a",
+                    "providers/libtemplate.a"
                 ]
             }
         },
@@ -10167,18 +9410,18 @@ our %unified_info = (
         },
         "providers/implementations/rands" => {
             "deps" => [
-                "providers/implementations/rands/libdefault-lib-crngt.o",
                 "providers/implementations/rands/libdefault-lib-drbg.o",
                 "providers/implementations/rands/libdefault-lib-drbg_ctr.o",
                 "providers/implementations/rands/libdefault-lib-drbg_hash.o",
                 "providers/implementations/rands/libdefault-lib-drbg_hmac.o",
                 "providers/implementations/rands/libdefault-lib-seed_src.o",
+                "providers/implementations/rands/libdefault-lib-seed_src_jitter.o",
                 "providers/implementations/rands/libdefault-lib-test_rng.o",
-                "providers/implementations/rands/libfips-lib-crngt.o",
                 "providers/implementations/rands/libfips-lib-drbg.o",
                 "providers/implementations/rands/libfips-lib-drbg_ctr.o",
                 "providers/implementations/rands/libfips-lib-drbg_hash.o",
                 "providers/implementations/rands/libfips-lib-drbg_hmac.o",
+                "providers/implementations/rands/libfips-lib-fips_crng_test.o",
                 "providers/implementations/rands/libfips-lib-test_rng.o"
             ],
             "products" => {
@@ -10190,7 +9433,7 @@ our %unified_info = (
         },
         "providers/implementations/rands/seeding" => {
             "deps" => [
-                "providers/implementations/rands/seeding/libdefault-lib-rand_cpu_x86.o",
+                "providers/implementations/rands/seeding/libdefault-lib-rand_cpu_arm64.o",
                 "providers/implementations/rands/seeding/libdefault-lib-rand_tsc.o",
                 "providers/implementations/rands/seeding/libdefault-lib-rand_unix.o",
                 "providers/implementations/rands/seeding/libdefault-lib-rand_win.o"
@@ -10207,13 +9450,31 @@ our %unified_info = (
                 "providers/implementations/signature/libdefault-lib-ecdsa_sig.o",
                 "providers/implementations/signature/libdefault-lib-eddsa_sig.o",
                 "providers/implementations/signature/libdefault-lib-mac_legacy_sig.o",
+                "providers/implementations/signature/libdefault-lib-ml_dsa_sig.o",
                 "providers/implementations/signature/libdefault-lib-rsa_sig.o",
+                "providers/implementations/signature/libdefault-lib-slh_dsa_sig.o",
                 "providers/implementations/signature/libdefault-lib-sm2_sig.o",
                 "providers/implementations/signature/libfips-lib-dsa_sig.o",
                 "providers/implementations/signature/libfips-lib-ecdsa_sig.o",
                 "providers/implementations/signature/libfips-lib-eddsa_sig.o",
                 "providers/implementations/signature/libfips-lib-mac_legacy_sig.o",
-                "providers/implementations/signature/libfips-lib-rsa_sig.o"
+                "providers/implementations/signature/libfips-lib-ml_dsa_sig.o",
+                "providers/implementations/signature/libfips-lib-rsa_sig.o",
+                "providers/implementations/signature/libfips-lib-slh_dsa_sig.o"
+            ],
+            "products" => {
+                "lib" => [
+                    "providers/libdefault.a",
+                    "providers/libfips.a"
+                ]
+            }
+        },
+        "providers/implementations/skeymgmt" => {
+            "deps" => [
+                "providers/implementations/skeymgmt/libdefault-lib-aes_skmgmt.o",
+                "providers/implementations/skeymgmt/libdefault-lib-generic.o",
+                "providers/implementations/skeymgmt/libfips-lib-aes_skmgmt.o",
+                "providers/implementations/skeymgmt/libfips-lib-generic.o"
             ],
             "products" => {
                 "lib" => [
@@ -10241,19 +9502,19 @@ our %unified_info = (
                 "ssl/libssl-lib-d1_srtp.o",
                 "ssl/libssl-lib-methods.o",
                 "ssl/libssl-lib-pqueue.o",
+                "ssl/libssl-lib-priority_queue.o",
                 "ssl/libssl-lib-s3_enc.o",
                 "ssl/libssl-lib-s3_lib.o",
                 "ssl/libssl-lib-s3_msg.o",
                 "ssl/libssl-lib-ssl_asn1.o",
                 "ssl/libssl-lib-ssl_cert.o",
+                "ssl/libssl-lib-ssl_cert_comp.o",
                 "ssl/libssl-lib-ssl_ciph.o",
                 "ssl/libssl-lib-ssl_conf.o",
-                "ssl/libssl-lib-ssl_err.o",
                 "ssl/libssl-lib-ssl_err_legacy.o",
                 "ssl/libssl-lib-ssl_init.o",
                 "ssl/libssl-lib-ssl_lib.o",
                 "ssl/libssl-lib-ssl_mcnf.o",
-                "ssl/libssl-lib-ssl_quic.o",
                 "ssl/libssl-lib-ssl_rsa.o",
                 "ssl/libssl-lib-ssl_rsa_legacy.o",
                 "ssl/libssl-lib-ssl_sess.o",
@@ -10265,32 +9526,107 @@ our %unified_info = (
                 "ssl/libssl-lib-t1_trce.o",
                 "ssl/libssl-lib-tls13_enc.o",
                 "ssl/libssl-lib-tls_depr.o",
-                "ssl/libssl-lib-tls_srp.o",
-                "ssl/libdefault-lib-s3_cbc.o",
-                "ssl/libfips-lib-s3_cbc.o"
+                "ssl/libssl-lib-tls_srp.o"
             ],
             "products" => {
                 "lib" => [
-                    "libssl",
-                    "providers/libdefault.a",
-                    "providers/libfips.a"
+                    "libssl"
+                ]
+            }
+        },
+        "ssl/quic" => {
+            "deps" => [
+                "ssl/quic/libssl-lib-cc_newreno.o",
+                "ssl/quic/libssl-lib-json_enc.o",
+                "ssl/quic/libssl-lib-qlog.o",
+                "ssl/quic/libssl-lib-qlog_event_helpers.o",
+                "ssl/quic/libssl-lib-quic_ackm.o",
+                "ssl/quic/libssl-lib-quic_cfq.o",
+                "ssl/quic/libssl-lib-quic_channel.o",
+                "ssl/quic/libssl-lib-quic_demux.o",
+                "ssl/quic/libssl-lib-quic_engine.o",
+                "ssl/quic/libssl-lib-quic_fc.o",
+                "ssl/quic/libssl-lib-quic_fifd.o",
+                "ssl/quic/libssl-lib-quic_impl.o",
+                "ssl/quic/libssl-lib-quic_lcidm.o",
+                "ssl/quic/libssl-lib-quic_method.o",
+                "ssl/quic/libssl-lib-quic_obj.o",
+                "ssl/quic/libssl-lib-quic_port.o",
+                "ssl/quic/libssl-lib-quic_rcidm.o",
+                "ssl/quic/libssl-lib-quic_reactor.o",
+                "ssl/quic/libssl-lib-quic_reactor_wait_ctx.o",
+                "ssl/quic/libssl-lib-quic_record_rx.o",
+                "ssl/quic/libssl-lib-quic_record_shared.o",
+                "ssl/quic/libssl-lib-quic_record_tx.o",
+                "ssl/quic/libssl-lib-quic_record_util.o",
+                "ssl/quic/libssl-lib-quic_rstream.o",
+                "ssl/quic/libssl-lib-quic_rx_depack.o",
+                "ssl/quic/libssl-lib-quic_srt_gen.o",
+                "ssl/quic/libssl-lib-quic_srtm.o",
+                "ssl/quic/libssl-lib-quic_sstream.o",
+                "ssl/quic/libssl-lib-quic_statm.o",
+                "ssl/quic/libssl-lib-quic_stream_map.o",
+                "ssl/quic/libssl-lib-quic_strm_reas.o",
+                "ssl/quic/libssl-lib-quic_thread_assist.o",
+                "ssl/quic/libssl-lib-quic_tls.o",
+                "ssl/quic/libssl-lib-quic_tls_api.o",
+                "ssl/quic/libssl-lib-quic_trace.o",
+                "ssl/quic/libssl-lib-quic_tserver.o",
+                "ssl/quic/libssl-lib-quic_txp.o",
+                "ssl/quic/libssl-lib-quic_txpim.o",
+                "ssl/quic/libssl-lib-quic_types.o",
+                "ssl/quic/libssl-lib-quic_wire.o",
+                "ssl/quic/libssl-lib-quic_wire_pkt.o",
+                "ssl/quic/libssl-lib-uint_set.o"
+            ],
+            "products" => {
+                "lib" => [
+                    "libssl"
                 ]
             }
         },
         "ssl/record" => {
             "deps" => [
-                "ssl/record/libssl-lib-dtls1_bitmap.o",
                 "ssl/record/libssl-lib-rec_layer_d1.o",
-                "ssl/record/libssl-lib-rec_layer_s3.o",
-                "ssl/record/libssl-lib-ssl3_buffer.o",
-                "ssl/record/libssl-lib-ssl3_record.o",
-                "ssl/record/libssl-lib-ssl3_record_tls13.o",
-                "ssl/record/libcommon-lib-tls_pad.o"
+                "ssl/record/libssl-lib-rec_layer_s3.o"
+            ],
+            "products" => {
+                "lib" => [
+                    "libssl"
+                ]
+            }
+        },
+        "ssl/record/methods" => {
+            "deps" => [
+                "ssl/record/methods/libssl-lib-dtls_meth.o",
+                "ssl/record/methods/libssl-lib-ssl3_meth.o",
+                "ssl/record/methods/libssl-lib-tls13_meth.o",
+                "ssl/record/methods/libssl-lib-tls1_meth.o",
+                "ssl/record/methods/libssl-lib-tls_common.o",
+                "ssl/record/methods/libssl-lib-tls_multib.o",
+                "ssl/record/methods/libssl-lib-tlsany_meth.o",
+                "ssl/record/methods/libcommon-lib-tls_pad.o",
+                "ssl/record/methods/libdefault-lib-ssl3_cbc.o",
+                "ssl/record/methods/libfips-lib-ssl3_cbc.o"
             ],
             "products" => {
                 "lib" => [
                     "libssl",
-                    "providers/libcommon.a"
+                    "providers/libcommon.a",
+                    "providers/libdefault.a",
+                    "providers/libfips.a"
+                ]
+            }
+        },
+        "ssl/rio" => {
+            "deps" => [
+                "ssl/rio/libssl-lib-poll_builder.o",
+                "ssl/rio/libssl-lib-poll_immediate.o",
+                "ssl/rio/libssl-lib-rio_notifier.o"
+            ],
+            "products" => {
+                "lib" => [
+                    "libssl"
                 ]
             }
         },
@@ -10304,96 +9640,11 @@ our %unified_info = (
                 "ssl/statem/libssl-lib-statem_clnt.o",
                 "ssl/statem/libssl-lib-statem_dtls.o",
                 "ssl/statem/libssl-lib-statem_lib.o",
-                "ssl/statem/libssl-lib-statem_quic.o",
                 "ssl/statem/libssl-lib-statem_srvr.o"
             ],
             "products" => {
                 "lib" => [
                     "libssl"
-                ]
-            }
-        },
-        "test/helpers" => {
-            "deps" => [
-                "test/helpers/asynciotest-bin-ssltestlib.o",
-                "test/helpers/cmp_asn_test-bin-cmp_testlib.o",
-                "test/helpers/cmp_client_test-bin-cmp_testlib.o",
-                "test/helpers/cmp_ctx_test-bin-cmp_testlib.o",
-                "test/helpers/cmp_hdr_test-bin-cmp_testlib.o",
-                "test/helpers/cmp_msg_test-bin-cmp_testlib.o",
-                "test/helpers/cmp_protect_test-bin-cmp_testlib.o",
-                "test/helpers/cmp_server_test-bin-cmp_testlib.o",
-                "test/helpers/cmp_status_test-bin-cmp_testlib.o",
-                "test/helpers/cmp_vfy_test-bin-cmp_testlib.o",
-                "test/helpers/dtls_mtu_test-bin-ssltestlib.o",
-                "test/helpers/dtlstest-bin-ssltestlib.o",
-                "test/helpers/endecode_test-bin-predefined_dhparams.o",
-                "test/helpers/fatalerrtest-bin-ssltestlib.o",
-                "test/helpers/pkcs12_format_test-bin-pkcs12.o",
-                "test/helpers/recordlentest-bin-ssltestlib.o",
-                "test/helpers/servername_test-bin-ssltestlib.o",
-                "test/helpers/ssl_old_test-bin-predefined_dhparams.o",
-                "test/helpers/ssl_test-bin-handshake.o",
-                "test/helpers/ssl_test-bin-handshake_srp.o",
-                "test/helpers/ssl_test-bin-ssl_test_ctx.o",
-                "test/helpers/ssl_test_ctx_test-bin-ssl_test_ctx.o",
-                "test/helpers/sslapitest-bin-ssltestlib.o",
-                "test/helpers/sslbuffertest-bin-ssltestlib.o",
-                "test/helpers/sslcorrupttest-bin-ssltestlib.o",
-                "test/helpers/tls13ccstest-bin-ssltestlib.o"
-            ],
-            "products" => {
-                "bin" => [
-                    "test/asynciotest",
-                    "test/cmp_asn_test",
-                    "test/cmp_client_test",
-                    "test/cmp_ctx_test",
-                    "test/cmp_hdr_test",
-                    "test/cmp_msg_test",
-                    "test/cmp_protect_test",
-                    "test/cmp_server_test",
-                    "test/cmp_status_test",
-                    "test/cmp_vfy_test",
-                    "test/dtls_mtu_test",
-                    "test/dtlstest",
-                    "test/endecode_test",
-                    "test/fatalerrtest",
-                    "test/pkcs12_format_test",
-                    "test/recordlentest",
-                    "test/servername_test",
-                    "test/ssl_old_test",
-                    "test/ssl_test",
-                    "test/ssl_test_ctx_test",
-                    "test/sslapitest",
-                    "test/sslbuffertest",
-                    "test/sslcorrupttest",
-                    "test/tls13ccstest"
-                ]
-            }
-        },
-        "test/testutil" => {
-            "deps" => [
-                "test/testutil/libtestutil-lib-apps_shims.o",
-                "test/testutil/libtestutil-lib-basic_output.o",
-                "test/testutil/libtestutil-lib-cb.o",
-                "test/testutil/libtestutil-lib-driver.o",
-                "test/testutil/libtestutil-lib-fake_random.o",
-                "test/testutil/libtestutil-lib-format_output.o",
-                "test/testutil/libtestutil-lib-load.o",
-                "test/testutil/libtestutil-lib-main.o",
-                "test/testutil/libtestutil-lib-options.o",
-                "test/testutil/libtestutil-lib-output.o",
-                "test/testutil/libtestutil-lib-provider.o",
-                "test/testutil/libtestutil-lib-random.o",
-                "test/testutil/libtestutil-lib-stanza.o",
-                "test/testutil/libtestutil-lib-test_cleanup.o",
-                "test/testutil/libtestutil-lib-test_options.o",
-                "test/testutil/libtestutil-lib-tests.o",
-                "test/testutil/libtestutil-lib-testutil_init.o"
-            ],
-            "products" => {
-                "lib" => [
-                    "test/libtestutil.a"
                 ]
             }
         },
@@ -10414,6 +9665,12 @@ our %unified_info = (
         }
     },
     "generate" => {
+        "OpenSSLConfig.cmake" => [
+            "exporters/cmake/OpenSSLConfig.cmake.in"
+        ],
+        "OpenSSLConfigVersion.cmake" => [
+            "exporters/cmake/OpenSSLConfigVersion.cmake.in"
+        ],
         "apps/progs.c" => [
             "apps/progs.pl",
             "\"-C\"",
@@ -10423,6 +9680,35 @@ our %unified_info = (
             "apps/progs.pl",
             "\"-H\"",
             "\$(APPS_OPENSSL)"
+        ],
+        "builddata.pm" => [
+            "util/mkinstallvars.pl",
+            "COMMENT=\"This",
+            "file",
+            "should",
+            "be",
+            "used",
+            "when",
+            "building",
+            "against",
+            "this",
+            "OpenSSL",
+            "build,",
+            "and",
+            "should",
+            "never",
+            "be",
+            "installed\"",
+            "PREFIX=.",
+            "BINDIR=apps",
+            "APPLINKDIR=ms",
+            "LIBDIR=",
+            "INCLUDEDIR=include",
+            "\"INCLUDEDIR=\$(SRCDIR)/include\"",
+            "ENGINESDIR=engines",
+            "MODULESDIR=providers",
+            "\"VERSION=\$(VERSION)\"",
+            "\"LDLIBS=\$(LIB_EX_LIBS)\""
         ],
         "crypto/aes/aes-586.S" => [
             "crypto/aes/asm/aes-586.pl"
@@ -10444,6 +9730,24 @@ our %unified_info = (
         ],
         "crypto/aes/aes-ppc.s" => [
             "crypto/aes/asm/aes-ppc.pl"
+        ],
+        "crypto/aes/aes-riscv32-zkn.s" => [
+            "crypto/aes/asm/aes-riscv32-zkn.pl"
+        ],
+        "crypto/aes/aes-riscv64-zkn.s" => [
+            "crypto/aes/asm/aes-riscv64-zkn.pl"
+        ],
+        "crypto/aes/aes-riscv64-zvbb-zvkg-zvkned.s" => [
+            "crypto/aes/asm/aes-riscv64-zvbb-zvkg-zvkned.pl"
+        ],
+        "crypto/aes/aes-riscv64-zvkb-zvkned.s" => [
+            "crypto/aes/asm/aes-riscv64-zvkb-zvkned.pl"
+        ],
+        "crypto/aes/aes-riscv64-zvkned.s" => [
+            "crypto/aes/asm/aes-riscv64-zvkned.pl"
+        ],
+        "crypto/aes/aes-riscv64.s" => [
+            "crypto/aes/asm/aes-riscv64.pl"
         ],
         "crypto/aes/aes-s390x.S" => [
             "crypto/aes/asm/aes-s390x.pl"
@@ -10472,6 +9776,9 @@ our %unified_info = (
         "crypto/aes/aesni-x86_64.s" => [
             "crypto/aes/asm/aesni-x86_64.pl"
         ],
+        "crypto/aes/aesni-xts-avx512.s" => [
+            "crypto/aes/asm/aesni-xts-avx512.pl"
+        ],
         "crypto/aes/aesp8-ppc.s" => [
             "crypto/aes/asm/aesp8-ppc.pl"
         ],
@@ -10484,11 +9791,17 @@ our %unified_info = (
         "crypto/aes/bsaes-armv7.S" => [
             "crypto/aes/asm/bsaes-armv7.pl"
         ],
+        "crypto/aes/bsaes-armv8.S" => [
+            "crypto/aes/asm/bsaes-armv8.pl"
+        ],
         "crypto/aes/bsaes-x86_64.s" => [
             "crypto/aes/asm/bsaes-x86_64.pl"
         ],
         "crypto/aes/vpaes-armv8.S" => [
             "crypto/aes/asm/vpaes-armv8.pl"
+        ],
+        "crypto/aes/vpaes-loongarch64.S" => [
+            "crypto/aes/asm/vpaes-loongarch64.pl"
         ],
         "crypto/aes/vpaes-ppc.s" => [
             "crypto/aes/asm/vpaes-ppc.pl"
@@ -10550,14 +9863,32 @@ our %unified_info = (
         "crypto/bn/ppc-mont.s" => [
             "crypto/bn/asm/ppc-mont.pl"
         ],
+        "crypto/bn/ppc64-mont-fixed.s" => [
+            "crypto/bn/asm/ppc64-mont-fixed.pl"
+        ],
         "crypto/bn/ppc64-mont.s" => [
             "crypto/bn/asm/ppc64-mont.pl"
         ],
+        "crypto/bn/rsaz-2k-avx512.s" => [
+            "crypto/bn/asm/rsaz-2k-avx512.pl"
+        ],
+        "crypto/bn/rsaz-2k-avxifma.s" => [
+            "crypto/bn/asm/rsaz-2k-avxifma.pl"
+        ],
+        "crypto/bn/rsaz-3k-avx512.s" => [
+            "crypto/bn/asm/rsaz-3k-avx512.pl"
+        ],
+        "crypto/bn/rsaz-3k-avxifma.s" => [
+            "crypto/bn/asm/rsaz-3k-avxifma.pl"
+        ],
+        "crypto/bn/rsaz-4k-avx512.s" => [
+            "crypto/bn/asm/rsaz-4k-avx512.pl"
+        ],
+        "crypto/bn/rsaz-4k-avxifma.s" => [
+            "crypto/bn/asm/rsaz-4k-avxifma.pl"
+        ],
         "crypto/bn/rsaz-avx2.s" => [
             "crypto/bn/asm/rsaz-avx2.pl"
-        ],
-        "crypto/bn/rsaz-avx512.s" => [
-            "crypto/bn/asm/rsaz-avx512.pl"
         ],
         "crypto/bn/rsaz-x86_64.s" => [
             "crypto/bn/asm/rsaz-x86_64.pl"
@@ -10620,6 +9951,9 @@ our %unified_info = (
         "crypto/chacha/chacha-armv4.S" => [
             "crypto/chacha/asm/chacha-armv4.pl"
         ],
+        "crypto/chacha/chacha-armv8-sve.S" => [
+            "crypto/chacha/asm/chacha-armv8-sve.pl"
+        ],
         "crypto/chacha/chacha-armv8.S" => [
             "crypto/chacha/asm/chacha-armv8.pl"
         ],
@@ -10632,8 +9966,18 @@ our %unified_info = (
         "crypto/chacha/chacha-ia64.s" => [
             "crypto/chacha/chacha-ia64.S"
         ],
+        "crypto/chacha/chacha-loongarch64.S" => [
+            "crypto/chacha/asm/chacha-loongarch64.pl"
+        ],
         "crypto/chacha/chacha-ppc.s" => [
             "crypto/chacha/asm/chacha-ppc.pl"
+        ],
+        "crypto/chacha/chacha-riscv64-v-zbb-zvkb.s" => [
+            "crypto/chacha/asm/chacha-riscv64-v-zbb.pl",
+            "zvkb"
+        ],
+        "crypto/chacha/chacha-riscv64-v-zbb.s" => [
+            "crypto/chacha/asm/chacha-riscv64-v-zbb.pl"
         ],
         "crypto/chacha/chacha-s390x.S" => [
             "crypto/chacha/asm/chacha-s390x.pl"
@@ -10643,6 +9987,9 @@ our %unified_info = (
         ],
         "crypto/chacha/chacha-x86_64.s" => [
             "crypto/chacha/asm/chacha-x86_64.pl"
+        ],
+        "crypto/chacha/chachap10-ppc.s" => [
+            "crypto/chacha/asm/chachap10-ppc.pl"
         ],
         "crypto/des/crypt586.S" => [
             "crypto/des/asm/crypt586.pl"
@@ -10655,6 +10002,9 @@ our %unified_info = (
         ],
         "crypto/des/dest4-sparcv9.S" => [
             "crypto/des/asm/dest4-sparcv9.pl"
+        ],
+        "crypto/ec/ecp_nistp384-ppc64.s" => [
+            "crypto/ec/asm/ecp_nistp384-ppc64.pl"
         ],
         "crypto/ec/ecp_nistp521-ppc64.s" => [
             "crypto/ec/asm/ecp_nistp521-ppc64.pl"
@@ -10680,6 +10030,9 @@ our %unified_info = (
         "crypto/ec/ecp_nistz256-x86_64.s" => [
             "crypto/ec/asm/ecp_nistz256-x86_64.pl"
         ],
+        "crypto/ec/ecp_sm2p256-armv8.S" => [
+            "crypto/ec/asm/ecp_sm2p256-armv8.pl"
+        ],
         "crypto/ec/x25519-ppc64.s" => [
             "crypto/ec/asm/x25519-ppc64.pl"
         ],
@@ -10689,8 +10042,17 @@ our %unified_info = (
         "crypto/ia64cpuid.s" => [
             "crypto/ia64cpuid.S"
         ],
+        "crypto/loongarch64cpuid.s" => [
+            "crypto/loongarch64cpuid.pl"
+        ],
         "crypto/md5/md5-586.S" => [
             "crypto/md5/asm/md5-586.pl"
+        ],
+        "crypto/md5/md5-aarch64.S" => [
+            "crypto/md5/asm/md5-aarch64.pl"
+        ],
+        "crypto/md5/md5-loongarch64.S" => [
+            "crypto/md5/asm/md5-loongarch64.pl"
         ],
         "crypto/md5/md5-sparcv9.S" => [
             "crypto/md5/asm/md5-sparcv9.pl"
@@ -10698,8 +10060,20 @@ our %unified_info = (
         "crypto/md5/md5-x86_64.s" => [
             "crypto/md5/asm/md5-x86_64.pl"
         ],
+        "crypto/modes/aes-gcm-armv8-unroll8_64.S" => [
+            "crypto/modes/asm/aes-gcm-armv8-unroll8_64.pl"
+        ],
         "crypto/modes/aes-gcm-armv8_64.S" => [
             "crypto/modes/asm/aes-gcm-armv8_64.pl"
+        ],
+        "crypto/modes/aes-gcm-avx512.s" => [
+            "crypto/modes/asm/aes-gcm-avx512.pl"
+        ],
+        "crypto/modes/aes-gcm-ppc.s" => [
+            "crypto/modes/asm/aes-gcm-ppc.pl"
+        ],
+        "crypto/modes/aes-gcm-riscv64-zvkb-zvkg-zvkned.s" => [
+            "crypto/modes/asm/aes-gcm-riscv64-zvkb-zvkg-zvkned.pl"
         ],
         "crypto/modes/aesni-gcm-x86_64.s" => [
             "crypto/modes/asm/aesni-gcm-x86_64.pl"
@@ -10719,6 +10093,15 @@ our %unified_info = (
         "crypto/modes/ghash-parisc.s" => [
             "crypto/modes/asm/ghash-parisc.pl"
         ],
+        "crypto/modes/ghash-riscv64-zvkb-zvbc.s" => [
+            "crypto/modes/asm/ghash-riscv64-zvkb-zvbc.pl"
+        ],
+        "crypto/modes/ghash-riscv64-zvkg.s" => [
+            "crypto/modes/asm/ghash-riscv64-zvkg.pl"
+        ],
+        "crypto/modes/ghash-riscv64.s" => [
+            "crypto/modes/asm/ghash-riscv64.pl"
+        ],
         "crypto/modes/ghash-s390x.S" => [
             "crypto/modes/asm/ghash-s390x.pl"
         ],
@@ -10736,6 +10119,9 @@ our %unified_info = (
         ],
         "crypto/modes/ghashv8-armx.S" => [
             "crypto/modes/asm/ghashv8-armx.pl"
+        ],
+        "crypto/params_idx.c" => [
+            "crypto/params_idx.c.in"
         ],
         "crypto/pariscid.s" => [
             "crypto/pariscid.pl"
@@ -10796,6 +10182,12 @@ our %unified_info = (
         ],
         "crypto/ripemd/rmd-586.S" => [
             "crypto/ripemd/asm/rmd-586.pl"
+        ],
+        "crypto/riscv32cpuid.s" => [
+            "crypto/riscv32cpuid.pl"
+        ],
+        "crypto/riscv64cpuid.s" => [
+            "crypto/riscv64cpuid.pl"
         ],
         "crypto/s390xcpuid.S" => [
             "crypto/s390xcpuid.pl"
@@ -10905,6 +10297,9 @@ our %unified_info = (
         "crypto/sha/sha256-ppc.s" => [
             "crypto/sha/asm/sha512-ppc.pl"
         ],
+        "crypto/sha/sha256-riscv64-zvkb-zvknha_or_zvknhb.S" => [
+            "crypto/sha/asm/sha256-riscv64-zvkb-zvknha_or_zvknhb.pl"
+        ],
         "crypto/sha/sha256-s390x.S" => [
             "crypto/sha/asm/sha512-s390x.pl"
         ],
@@ -10941,6 +10336,9 @@ our %unified_info = (
         "crypto/sha/sha512-ppc.s" => [
             "crypto/sha/asm/sha512-ppc.pl"
         ],
+        "crypto/sha/sha512-riscv64-zvkb-zvknhb.S" => [
+            "crypto/sha/asm/sha512-riscv64-zvkb-zvknhb.pl"
+        ],
         "crypto/sha/sha512-s390x.S" => [
             "crypto/sha/asm/sha512-s390x.pl"
         ],
@@ -10952,6 +10350,24 @@ our %unified_info = (
         ],
         "crypto/sha/sha512p8-ppc.s" => [
             "crypto/sha/asm/sha512p8-ppc.pl"
+        ],
+        "crypto/sm3/sm3-armv8.S" => [
+            "crypto/sm3/asm/sm3-armv8.pl"
+        ],
+        "crypto/sm3/sm3-riscv64-zvksh.S" => [
+            "crypto/sm3/asm/sm3-riscv64-zvksh.pl"
+        ],
+        "crypto/sm4/sm4-armv8.S" => [
+            "crypto/sm4/asm/sm4-armv8.pl"
+        ],
+        "crypto/sm4/sm4-riscv64-zvksed.s" => [
+            "crypto/sm4/asm/sm4-riscv64-zvksed.pl"
+        ],
+        "crypto/sm4/vpsm4-armv8.S" => [
+            "crypto/sm4/asm/vpsm4-armv8.pl"
+        ],
+        "crypto/sm4/vpsm4_ex-armv8.S" => [
+            "crypto/sm4/asm/vpsm4_ex-armv8.pl"
         ],
         "crypto/uplink-ia64.s" => [
             "ms/uplink-ia64.pl"
@@ -11118,6 +10534,9 @@ our %unified_info = (
         "doc/html/man1/openssl-sess_id.html" => [
             "doc/man1/openssl-sess_id.pod"
         ],
+        "doc/html/man1/openssl-skeyutl.html" => [
+            "doc/man1/openssl-skeyutl.pod"
+        ],
         "doc/html/man1/openssl-smime.html" => [
             "doc/man1/openssl-smime.pod"
         ],
@@ -11259,6 +10678,9 @@ our %unified_info = (
         "doc/html/man3/BIO_get_ex_new_index.html" => [
             "doc/man3/BIO_get_ex_new_index.pod"
         ],
+        "doc/html/man3/BIO_get_rpoll_descriptor.html" => [
+            "doc/man3/BIO_get_rpoll_descriptor.pod"
+        ],
         "doc/html/man3/BIO_meth_new.html" => [
             "doc/man3/BIO_meth_new.pod"
         ],
@@ -11295,6 +10717,9 @@ our %unified_info = (
         "doc/html/man3/BIO_s_datagram.html" => [
             "doc/man3/BIO_s_datagram.pod"
         ],
+        "doc/html/man3/BIO_s_dgram_pair.html" => [
+            "doc/man3/BIO_s_dgram_pair.pod"
+        ],
         "doc/html/man3/BIO_s_fd.html" => [
             "doc/man3/BIO_s_fd.pod"
         ],
@@ -11310,8 +10735,14 @@ our %unified_info = (
         "doc/html/man3/BIO_s_socket.html" => [
             "doc/man3/BIO_s_socket.pod"
         ],
+        "doc/html/man3/BIO_sendmmsg.html" => [
+            "doc/man3/BIO_sendmmsg.pod"
+        ],
         "doc/html/man3/BIO_set_callback.html" => [
             "doc/man3/BIO_set_callback.pod"
+        ],
+        "doc/html/man3/BIO_set_flags.html" => [
+            "doc/man3/BIO_set_flags.pod"
         ],
         "doc/html/man3/BIO_should_retry.html" => [
             "doc/man3/BIO_should_retry.pod"
@@ -11382,11 +10813,17 @@ our %unified_info = (
         "doc/html/man3/BUF_MEM_new.html" => [
             "doc/man3/BUF_MEM_new.pod"
         ],
+        "doc/html/man3/CMAC_CTX.html" => [
+            "doc/man3/CMAC_CTX.pod"
+        ],
         "doc/html/man3/CMS_EncryptedData_decrypt.html" => [
             "doc/man3/CMS_EncryptedData_decrypt.pod"
         ],
         "doc/html/man3/CMS_EncryptedData_encrypt.html" => [
             "doc/man3/CMS_EncryptedData_encrypt.pod"
+        ],
+        "doc/html/man3/CMS_EncryptedData_set1_key.html" => [
+            "doc/man3/CMS_EncryptedData_set1_key.pod"
         ],
         "doc/html/man3/CMS_EnvelopedData_create.html" => [
             "doc/man3/CMS_EnvelopedData_create.pod"
@@ -11447,6 +10884,9 @@ our %unified_info = (
         ],
         "doc/html/man3/CMS_verify_receipt.html" => [
             "doc/man3/CMS_verify_receipt.pod"
+        ],
+        "doc/html/man3/COMP_CTX_new.html" => [
+            "doc/man3/COMP_CTX_new.pod"
         ],
         "doc/html/man3/CONF_modules_free.html" => [
             "doc/man3/CONF_modules_free.pod"
@@ -11547,6 +10987,12 @@ our %unified_info = (
         "doc/html/man3/DTLS_set_timer_cb.html" => [
             "doc/man3/DTLS_set_timer_cb.pod"
         ],
+        "doc/html/man3/DTLSv1_get_timeout.html" => [
+            "doc/man3/DTLSv1_get_timeout.pod"
+        ],
+        "doc/html/man3/DTLSv1_handle_timeout.html" => [
+            "doc/man3/DTLSv1_handle_timeout.pod"
+        ],
         "doc/html/man3/DTLSv1_listen.html" => [
             "doc/man3/DTLSv1_listen.pod"
         ],
@@ -11622,6 +11068,9 @@ our %unified_info = (
         "doc/html/man3/EVP_BytesToKey.html" => [
             "doc/man3/EVP_BytesToKey.pod"
         ],
+        "doc/html/man3/EVP_CIPHER_CTX_get_app_data.html" => [
+            "doc/man3/EVP_CIPHER_CTX_get_app_data.pod"
+        ],
         "doc/html/man3/EVP_CIPHER_CTX_get_cipher_data.html" => [
             "doc/man3/EVP_CIPHER_CTX_get_cipher_data.pod"
         ],
@@ -11684,6 +11133,9 @@ our %unified_info = (
         ],
         "doc/html/man3/EVP_PKEY_CTX_get0_pkey.html" => [
             "doc/man3/EVP_PKEY_CTX_get0_pkey.pod"
+        ],
+        "doc/html/man3/EVP_PKEY_CTX_get_algor.html" => [
+            "doc/man3/EVP_PKEY_CTX_get_algor.pod"
         ],
         "doc/html/man3/EVP_PKEY_CTX_new.html" => [
             "doc/man3/EVP_PKEY_CTX_new.pod"
@@ -11802,6 +11254,12 @@ our %unified_info = (
         "doc/html/man3/EVP_SIGNATURE.html" => [
             "doc/man3/EVP_SIGNATURE.pod"
         ],
+        "doc/html/man3/EVP_SKEY.html" => [
+            "doc/man3/EVP_SKEY.pod"
+        ],
+        "doc/html/man3/EVP_SKEYMGMT.html" => [
+            "doc/man3/EVP_SKEYMGMT.pod"
+        ],
         "doc/html/man3/EVP_SealInit.html" => [
             "doc/man3/EVP_SealInit.pod"
         ],
@@ -11889,6 +11347,9 @@ our %unified_info = (
         "doc/html/man3/EVP_whirlpool.html" => [
             "doc/man3/EVP_whirlpool.pod"
         ],
+        "doc/html/man3/GENERAL_NAME.html" => [
+            "doc/man3/GENERAL_NAME.pod"
+        ],
         "doc/html/man3/HMAC.html" => [
             "doc/man3/HMAC.pod"
         ],
@@ -11897,6 +11358,9 @@ our %unified_info = (
         ],
         "doc/html/man3/MDC2_Init.html" => [
             "doc/man3/MDC2_Init.pod"
+        ],
+        "doc/html/man3/NAME_CONSTRAINTS_check.html" => [
+            "doc/man3/NAME_CONSTRAINTS_check.pod"
         ],
         "doc/html/man3/NCONF_new_ex.html" => [
             "doc/man3/NCONF_new_ex.pod"
@@ -11934,6 +11398,9 @@ our %unified_info = (
         "doc/html/man3/OPENSSL_LH_stats.html" => [
             "doc/man3/OPENSSL_LH_stats.pod"
         ],
+        "doc/html/man3/OPENSSL_armcap.html" => [
+            "doc/man3/OPENSSL_armcap.pod"
+        ],
         "doc/html/man3/OPENSSL_config.html" => [
             "doc/man3/OPENSSL_config.pod"
         ],
@@ -11961,8 +11428,17 @@ our %unified_info = (
         "doc/html/man3/OPENSSL_load_builtin_modules.html" => [
             "doc/man3/OPENSSL_load_builtin_modules.pod"
         ],
+        "doc/html/man3/OPENSSL_load_u16_le.html" => [
+            "doc/man3/OPENSSL_load_u16_le.pod"
+        ],
         "doc/html/man3/OPENSSL_malloc.html" => [
             "doc/man3/OPENSSL_malloc.pod"
+        ],
+        "doc/html/man3/OPENSSL_ppccap.html" => [
+            "doc/man3/OPENSSL_ppccap.pod"
+        ],
+        "doc/html/man3/OPENSSL_riscvcap.html" => [
+            "doc/man3/OPENSSL_riscvcap.pod"
         ],
         "doc/html/man3/OPENSSL_s390xcap.html" => [
             "doc/man3/OPENSSL_s390xcap.pod"
@@ -11979,11 +11455,17 @@ our %unified_info = (
         "doc/html/man3/OSSL_CALLBACK.html" => [
             "doc/man3/OSSL_CALLBACK.pod"
         ],
+        "doc/html/man3/OSSL_CMP_ATAV_set0.html" => [
+            "doc/man3/OSSL_CMP_ATAV_set0.pod"
+        ],
         "doc/html/man3/OSSL_CMP_CTX_new.html" => [
             "doc/man3/OSSL_CMP_CTX_new.pod"
         ],
         "doc/html/man3/OSSL_CMP_HDR_get0_transactionID.html" => [
             "doc/man3/OSSL_CMP_HDR_get0_transactionID.pod"
+        ],
+        "doc/html/man3/OSSL_CMP_ITAV_new_caCerts.html" => [
+            "doc/man3/OSSL_CMP_ITAV_new_caCerts.pod"
         ],
         "doc/html/man3/OSSL_CMP_ITAV_set0.html" => [
             "doc/man3/OSSL_CMP_ITAV_set0.pod"
@@ -12054,8 +11536,17 @@ our %unified_info = (
         "doc/html/man3/OSSL_ENCODER_to_bio.html" => [
             "doc/man3/OSSL_ENCODER_to_bio.pod"
         ],
+        "doc/html/man3/OSSL_ERR_STATE_save.html" => [
+            "doc/man3/OSSL_ERR_STATE_save.pod"
+        ],
         "doc/html/man3/OSSL_ESS_check_signing_certs.html" => [
             "doc/man3/OSSL_ESS_check_signing_certs.pod"
+        ],
+        "doc/html/man3/OSSL_GENERAL_NAMES_print.html" => [
+            "doc/man3/OSSL_GENERAL_NAMES_print.pod"
+        ],
+        "doc/html/man3/OSSL_HPKE_CTX_new.html" => [
+            "doc/man3/OSSL_HPKE_CTX_new.pod"
         ],
         "doc/html/man3/OSSL_HTTP_REQ_CTX.html" => [
             "doc/man3/OSSL_HTTP_REQ_CTX.pod"
@@ -12066,11 +11557,23 @@ our %unified_info = (
         "doc/html/man3/OSSL_HTTP_transfer.html" => [
             "doc/man3/OSSL_HTTP_transfer.pod"
         ],
+        "doc/html/man3/OSSL_IETF_ATTR_SYNTAX.html" => [
+            "doc/man3/OSSL_IETF_ATTR_SYNTAX.pod"
+        ],
+        "doc/html/man3/OSSL_IETF_ATTR_SYNTAX_print.html" => [
+            "doc/man3/OSSL_IETF_ATTR_SYNTAX_print.pod"
+        ],
+        "doc/html/man3/OSSL_INDICATOR_set_callback.html" => [
+            "doc/man3/OSSL_INDICATOR_set_callback.pod"
+        ],
         "doc/html/man3/OSSL_ITEM.html" => [
             "doc/man3/OSSL_ITEM.pod"
         ],
         "doc/html/man3/OSSL_LIB_CTX.html" => [
             "doc/man3/OSSL_LIB_CTX.pod"
+        ],
+        "doc/html/man3/OSSL_LIB_CTX_set_conf_diagnostics.html" => [
+            "doc/man3/OSSL_LIB_CTX_set_conf_diagnostics.pod"
         ],
         "doc/html/man3/OSSL_PARAM.html" => [
             "doc/man3/OSSL_PARAM.pod"
@@ -12087,8 +11590,14 @@ our %unified_info = (
         "doc/html/man3/OSSL_PARAM_int.html" => [
             "doc/man3/OSSL_PARAM_int.pod"
         ],
+        "doc/html/man3/OSSL_PARAM_print_to_bio.html" => [
+            "doc/man3/OSSL_PARAM_print_to_bio.pod"
+        ],
         "doc/html/man3/OSSL_PROVIDER.html" => [
             "doc/man3/OSSL_PROVIDER.pod"
+        ],
+        "doc/html/man3/OSSL_QUIC_client_method.html" => [
+            "doc/man3/OSSL_QUIC_client_method.pod"
         ],
         "doc/html/man3/OSSL_SELF_TEST_new.html" => [
             "doc/man3/OSSL_SELF_TEST_new.pod"
@@ -12114,6 +11623,9 @@ our %unified_info = (
         "doc/html/man3/OSSL_STORE_open.html" => [
             "doc/man3/OSSL_STORE_open.pod"
         ],
+        "doc/html/man3/OSSL_sleep.html" => [
+            "doc/man3/OSSL_sleep.pod"
+        ],
         "doc/html/man3/OSSL_trace_enabled.html" => [
             "doc/man3/OSSL_trace_enabled.pod"
         ],
@@ -12128,6 +11640,9 @@ our %unified_info = (
         ],
         "doc/html/man3/OpenSSL_version.html" => [
             "doc/man3/OpenSSL_version.pod"
+        ],
+        "doc/html/man3/PBMAC1_get1_pbkdf2_param.html" => [
+            "doc/man3/PBMAC1_get1_pbkdf2_param.pod"
         ],
         "doc/html/man3/PEM_X509_INFO_read_bio_ex.html" => [
             "doc/man3/PEM_X509_INFO_read_bio_ex.pod"
@@ -12164,6 +11679,9 @@ our %unified_info = (
         ],
         "doc/html/man3/PKCS12_SAFEBAG_get1_cert.html" => [
             "doc/man3/PKCS12_SAFEBAG_get1_cert.pod"
+        ],
+        "doc/html/man3/PKCS12_SAFEBAG_set0_attrs.html" => [
+            "doc/man3/PKCS12_SAFEBAG_set0_attrs.pod"
         ],
         "doc/html/man3/PKCS12_add1_attr_by_NID.html" => [
             "doc/man3/PKCS12_add1_attr_by_NID.pod"
@@ -12438,6 +11956,9 @@ our %unified_info = (
         "doc/html/man3/SSL_CTX_set0_CA_list.html" => [
             "doc/man3/SSL_CTX_set0_CA_list.pod"
         ],
+        "doc/html/man3/SSL_CTX_set1_cert_comp_preference.html" => [
+            "doc/man3/SSL_CTX_set1_cert_comp_preference.pod"
+        ],
         "doc/html/man3/SSL_CTX_set1_curves.html" => [
             "doc/man3/SSL_CTX_set1_curves.pod"
         ],
@@ -12477,6 +11998,9 @@ our %unified_info = (
         "doc/html/man3/SSL_CTX_set_default_passwd_cb.html" => [
             "doc/man3/SSL_CTX_set_default_passwd_cb.pod"
         ],
+        "doc/html/man3/SSL_CTX_set_domain_flags.html" => [
+            "doc/man3/SSL_CTX_set_domain_flags.pod"
+        ],
         "doc/html/man3/SSL_CTX_set_generate_session_id.html" => [
             "doc/man3/SSL_CTX_set_generate_session_id.pod"
         ],
@@ -12498,6 +12022,9 @@ our %unified_info = (
         "doc/html/man3/SSL_CTX_set_msg_callback.html" => [
             "doc/man3/SSL_CTX_set_msg_callback.pod"
         ],
+        "doc/html/man3/SSL_CTX_set_new_pending_conn_cb.html" => [
+            "doc/man3/SSL_CTX_set_new_pending_conn_cb.pod"
+        ],
         "doc/html/man3/SSL_CTX_set_num_tickets.html" => [
             "doc/man3/SSL_CTX_set_num_tickets.pod"
         ],
@@ -12506,9 +12033,6 @@ our %unified_info = (
         ],
         "doc/html/man3/SSL_CTX_set_psk_client_callback.html" => [
             "doc/man3/SSL_CTX_set_psk_client_callback.pod"
-        ],
-        "doc/html/man3/SSL_CTX_set_quic_method.html" => [
-            "doc/man3/SSL_CTX_set_quic_method.pod"
         ],
         "doc/html/man3/SSL_CTX_set_quiet_shutdown.html" => [
             "doc/man3/SSL_CTX_set_quiet_shutdown.pod"
@@ -12615,6 +12139,9 @@ our %unified_info = (
         "doc/html/man3/SSL_accept.html" => [
             "doc/man3/SSL_accept.pod"
         ],
+        "doc/html/man3/SSL_accept_stream.html" => [
+            "doc/man3/SSL_accept_stream.pod"
+        ],
         "doc/html/man3/SSL_alert_type_string.html" => [
             "doc/man3/SSL_alert_type_string.pod"
         ],
@@ -12642,8 +12169,20 @@ our %unified_info = (
         "doc/html/man3/SSL_free.html" => [
             "doc/man3/SSL_free.pod"
         ],
+        "doc/html/man3/SSL_get0_connection.html" => [
+            "doc/man3/SSL_get0_connection.pod"
+        ],
+        "doc/html/man3/SSL_get0_group_name.html" => [
+            "doc/man3/SSL_get0_group_name.pod"
+        ],
+        "doc/html/man3/SSL_get0_peer_rpk.html" => [
+            "doc/man3/SSL_get0_peer_rpk.pod"
+        ],
         "doc/html/man3/SSL_get0_peer_scts.html" => [
             "doc/man3/SSL_get0_peer_scts.pod"
+        ],
+        "doc/html/man3/SSL_get1_builtin_sigalgs.html" => [
+            "doc/man3/SSL_get1_builtin_sigalgs.pod"
         ],
         "doc/html/man3/SSL_get_SSL_CTX.html" => [
             "doc/man3/SSL_get_SSL_CTX.pod"
@@ -12660,6 +12199,9 @@ our %unified_info = (
         "doc/html/man3/SSL_get_client_random.html" => [
             "doc/man3/SSL_get_client_random.pod"
         ],
+        "doc/html/man3/SSL_get_conn_close_info.html" => [
+            "doc/man3/SSL_get_conn_close_info.pod"
+        ],
         "doc/html/man3/SSL_get_current_cipher.html" => [
             "doc/man3/SSL_get_current_cipher.pod"
         ],
@@ -12669,11 +12211,17 @@ our %unified_info = (
         "doc/html/man3/SSL_get_error.html" => [
             "doc/man3/SSL_get_error.pod"
         ],
+        "doc/html/man3/SSL_get_event_timeout.html" => [
+            "doc/man3/SSL_get_event_timeout.pod"
+        ],
         "doc/html/man3/SSL_get_extms_support.html" => [
             "doc/man3/SSL_get_extms_support.pod"
         ],
         "doc/html/man3/SSL_get_fd.html" => [
             "doc/man3/SSL_get_fd.pod"
+        ],
+        "doc/html/man3/SSL_get_handshake_rtt.html" => [
+            "doc/man3/SSL_get_handshake_rtt.pod"
         ],
         "doc/html/man3/SSL_get_peer_cert_chain.html" => [
             "doc/man3/SSL_get_peer_cert_chain.pod"
@@ -12693,11 +12241,23 @@ our %unified_info = (
         "doc/html/man3/SSL_get_rbio.html" => [
             "doc/man3/SSL_get_rbio.pod"
         ],
+        "doc/html/man3/SSL_get_rpoll_descriptor.html" => [
+            "doc/man3/SSL_get_rpoll_descriptor.pod"
+        ],
         "doc/html/man3/SSL_get_session.html" => [
             "doc/man3/SSL_get_session.pod"
         ],
         "doc/html/man3/SSL_get_shared_sigalgs.html" => [
             "doc/man3/SSL_get_shared_sigalgs.pod"
+        ],
+        "doc/html/man3/SSL_get_stream_id.html" => [
+            "doc/man3/SSL_get_stream_id.pod"
+        ],
+        "doc/html/man3/SSL_get_stream_read_state.html" => [
+            "doc/man3/SSL_get_stream_read_state.pod"
+        ],
+        "doc/html/man3/SSL_get_value_uint.html" => [
+            "doc/man3/SSL_get_value_uint.pod"
         ],
         "doc/html/man3/SSL_get_verify_result.html" => [
             "doc/man3/SSL_get_verify_result.pod"
@@ -12708,8 +12268,14 @@ our %unified_info = (
         "doc/html/man3/SSL_group_to_name.html" => [
             "doc/man3/SSL_group_to_name.pod"
         ],
+        "doc/html/man3/SSL_handle_events.html" => [
+            "doc/man3/SSL_handle_events.pod"
+        ],
         "doc/html/man3/SSL_in_init.html" => [
             "doc/man3/SSL_in_init.pod"
+        ],
+        "doc/html/man3/SSL_inject_net_dgram.html" => [
+            "doc/man3/SSL_inject_net_dgram.pod"
         ],
         "doc/html/man3/SSL_key_update.html" => [
             "doc/man3/SSL_key_update.pod"
@@ -12723,8 +12289,20 @@ our %unified_info = (
         "doc/html/man3/SSL_new.html" => [
             "doc/man3/SSL_new.pod"
         ],
+        "doc/html/man3/SSL_new_domain.html" => [
+            "doc/man3/SSL_new_domain.pod"
+        ],
+        "doc/html/man3/SSL_new_listener.html" => [
+            "doc/man3/SSL_new_listener.pod"
+        ],
+        "doc/html/man3/SSL_new_stream.html" => [
+            "doc/man3/SSL_new_stream.pod"
+        ],
         "doc/html/man3/SSL_pending.html" => [
             "doc/man3/SSL_pending.pod"
+        ],
+        "doc/html/man3/SSL_poll.html" => [
+            "doc/man3/SSL_poll.pod"
         ],
         "doc/html/man3/SSL_read.html" => [
             "doc/man3/SSL_read.pod"
@@ -12741,23 +12319,44 @@ our %unified_info = (
         "doc/html/man3/SSL_set1_host.html" => [
             "doc/man3/SSL_set1_host.pod"
         ],
+        "doc/html/man3/SSL_set1_initial_peer_addr.html" => [
+            "doc/man3/SSL_set1_initial_peer_addr.pod"
+        ],
+        "doc/html/man3/SSL_set1_server_cert_type.html" => [
+            "doc/man3/SSL_set1_server_cert_type.pod"
+        ],
         "doc/html/man3/SSL_set_async_callback.html" => [
             "doc/man3/SSL_set_async_callback.pod"
         ],
         "doc/html/man3/SSL_set_bio.html" => [
             "doc/man3/SSL_set_bio.pod"
         ],
+        "doc/html/man3/SSL_set_blocking_mode.html" => [
+            "doc/man3/SSL_set_blocking_mode.pod"
+        ],
         "doc/html/man3/SSL_set_connect_state.html" => [
             "doc/man3/SSL_set_connect_state.pod"
         ],
+        "doc/html/man3/SSL_set_default_stream_mode.html" => [
+            "doc/man3/SSL_set_default_stream_mode.pod"
+        ],
         "doc/html/man3/SSL_set_fd.html" => [
             "doc/man3/SSL_set_fd.pod"
+        ],
+        "doc/html/man3/SSL_set_incoming_stream_policy.html" => [
+            "doc/man3/SSL_set_incoming_stream_policy.pod"
+        ],
+        "doc/html/man3/SSL_set_quic_tls_cbs.html" => [
+            "doc/man3/SSL_set_quic_tls_cbs.pod"
         ],
         "doc/html/man3/SSL_set_retry_verify.html" => [
             "doc/man3/SSL_set_retry_verify.pod"
         ],
         "doc/html/man3/SSL_set_session.html" => [
             "doc/man3/SSL_set_session.pod"
+        ],
+        "doc/html/man3/SSL_set_session_secret_cb.html" => [
+            "doc/man3/SSL_set_session_secret_cb.pod"
         ],
         "doc/html/man3/SSL_set_shutdown.html" => [
             "doc/man3/SSL_set_shutdown.pod"
@@ -12771,6 +12370,12 @@ our %unified_info = (
         "doc/html/man3/SSL_state_string.html" => [
             "doc/man3/SSL_state_string.pod"
         ],
+        "doc/html/man3/SSL_stream_conclude.html" => [
+            "doc/man3/SSL_stream_conclude.pod"
+        ],
+        "doc/html/man3/SSL_stream_reset.html" => [
+            "doc/man3/SSL_stream_reset.pod"
+        ],
         "doc/html/man3/SSL_want.html" => [
             "doc/man3/SSL_want.pod"
         ],
@@ -12780,8 +12385,8 @@ our %unified_info = (
         "doc/html/man3/TS_RESP_CTX_new.html" => [
             "doc/man3/TS_RESP_CTX_new.pod"
         ],
-        "doc/html/man3/TS_VERIFY_CTX_set_certs.html" => [
-            "doc/man3/TS_VERIFY_CTX_set_certs.pod"
+        "doc/html/man3/TS_VERIFY_CTX.html" => [
+            "doc/man3/TS_VERIFY_CTX.pod"
         ],
         "doc/html/man3/UI_STRING.html" => [
             "doc/man3/UI_STRING.pod"
@@ -12795,11 +12400,32 @@ our %unified_info = (
         "doc/html/man3/UI_new.html" => [
             "doc/man3/UI_new.pod"
         ],
+        "doc/html/man3/X509V3_EXT_nconf_nid.html" => [
+            "doc/man3/X509V3_EXT_nconf_nid.pod"
+        ],
+        "doc/html/man3/X509V3_EXT_print.html" => [
+            "doc/man3/X509V3_EXT_print.pod"
+        ],
         "doc/html/man3/X509V3_get_d2i.html" => [
             "doc/man3/X509V3_get_d2i.pod"
         ],
         "doc/html/man3/X509V3_set_ctx.html" => [
             "doc/man3/X509V3_set_ctx.pod"
+        ],
+        "doc/html/man3/X509_ACERT_add1_attr.html" => [
+            "doc/man3/X509_ACERT_add1_attr.pod"
+        ],
+        "doc/html/man3/X509_ACERT_add_attr_nconf.html" => [
+            "doc/man3/X509_ACERT_add_attr_nconf.pod"
+        ],
+        "doc/html/man3/X509_ACERT_get0_holder_baseCertId.html" => [
+            "doc/man3/X509_ACERT_get0_holder_baseCertId.pod"
+        ],
+        "doc/html/man3/X509_ACERT_get_attr.html" => [
+            "doc/man3/X509_ACERT_get_attr.pod"
+        ],
+        "doc/html/man3/X509_ACERT_print_ex.html" => [
+            "doc/man3/X509_ACERT_print_ex.pod"
         ],
         "doc/html/man3/X509_ALGOR_dup.html" => [
             "doc/man3/X509_ALGOR_dup.pod"
@@ -12848,6 +12474,9 @@ our %unified_info = (
         ],
         "doc/html/man3/X509_SIG_get0.html" => [
             "doc/man3/X509_SIG_get0.pod"
+        ],
+        "doc/html/man3/X509_STORE_CTX_get_by_subject.html" => [
+            "doc/man3/X509_STORE_CTX_get_by_subject.pod"
         ],
         "doc/html/man3/X509_STORE_CTX_get_error.html" => [
             "doc/man3/X509_STORE_CTX_get_error.pod"
@@ -12914,6 +12543,9 @@ our %unified_info = (
         ],
         "doc/html/man3/X509_get0_uids.html" => [
             "doc/man3/X509_get0_uids.pod"
+        ],
+        "doc/html/man3/X509_get_default_cert_file.html" => [
+            "doc/man3/X509_get_default_cert_file.pod"
         ],
         "doc/html/man3/X509_get_extension_flags.html" => [
             "doc/man3/X509_get_extension_flags.pod"
@@ -13038,8 +12670,14 @@ our %unified_info = (
         "doc/html/man7/EVP_CIPHER-SM4.html" => [
             "doc/man7/EVP_CIPHER-SM4.pod"
         ],
+        "doc/html/man7/EVP_KDF-ARGON2.html" => [
+            "doc/man7/EVP_KDF-ARGON2.pod"
+        ],
         "doc/html/man7/EVP_KDF-HKDF.html" => [
             "doc/man7/EVP_KDF-HKDF.pod"
+        ],
+        "doc/html/man7/EVP_KDF-HMAC-DRBG.html" => [
+            "doc/man7/EVP_KDF-HMAC-DRBG.pod"
         ],
         "doc/html/man7/EVP_KDF-KB.html" => [
             "doc/man7/EVP_KDF-KB.pod"
@@ -13055,6 +12693,9 @@ our %unified_info = (
         ],
         "doc/html/man7/EVP_KDF-PKCS12KDF.html" => [
             "doc/man7/EVP_KDF-PKCS12KDF.pod"
+        ],
+        "doc/html/man7/EVP_KDF-PVKKDF.html" => [
+            "doc/man7/EVP_KDF-PVKKDF.pod"
         ],
         "doc/html/man7/EVP_KDF-SCRYPT.html" => [
             "doc/man7/EVP_KDF-SCRYPT.pod"
@@ -13080,8 +12721,17 @@ our %unified_info = (
         "doc/html/man7/EVP_KDF-X963.html" => [
             "doc/man7/EVP_KDF-X963.pod"
         ],
+        "doc/html/man7/EVP_KEM-EC.html" => [
+            "doc/man7/EVP_KEM-EC.pod"
+        ],
+        "doc/html/man7/EVP_KEM-ML-KEM.html" => [
+            "doc/man7/EVP_KEM-ML-KEM.pod"
+        ],
         "doc/html/man7/EVP_KEM-RSA.html" => [
             "doc/man7/EVP_KEM-RSA.pod"
+        ],
+        "doc/html/man7/EVP_KEM-X25519.html" => [
+            "doc/man7/EVP_KEM-X25519.pod"
         ],
         "doc/html/man7/EVP_KEYEXCH-DH.html" => [
             "doc/man7/EVP_KEYEXCH-DH.pod"
@@ -13115,6 +12765,9 @@ our %unified_info = (
         ],
         "doc/html/man7/EVP_MD-BLAKE2.html" => [
             "doc/man7/EVP_MD-BLAKE2.pod"
+        ],
+        "doc/html/man7/EVP_MD-KECCAK.html" => [
+            "doc/man7/EVP_MD-KECCAK.pod"
         ],
         "doc/html/man7/EVP_MD-MD2.html" => [
             "doc/man7/EVP_MD-MD2.pod"
@@ -13173,14 +12826,26 @@ our %unified_info = (
         "doc/html/man7/EVP_PKEY-HMAC.html" => [
             "doc/man7/EVP_PKEY-HMAC.pod"
         ],
+        "doc/html/man7/EVP_PKEY-ML-DSA.html" => [
+            "doc/man7/EVP_PKEY-ML-DSA.pod"
+        ],
+        "doc/html/man7/EVP_PKEY-ML-KEM.html" => [
+            "doc/man7/EVP_PKEY-ML-KEM.pod"
+        ],
         "doc/html/man7/EVP_PKEY-RSA.html" => [
             "doc/man7/EVP_PKEY-RSA.pod"
+        ],
+        "doc/html/man7/EVP_PKEY-SLH-DSA.html" => [
+            "doc/man7/EVP_PKEY-SLH-DSA.pod"
         ],
         "doc/html/man7/EVP_PKEY-SM2.html" => [
             "doc/man7/EVP_PKEY-SM2.pod"
         ],
         "doc/html/man7/EVP_PKEY-X25519.html" => [
             "doc/man7/EVP_PKEY-X25519.pod"
+        ],
+        "doc/html/man7/EVP_RAND-CRNG-TEST.html" => [
+            "doc/man7/EVP_RAND-CRNG-TEST.pod"
         ],
         "doc/html/man7/EVP_RAND-CTR-DRBG.html" => [
             "doc/man7/EVP_RAND-CTR-DRBG.pod"
@@ -13190,6 +12855,9 @@ our %unified_info = (
         ],
         "doc/html/man7/EVP_RAND-HMAC-DRBG.html" => [
             "doc/man7/EVP_RAND-HMAC-DRBG.pod"
+        ],
+        "doc/html/man7/EVP_RAND-JITTER.html" => [
+            "doc/man7/EVP_RAND-JITTER.pod"
         ],
         "doc/html/man7/EVP_RAND-SEED-SRC.html" => [
             "doc/man7/EVP_RAND-SEED-SRC.pod"
@@ -13212,8 +12880,14 @@ our %unified_info = (
         "doc/html/man7/EVP_SIGNATURE-HMAC.html" => [
             "doc/man7/EVP_SIGNATURE-HMAC.pod"
         ],
+        "doc/html/man7/EVP_SIGNATURE-ML-DSA.html" => [
+            "doc/man7/EVP_SIGNATURE-ML-DSA.pod"
+        ],
         "doc/html/man7/EVP_SIGNATURE-RSA.html" => [
             "doc/man7/EVP_SIGNATURE-RSA.pod"
+        ],
+        "doc/html/man7/EVP_SIGNATURE-SLH-DSA.html" => [
+            "doc/man7/EVP_SIGNATURE-SLH-DSA.pod"
         ],
         "doc/html/man7/OSSL_PROVIDER-FIPS.html" => [
             "doc/man7/OSSL_PROVIDER-FIPS.pod"
@@ -13230,6 +12904,9 @@ our %unified_info = (
         "doc/html/man7/OSSL_PROVIDER-null.html" => [
             "doc/man7/OSSL_PROVIDER-null.pod"
         ],
+        "doc/html/man7/OSSL_STORE-winstore.html" => [
+            "doc/man7/OSSL_STORE-winstore.pod"
+        ],
         "doc/html/man7/RAND.html" => [
             "doc/man7/RAND.pod"
         ],
@@ -13241,9 +12918,6 @@ our %unified_info = (
         ],
         "doc/html/man7/bio.html" => [
             "doc/man7/bio.pod"
-        ],
-        "doc/html/man7/crypto.html" => [
-            "doc/man7/crypto.pod"
         ],
         "doc/html/man7/ct.html" => [
             "doc/man7/ct.pod"
@@ -13275,9 +12949,6 @@ our %unified_info = (
         "doc/html/man7/life_cycle-rand.html" => [
             "doc/man7/life_cycle-rand.pod"
         ],
-        "doc/html/man7/migration_guide.html" => [
-            "doc/man7/migration_guide.pod"
-        ],
         "doc/html/man7/openssl-core.h.html" => [
             "doc/man7/openssl-core.h.pod"
         ],
@@ -13293,11 +12964,65 @@ our %unified_info = (
         "doc/html/man7/openssl-glossary.html" => [
             "doc/man7/openssl-glossary.pod"
         ],
+        "doc/html/man7/openssl-qlog.html" => [
+            "doc/man7/openssl-qlog.pod"
+        ],
+        "doc/html/man7/openssl-quic-concurrency.html" => [
+            "doc/man7/openssl-quic-concurrency.pod"
+        ],
+        "doc/html/man7/openssl-quic.html" => [
+            "doc/man7/openssl-quic.pod"
+        ],
         "doc/html/man7/openssl-threads.html" => [
             "doc/man7/openssl-threads.pod"
         ],
         "doc/html/man7/openssl_user_macros.html" => [
             "doc/man7/openssl_user_macros.pod"
+        ],
+        "doc/html/man7/ossl-guide-introduction.html" => [
+            "doc/man7/ossl-guide-introduction.pod"
+        ],
+        "doc/html/man7/ossl-guide-libcrypto-introduction.html" => [
+            "doc/man7/ossl-guide-libcrypto-introduction.pod"
+        ],
+        "doc/html/man7/ossl-guide-libraries-introduction.html" => [
+            "doc/man7/ossl-guide-libraries-introduction.pod"
+        ],
+        "doc/html/man7/ossl-guide-libssl-introduction.html" => [
+            "doc/man7/ossl-guide-libssl-introduction.pod"
+        ],
+        "doc/html/man7/ossl-guide-migration.html" => [
+            "doc/man7/ossl-guide-migration.pod"
+        ],
+        "doc/html/man7/ossl-guide-quic-client-block.html" => [
+            "doc/man7/ossl-guide-quic-client-block.pod"
+        ],
+        "doc/html/man7/ossl-guide-quic-client-non-block.html" => [
+            "doc/man7/ossl-guide-quic-client-non-block.pod"
+        ],
+        "doc/html/man7/ossl-guide-quic-introduction.html" => [
+            "doc/man7/ossl-guide-quic-introduction.pod"
+        ],
+        "doc/html/man7/ossl-guide-quic-multi-stream.html" => [
+            "doc/man7/ossl-guide-quic-multi-stream.pod"
+        ],
+        "doc/html/man7/ossl-guide-quic-server-block.html" => [
+            "doc/man7/ossl-guide-quic-server-block.pod"
+        ],
+        "doc/html/man7/ossl-guide-quic-server-non-block.html" => [
+            "doc/man7/ossl-guide-quic-server-non-block.pod"
+        ],
+        "doc/html/man7/ossl-guide-tls-client-block.html" => [
+            "doc/man7/ossl-guide-tls-client-block.pod"
+        ],
+        "doc/html/man7/ossl-guide-tls-client-non-block.html" => [
+            "doc/man7/ossl-guide-tls-client-non-block.pod"
+        ],
+        "doc/html/man7/ossl-guide-tls-introduction.html" => [
+            "doc/man7/ossl-guide-tls-introduction.pod"
+        ],
+        "doc/html/man7/ossl-guide-tls-server-block.html" => [
+            "doc/man7/ossl-guide-tls-server-block.pod"
         ],
         "doc/html/man7/ossl_store-file.html" => [
             "doc/man7/ossl_store-file.pod"
@@ -13353,6 +13078,9 @@ our %unified_info = (
         "doc/html/man7/provider-signature.html" => [
             "doc/man7/provider-signature.pod"
         ],
+        "doc/html/man7/provider-skeymgmt.html" => [
+            "doc/man7/provider-skeymgmt.pod"
+        ],
         "doc/html/man7/provider-storemgmt.html" => [
             "doc/man7/provider-storemgmt.pod"
         ],
@@ -13361,9 +13089,6 @@ our %unified_info = (
         ],
         "doc/html/man7/proxy-certificates.html" => [
             "doc/man7/proxy-certificates.pod"
-        ],
-        "doc/html/man7/ssl.html" => [
-            "doc/man7/ssl.pod"
         ],
         "doc/html/man7/x509.html" => [
             "doc/man7/x509.pod"
@@ -13512,6 +13237,9 @@ our %unified_info = (
         "doc/man/man1/openssl-sess_id.1" => [
             "doc/man1/openssl-sess_id.pod"
         ],
+        "doc/man/man1/openssl-skeyutl.1" => [
+            "doc/man1/openssl-skeyutl.pod"
+        ],
         "doc/man/man1/openssl-smime.1" => [
             "doc/man1/openssl-smime.pod"
         ],
@@ -13653,6 +13381,9 @@ our %unified_info = (
         "doc/man/man3/BIO_get_ex_new_index.3" => [
             "doc/man3/BIO_get_ex_new_index.pod"
         ],
+        "doc/man/man3/BIO_get_rpoll_descriptor.3" => [
+            "doc/man3/BIO_get_rpoll_descriptor.pod"
+        ],
         "doc/man/man3/BIO_meth_new.3" => [
             "doc/man3/BIO_meth_new.pod"
         ],
@@ -13689,6 +13420,9 @@ our %unified_info = (
         "doc/man/man3/BIO_s_datagram.3" => [
             "doc/man3/BIO_s_datagram.pod"
         ],
+        "doc/man/man3/BIO_s_dgram_pair.3" => [
+            "doc/man3/BIO_s_dgram_pair.pod"
+        ],
         "doc/man/man3/BIO_s_fd.3" => [
             "doc/man3/BIO_s_fd.pod"
         ],
@@ -13704,8 +13438,14 @@ our %unified_info = (
         "doc/man/man3/BIO_s_socket.3" => [
             "doc/man3/BIO_s_socket.pod"
         ],
+        "doc/man/man3/BIO_sendmmsg.3" => [
+            "doc/man3/BIO_sendmmsg.pod"
+        ],
         "doc/man/man3/BIO_set_callback.3" => [
             "doc/man3/BIO_set_callback.pod"
+        ],
+        "doc/man/man3/BIO_set_flags.3" => [
+            "doc/man3/BIO_set_flags.pod"
         ],
         "doc/man/man3/BIO_should_retry.3" => [
             "doc/man3/BIO_should_retry.pod"
@@ -13776,11 +13516,17 @@ our %unified_info = (
         "doc/man/man3/BUF_MEM_new.3" => [
             "doc/man3/BUF_MEM_new.pod"
         ],
+        "doc/man/man3/CMAC_CTX.3" => [
+            "doc/man3/CMAC_CTX.pod"
+        ],
         "doc/man/man3/CMS_EncryptedData_decrypt.3" => [
             "doc/man3/CMS_EncryptedData_decrypt.pod"
         ],
         "doc/man/man3/CMS_EncryptedData_encrypt.3" => [
             "doc/man3/CMS_EncryptedData_encrypt.pod"
+        ],
+        "doc/man/man3/CMS_EncryptedData_set1_key.3" => [
+            "doc/man3/CMS_EncryptedData_set1_key.pod"
         ],
         "doc/man/man3/CMS_EnvelopedData_create.3" => [
             "doc/man3/CMS_EnvelopedData_create.pod"
@@ -13841,6 +13587,9 @@ our %unified_info = (
         ],
         "doc/man/man3/CMS_verify_receipt.3" => [
             "doc/man3/CMS_verify_receipt.pod"
+        ],
+        "doc/man/man3/COMP_CTX_new.3" => [
+            "doc/man3/COMP_CTX_new.pod"
         ],
         "doc/man/man3/CONF_modules_free.3" => [
             "doc/man3/CONF_modules_free.pod"
@@ -13941,6 +13690,12 @@ our %unified_info = (
         "doc/man/man3/DTLS_set_timer_cb.3" => [
             "doc/man3/DTLS_set_timer_cb.pod"
         ],
+        "doc/man/man3/DTLSv1_get_timeout.3" => [
+            "doc/man3/DTLSv1_get_timeout.pod"
+        ],
+        "doc/man/man3/DTLSv1_handle_timeout.3" => [
+            "doc/man3/DTLSv1_handle_timeout.pod"
+        ],
         "doc/man/man3/DTLSv1_listen.3" => [
             "doc/man3/DTLSv1_listen.pod"
         ],
@@ -14016,6 +13771,9 @@ our %unified_info = (
         "doc/man/man3/EVP_BytesToKey.3" => [
             "doc/man3/EVP_BytesToKey.pod"
         ],
+        "doc/man/man3/EVP_CIPHER_CTX_get_app_data.3" => [
+            "doc/man3/EVP_CIPHER_CTX_get_app_data.pod"
+        ],
         "doc/man/man3/EVP_CIPHER_CTX_get_cipher_data.3" => [
             "doc/man3/EVP_CIPHER_CTX_get_cipher_data.pod"
         ],
@@ -14078,6 +13836,9 @@ our %unified_info = (
         ],
         "doc/man/man3/EVP_PKEY_CTX_get0_pkey.3" => [
             "doc/man3/EVP_PKEY_CTX_get0_pkey.pod"
+        ],
+        "doc/man/man3/EVP_PKEY_CTX_get_algor.3" => [
+            "doc/man3/EVP_PKEY_CTX_get_algor.pod"
         ],
         "doc/man/man3/EVP_PKEY_CTX_new.3" => [
             "doc/man3/EVP_PKEY_CTX_new.pod"
@@ -14196,6 +13957,12 @@ our %unified_info = (
         "doc/man/man3/EVP_SIGNATURE.3" => [
             "doc/man3/EVP_SIGNATURE.pod"
         ],
+        "doc/man/man3/EVP_SKEY.3" => [
+            "doc/man3/EVP_SKEY.pod"
+        ],
+        "doc/man/man3/EVP_SKEYMGMT.3" => [
+            "doc/man3/EVP_SKEYMGMT.pod"
+        ],
         "doc/man/man3/EVP_SealInit.3" => [
             "doc/man3/EVP_SealInit.pod"
         ],
@@ -14283,6 +14050,9 @@ our %unified_info = (
         "doc/man/man3/EVP_whirlpool.3" => [
             "doc/man3/EVP_whirlpool.pod"
         ],
+        "doc/man/man3/GENERAL_NAME.3" => [
+            "doc/man3/GENERAL_NAME.pod"
+        ],
         "doc/man/man3/HMAC.3" => [
             "doc/man3/HMAC.pod"
         ],
@@ -14291,6 +14061,9 @@ our %unified_info = (
         ],
         "doc/man/man3/MDC2_Init.3" => [
             "doc/man3/MDC2_Init.pod"
+        ],
+        "doc/man/man3/NAME_CONSTRAINTS_check.3" => [
+            "doc/man3/NAME_CONSTRAINTS_check.pod"
         ],
         "doc/man/man3/NCONF_new_ex.3" => [
             "doc/man3/NCONF_new_ex.pod"
@@ -14328,6 +14101,9 @@ our %unified_info = (
         "doc/man/man3/OPENSSL_LH_stats.3" => [
             "doc/man3/OPENSSL_LH_stats.pod"
         ],
+        "doc/man/man3/OPENSSL_armcap.3" => [
+            "doc/man3/OPENSSL_armcap.pod"
+        ],
         "doc/man/man3/OPENSSL_config.3" => [
             "doc/man3/OPENSSL_config.pod"
         ],
@@ -14355,8 +14131,17 @@ our %unified_info = (
         "doc/man/man3/OPENSSL_load_builtin_modules.3" => [
             "doc/man3/OPENSSL_load_builtin_modules.pod"
         ],
+        "doc/man/man3/OPENSSL_load_u16_le.3" => [
+            "doc/man3/OPENSSL_load_u16_le.pod"
+        ],
         "doc/man/man3/OPENSSL_malloc.3" => [
             "doc/man3/OPENSSL_malloc.pod"
+        ],
+        "doc/man/man3/OPENSSL_ppccap.3" => [
+            "doc/man3/OPENSSL_ppccap.pod"
+        ],
+        "doc/man/man3/OPENSSL_riscvcap.3" => [
+            "doc/man3/OPENSSL_riscvcap.pod"
         ],
         "doc/man/man3/OPENSSL_s390xcap.3" => [
             "doc/man3/OPENSSL_s390xcap.pod"
@@ -14373,11 +14158,17 @@ our %unified_info = (
         "doc/man/man3/OSSL_CALLBACK.3" => [
             "doc/man3/OSSL_CALLBACK.pod"
         ],
+        "doc/man/man3/OSSL_CMP_ATAV_set0.3" => [
+            "doc/man3/OSSL_CMP_ATAV_set0.pod"
+        ],
         "doc/man/man3/OSSL_CMP_CTX_new.3" => [
             "doc/man3/OSSL_CMP_CTX_new.pod"
         ],
         "doc/man/man3/OSSL_CMP_HDR_get0_transactionID.3" => [
             "doc/man3/OSSL_CMP_HDR_get0_transactionID.pod"
+        ],
+        "doc/man/man3/OSSL_CMP_ITAV_new_caCerts.3" => [
+            "doc/man3/OSSL_CMP_ITAV_new_caCerts.pod"
         ],
         "doc/man/man3/OSSL_CMP_ITAV_set0.3" => [
             "doc/man3/OSSL_CMP_ITAV_set0.pod"
@@ -14448,8 +14239,17 @@ our %unified_info = (
         "doc/man/man3/OSSL_ENCODER_to_bio.3" => [
             "doc/man3/OSSL_ENCODER_to_bio.pod"
         ],
+        "doc/man/man3/OSSL_ERR_STATE_save.3" => [
+            "doc/man3/OSSL_ERR_STATE_save.pod"
+        ],
         "doc/man/man3/OSSL_ESS_check_signing_certs.3" => [
             "doc/man3/OSSL_ESS_check_signing_certs.pod"
+        ],
+        "doc/man/man3/OSSL_GENERAL_NAMES_print.3" => [
+            "doc/man3/OSSL_GENERAL_NAMES_print.pod"
+        ],
+        "doc/man/man3/OSSL_HPKE_CTX_new.3" => [
+            "doc/man3/OSSL_HPKE_CTX_new.pod"
         ],
         "doc/man/man3/OSSL_HTTP_REQ_CTX.3" => [
             "doc/man3/OSSL_HTTP_REQ_CTX.pod"
@@ -14460,11 +14260,23 @@ our %unified_info = (
         "doc/man/man3/OSSL_HTTP_transfer.3" => [
             "doc/man3/OSSL_HTTP_transfer.pod"
         ],
+        "doc/man/man3/OSSL_IETF_ATTR_SYNTAX.3" => [
+            "doc/man3/OSSL_IETF_ATTR_SYNTAX.pod"
+        ],
+        "doc/man/man3/OSSL_IETF_ATTR_SYNTAX_print.3" => [
+            "doc/man3/OSSL_IETF_ATTR_SYNTAX_print.pod"
+        ],
+        "doc/man/man3/OSSL_INDICATOR_set_callback.3" => [
+            "doc/man3/OSSL_INDICATOR_set_callback.pod"
+        ],
         "doc/man/man3/OSSL_ITEM.3" => [
             "doc/man3/OSSL_ITEM.pod"
         ],
         "doc/man/man3/OSSL_LIB_CTX.3" => [
             "doc/man3/OSSL_LIB_CTX.pod"
+        ],
+        "doc/man/man3/OSSL_LIB_CTX_set_conf_diagnostics.3" => [
+            "doc/man3/OSSL_LIB_CTX_set_conf_diagnostics.pod"
         ],
         "doc/man/man3/OSSL_PARAM.3" => [
             "doc/man3/OSSL_PARAM.pod"
@@ -14481,8 +14293,14 @@ our %unified_info = (
         "doc/man/man3/OSSL_PARAM_int.3" => [
             "doc/man3/OSSL_PARAM_int.pod"
         ],
+        "doc/man/man3/OSSL_PARAM_print_to_bio.3" => [
+            "doc/man3/OSSL_PARAM_print_to_bio.pod"
+        ],
         "doc/man/man3/OSSL_PROVIDER.3" => [
             "doc/man3/OSSL_PROVIDER.pod"
+        ],
+        "doc/man/man3/OSSL_QUIC_client_method.3" => [
+            "doc/man3/OSSL_QUIC_client_method.pod"
         ],
         "doc/man/man3/OSSL_SELF_TEST_new.3" => [
             "doc/man3/OSSL_SELF_TEST_new.pod"
@@ -14508,6 +14326,9 @@ our %unified_info = (
         "doc/man/man3/OSSL_STORE_open.3" => [
             "doc/man3/OSSL_STORE_open.pod"
         ],
+        "doc/man/man3/OSSL_sleep.3" => [
+            "doc/man3/OSSL_sleep.pod"
+        ],
         "doc/man/man3/OSSL_trace_enabled.3" => [
             "doc/man3/OSSL_trace_enabled.pod"
         ],
@@ -14522,6 +14343,9 @@ our %unified_info = (
         ],
         "doc/man/man3/OpenSSL_version.3" => [
             "doc/man3/OpenSSL_version.pod"
+        ],
+        "doc/man/man3/PBMAC1_get1_pbkdf2_param.3" => [
+            "doc/man3/PBMAC1_get1_pbkdf2_param.pod"
         ],
         "doc/man/man3/PEM_X509_INFO_read_bio_ex.3" => [
             "doc/man3/PEM_X509_INFO_read_bio_ex.pod"
@@ -14558,6 +14382,9 @@ our %unified_info = (
         ],
         "doc/man/man3/PKCS12_SAFEBAG_get1_cert.3" => [
             "doc/man3/PKCS12_SAFEBAG_get1_cert.pod"
+        ],
+        "doc/man/man3/PKCS12_SAFEBAG_set0_attrs.3" => [
+            "doc/man3/PKCS12_SAFEBAG_set0_attrs.pod"
         ],
         "doc/man/man3/PKCS12_add1_attr_by_NID.3" => [
             "doc/man3/PKCS12_add1_attr_by_NID.pod"
@@ -14832,6 +14659,9 @@ our %unified_info = (
         "doc/man/man3/SSL_CTX_set0_CA_list.3" => [
             "doc/man3/SSL_CTX_set0_CA_list.pod"
         ],
+        "doc/man/man3/SSL_CTX_set1_cert_comp_preference.3" => [
+            "doc/man3/SSL_CTX_set1_cert_comp_preference.pod"
+        ],
         "doc/man/man3/SSL_CTX_set1_curves.3" => [
             "doc/man3/SSL_CTX_set1_curves.pod"
         ],
@@ -14871,6 +14701,9 @@ our %unified_info = (
         "doc/man/man3/SSL_CTX_set_default_passwd_cb.3" => [
             "doc/man3/SSL_CTX_set_default_passwd_cb.pod"
         ],
+        "doc/man/man3/SSL_CTX_set_domain_flags.3" => [
+            "doc/man3/SSL_CTX_set_domain_flags.pod"
+        ],
         "doc/man/man3/SSL_CTX_set_generate_session_id.3" => [
             "doc/man3/SSL_CTX_set_generate_session_id.pod"
         ],
@@ -14892,6 +14725,9 @@ our %unified_info = (
         "doc/man/man3/SSL_CTX_set_msg_callback.3" => [
             "doc/man3/SSL_CTX_set_msg_callback.pod"
         ],
+        "doc/man/man3/SSL_CTX_set_new_pending_conn_cb.3" => [
+            "doc/man3/SSL_CTX_set_new_pending_conn_cb.pod"
+        ],
         "doc/man/man3/SSL_CTX_set_num_tickets.3" => [
             "doc/man3/SSL_CTX_set_num_tickets.pod"
         ],
@@ -14900,9 +14736,6 @@ our %unified_info = (
         ],
         "doc/man/man3/SSL_CTX_set_psk_client_callback.3" => [
             "doc/man3/SSL_CTX_set_psk_client_callback.pod"
-        ],
-        "doc/man/man3/SSL_CTX_set_quic_method.3" => [
-            "doc/man3/SSL_CTX_set_quic_method.pod"
         ],
         "doc/man/man3/SSL_CTX_set_quiet_shutdown.3" => [
             "doc/man3/SSL_CTX_set_quiet_shutdown.pod"
@@ -15009,6 +14842,9 @@ our %unified_info = (
         "doc/man/man3/SSL_accept.3" => [
             "doc/man3/SSL_accept.pod"
         ],
+        "doc/man/man3/SSL_accept_stream.3" => [
+            "doc/man3/SSL_accept_stream.pod"
+        ],
         "doc/man/man3/SSL_alert_type_string.3" => [
             "doc/man3/SSL_alert_type_string.pod"
         ],
@@ -15036,8 +14872,20 @@ our %unified_info = (
         "doc/man/man3/SSL_free.3" => [
             "doc/man3/SSL_free.pod"
         ],
+        "doc/man/man3/SSL_get0_connection.3" => [
+            "doc/man3/SSL_get0_connection.pod"
+        ],
+        "doc/man/man3/SSL_get0_group_name.3" => [
+            "doc/man3/SSL_get0_group_name.pod"
+        ],
+        "doc/man/man3/SSL_get0_peer_rpk.3" => [
+            "doc/man3/SSL_get0_peer_rpk.pod"
+        ],
         "doc/man/man3/SSL_get0_peer_scts.3" => [
             "doc/man3/SSL_get0_peer_scts.pod"
+        ],
+        "doc/man/man3/SSL_get1_builtin_sigalgs.3" => [
+            "doc/man3/SSL_get1_builtin_sigalgs.pod"
         ],
         "doc/man/man3/SSL_get_SSL_CTX.3" => [
             "doc/man3/SSL_get_SSL_CTX.pod"
@@ -15054,6 +14902,9 @@ our %unified_info = (
         "doc/man/man3/SSL_get_client_random.3" => [
             "doc/man3/SSL_get_client_random.pod"
         ],
+        "doc/man/man3/SSL_get_conn_close_info.3" => [
+            "doc/man3/SSL_get_conn_close_info.pod"
+        ],
         "doc/man/man3/SSL_get_current_cipher.3" => [
             "doc/man3/SSL_get_current_cipher.pod"
         ],
@@ -15063,11 +14914,17 @@ our %unified_info = (
         "doc/man/man3/SSL_get_error.3" => [
             "doc/man3/SSL_get_error.pod"
         ],
+        "doc/man/man3/SSL_get_event_timeout.3" => [
+            "doc/man3/SSL_get_event_timeout.pod"
+        ],
         "doc/man/man3/SSL_get_extms_support.3" => [
             "doc/man3/SSL_get_extms_support.pod"
         ],
         "doc/man/man3/SSL_get_fd.3" => [
             "doc/man3/SSL_get_fd.pod"
+        ],
+        "doc/man/man3/SSL_get_handshake_rtt.3" => [
+            "doc/man3/SSL_get_handshake_rtt.pod"
         ],
         "doc/man/man3/SSL_get_peer_cert_chain.3" => [
             "doc/man3/SSL_get_peer_cert_chain.pod"
@@ -15087,11 +14944,23 @@ our %unified_info = (
         "doc/man/man3/SSL_get_rbio.3" => [
             "doc/man3/SSL_get_rbio.pod"
         ],
+        "doc/man/man3/SSL_get_rpoll_descriptor.3" => [
+            "doc/man3/SSL_get_rpoll_descriptor.pod"
+        ],
         "doc/man/man3/SSL_get_session.3" => [
             "doc/man3/SSL_get_session.pod"
         ],
         "doc/man/man3/SSL_get_shared_sigalgs.3" => [
             "doc/man3/SSL_get_shared_sigalgs.pod"
+        ],
+        "doc/man/man3/SSL_get_stream_id.3" => [
+            "doc/man3/SSL_get_stream_id.pod"
+        ],
+        "doc/man/man3/SSL_get_stream_read_state.3" => [
+            "doc/man3/SSL_get_stream_read_state.pod"
+        ],
+        "doc/man/man3/SSL_get_value_uint.3" => [
+            "doc/man3/SSL_get_value_uint.pod"
         ],
         "doc/man/man3/SSL_get_verify_result.3" => [
             "doc/man3/SSL_get_verify_result.pod"
@@ -15102,8 +14971,14 @@ our %unified_info = (
         "doc/man/man3/SSL_group_to_name.3" => [
             "doc/man3/SSL_group_to_name.pod"
         ],
+        "doc/man/man3/SSL_handle_events.3" => [
+            "doc/man3/SSL_handle_events.pod"
+        ],
         "doc/man/man3/SSL_in_init.3" => [
             "doc/man3/SSL_in_init.pod"
+        ],
+        "doc/man/man3/SSL_inject_net_dgram.3" => [
+            "doc/man3/SSL_inject_net_dgram.pod"
         ],
         "doc/man/man3/SSL_key_update.3" => [
             "doc/man3/SSL_key_update.pod"
@@ -15117,8 +14992,20 @@ our %unified_info = (
         "doc/man/man3/SSL_new.3" => [
             "doc/man3/SSL_new.pod"
         ],
+        "doc/man/man3/SSL_new_domain.3" => [
+            "doc/man3/SSL_new_domain.pod"
+        ],
+        "doc/man/man3/SSL_new_listener.3" => [
+            "doc/man3/SSL_new_listener.pod"
+        ],
+        "doc/man/man3/SSL_new_stream.3" => [
+            "doc/man3/SSL_new_stream.pod"
+        ],
         "doc/man/man3/SSL_pending.3" => [
             "doc/man3/SSL_pending.pod"
+        ],
+        "doc/man/man3/SSL_poll.3" => [
+            "doc/man3/SSL_poll.pod"
         ],
         "doc/man/man3/SSL_read.3" => [
             "doc/man3/SSL_read.pod"
@@ -15135,23 +15022,44 @@ our %unified_info = (
         "doc/man/man3/SSL_set1_host.3" => [
             "doc/man3/SSL_set1_host.pod"
         ],
+        "doc/man/man3/SSL_set1_initial_peer_addr.3" => [
+            "doc/man3/SSL_set1_initial_peer_addr.pod"
+        ],
+        "doc/man/man3/SSL_set1_server_cert_type.3" => [
+            "doc/man3/SSL_set1_server_cert_type.pod"
+        ],
         "doc/man/man3/SSL_set_async_callback.3" => [
             "doc/man3/SSL_set_async_callback.pod"
         ],
         "doc/man/man3/SSL_set_bio.3" => [
             "doc/man3/SSL_set_bio.pod"
         ],
+        "doc/man/man3/SSL_set_blocking_mode.3" => [
+            "doc/man3/SSL_set_blocking_mode.pod"
+        ],
         "doc/man/man3/SSL_set_connect_state.3" => [
             "doc/man3/SSL_set_connect_state.pod"
         ],
+        "doc/man/man3/SSL_set_default_stream_mode.3" => [
+            "doc/man3/SSL_set_default_stream_mode.pod"
+        ],
         "doc/man/man3/SSL_set_fd.3" => [
             "doc/man3/SSL_set_fd.pod"
+        ],
+        "doc/man/man3/SSL_set_incoming_stream_policy.3" => [
+            "doc/man3/SSL_set_incoming_stream_policy.pod"
+        ],
+        "doc/man/man3/SSL_set_quic_tls_cbs.3" => [
+            "doc/man3/SSL_set_quic_tls_cbs.pod"
         ],
         "doc/man/man3/SSL_set_retry_verify.3" => [
             "doc/man3/SSL_set_retry_verify.pod"
         ],
         "doc/man/man3/SSL_set_session.3" => [
             "doc/man3/SSL_set_session.pod"
+        ],
+        "doc/man/man3/SSL_set_session_secret_cb.3" => [
+            "doc/man3/SSL_set_session_secret_cb.pod"
         ],
         "doc/man/man3/SSL_set_shutdown.3" => [
             "doc/man3/SSL_set_shutdown.pod"
@@ -15165,6 +15073,12 @@ our %unified_info = (
         "doc/man/man3/SSL_state_string.3" => [
             "doc/man3/SSL_state_string.pod"
         ],
+        "doc/man/man3/SSL_stream_conclude.3" => [
+            "doc/man3/SSL_stream_conclude.pod"
+        ],
+        "doc/man/man3/SSL_stream_reset.3" => [
+            "doc/man3/SSL_stream_reset.pod"
+        ],
         "doc/man/man3/SSL_want.3" => [
             "doc/man3/SSL_want.pod"
         ],
@@ -15174,8 +15088,8 @@ our %unified_info = (
         "doc/man/man3/TS_RESP_CTX_new.3" => [
             "doc/man3/TS_RESP_CTX_new.pod"
         ],
-        "doc/man/man3/TS_VERIFY_CTX_set_certs.3" => [
-            "doc/man3/TS_VERIFY_CTX_set_certs.pod"
+        "doc/man/man3/TS_VERIFY_CTX.3" => [
+            "doc/man3/TS_VERIFY_CTX.pod"
         ],
         "doc/man/man3/UI_STRING.3" => [
             "doc/man3/UI_STRING.pod"
@@ -15189,11 +15103,32 @@ our %unified_info = (
         "doc/man/man3/UI_new.3" => [
             "doc/man3/UI_new.pod"
         ],
+        "doc/man/man3/X509V3_EXT_nconf_nid.3" => [
+            "doc/man3/X509V3_EXT_nconf_nid.pod"
+        ],
+        "doc/man/man3/X509V3_EXT_print.3" => [
+            "doc/man3/X509V3_EXT_print.pod"
+        ],
         "doc/man/man3/X509V3_get_d2i.3" => [
             "doc/man3/X509V3_get_d2i.pod"
         ],
         "doc/man/man3/X509V3_set_ctx.3" => [
             "doc/man3/X509V3_set_ctx.pod"
+        ],
+        "doc/man/man3/X509_ACERT_add1_attr.3" => [
+            "doc/man3/X509_ACERT_add1_attr.pod"
+        ],
+        "doc/man/man3/X509_ACERT_add_attr_nconf.3" => [
+            "doc/man3/X509_ACERT_add_attr_nconf.pod"
+        ],
+        "doc/man/man3/X509_ACERT_get0_holder_baseCertId.3" => [
+            "doc/man3/X509_ACERT_get0_holder_baseCertId.pod"
+        ],
+        "doc/man/man3/X509_ACERT_get_attr.3" => [
+            "doc/man3/X509_ACERT_get_attr.pod"
+        ],
+        "doc/man/man3/X509_ACERT_print_ex.3" => [
+            "doc/man3/X509_ACERT_print_ex.pod"
         ],
         "doc/man/man3/X509_ALGOR_dup.3" => [
             "doc/man3/X509_ALGOR_dup.pod"
@@ -15242,6 +15177,9 @@ our %unified_info = (
         ],
         "doc/man/man3/X509_SIG_get0.3" => [
             "doc/man3/X509_SIG_get0.pod"
+        ],
+        "doc/man/man3/X509_STORE_CTX_get_by_subject.3" => [
+            "doc/man3/X509_STORE_CTX_get_by_subject.pod"
         ],
         "doc/man/man3/X509_STORE_CTX_get_error.3" => [
             "doc/man3/X509_STORE_CTX_get_error.pod"
@@ -15308,6 +15246,9 @@ our %unified_info = (
         ],
         "doc/man/man3/X509_get0_uids.3" => [
             "doc/man3/X509_get0_uids.pod"
+        ],
+        "doc/man/man3/X509_get_default_cert_file.3" => [
+            "doc/man3/X509_get_default_cert_file.pod"
         ],
         "doc/man/man3/X509_get_extension_flags.3" => [
             "doc/man3/X509_get_extension_flags.pod"
@@ -15432,8 +15373,14 @@ our %unified_info = (
         "doc/man/man7/EVP_CIPHER-SM4.7" => [
             "doc/man7/EVP_CIPHER-SM4.pod"
         ],
+        "doc/man/man7/EVP_KDF-ARGON2.7" => [
+            "doc/man7/EVP_KDF-ARGON2.pod"
+        ],
         "doc/man/man7/EVP_KDF-HKDF.7" => [
             "doc/man7/EVP_KDF-HKDF.pod"
+        ],
+        "doc/man/man7/EVP_KDF-HMAC-DRBG.7" => [
+            "doc/man7/EVP_KDF-HMAC-DRBG.pod"
         ],
         "doc/man/man7/EVP_KDF-KB.7" => [
             "doc/man7/EVP_KDF-KB.pod"
@@ -15449,6 +15396,9 @@ our %unified_info = (
         ],
         "doc/man/man7/EVP_KDF-PKCS12KDF.7" => [
             "doc/man7/EVP_KDF-PKCS12KDF.pod"
+        ],
+        "doc/man/man7/EVP_KDF-PVKKDF.7" => [
+            "doc/man7/EVP_KDF-PVKKDF.pod"
         ],
         "doc/man/man7/EVP_KDF-SCRYPT.7" => [
             "doc/man7/EVP_KDF-SCRYPT.pod"
@@ -15474,8 +15424,17 @@ our %unified_info = (
         "doc/man/man7/EVP_KDF-X963.7" => [
             "doc/man7/EVP_KDF-X963.pod"
         ],
+        "doc/man/man7/EVP_KEM-EC.7" => [
+            "doc/man7/EVP_KEM-EC.pod"
+        ],
+        "doc/man/man7/EVP_KEM-ML-KEM.7" => [
+            "doc/man7/EVP_KEM-ML-KEM.pod"
+        ],
         "doc/man/man7/EVP_KEM-RSA.7" => [
             "doc/man7/EVP_KEM-RSA.pod"
+        ],
+        "doc/man/man7/EVP_KEM-X25519.7" => [
+            "doc/man7/EVP_KEM-X25519.pod"
         ],
         "doc/man/man7/EVP_KEYEXCH-DH.7" => [
             "doc/man7/EVP_KEYEXCH-DH.pod"
@@ -15509,6 +15468,9 @@ our %unified_info = (
         ],
         "doc/man/man7/EVP_MD-BLAKE2.7" => [
             "doc/man7/EVP_MD-BLAKE2.pod"
+        ],
+        "doc/man/man7/EVP_MD-KECCAK.7" => [
+            "doc/man7/EVP_MD-KECCAK.pod"
         ],
         "doc/man/man7/EVP_MD-MD2.7" => [
             "doc/man7/EVP_MD-MD2.pod"
@@ -15567,14 +15529,26 @@ our %unified_info = (
         "doc/man/man7/EVP_PKEY-HMAC.7" => [
             "doc/man7/EVP_PKEY-HMAC.pod"
         ],
+        "doc/man/man7/EVP_PKEY-ML-DSA.7" => [
+            "doc/man7/EVP_PKEY-ML-DSA.pod"
+        ],
+        "doc/man/man7/EVP_PKEY-ML-KEM.7" => [
+            "doc/man7/EVP_PKEY-ML-KEM.pod"
+        ],
         "doc/man/man7/EVP_PKEY-RSA.7" => [
             "doc/man7/EVP_PKEY-RSA.pod"
+        ],
+        "doc/man/man7/EVP_PKEY-SLH-DSA.7" => [
+            "doc/man7/EVP_PKEY-SLH-DSA.pod"
         ],
         "doc/man/man7/EVP_PKEY-SM2.7" => [
             "doc/man7/EVP_PKEY-SM2.pod"
         ],
         "doc/man/man7/EVP_PKEY-X25519.7" => [
             "doc/man7/EVP_PKEY-X25519.pod"
+        ],
+        "doc/man/man7/EVP_RAND-CRNG-TEST.7" => [
+            "doc/man7/EVP_RAND-CRNG-TEST.pod"
         ],
         "doc/man/man7/EVP_RAND-CTR-DRBG.7" => [
             "doc/man7/EVP_RAND-CTR-DRBG.pod"
@@ -15584,6 +15558,9 @@ our %unified_info = (
         ],
         "doc/man/man7/EVP_RAND-HMAC-DRBG.7" => [
             "doc/man7/EVP_RAND-HMAC-DRBG.pod"
+        ],
+        "doc/man/man7/EVP_RAND-JITTER.7" => [
+            "doc/man7/EVP_RAND-JITTER.pod"
         ],
         "doc/man/man7/EVP_RAND-SEED-SRC.7" => [
             "doc/man7/EVP_RAND-SEED-SRC.pod"
@@ -15606,8 +15583,14 @@ our %unified_info = (
         "doc/man/man7/EVP_SIGNATURE-HMAC.7" => [
             "doc/man7/EVP_SIGNATURE-HMAC.pod"
         ],
+        "doc/man/man7/EVP_SIGNATURE-ML-DSA.7" => [
+            "doc/man7/EVP_SIGNATURE-ML-DSA.pod"
+        ],
         "doc/man/man7/EVP_SIGNATURE-RSA.7" => [
             "doc/man7/EVP_SIGNATURE-RSA.pod"
+        ],
+        "doc/man/man7/EVP_SIGNATURE-SLH-DSA.7" => [
+            "doc/man7/EVP_SIGNATURE-SLH-DSA.pod"
         ],
         "doc/man/man7/OSSL_PROVIDER-FIPS.7" => [
             "doc/man7/OSSL_PROVIDER-FIPS.pod"
@@ -15624,6 +15607,9 @@ our %unified_info = (
         "doc/man/man7/OSSL_PROVIDER-null.7" => [
             "doc/man7/OSSL_PROVIDER-null.pod"
         ],
+        "doc/man/man7/OSSL_STORE-winstore.7" => [
+            "doc/man7/OSSL_STORE-winstore.pod"
+        ],
         "doc/man/man7/RAND.7" => [
             "doc/man7/RAND.pod"
         ],
@@ -15635,9 +15621,6 @@ our %unified_info = (
         ],
         "doc/man/man7/bio.7" => [
             "doc/man7/bio.pod"
-        ],
-        "doc/man/man7/crypto.7" => [
-            "doc/man7/crypto.pod"
         ],
         "doc/man/man7/ct.7" => [
             "doc/man7/ct.pod"
@@ -15669,9 +15652,6 @@ our %unified_info = (
         "doc/man/man7/life_cycle-rand.7" => [
             "doc/man7/life_cycle-rand.pod"
         ],
-        "doc/man/man7/migration_guide.7" => [
-            "doc/man7/migration_guide.pod"
-        ],
         "doc/man/man7/openssl-core.h.7" => [
             "doc/man7/openssl-core.h.pod"
         ],
@@ -15687,11 +15667,65 @@ our %unified_info = (
         "doc/man/man7/openssl-glossary.7" => [
             "doc/man7/openssl-glossary.pod"
         ],
+        "doc/man/man7/openssl-qlog.7" => [
+            "doc/man7/openssl-qlog.pod"
+        ],
+        "doc/man/man7/openssl-quic-concurrency.7" => [
+            "doc/man7/openssl-quic-concurrency.pod"
+        ],
+        "doc/man/man7/openssl-quic.7" => [
+            "doc/man7/openssl-quic.pod"
+        ],
         "doc/man/man7/openssl-threads.7" => [
             "doc/man7/openssl-threads.pod"
         ],
         "doc/man/man7/openssl_user_macros.7" => [
             "doc/man7/openssl_user_macros.pod"
+        ],
+        "doc/man/man7/ossl-guide-introduction.7" => [
+            "doc/man7/ossl-guide-introduction.pod"
+        ],
+        "doc/man/man7/ossl-guide-libcrypto-introduction.7" => [
+            "doc/man7/ossl-guide-libcrypto-introduction.pod"
+        ],
+        "doc/man/man7/ossl-guide-libraries-introduction.7" => [
+            "doc/man7/ossl-guide-libraries-introduction.pod"
+        ],
+        "doc/man/man7/ossl-guide-libssl-introduction.7" => [
+            "doc/man7/ossl-guide-libssl-introduction.pod"
+        ],
+        "doc/man/man7/ossl-guide-migration.7" => [
+            "doc/man7/ossl-guide-migration.pod"
+        ],
+        "doc/man/man7/ossl-guide-quic-client-block.7" => [
+            "doc/man7/ossl-guide-quic-client-block.pod"
+        ],
+        "doc/man/man7/ossl-guide-quic-client-non-block.7" => [
+            "doc/man7/ossl-guide-quic-client-non-block.pod"
+        ],
+        "doc/man/man7/ossl-guide-quic-introduction.7" => [
+            "doc/man7/ossl-guide-quic-introduction.pod"
+        ],
+        "doc/man/man7/ossl-guide-quic-multi-stream.7" => [
+            "doc/man7/ossl-guide-quic-multi-stream.pod"
+        ],
+        "doc/man/man7/ossl-guide-quic-server-block.7" => [
+            "doc/man7/ossl-guide-quic-server-block.pod"
+        ],
+        "doc/man/man7/ossl-guide-quic-server-non-block.7" => [
+            "doc/man7/ossl-guide-quic-server-non-block.pod"
+        ],
+        "doc/man/man7/ossl-guide-tls-client-block.7" => [
+            "doc/man7/ossl-guide-tls-client-block.pod"
+        ],
+        "doc/man/man7/ossl-guide-tls-client-non-block.7" => [
+            "doc/man7/ossl-guide-tls-client-non-block.pod"
+        ],
+        "doc/man/man7/ossl-guide-tls-introduction.7" => [
+            "doc/man7/ossl-guide-tls-introduction.pod"
+        ],
+        "doc/man/man7/ossl-guide-tls-server-block.7" => [
+            "doc/man7/ossl-guide-tls-server-block.pod"
         ],
         "doc/man/man7/ossl_store-file.7" => [
             "doc/man7/ossl_store-file.pod"
@@ -15747,6 +15781,9 @@ our %unified_info = (
         "doc/man/man7/provider-signature.7" => [
             "doc/man7/provider-signature.pod"
         ],
+        "doc/man/man7/provider-skeymgmt.7" => [
+            "doc/man7/provider-skeymgmt.pod"
+        ],
         "doc/man/man7/provider-storemgmt.7" => [
             "doc/man7/provider-storemgmt.pod"
         ],
@@ -15755,9 +15792,6 @@ our %unified_info = (
         ],
         "doc/man/man7/proxy-certificates.7" => [
             "doc/man7/proxy-certificates.pod"
-        ],
-        "doc/man/man7/ssl.7" => [
-            "doc/man7/ssl.pod"
         ],
         "doc/man/man7/x509.7" => [
             "doc/man7/x509.pod"
@@ -15894,6 +15928,9 @@ our %unified_info = (
         "doc/man1/openssl-sess_id.pod" => [
             "doc/man1/openssl-sess_id.pod.in"
         ],
+        "doc/man1/openssl-skeyutl.pod" => [
+            "doc/man1/openssl-skeyutl.pod.in"
+        ],
         "doc/man1/openssl-smime.pod" => [
             "doc/man1/openssl-smime.pod.in"
         ],
@@ -15930,11 +15967,29 @@ our %unified_info = (
         "engines/e_padlock-x86_64.s" => [
             "engines/asm/e_padlock-x86_64.pl"
         ],
+        "exporters/OpenSSLConfig.cmake" => [
+            "exporters/cmake/OpenSSLConfig.cmake.in"
+        ],
+        "exporters/OpenSSLConfigVersion.cmake" => [
+            "exporters/cmake/OpenSSLConfigVersion.cmake.in"
+        ],
+        "exporters/libcrypto.pc" => [
+            "exporters/pkg-config/libcrypto.pc.in"
+        ],
+        "exporters/libssl.pc" => [
+            "exporters/pkg-config/libssl.pc.in"
+        ],
+        "exporters/openssl.pc" => [
+            "exporters/pkg-config/openssl.pc.in"
+        ],
         "include/crypto/bn_conf.h" => [
             "include/crypto/bn_conf.h.in"
         ],
         "include/crypto/dso_conf.h" => [
             "include/crypto/dso_conf.h.in"
+        ],
+        "include/internal/param_names.h" => [
+            "include/internal/param_names.h.in"
         ],
         "include/openssl/asn1.h" => [
             "include/openssl/asn1.h.in"
@@ -15951,11 +16006,17 @@ our %unified_info = (
         "include/openssl/cms.h" => [
             "include/openssl/cms.h.in"
         ],
+        "include/openssl/comp.h" => [
+            "include/openssl/comp.h.in"
+        ],
         "include/openssl/conf.h" => [
             "include/openssl/conf.h.in"
         ],
         "include/openssl/configuration.h" => [
             "include/openssl/configuration.h.in"
+        ],
+        "include/openssl/core_names.h" => [
+            "include/openssl/core_names.h.in"
         ],
         "include/openssl/crmf.h" => [
             "include/openssl/crmf.h.in"
@@ -16005,19 +16066,46 @@ our %unified_info = (
         "include/openssl/x509.h" => [
             "include/openssl/x509.h.in"
         ],
+        "include/openssl/x509_acert.h" => [
+            "include/openssl/x509_acert.h.in"
+        ],
         "include/openssl/x509_vfy.h" => [
             "include/openssl/x509_vfy.h.in"
         ],
         "include/openssl/x509v3.h" => [
             "include/openssl/x509v3.h.in"
         ],
+        "installdata.pm" => [
+            "util/mkinstallvars.pl",
+            "\"PREFIX=\$(INSTALLTOP)\"",
+            "BINDIR=bin",
+            "\"LIBDIR=\$(LIBDIR)\"",
+            "\"libdir=\$(libdir)\"",
+            "INCLUDEDIR=include",
+            "APPLINKDIR=include/openssl",
+            "\"ENGINESDIR=\$(ENGINESDIR)\"",
+            "\"MODULESDIR=\$(MODULESDIR)\"",
+            "\"PKGCONFIGDIR=\$(PKGCONFIGDIR)\"",
+            "\"CMAKECONFIGDIR=\$(CMAKECONFIGDIR)\"",
+            "\"LDLIBS=\$(LIB_EX_LIBS)\"",
+            "\"VERSION=\$(VERSION)\""
+        ],
         "libcrypto.ld" => [
             "util/libcrypto.num",
             "libcrypto"
         ],
+        "libcrypto.pc" => [
+            "exporters/pkg-config/libcrypto.pc.in"
+        ],
         "libssl.ld" => [
             "util/libssl.num",
             "libssl"
+        ],
+        "libssl.pc" => [
+            "exporters/pkg-config/libssl.pc.in"
+        ],
+        "openssl.pc" => [
+            "exporters/pkg-config/openssl.pc.in"
         ],
         "providers/common/der/der_digests_gen.c" => [
             "providers/common/der/der_digests_gen.c.in"
@@ -16031,8 +16119,14 @@ our %unified_info = (
         "providers/common/der/der_ecx_gen.c" => [
             "providers/common/der/der_ecx_gen.c.in"
         ],
+        "providers/common/der/der_ml_dsa_gen.c" => [
+            "providers/common/der/der_ml_dsa_gen.c.in"
+        ],
         "providers/common/der/der_rsa_gen.c" => [
             "providers/common/der/der_rsa_gen.c.in"
+        ],
+        "providers/common/der/der_slh_dsa_gen.c" => [
+            "providers/common/der/der_slh_dsa_gen.c.in"
         ],
         "providers/common/der/der_sm2_gen.c" => [
             "providers/common/der/der_sm2_gen.c.in"
@@ -16052,8 +16146,14 @@ our %unified_info = (
         "providers/common/include/prov/der_ecx.h" => [
             "providers/common/include/prov/der_ecx.h.in"
         ],
+        "providers/common/include/prov/der_ml_dsa.h" => [
+            "providers/common/include/prov/der_ml_dsa.h.in"
+        ],
         "providers/common/include/prov/der_rsa.h" => [
             "providers/common/include/prov/der_rsa.h.in"
+        ],
+        "providers/common/include/prov/der_slh_dsa.h" => [
+            "providers/common/include/prov/der_slh_dsa.h.in"
         ],
         "providers/common/include/prov/der_sm2.h" => [
             "providers/common/include/prov/der_sm2.h.in"
@@ -16075,287 +16175,6 @@ our %unified_info = (
         ],
         "providers/legacy.ld" => [
             "util/providers.num"
-        ],
-        "test/buildtest_aes.c" => [
-            "test/generate_buildtest.pl",
-            "aes"
-        ],
-        "test/buildtest_async.c" => [
-            "test/generate_buildtest.pl",
-            "async"
-        ],
-        "test/buildtest_blowfish.c" => [
-            "test/generate_buildtest.pl",
-            "blowfish"
-        ],
-        "test/buildtest_bn.c" => [
-            "test/generate_buildtest.pl",
-            "bn"
-        ],
-        "test/buildtest_buffer.c" => [
-            "test/generate_buildtest.pl",
-            "buffer"
-        ],
-        "test/buildtest_camellia.c" => [
-            "test/generate_buildtest.pl",
-            "camellia"
-        ],
-        "test/buildtest_cast.c" => [
-            "test/generate_buildtest.pl",
-            "cast"
-        ],
-        "test/buildtest_cmac.c" => [
-            "test/generate_buildtest.pl",
-            "cmac"
-        ],
-        "test/buildtest_cmp_util.c" => [
-            "test/generate_buildtest.pl",
-            "cmp_util"
-        ],
-        "test/buildtest_conf_api.c" => [
-            "test/generate_buildtest.pl",
-            "conf_api"
-        ],
-        "test/buildtest_conftypes.c" => [
-            "test/generate_buildtest.pl",
-            "conftypes"
-        ],
-        "test/buildtest_core.c" => [
-            "test/generate_buildtest.pl",
-            "core"
-        ],
-        "test/buildtest_core_dispatch.c" => [
-            "test/generate_buildtest.pl",
-            "core_dispatch"
-        ],
-        "test/buildtest_core_names.c" => [
-            "test/generate_buildtest.pl",
-            "core_names"
-        ],
-        "test/buildtest_core_object.c" => [
-            "test/generate_buildtest.pl",
-            "core_object"
-        ],
-        "test/buildtest_cryptoerr_legacy.c" => [
-            "test/generate_buildtest.pl",
-            "cryptoerr_legacy"
-        ],
-        "test/buildtest_decoder.c" => [
-            "test/generate_buildtest.pl",
-            "decoder"
-        ],
-        "test/buildtest_des.c" => [
-            "test/generate_buildtest.pl",
-            "des"
-        ],
-        "test/buildtest_dh.c" => [
-            "test/generate_buildtest.pl",
-            "dh"
-        ],
-        "test/buildtest_dsa.c" => [
-            "test/generate_buildtest.pl",
-            "dsa"
-        ],
-        "test/buildtest_dtls1.c" => [
-            "test/generate_buildtest.pl",
-            "dtls1"
-        ],
-        "test/buildtest_e_os2.c" => [
-            "test/generate_buildtest.pl",
-            "e_os2"
-        ],
-        "test/buildtest_ebcdic.c" => [
-            "test/generate_buildtest.pl",
-            "ebcdic"
-        ],
-        "test/buildtest_ec.c" => [
-            "test/generate_buildtest.pl",
-            "ec"
-        ],
-        "test/buildtest_ecdh.c" => [
-            "test/generate_buildtest.pl",
-            "ecdh"
-        ],
-        "test/buildtest_ecdsa.c" => [
-            "test/generate_buildtest.pl",
-            "ecdsa"
-        ],
-        "test/buildtest_encoder.c" => [
-            "test/generate_buildtest.pl",
-            "encoder"
-        ],
-        "test/buildtest_engine.c" => [
-            "test/generate_buildtest.pl",
-            "engine"
-        ],
-        "test/buildtest_evp.c" => [
-            "test/generate_buildtest.pl",
-            "evp"
-        ],
-        "test/buildtest_fips_names.c" => [
-            "test/generate_buildtest.pl",
-            "fips_names"
-        ],
-        "test/buildtest_hmac.c" => [
-            "test/generate_buildtest.pl",
-            "hmac"
-        ],
-        "test/buildtest_http.c" => [
-            "test/generate_buildtest.pl",
-            "http"
-        ],
-        "test/buildtest_idea.c" => [
-            "test/generate_buildtest.pl",
-            "idea"
-        ],
-        "test/buildtest_kdf.c" => [
-            "test/generate_buildtest.pl",
-            "kdf"
-        ],
-        "test/buildtest_macros.c" => [
-            "test/generate_buildtest.pl",
-            "macros"
-        ],
-        "test/buildtest_md4.c" => [
-            "test/generate_buildtest.pl",
-            "md4"
-        ],
-        "test/buildtest_md5.c" => [
-            "test/generate_buildtest.pl",
-            "md5"
-        ],
-        "test/buildtest_mdc2.c" => [
-            "test/generate_buildtest.pl",
-            "mdc2"
-        ],
-        "test/buildtest_modes.c" => [
-            "test/generate_buildtest.pl",
-            "modes"
-        ],
-        "test/buildtest_obj_mac.c" => [
-            "test/generate_buildtest.pl",
-            "obj_mac"
-        ],
-        "test/buildtest_objects.c" => [
-            "test/generate_buildtest.pl",
-            "objects"
-        ],
-        "test/buildtest_ossl_typ.c" => [
-            "test/generate_buildtest.pl",
-            "ossl_typ"
-        ],
-        "test/buildtest_param_build.c" => [
-            "test/generate_buildtest.pl",
-            "param_build"
-        ],
-        "test/buildtest_params.c" => [
-            "test/generate_buildtest.pl",
-            "params"
-        ],
-        "test/buildtest_pem.c" => [
-            "test/generate_buildtest.pl",
-            "pem"
-        ],
-        "test/buildtest_pem2.c" => [
-            "test/generate_buildtest.pl",
-            "pem2"
-        ],
-        "test/buildtest_prov_ssl.c" => [
-            "test/generate_buildtest.pl",
-            "prov_ssl"
-        ],
-        "test/buildtest_provider.c" => [
-            "test/generate_buildtest.pl",
-            "provider"
-        ],
-        "test/buildtest_quic.c" => [
-            "test/generate_buildtest.pl",
-            "quic"
-        ],
-        "test/buildtest_rand.c" => [
-            "test/generate_buildtest.pl",
-            "rand"
-        ],
-        "test/buildtest_rc2.c" => [
-            "test/generate_buildtest.pl",
-            "rc2"
-        ],
-        "test/buildtest_rc4.c" => [
-            "test/generate_buildtest.pl",
-            "rc4"
-        ],
-        "test/buildtest_ripemd.c" => [
-            "test/generate_buildtest.pl",
-            "ripemd"
-        ],
-        "test/buildtest_rsa.c" => [
-            "test/generate_buildtest.pl",
-            "rsa"
-        ],
-        "test/buildtest_seed.c" => [
-            "test/generate_buildtest.pl",
-            "seed"
-        ],
-        "test/buildtest_self_test.c" => [
-            "test/generate_buildtest.pl",
-            "self_test"
-        ],
-        "test/buildtest_sha.c" => [
-            "test/generate_buildtest.pl",
-            "sha"
-        ],
-        "test/buildtest_srtp.c" => [
-            "test/generate_buildtest.pl",
-            "srtp"
-        ],
-        "test/buildtest_ssl2.c" => [
-            "test/generate_buildtest.pl",
-            "ssl2"
-        ],
-        "test/buildtest_sslerr_legacy.c" => [
-            "test/generate_buildtest.pl",
-            "sslerr_legacy"
-        ],
-        "test/buildtest_stack.c" => [
-            "test/generate_buildtest.pl",
-            "stack"
-        ],
-        "test/buildtest_store.c" => [
-            "test/generate_buildtest.pl",
-            "store"
-        ],
-        "test/buildtest_symhacks.c" => [
-            "test/generate_buildtest.pl",
-            "symhacks"
-        ],
-        "test/buildtest_tls1.c" => [
-            "test/generate_buildtest.pl",
-            "tls1"
-        ],
-        "test/buildtest_ts.c" => [
-            "test/generate_buildtest.pl",
-            "ts"
-        ],
-        "test/buildtest_txt_db.c" => [
-            "test/generate_buildtest.pl",
-            "txt_db"
-        ],
-        "test/buildtest_types.c" => [
-            "test/generate_buildtest.pl",
-            "types"
-        ],
-        "test/buildtest_whrlpool.c" => [
-            "test/generate_buildtest.pl",
-            "whrlpool"
-        ],
-        "test/p_minimal.ld" => [
-            "util/providers.num"
-        ],
-        "test/p_test.ld" => [
-            "util/providers.num"
-        ],
-        "test/provider_internal_test.cnf" => [
-            "test/provider_internal_test.cnf.in"
         ]
     },
     "htmldocs" => {
@@ -16408,6 +16227,7 @@ our %unified_info = (
             "doc/html/man1/openssl-s_server.html",
             "doc/html/man1/openssl-s_time.html",
             "doc/html/man1/openssl-sess_id.html",
+            "doc/html/man1/openssl-skeyutl.html",
             "doc/html/man1/openssl-smime.html",
             "doc/html/man1/openssl-speed.html",
             "doc/html/man1/openssl-spkac.html",
@@ -16457,6 +16277,7 @@ our %unified_info = (
             "doc/html/man3/BIO_find_type.html",
             "doc/html/man3/BIO_get_data.html",
             "doc/html/man3/BIO_get_ex_new_index.html",
+            "doc/html/man3/BIO_get_rpoll_descriptor.html",
             "doc/html/man3/BIO_meth_new.html",
             "doc/html/man3/BIO_new.html",
             "doc/html/man3/BIO_new_CMS.html",
@@ -16469,12 +16290,15 @@ our %unified_info = (
             "doc/html/man3/BIO_s_connect.html",
             "doc/html/man3/BIO_s_core.html",
             "doc/html/man3/BIO_s_datagram.html",
+            "doc/html/man3/BIO_s_dgram_pair.html",
             "doc/html/man3/BIO_s_fd.html",
             "doc/html/man3/BIO_s_file.html",
             "doc/html/man3/BIO_s_mem.html",
             "doc/html/man3/BIO_s_null.html",
             "doc/html/man3/BIO_s_socket.html",
+            "doc/html/man3/BIO_sendmmsg.html",
             "doc/html/man3/BIO_set_callback.html",
+            "doc/html/man3/BIO_set_flags.html",
             "doc/html/man3/BIO_should_retry.html",
             "doc/html/man3/BIO_socket_wait.html",
             "doc/html/man3/BN_BLINDING_new.html",
@@ -16498,8 +16322,10 @@ our %unified_info = (
             "doc/html/man3/BN_swap.html",
             "doc/html/man3/BN_zero.html",
             "doc/html/man3/BUF_MEM_new.html",
+            "doc/html/man3/CMAC_CTX.html",
             "doc/html/man3/CMS_EncryptedData_decrypt.html",
             "doc/html/man3/CMS_EncryptedData_encrypt.html",
+            "doc/html/man3/CMS_EncryptedData_set1_key.html",
             "doc/html/man3/CMS_EnvelopedData_create.html",
             "doc/html/man3/CMS_add0_cert.html",
             "doc/html/man3/CMS_add1_recipient_cert.html",
@@ -16520,6 +16346,7 @@ our %unified_info = (
             "doc/html/man3/CMS_uncompress.html",
             "doc/html/man3/CMS_verify.html",
             "doc/html/man3/CMS_verify_receipt.html",
+            "doc/html/man3/COMP_CTX_new.html",
             "doc/html/man3/CONF_modules_free.html",
             "doc/html/man3/CONF_modules_load_file.html",
             "doc/html/man3/CRYPTO_THREAD_run_once.html",
@@ -16553,6 +16380,8 @@ our %unified_info = (
             "doc/html/man3/DSA_size.html",
             "doc/html/man3/DTLS_get_data_mtu.html",
             "doc/html/man3/DTLS_set_timer_cb.html",
+            "doc/html/man3/DTLSv1_get_timeout.html",
+            "doc/html/man3/DTLSv1_handle_timeout.html",
             "doc/html/man3/DTLSv1_listen.html",
             "doc/html/man3/ECDSA_SIG_new.html",
             "doc/html/man3/ECDSA_sign.html",
@@ -16578,6 +16407,7 @@ our %unified_info = (
             "doc/html/man3/ERR_set_mark.html",
             "doc/html/man3/EVP_ASYM_CIPHER_free.html",
             "doc/html/man3/EVP_BytesToKey.html",
+            "doc/html/man3/EVP_CIPHER_CTX_get_app_data.html",
             "doc/html/man3/EVP_CIPHER_CTX_get_cipher_data.html",
             "doc/html/man3/EVP_CIPHER_CTX_get_original_iv.html",
             "doc/html/man3/EVP_CIPHER_meth_new.html",
@@ -16599,6 +16429,7 @@ our %unified_info = (
             "doc/html/man3/EVP_PKEY_CTX_ctrl.html",
             "doc/html/man3/EVP_PKEY_CTX_get0_libctx.html",
             "doc/html/man3/EVP_PKEY_CTX_get0_pkey.html",
+            "doc/html/man3/EVP_PKEY_CTX_get_algor.html",
             "doc/html/man3/EVP_PKEY_CTX_new.html",
             "doc/html/man3/EVP_PKEY_CTX_set1_pbe_pass.html",
             "doc/html/man3/EVP_PKEY_CTX_set_hkdf_md.html",
@@ -16638,6 +16469,8 @@ our %unified_info = (
             "doc/html/man3/EVP_PKEY_verify_recover.html",
             "doc/html/man3/EVP_RAND.html",
             "doc/html/man3/EVP_SIGNATURE.html",
+            "doc/html/man3/EVP_SKEY.html",
+            "doc/html/man3/EVP_SKEYMGMT.html",
             "doc/html/man3/EVP_SealInit.html",
             "doc/html/man3/EVP_SignInit.html",
             "doc/html/man3/EVP_VerifyInit.html",
@@ -16667,9 +16500,11 @@ our %unified_info = (
             "doc/html/man3/EVP_sm3.html",
             "doc/html/man3/EVP_sm4_cbc.html",
             "doc/html/man3/EVP_whirlpool.html",
+            "doc/html/man3/GENERAL_NAME.html",
             "doc/html/man3/HMAC.html",
             "doc/html/man3/MD5.html",
             "doc/html/man3/MDC2_Init.html",
+            "doc/html/man3/NAME_CONSTRAINTS_check.html",
             "doc/html/man3/NCONF_new_ex.html",
             "doc/html/man3/OBJ_nid2obj.html",
             "doc/html/man3/OCSP_REQUEST_new.html",
@@ -16682,6 +16517,7 @@ our %unified_info = (
             "doc/html/man3/OPENSSL_FILE.html",
             "doc/html/man3/OPENSSL_LH_COMPFUNC.html",
             "doc/html/man3/OPENSSL_LH_stats.html",
+            "doc/html/man3/OPENSSL_armcap.html",
             "doc/html/man3/OPENSSL_config.html",
             "doc/html/man3/OPENSSL_fork_prepare.html",
             "doc/html/man3/OPENSSL_gmtime.html",
@@ -16691,14 +16527,19 @@ our %unified_info = (
             "doc/html/man3/OPENSSL_init_ssl.html",
             "doc/html/man3/OPENSSL_instrument_bus.html",
             "doc/html/man3/OPENSSL_load_builtin_modules.html",
+            "doc/html/man3/OPENSSL_load_u16_le.html",
             "doc/html/man3/OPENSSL_malloc.html",
+            "doc/html/man3/OPENSSL_ppccap.html",
+            "doc/html/man3/OPENSSL_riscvcap.html",
             "doc/html/man3/OPENSSL_s390xcap.html",
             "doc/html/man3/OPENSSL_secure_malloc.html",
             "doc/html/man3/OPENSSL_strcasecmp.html",
             "doc/html/man3/OSSL_ALGORITHM.html",
             "doc/html/man3/OSSL_CALLBACK.html",
+            "doc/html/man3/OSSL_CMP_ATAV_set0.html",
             "doc/html/man3/OSSL_CMP_CTX_new.html",
             "doc/html/man3/OSSL_CMP_HDR_get0_transactionID.html",
+            "doc/html/man3/OSSL_CMP_ITAV_new_caCerts.html",
             "doc/html/man3/OSSL_CMP_ITAV_set0.html",
             "doc/html/man3/OSSL_CMP_MSG_get0_header.html",
             "doc/html/man3/OSSL_CMP_MSG_http_perform.html",
@@ -16722,18 +16563,27 @@ our %unified_info = (
             "doc/html/man3/OSSL_ENCODER_CTX.html",
             "doc/html/man3/OSSL_ENCODER_CTX_new_for_pkey.html",
             "doc/html/man3/OSSL_ENCODER_to_bio.html",
+            "doc/html/man3/OSSL_ERR_STATE_save.html",
             "doc/html/man3/OSSL_ESS_check_signing_certs.html",
+            "doc/html/man3/OSSL_GENERAL_NAMES_print.html",
+            "doc/html/man3/OSSL_HPKE_CTX_new.html",
             "doc/html/man3/OSSL_HTTP_REQ_CTX.html",
             "doc/html/man3/OSSL_HTTP_parse_url.html",
             "doc/html/man3/OSSL_HTTP_transfer.html",
+            "doc/html/man3/OSSL_IETF_ATTR_SYNTAX.html",
+            "doc/html/man3/OSSL_IETF_ATTR_SYNTAX_print.html",
+            "doc/html/man3/OSSL_INDICATOR_set_callback.html",
             "doc/html/man3/OSSL_ITEM.html",
             "doc/html/man3/OSSL_LIB_CTX.html",
+            "doc/html/man3/OSSL_LIB_CTX_set_conf_diagnostics.html",
             "doc/html/man3/OSSL_PARAM.html",
             "doc/html/man3/OSSL_PARAM_BLD.html",
             "doc/html/man3/OSSL_PARAM_allocate_from_text.html",
             "doc/html/man3/OSSL_PARAM_dup.html",
             "doc/html/man3/OSSL_PARAM_int.html",
+            "doc/html/man3/OSSL_PARAM_print_to_bio.html",
             "doc/html/man3/OSSL_PROVIDER.html",
+            "doc/html/man3/OSSL_QUIC_client_method.html",
             "doc/html/man3/OSSL_SELF_TEST_new.html",
             "doc/html/man3/OSSL_SELF_TEST_set_callback.html",
             "doc/html/man3/OSSL_STORE_INFO.html",
@@ -16742,11 +16592,13 @@ our %unified_info = (
             "doc/html/man3/OSSL_STORE_attach.html",
             "doc/html/man3/OSSL_STORE_expect.html",
             "doc/html/man3/OSSL_STORE_open.html",
+            "doc/html/man3/OSSL_sleep.html",
             "doc/html/man3/OSSL_trace_enabled.html",
             "doc/html/man3/OSSL_trace_get_category_num.html",
             "doc/html/man3/OSSL_trace_set_channel.html",
             "doc/html/man3/OpenSSL_add_all_algorithms.html",
             "doc/html/man3/OpenSSL_version.html",
+            "doc/html/man3/PBMAC1_get1_pbkdf2_param.html",
             "doc/html/man3/PEM_X509_INFO_read_bio_ex.html",
             "doc/html/man3/PEM_bytes_read_bio.html",
             "doc/html/man3/PEM_read.html",
@@ -16759,6 +16611,7 @@ our %unified_info = (
             "doc/html/man3/PKCS12_SAFEBAG_create_cert.html",
             "doc/html/man3/PKCS12_SAFEBAG_get0_attrs.html",
             "doc/html/man3/PKCS12_SAFEBAG_get1_cert.html",
+            "doc/html/man3/PKCS12_SAFEBAG_set0_attrs.html",
             "doc/html/man3/PKCS12_add1_attr_by_NID.html",
             "doc/html/man3/PKCS12_add_CSPName_asc.html",
             "doc/html/man3/PKCS12_add_cert.html",
@@ -16850,6 +16703,7 @@ our %unified_info = (
             "doc/html/man3/SSL_CTX_sess_set_get_cb.html",
             "doc/html/man3/SSL_CTX_sessions.html",
             "doc/html/man3/SSL_CTX_set0_CA_list.html",
+            "doc/html/man3/SSL_CTX_set1_cert_comp_preference.html",
             "doc/html/man3/SSL_CTX_set1_curves.html",
             "doc/html/man3/SSL_CTX_set1_sigalgs.html",
             "doc/html/man3/SSL_CTX_set1_verify_cert_store.html",
@@ -16863,6 +16717,7 @@ our %unified_info = (
             "doc/html/man3/SSL_CTX_set_ct_validation_callback.html",
             "doc/html/man3/SSL_CTX_set_ctlog_list_file.html",
             "doc/html/man3/SSL_CTX_set_default_passwd_cb.html",
+            "doc/html/man3/SSL_CTX_set_domain_flags.html",
             "doc/html/man3/SSL_CTX_set_generate_session_id.html",
             "doc/html/man3/SSL_CTX_set_info_callback.html",
             "doc/html/man3/SSL_CTX_set_keylog_callback.html",
@@ -16870,10 +16725,10 @@ our %unified_info = (
             "doc/html/man3/SSL_CTX_set_min_proto_version.html",
             "doc/html/man3/SSL_CTX_set_mode.html",
             "doc/html/man3/SSL_CTX_set_msg_callback.html",
+            "doc/html/man3/SSL_CTX_set_new_pending_conn_cb.html",
             "doc/html/man3/SSL_CTX_set_num_tickets.html",
             "doc/html/man3/SSL_CTX_set_options.html",
             "doc/html/man3/SSL_CTX_set_psk_client_callback.html",
-            "doc/html/man3/SSL_CTX_set_quic_method.html",
             "doc/html/man3/SSL_CTX_set_quiet_shutdown.html",
             "doc/html/man3/SSL_CTX_set_read_ahead.html",
             "doc/html/man3/SSL_CTX_set_record_padding_callback.html",
@@ -16909,6 +16764,7 @@ our %unified_info = (
             "doc/html/man3/SSL_SESSION_print.html",
             "doc/html/man3/SSL_SESSION_set1_id.html",
             "doc/html/man3/SSL_accept.html",
+            "doc/html/man3/SSL_accept_stream.html",
             "doc/html/man3/SSL_alert_type_string.html",
             "doc/html/man3/SSL_alloc_buffers.html",
             "doc/html/man3/SSL_check_chain.html",
@@ -16918,59 +16774,92 @@ our %unified_info = (
             "doc/html/man3/SSL_export_keying_material.html",
             "doc/html/man3/SSL_extension_supported.html",
             "doc/html/man3/SSL_free.html",
+            "doc/html/man3/SSL_get0_connection.html",
+            "doc/html/man3/SSL_get0_group_name.html",
+            "doc/html/man3/SSL_get0_peer_rpk.html",
             "doc/html/man3/SSL_get0_peer_scts.html",
+            "doc/html/man3/SSL_get1_builtin_sigalgs.html",
             "doc/html/man3/SSL_get_SSL_CTX.html",
             "doc/html/man3/SSL_get_all_async_fds.html",
             "doc/html/man3/SSL_get_certificate.html",
             "doc/html/man3/SSL_get_ciphers.html",
             "doc/html/man3/SSL_get_client_random.html",
+            "doc/html/man3/SSL_get_conn_close_info.html",
             "doc/html/man3/SSL_get_current_cipher.html",
             "doc/html/man3/SSL_get_default_timeout.html",
             "doc/html/man3/SSL_get_error.html",
+            "doc/html/man3/SSL_get_event_timeout.html",
             "doc/html/man3/SSL_get_extms_support.html",
             "doc/html/man3/SSL_get_fd.html",
+            "doc/html/man3/SSL_get_handshake_rtt.html",
             "doc/html/man3/SSL_get_peer_cert_chain.html",
             "doc/html/man3/SSL_get_peer_certificate.html",
             "doc/html/man3/SSL_get_peer_signature_nid.html",
             "doc/html/man3/SSL_get_peer_tmp_key.html",
             "doc/html/man3/SSL_get_psk_identity.html",
             "doc/html/man3/SSL_get_rbio.html",
+            "doc/html/man3/SSL_get_rpoll_descriptor.html",
             "doc/html/man3/SSL_get_session.html",
             "doc/html/man3/SSL_get_shared_sigalgs.html",
+            "doc/html/man3/SSL_get_stream_id.html",
+            "doc/html/man3/SSL_get_stream_read_state.html",
+            "doc/html/man3/SSL_get_value_uint.html",
             "doc/html/man3/SSL_get_verify_result.html",
             "doc/html/man3/SSL_get_version.html",
             "doc/html/man3/SSL_group_to_name.html",
+            "doc/html/man3/SSL_handle_events.html",
             "doc/html/man3/SSL_in_init.html",
+            "doc/html/man3/SSL_inject_net_dgram.html",
             "doc/html/man3/SSL_key_update.html",
             "doc/html/man3/SSL_library_init.html",
             "doc/html/man3/SSL_load_client_CA_file.html",
             "doc/html/man3/SSL_new.html",
+            "doc/html/man3/SSL_new_domain.html",
+            "doc/html/man3/SSL_new_listener.html",
+            "doc/html/man3/SSL_new_stream.html",
             "doc/html/man3/SSL_pending.html",
+            "doc/html/man3/SSL_poll.html",
             "doc/html/man3/SSL_read.html",
             "doc/html/man3/SSL_read_early_data.html",
             "doc/html/man3/SSL_rstate_string.html",
             "doc/html/man3/SSL_session_reused.html",
             "doc/html/man3/SSL_set1_host.html",
+            "doc/html/man3/SSL_set1_initial_peer_addr.html",
+            "doc/html/man3/SSL_set1_server_cert_type.html",
             "doc/html/man3/SSL_set_async_callback.html",
             "doc/html/man3/SSL_set_bio.html",
+            "doc/html/man3/SSL_set_blocking_mode.html",
             "doc/html/man3/SSL_set_connect_state.html",
+            "doc/html/man3/SSL_set_default_stream_mode.html",
             "doc/html/man3/SSL_set_fd.html",
+            "doc/html/man3/SSL_set_incoming_stream_policy.html",
+            "doc/html/man3/SSL_set_quic_tls_cbs.html",
             "doc/html/man3/SSL_set_retry_verify.html",
             "doc/html/man3/SSL_set_session.html",
+            "doc/html/man3/SSL_set_session_secret_cb.html",
             "doc/html/man3/SSL_set_shutdown.html",
             "doc/html/man3/SSL_set_verify_result.html",
             "doc/html/man3/SSL_shutdown.html",
             "doc/html/man3/SSL_state_string.html",
+            "doc/html/man3/SSL_stream_conclude.html",
+            "doc/html/man3/SSL_stream_reset.html",
             "doc/html/man3/SSL_want.html",
             "doc/html/man3/SSL_write.html",
             "doc/html/man3/TS_RESP_CTX_new.html",
-            "doc/html/man3/TS_VERIFY_CTX_set_certs.html",
+            "doc/html/man3/TS_VERIFY_CTX.html",
             "doc/html/man3/UI_STRING.html",
             "doc/html/man3/UI_UTIL_read_pw.html",
             "doc/html/man3/UI_create_method.html",
             "doc/html/man3/UI_new.html",
+            "doc/html/man3/X509V3_EXT_nconf_nid.html",
+            "doc/html/man3/X509V3_EXT_print.html",
             "doc/html/man3/X509V3_get_d2i.html",
             "doc/html/man3/X509V3_set_ctx.html",
+            "doc/html/man3/X509_ACERT_add1_attr.html",
+            "doc/html/man3/X509_ACERT_add_attr_nconf.html",
+            "doc/html/man3/X509_ACERT_get0_holder_baseCertId.html",
+            "doc/html/man3/X509_ACERT_get_attr.html",
+            "doc/html/man3/X509_ACERT_print_ex.html",
             "doc/html/man3/X509_ALGOR_dup.html",
             "doc/html/man3/X509_ATTRIBUTE.html",
             "doc/html/man3/X509_CRL_get0_by_serial.html",
@@ -16987,6 +16876,7 @@ our %unified_info = (
             "doc/html/man3/X509_REQ_get_attr.html",
             "doc/html/man3/X509_REQ_get_extensions.html",
             "doc/html/man3/X509_SIG_get0.html",
+            "doc/html/man3/X509_STORE_CTX_get_by_subject.html",
             "doc/html/man3/X509_STORE_CTX_get_error.html",
             "doc/html/man3/X509_STORE_CTX_new.html",
             "doc/html/man3/X509_STORE_CTX_set_verify_cb.html",
@@ -17009,6 +16899,7 @@ our %unified_info = (
             "doc/html/man3/X509_get0_notBefore.html",
             "doc/html/man3/X509_get0_signature.html",
             "doc/html/man3/X509_get0_uids.html",
+            "doc/html/man3/X509_get_default_cert_file.html",
             "doc/html/man3/X509_get_extension_flags.html",
             "doc/html/man3/X509_get_pubkey.html",
             "doc/html/man3/X509_get_serialNumber.html",
@@ -17054,12 +16945,15 @@ our %unified_info = (
             "doc/html/man7/EVP_CIPHER-RC5.html",
             "doc/html/man7/EVP_CIPHER-SEED.html",
             "doc/html/man7/EVP_CIPHER-SM4.html",
+            "doc/html/man7/EVP_KDF-ARGON2.html",
             "doc/html/man7/EVP_KDF-HKDF.html",
+            "doc/html/man7/EVP_KDF-HMAC-DRBG.html",
             "doc/html/man7/EVP_KDF-KB.html",
             "doc/html/man7/EVP_KDF-KRB5KDF.html",
             "doc/html/man7/EVP_KDF-PBKDF1.html",
             "doc/html/man7/EVP_KDF-PBKDF2.html",
             "doc/html/man7/EVP_KDF-PKCS12KDF.html",
+            "doc/html/man7/EVP_KDF-PVKKDF.html",
             "doc/html/man7/EVP_KDF-SCRYPT.html",
             "doc/html/man7/EVP_KDF-SS.html",
             "doc/html/man7/EVP_KDF-SSHKDF.html",
@@ -17068,7 +16962,10 @@ our %unified_info = (
             "doc/html/man7/EVP_KDF-X942-ASN1.html",
             "doc/html/man7/EVP_KDF-X942-CONCAT.html",
             "doc/html/man7/EVP_KDF-X963.html",
+            "doc/html/man7/EVP_KEM-EC.html",
+            "doc/html/man7/EVP_KEM-ML-KEM.html",
             "doc/html/man7/EVP_KEM-RSA.html",
+            "doc/html/man7/EVP_KEM-X25519.html",
             "doc/html/man7/EVP_KEYEXCH-DH.html",
             "doc/html/man7/EVP_KEYEXCH-ECDH.html",
             "doc/html/man7/EVP_KEYEXCH-X25519.html",
@@ -17080,6 +16977,7 @@ our %unified_info = (
             "doc/html/man7/EVP_MAC-Poly1305.html",
             "doc/html/man7/EVP_MAC-Siphash.html",
             "doc/html/man7/EVP_MD-BLAKE2.html",
+            "doc/html/man7/EVP_MD-KECCAK.html",
             "doc/html/man7/EVP_MD-MD2.html",
             "doc/html/man7/EVP_MD-MD4.html",
             "doc/html/man7/EVP_MD-MD5-SHA1.html",
@@ -17099,12 +16997,17 @@ our %unified_info = (
             "doc/html/man7/EVP_PKEY-EC.html",
             "doc/html/man7/EVP_PKEY-FFC.html",
             "doc/html/man7/EVP_PKEY-HMAC.html",
+            "doc/html/man7/EVP_PKEY-ML-DSA.html",
+            "doc/html/man7/EVP_PKEY-ML-KEM.html",
             "doc/html/man7/EVP_PKEY-RSA.html",
+            "doc/html/man7/EVP_PKEY-SLH-DSA.html",
             "doc/html/man7/EVP_PKEY-SM2.html",
             "doc/html/man7/EVP_PKEY-X25519.html",
+            "doc/html/man7/EVP_RAND-CRNG-TEST.html",
             "doc/html/man7/EVP_RAND-CTR-DRBG.html",
             "doc/html/man7/EVP_RAND-HASH-DRBG.html",
             "doc/html/man7/EVP_RAND-HMAC-DRBG.html",
+            "doc/html/man7/EVP_RAND-JITTER.html",
             "doc/html/man7/EVP_RAND-SEED-SRC.html",
             "doc/html/man7/EVP_RAND-TEST-RAND.html",
             "doc/html/man7/EVP_RAND.html",
@@ -17112,17 +17015,19 @@ our %unified_info = (
             "doc/html/man7/EVP_SIGNATURE-ECDSA.html",
             "doc/html/man7/EVP_SIGNATURE-ED25519.html",
             "doc/html/man7/EVP_SIGNATURE-HMAC.html",
+            "doc/html/man7/EVP_SIGNATURE-ML-DSA.html",
             "doc/html/man7/EVP_SIGNATURE-RSA.html",
+            "doc/html/man7/EVP_SIGNATURE-SLH-DSA.html",
             "doc/html/man7/OSSL_PROVIDER-FIPS.html",
             "doc/html/man7/OSSL_PROVIDER-base.html",
             "doc/html/man7/OSSL_PROVIDER-default.html",
             "doc/html/man7/OSSL_PROVIDER-legacy.html",
             "doc/html/man7/OSSL_PROVIDER-null.html",
+            "doc/html/man7/OSSL_STORE-winstore.html",
             "doc/html/man7/RAND.html",
             "doc/html/man7/RSA-PSS.html",
             "doc/html/man7/X25519.html",
             "doc/html/man7/bio.html",
-            "doc/html/man7/crypto.html",
             "doc/html/man7/ct.html",
             "doc/html/man7/des_modes.html",
             "doc/html/man7/evp.html",
@@ -17133,14 +17038,31 @@ our %unified_info = (
             "doc/html/man7/life_cycle-mac.html",
             "doc/html/man7/life_cycle-pkey.html",
             "doc/html/man7/life_cycle-rand.html",
-            "doc/html/man7/migration_guide.html",
             "doc/html/man7/openssl-core.h.html",
             "doc/html/man7/openssl-core_dispatch.h.html",
             "doc/html/man7/openssl-core_names.h.html",
             "doc/html/man7/openssl-env.html",
             "doc/html/man7/openssl-glossary.html",
+            "doc/html/man7/openssl-qlog.html",
+            "doc/html/man7/openssl-quic-concurrency.html",
+            "doc/html/man7/openssl-quic.html",
             "doc/html/man7/openssl-threads.html",
             "doc/html/man7/openssl_user_macros.html",
+            "doc/html/man7/ossl-guide-introduction.html",
+            "doc/html/man7/ossl-guide-libcrypto-introduction.html",
+            "doc/html/man7/ossl-guide-libraries-introduction.html",
+            "doc/html/man7/ossl-guide-libssl-introduction.html",
+            "doc/html/man7/ossl-guide-migration.html",
+            "doc/html/man7/ossl-guide-quic-client-block.html",
+            "doc/html/man7/ossl-guide-quic-client-non-block.html",
+            "doc/html/man7/ossl-guide-quic-introduction.html",
+            "doc/html/man7/ossl-guide-quic-multi-stream.html",
+            "doc/html/man7/ossl-guide-quic-server-block.html",
+            "doc/html/man7/ossl-guide-quic-server-non-block.html",
+            "doc/html/man7/ossl-guide-tls-client-block.html",
+            "doc/html/man7/ossl-guide-tls-client-non-block.html",
+            "doc/html/man7/ossl-guide-tls-introduction.html",
+            "doc/html/man7/ossl-guide-tls-server-block.html",
             "doc/html/man7/ossl_store-file.html",
             "doc/html/man7/ossl_store.html",
             "doc/html/man7/passphrase-encoding.html",
@@ -17159,10 +17081,10 @@ our %unified_info = (
             "doc/html/man7/provider-object.html",
             "doc/html/man7/provider-rand.html",
             "doc/html/man7/provider-signature.html",
+            "doc/html/man7/provider-skeymgmt.html",
             "doc/html/man7/provider-storemgmt.html",
             "doc/html/man7/provider.html",
             "doc/html/man7/proxy-certificates.html",
-            "doc/html/man7/ssl.html",
             "doc/html/man7/x509.html"
         ]
     },
@@ -17177,6 +17099,12 @@ our %unified_info = (
         ]
     },
     "includes" => {
+        "OpenSSLConfig.cmake" => [
+            "."
+        ],
+        "OpenSSLConfigVersion.cmake" => [
+            "."
+        ],
         "apps/asn1parse.o" => [
             "apps"
         ],
@@ -17241,9 +17169,6 @@ our %unified_info = (
             "apps"
         ],
         "apps/kdf.o" => [
-            "apps"
-        ],
-        "apps/lib/cmp_client_test-bin-cmp_mock_srv.o" => [
             "apps"
         ],
         "apps/lib/cmp_mock_srv.o" => [
@@ -17409,6 +17334,9 @@ our %unified_info = (
         "apps/openssl-bin-sess_id.o" => [
             "apps"
         ],
+        "apps/openssl-bin-skeyutl.o" => [
+            "apps"
+        ],
         "apps/openssl-bin-smime.o" => [
             "apps"
         ],
@@ -17496,6 +17424,9 @@ our %unified_info = (
         "apps/sess_id.o" => [
             "apps"
         ],
+        "apps/skeyutl.o" => [
+            "apps"
+        ],
         "apps/smime.o" => [
             "apps"
         ],
@@ -17550,7 +17481,19 @@ our %unified_info = (
         "crypto/aes/libcrypto-lib-aesv8-armx.o" => [
             "crypto"
         ],
+        "crypto/aes/libcrypto-lib-vpaes-armv8.o" => [
+            "crypto"
+        ],
         "crypto/aes/libfips-lib-aesv8-armx.o" => [
+            "crypto"
+        ],
+        "crypto/aes/libfips-lib-vpaes-armv8.o" => [
+            "crypto"
+        ],
+        "crypto/aes/vpaes-armv8.o" => [
+            "crypto"
+        ],
+        "crypto/aes/vpaes-loongarch64.o" => [
             "crypto"
         ],
         "crypto/arm64cpuid.o" => [
@@ -17610,10 +17553,19 @@ our %unified_info = (
         "crypto/chacha/chacha-armv4.o" => [
             "crypto"
         ],
+        "crypto/chacha/chacha-armv8-sve.o" => [
+            "crypto"
+        ],
         "crypto/chacha/chacha-armv8.o" => [
             "crypto"
         ],
+        "crypto/chacha/chacha-loongarch64.o" => [
+            "crypto"
+        ],
         "crypto/chacha/chacha-s390x.o" => [
+            "crypto"
+        ],
+        "crypto/chacha/libcrypto-lib-chacha-armv8-sve.o" => [
             "crypto"
         ],
         "crypto/chacha/libcrypto-lib-chacha-armv8.o" => [
@@ -17640,6 +17592,12 @@ our %unified_info = (
         "crypto/ec/ecp_s390x_nistp.o" => [
             "crypto"
         ],
+        "crypto/ec/ecp_sm2p256-armv8.o" => [
+            "crypto"
+        ],
+        "crypto/ec/ecx_key.o" => [
+            "crypto"
+        ],
         "crypto/ec/ecx_meth.o" => [
             "crypto"
         ],
@@ -17649,10 +17607,22 @@ our %unified_info = (
         "crypto/ec/libcrypto-lib-ecp_nistz256-armv8.o" => [
             "crypto"
         ],
+        "crypto/ec/libcrypto-lib-ecp_sm2p256-armv8.o" => [
+            "crypto"
+        ],
+        "crypto/ec/libcrypto-lib-ecx_key.o" => [
+            "crypto"
+        ],
         "crypto/ec/libcrypto-lib-ecx_meth.o" => [
             "crypto"
         ],
         "crypto/ec/libfips-lib-ecp_nistz256-armv8.o" => [
+            "crypto"
+        ],
+        "crypto/ec/libfips-lib-ecp_sm2p256-armv8.o" => [
+            "crypto"
+        ],
+        "crypto/ec/libfips-lib-ecx_key.o" => [
             "crypto"
         ],
         "crypto/evp/e_aes.o" => [
@@ -17732,7 +17702,19 @@ our %unified_info = (
         "crypto/libfips-lib-cpuid.o" => [
             "."
         ],
+        "crypto/md5/libcrypto-lib-md5-aarch64.o" => [
+            "crypto"
+        ],
+        "crypto/md5/md5-aarch64.o" => [
+            "crypto"
+        ],
+        "crypto/md5/md5-loongarch64.o" => [
+            "crypto"
+        ],
         "crypto/md5/md5-sparcv9.o" => [
+            "crypto"
+        ],
+        "crypto/modes/aes-gcm-armv8-unroll8_64.o" => [
             "crypto"
         ],
         "crypto/modes/aes-gcm-armv8_64.o" => [
@@ -17753,6 +17735,9 @@ our %unified_info = (
         "crypto/modes/ghashv8-armx.o" => [
             "crypto"
         ],
+        "crypto/modes/libcrypto-lib-aes-gcm-armv8-unroll8_64.o" => [
+            "crypto"
+        ],
         "crypto/modes/libcrypto-lib-aes-gcm-armv8_64.o" => [
             "crypto"
         ],
@@ -17760,6 +17745,9 @@ our %unified_info = (
             "crypto"
         ],
         "crypto/modes/libcrypto-lib-ghashv8-armx.o" => [
+            "crypto"
+        ],
+        "crypto/modes/libfips-lib-aes-gcm-armv8-unroll8_64.o" => [
             "crypto"
         ],
         "crypto/modes/libfips-lib-aes-gcm-armv8_64.o" => [
@@ -17770,6 +17758,9 @@ our %unified_info = (
         ],
         "crypto/modes/libfips-lib-ghashv8-armx.o" => [
             "crypto"
+        ],
+        "crypto/params_idx.c" => [
+            "util/perl"
         ],
         "crypto/poly1305/libcrypto-lib-poly1305-armv8.o" => [
             "crypto"
@@ -17795,6 +17786,12 @@ our %unified_info = (
         "crypto/sha/keccak1600-armv4.o" => [
             "crypto"
         ],
+        "crypto/sha/keccak1600-armv8.o" => [
+            "crypto"
+        ],
+        "crypto/sha/libcrypto-lib-keccak1600-armv8.o" => [
+            "crypto"
+        ],
         "crypto/sha/libcrypto-lib-sha1-armv8.o" => [
             "crypto"
         ],
@@ -17802,6 +17799,9 @@ our %unified_info = (
             "crypto"
         ],
         "crypto/sha/libcrypto-lib-sha512-armv8.o" => [
+            "crypto"
+        ],
+        "crypto/sha/libfips-lib-keccak1600-armv8.o" => [
             "crypto"
         ],
         "crypto/sha/libfips-lib-sha1-armv8.o" => [
@@ -17856,6 +17856,30 @@ our %unified_info = (
             "crypto"
         ],
         "crypto/sha/sha512-sparcv9.o" => [
+            "crypto"
+        ],
+        "crypto/sm3/libcrypto-lib-sm3-armv8.o" => [
+            "crypto"
+        ],
+        "crypto/sm3/sm3-armv8.o" => [
+            "crypto"
+        ],
+        "crypto/sm4/libcrypto-lib-sm4-armv8.o" => [
+            "crypto"
+        ],
+        "crypto/sm4/libcrypto-lib-vpsm4-armv8.o" => [
+            "crypto"
+        ],
+        "crypto/sm4/libcrypto-lib-vpsm4_ex-armv8.o" => [
+            "crypto"
+        ],
+        "crypto/sm4/sm4-armv8.o" => [
+            "crypto"
+        ],
+        "crypto/sm4/vpsm4-armv8.o" => [
+            "crypto"
+        ],
+        "crypto/sm4/vpsm4_ex-armv8.o" => [
             "crypto"
         ],
         "doc/man1/openssl-asn1parse.pod" => [
@@ -17990,6 +18014,9 @@ our %unified_info = (
         "doc/man1/openssl-sess_id.pod" => [
             "doc"
         ],
+        "doc/man1/openssl-skeyutl.pod" => [
+            "doc"
+        ],
         "doc/man1/openssl-smime.pod" => [
             "doc"
         ],
@@ -18017,41 +18044,26 @@ our %unified_info = (
         "doc/man1/openssl-x509.pod" => [
             "doc"
         ],
-        "fuzz/asn1-test" => [
-            "include"
+        "exporters/OpenSSLConfig.cmake" => [
+            "."
         ],
-        "fuzz/asn1parse-test" => [
-            "include"
+        "exporters/OpenSSLConfigVersion.cmake" => [
+            "."
         ],
-        "fuzz/bignum-test" => [
-            "include"
+        "exporters/libcrypto.pc" => [
+            "."
         ],
-        "fuzz/bndiv-test" => [
-            "include"
+        "exporters/libssl.pc" => [
+            "."
         ],
-        "fuzz/client-test" => [
-            "include"
+        "exporters/openssl.pc" => [
+            "."
         ],
-        "fuzz/cmp-test" => [
-            "include"
+        "include/internal/param_names.h" => [
+            "util/perl"
         ],
-        "fuzz/cms-test" => [
-            "include"
-        ],
-        "fuzz/conf-test" => [
-            "include"
-        ],
-        "fuzz/crl-test" => [
-            "include"
-        ],
-        "fuzz/ct-test" => [
-            "include"
-        ],
-        "fuzz/server-test" => [
-            "include"
-        ],
-        "fuzz/x509-test" => [
-            "include"
+        "include/openssl/core_names.h" => [
+            "util/perl"
         ],
         "libcrypto" => [
             ".",
@@ -18063,6 +18075,9 @@ our %unified_info = (
             ".",
             "util/perl/OpenSSL"
         ],
+        "libcrypto.pc" => [
+            "."
+        ],
         "libssl" => [
             ".",
             "include"
@@ -18070,6 +18085,12 @@ our %unified_info = (
         "libssl.ld" => [
             ".",
             "util/perl/OpenSSL"
+        ],
+        "libssl.pc" => [
+            "."
+        ],
+        "openssl.pc" => [
+            "."
         ],
         "providers/common/der/der_digests_gen.c" => [
             "providers/common/der"
@@ -18110,6 +18131,15 @@ our %unified_info = (
         "providers/common/der/der_ecx_key.o" => [
             "providers/common/include/prov"
         ],
+        "providers/common/der/der_ml_dsa_gen.c" => [
+            "providers/common/der"
+        ],
+        "providers/common/der/der_ml_dsa_gen.o" => [
+            "providers/common/include/prov"
+        ],
+        "providers/common/der/der_ml_dsa_key.o" => [
+            "providers/common/include/prov"
+        ],
         "providers/common/der/der_rsa_gen.c" => [
             "providers/common/der"
         ],
@@ -18120,6 +18150,15 @@ our %unified_info = (
             "providers/common/include/prov"
         ],
         "providers/common/der/der_rsa_sig.o" => [
+            "providers/common/include/prov"
+        ],
+        "providers/common/der/der_slh_dsa_gen.c" => [
+            "providers/common/der"
+        ],
+        "providers/common/der/der_slh_dsa_gen.o" => [
+            "providers/common/include/prov"
+        ],
+        "providers/common/der/der_slh_dsa_key.o" => [
             "providers/common/include/prov"
         ],
         "providers/common/der/der_sm2_gen.c" => [
@@ -18167,10 +18206,22 @@ our %unified_info = (
         "providers/common/der/libcommon-lib-der_ecx_key.o" => [
             "providers/common/include/prov"
         ],
+        "providers/common/der/libcommon-lib-der_ml_dsa_gen.o" => [
+            "providers/common/include/prov"
+        ],
+        "providers/common/der/libcommon-lib-der_ml_dsa_key.o" => [
+            "providers/common/include/prov"
+        ],
         "providers/common/der/libcommon-lib-der_rsa_gen.o" => [
             "providers/common/include/prov"
         ],
         "providers/common/der/libcommon-lib-der_rsa_key.o" => [
+            "providers/common/include/prov"
+        ],
+        "providers/common/der/libcommon-lib-der_slh_dsa_gen.o" => [
+            "providers/common/include/prov"
+        ],
+        "providers/common/der/libcommon-lib-der_slh_dsa_key.o" => [
             "providers/common/include/prov"
         ],
         "providers/common/der/libcommon-lib-der_wrap_gen.o" => [
@@ -18203,7 +18254,13 @@ our %unified_info = (
         "providers/common/include/prov/der_ecx.h" => [
             "providers/common/der"
         ],
+        "providers/common/include/prov/der_ml_dsa.h" => [
+            "providers/common/der"
+        ],
         "providers/common/include/prov/der_rsa.h" => [
+            "providers/common/der"
+        ],
+        "providers/common/include/prov/der_slh_dsa.h" => [
             "providers/common/der"
         ],
         "providers/common/include/prov/der_sm2.h" => [
@@ -18248,7 +18305,13 @@ our %unified_info = (
         "providers/implementations/signature/libdefault-lib-eddsa_sig.o" => [
             "providers/common/include/prov"
         ],
+        "providers/implementations/signature/libdefault-lib-ml_dsa_sig.o" => [
+            "providers/common/include/prov"
+        ],
         "providers/implementations/signature/libdefault-lib-rsa_sig.o" => [
+            "providers/common/include/prov"
+        ],
+        "providers/implementations/signature/libdefault-lib-slh_dsa_sig.o" => [
             "providers/common/include/prov"
         ],
         "providers/implementations/signature/libdefault-lib-sm2_sig.o" => [
@@ -18263,10 +18326,22 @@ our %unified_info = (
         "providers/implementations/signature/libfips-lib-eddsa_sig.o" => [
             "providers/common/include/prov"
         ],
+        "providers/implementations/signature/libfips-lib-ml_dsa_sig.o" => [
+            "providers/common/include/prov"
+        ],
         "providers/implementations/signature/libfips-lib-rsa_sig.o" => [
             "providers/common/include/prov"
         ],
+        "providers/implementations/signature/libfips-lib-slh_dsa_sig.o" => [
+            "providers/common/include/prov"
+        ],
+        "providers/implementations/signature/ml_dsa_sig.o" => [
+            "providers/common/include/prov"
+        ],
         "providers/implementations/signature/rsa_sig.o" => [
+            "providers/common/include/prov"
+        ],
+        "providers/implementations/signature/slh_dsa_sig.o" => [
             "providers/common/include/prov"
         ],
         "providers/implementations/signature/sm2_sig.o" => [
@@ -18281,1119 +18356,39 @@ our %unified_info = (
             "crypto",
             "include",
             "providers/implementations/include",
-            "providers/common/include"
+            "providers/common/include",
+            "providers/fips/include"
         ],
         "providers/libdefault.a" => [
             ".",
             "crypto",
             "include",
             "providers/implementations/include",
-            "providers/common/include"
+            "providers/common/include",
+            "providers/fips/include"
         ],
         "providers/libfips.a" => [
             ".",
             "crypto",
             "include",
             "providers/implementations/include",
-            "providers/common/include"
+            "providers/common/include",
+            "providers/fips/include"
         ],
         "providers/liblegacy.a" => [
             ".",
             "crypto",
             "include",
             "providers/implementations/include",
-            "providers/common/include"
-        ],
-        "test/aborttest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/acvp_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/aesgcmtest" => [
-            "include",
-            "apps/include",
-            "."
-        ],
-        "test/afalgtest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/algorithmid_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/asn1_decode_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/asn1_dsa_internal_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/asn1_encode_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/asn1_internal_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/asn1_stable_parse_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/asn1_string_table_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/asn1_time_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/asynciotest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/asynctest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/bad_dtls_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/bftest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/bio_callback_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/bio_core_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/bio_enc_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/bio_memleak_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/bio_prefix_text" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/bio_readbuffer_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/bioprinttest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/bn_internal_test" => [
-            ".",
-            "include",
-            "crypto/bn",
-            "apps/include"
-        ],
-        "test/bntest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/buildtest_c_aes" => [
-            "include"
-        ],
-        "test/buildtest_c_async" => [
-            "include"
-        ],
-        "test/buildtest_c_blowfish" => [
-            "include"
-        ],
-        "test/buildtest_c_bn" => [
-            "include"
-        ],
-        "test/buildtest_c_buffer" => [
-            "include"
-        ],
-        "test/buildtest_c_camellia" => [
-            "include"
-        ],
-        "test/buildtest_c_cast" => [
-            "include"
-        ],
-        "test/buildtest_c_cmac" => [
-            "include"
-        ],
-        "test/buildtest_c_cmp_util" => [
-            "include"
-        ],
-        "test/buildtest_c_conf_api" => [
-            "include"
-        ],
-        "test/buildtest_c_conftypes" => [
-            "include"
-        ],
-        "test/buildtest_c_core" => [
-            "include"
-        ],
-        "test/buildtest_c_core_dispatch" => [
-            "include"
-        ],
-        "test/buildtest_c_core_names" => [
-            "include"
-        ],
-        "test/buildtest_c_core_object" => [
-            "include"
-        ],
-        "test/buildtest_c_cryptoerr_legacy" => [
-            "include"
-        ],
-        "test/buildtest_c_decoder" => [
-            "include"
-        ],
-        "test/buildtest_c_des" => [
-            "include"
-        ],
-        "test/buildtest_c_dh" => [
-            "include"
-        ],
-        "test/buildtest_c_dsa" => [
-            "include"
-        ],
-        "test/buildtest_c_dtls1" => [
-            "include"
-        ],
-        "test/buildtest_c_e_os2" => [
-            "include"
-        ],
-        "test/buildtest_c_ebcdic" => [
-            "include"
-        ],
-        "test/buildtest_c_ec" => [
-            "include"
-        ],
-        "test/buildtest_c_ecdh" => [
-            "include"
-        ],
-        "test/buildtest_c_ecdsa" => [
-            "include"
-        ],
-        "test/buildtest_c_encoder" => [
-            "include"
-        ],
-        "test/buildtest_c_engine" => [
-            "include"
-        ],
-        "test/buildtest_c_evp" => [
-            "include"
-        ],
-        "test/buildtest_c_fips_names" => [
-            "include"
-        ],
-        "test/buildtest_c_hmac" => [
-            "include"
-        ],
-        "test/buildtest_c_http" => [
-            "include"
-        ],
-        "test/buildtest_c_idea" => [
-            "include"
-        ],
-        "test/buildtest_c_kdf" => [
-            "include"
-        ],
-        "test/buildtest_c_macros" => [
-            "include"
-        ],
-        "test/buildtest_c_md4" => [
-            "include"
-        ],
-        "test/buildtest_c_md5" => [
-            "include"
-        ],
-        "test/buildtest_c_mdc2" => [
-            "include"
-        ],
-        "test/buildtest_c_modes" => [
-            "include"
-        ],
-        "test/buildtest_c_obj_mac" => [
-            "include"
-        ],
-        "test/buildtest_c_objects" => [
-            "include"
-        ],
-        "test/buildtest_c_ossl_typ" => [
-            "include"
-        ],
-        "test/buildtest_c_param_build" => [
-            "include"
-        ],
-        "test/buildtest_c_params" => [
-            "include"
-        ],
-        "test/buildtest_c_pem" => [
-            "include"
-        ],
-        "test/buildtest_c_pem2" => [
-            "include"
-        ],
-        "test/buildtest_c_prov_ssl" => [
-            "include"
-        ],
-        "test/buildtest_c_provider" => [
-            "include"
-        ],
-        "test/buildtest_c_quic" => [
-            "include"
-        ],
-        "test/buildtest_c_rand" => [
-            "include"
-        ],
-        "test/buildtest_c_rc2" => [
-            "include"
-        ],
-        "test/buildtest_c_rc4" => [
-            "include"
-        ],
-        "test/buildtest_c_ripemd" => [
-            "include"
-        ],
-        "test/buildtest_c_rsa" => [
-            "include"
-        ],
-        "test/buildtest_c_seed" => [
-            "include"
-        ],
-        "test/buildtest_c_self_test" => [
-            "include"
-        ],
-        "test/buildtest_c_sha" => [
-            "include"
-        ],
-        "test/buildtest_c_srtp" => [
-            "include"
-        ],
-        "test/buildtest_c_ssl2" => [
-            "include"
-        ],
-        "test/buildtest_c_sslerr_legacy" => [
-            "include"
-        ],
-        "test/buildtest_c_stack" => [
-            "include"
-        ],
-        "test/buildtest_c_store" => [
-            "include"
-        ],
-        "test/buildtest_c_symhacks" => [
-            "include"
-        ],
-        "test/buildtest_c_tls1" => [
-            "include"
-        ],
-        "test/buildtest_c_ts" => [
-            "include"
-        ],
-        "test/buildtest_c_txt_db" => [
-            "include"
-        ],
-        "test/buildtest_c_types" => [
-            "include"
-        ],
-        "test/buildtest_c_whrlpool" => [
-            "include"
-        ],
-        "test/casttest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/chacha_internal_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/cipher_overhead_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/cipherbytes_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/cipherlist_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/ciphername_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/clienthellotest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/cmactest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/cmp_asn_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/cmp_client_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/cmp_ctx_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/cmp_hdr_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/cmp_msg_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/cmp_protect_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/cmp_server_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/cmp_status_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/cmp_vfy_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/cmsapitest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/conf_include_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/confdump" => [
-            "include",
-            "apps/include"
-        ],
-        "test/constant_time_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/context_internal_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/crltest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/ct_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/ctype_internal_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/curve448_internal_test" => [
-            ".",
-            "include",
-            "apps/include",
-            "crypto/ec/curve448"
-        ],
-        "test/d2i_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/danetest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/defltfips_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/destest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/dhtest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/drbgtest" => [
-            "include",
-            "apps/include",
-            "providers/common/include"
-        ],
-        "test/dsa_no_digest_size_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/dsatest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/dtls_mtu_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/dtlstest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/dtlsv1listentest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/ec_internal_test" => [
-            "include",
-            "crypto/ec",
-            "apps/include"
-        ],
-        "test/ecdsatest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/ecstresstest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/ectest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/endecode_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/endecoder_legacy_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/enginetest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/errtest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/evp_extra_test" => [
-            "include",
-            "apps/include",
             "providers/common/include",
-            "providers/implementations/include"
+            "providers/fips/include"
         ],
-        "test/evp_extra_test2" => [
+        "providers/libtemplate.a" => [
+            "crypto",
             "include",
-            "apps/include"
-        ],
-        "test/evp_fetch_prov_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/evp_kdf_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/evp_libctx_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/evp_pkey_ctx_new_from_name" => [
-            "include",
-            "apps/include"
-        ],
-        "test/evp_pkey_dparams_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/evp_pkey_provided_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/evp_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/exdatatest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/exptest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/ext_internal_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/fatalerrtest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/ffc_internal_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/fips_version_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/gmdifftest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/helpers/asynciotest-bin-ssltestlib.o" => [
-            ".",
-            "include"
-        ],
-        "test/helpers/cmp_asn_test-bin-cmp_testlib.o" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/helpers/cmp_client_test-bin-cmp_testlib.o" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/helpers/cmp_ctx_test-bin-cmp_testlib.o" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/helpers/cmp_hdr_test-bin-cmp_testlib.o" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/helpers/cmp_msg_test-bin-cmp_testlib.o" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/helpers/cmp_protect_test-bin-cmp_testlib.o" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/helpers/cmp_server_test-bin-cmp_testlib.o" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/helpers/cmp_status_test-bin-cmp_testlib.o" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/helpers/cmp_testlib.o" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/helpers/cmp_vfy_test-bin-cmp_testlib.o" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/helpers/dtls_mtu_test-bin-ssltestlib.o" => [
-            ".",
-            "include"
-        ],
-        "test/helpers/dtlstest-bin-ssltestlib.o" => [
-            ".",
-            "include"
-        ],
-        "test/helpers/fatalerrtest-bin-ssltestlib.o" => [
-            ".",
-            "include"
-        ],
-        "test/helpers/handshake.o" => [
-            ".",
-            "include"
-        ],
-        "test/helpers/pkcs12.o" => [
-            ".",
-            "include"
-        ],
-        "test/helpers/pkcs12_format_test-bin-pkcs12.o" => [
-            ".",
-            "include"
-        ],
-        "test/helpers/recordlentest-bin-ssltestlib.o" => [
-            ".",
-            "include"
-        ],
-        "test/helpers/servername_test-bin-ssltestlib.o" => [
-            ".",
-            "include"
-        ],
-        "test/helpers/ssl_test-bin-handshake.o" => [
-            ".",
-            "include"
-        ],
-        "test/helpers/ssl_test-bin-ssl_test_ctx.o" => [
-            "include"
-        ],
-        "test/helpers/ssl_test_ctx.o" => [
-            "include"
-        ],
-        "test/helpers/ssl_test_ctx_test-bin-ssl_test_ctx.o" => [
-            "include"
-        ],
-        "test/helpers/sslapitest-bin-ssltestlib.o" => [
-            ".",
-            "include"
-        ],
-        "test/helpers/sslbuffertest-bin-ssltestlib.o" => [
-            ".",
-            "include"
-        ],
-        "test/helpers/sslcorrupttest-bin-ssltestlib.o" => [
-            ".",
-            "include"
-        ],
-        "test/helpers/ssltestlib.o" => [
-            ".",
-            "include"
-        ],
-        "test/helpers/tls13ccstest-bin-ssltestlib.o" => [
-            ".",
-            "include"
-        ],
-        "test/hexstr_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/hmactest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/http_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/ideatest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/igetest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/keymgmt_internal_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/lhash_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/libtestutil.a" => [
-            "include",
-            "apps/include",
-            "."
-        ],
-        "test/localetest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/mdc2_internal_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/mdc2test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/memleaktest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/modes_internal_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/namemap_internal_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/nodefltctxtest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/ocspapitest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/ossl_store_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/p_minimal" => [
-            "include",
-            "."
-        ],
-        "test/p_test" => [
-            "include",
-            "."
-        ],
-        "test/packettest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/param_build_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/params_api_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/params_conversion_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/params_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/pbelutest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/pbetest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/pem_read_depr_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/pemtest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/pkcs12_format_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/pkcs7_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/pkey_meth_kdf_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/pkey_meth_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/poly1305_internal_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/property_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/prov_config_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/provfetchtest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/provider_fallback_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/provider_internal_test" => [
-            "include",
-            "apps/include",
-            "."
-        ],
-        "test/provider_pkey_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/provider_status_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/provider_test" => [
-            "include",
-            "apps/include",
-            "."
-        ],
-        "test/punycode_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/rand_status_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/rand_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/rc2test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/rc4test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/rc5test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/rdrand_sanitytest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/recordlentest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/rsa_complex" => [
-            "include",
-            "apps/include"
-        ],
-        "test/rsa_mp_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/rsa_sp800_56b_test" => [
-            ".",
-            "include",
-            "crypto/rsa",
-            "apps/include"
-        ],
-        "test/rsa_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/sanitytest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/secmemtest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/servername_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/sha_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/siphash_internal_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/sm2_internal_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/sm3_internal_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/sm4_internal_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/sparse_array_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/srptest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/ssl_cert_table_internal_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/ssl_ctx_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/ssl_old_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/ssl_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/ssl_test_ctx_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/sslapitest" => [
-            "include",
-            "apps/include",
-            "."
-        ],
-        "test/sslbuffertest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/sslcorrupttest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/stack_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/sysdefaulttest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/test_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/threadstest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/threadstest_fips" => [
-            "include",
-            "apps/include"
-        ],
-        "test/time_offset_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/tls13ccstest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/tls13encryptiontest" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/trace_api_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/uitest" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/upcallstest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/user_property_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/v3ext" => [
-            "include",
-            "apps/include"
-        ],
-        "test/v3nametest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/verify_extra_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/versions" => [
-            "include",
-            "apps/include"
-        ],
-        "test/wpackettest" => [
-            "include",
-            "apps/include"
-        ],
-        "test/x509_check_cert_pkey_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/x509_dup_cert_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/x509_internal_test" => [
-            ".",
-            "include",
-            "apps/include"
-        ],
-        "test/x509_time_test" => [
-            "include",
-            "apps/include"
-        ],
-        "test/x509aux" => [
-            "include",
-            "apps/include"
+            "providers/implementations/include",
+            "providers/common/include",
+            "providers/fips/include"
         ],
         "util/wrap.pl" => [
             "."
@@ -19408,7 +18403,7 @@ our %unified_info = (
         "providers/libdefault.a",
         "providers/libfips.a",
         "providers/liblegacy.a",
-        "test/libtestutil.a"
+        "providers/libtemplate.a"
     ],
     "mandocs" => {
         "man1" => [
@@ -19460,6 +18455,7 @@ our %unified_info = (
             "doc/man/man1/openssl-s_server.1",
             "doc/man/man1/openssl-s_time.1",
             "doc/man/man1/openssl-sess_id.1",
+            "doc/man/man1/openssl-skeyutl.1",
             "doc/man/man1/openssl-smime.1",
             "doc/man/man1/openssl-speed.1",
             "doc/man/man1/openssl-spkac.1",
@@ -19509,6 +18505,7 @@ our %unified_info = (
             "doc/man/man3/BIO_find_type.3",
             "doc/man/man3/BIO_get_data.3",
             "doc/man/man3/BIO_get_ex_new_index.3",
+            "doc/man/man3/BIO_get_rpoll_descriptor.3",
             "doc/man/man3/BIO_meth_new.3",
             "doc/man/man3/BIO_new.3",
             "doc/man/man3/BIO_new_CMS.3",
@@ -19521,12 +18518,15 @@ our %unified_info = (
             "doc/man/man3/BIO_s_connect.3",
             "doc/man/man3/BIO_s_core.3",
             "doc/man/man3/BIO_s_datagram.3",
+            "doc/man/man3/BIO_s_dgram_pair.3",
             "doc/man/man3/BIO_s_fd.3",
             "doc/man/man3/BIO_s_file.3",
             "doc/man/man3/BIO_s_mem.3",
             "doc/man/man3/BIO_s_null.3",
             "doc/man/man3/BIO_s_socket.3",
+            "doc/man/man3/BIO_sendmmsg.3",
             "doc/man/man3/BIO_set_callback.3",
+            "doc/man/man3/BIO_set_flags.3",
             "doc/man/man3/BIO_should_retry.3",
             "doc/man/man3/BIO_socket_wait.3",
             "doc/man/man3/BN_BLINDING_new.3",
@@ -19550,8 +18550,10 @@ our %unified_info = (
             "doc/man/man3/BN_swap.3",
             "doc/man/man3/BN_zero.3",
             "doc/man/man3/BUF_MEM_new.3",
+            "doc/man/man3/CMAC_CTX.3",
             "doc/man/man3/CMS_EncryptedData_decrypt.3",
             "doc/man/man3/CMS_EncryptedData_encrypt.3",
+            "doc/man/man3/CMS_EncryptedData_set1_key.3",
             "doc/man/man3/CMS_EnvelopedData_create.3",
             "doc/man/man3/CMS_add0_cert.3",
             "doc/man/man3/CMS_add1_recipient_cert.3",
@@ -19572,6 +18574,7 @@ our %unified_info = (
             "doc/man/man3/CMS_uncompress.3",
             "doc/man/man3/CMS_verify.3",
             "doc/man/man3/CMS_verify_receipt.3",
+            "doc/man/man3/COMP_CTX_new.3",
             "doc/man/man3/CONF_modules_free.3",
             "doc/man/man3/CONF_modules_load_file.3",
             "doc/man/man3/CRYPTO_THREAD_run_once.3",
@@ -19605,6 +18608,8 @@ our %unified_info = (
             "doc/man/man3/DSA_size.3",
             "doc/man/man3/DTLS_get_data_mtu.3",
             "doc/man/man3/DTLS_set_timer_cb.3",
+            "doc/man/man3/DTLSv1_get_timeout.3",
+            "doc/man/man3/DTLSv1_handle_timeout.3",
             "doc/man/man3/DTLSv1_listen.3",
             "doc/man/man3/ECDSA_SIG_new.3",
             "doc/man/man3/ECDSA_sign.3",
@@ -19630,6 +18635,7 @@ our %unified_info = (
             "doc/man/man3/ERR_set_mark.3",
             "doc/man/man3/EVP_ASYM_CIPHER_free.3",
             "doc/man/man3/EVP_BytesToKey.3",
+            "doc/man/man3/EVP_CIPHER_CTX_get_app_data.3",
             "doc/man/man3/EVP_CIPHER_CTX_get_cipher_data.3",
             "doc/man/man3/EVP_CIPHER_CTX_get_original_iv.3",
             "doc/man/man3/EVP_CIPHER_meth_new.3",
@@ -19651,6 +18657,7 @@ our %unified_info = (
             "doc/man/man3/EVP_PKEY_CTX_ctrl.3",
             "doc/man/man3/EVP_PKEY_CTX_get0_libctx.3",
             "doc/man/man3/EVP_PKEY_CTX_get0_pkey.3",
+            "doc/man/man3/EVP_PKEY_CTX_get_algor.3",
             "doc/man/man3/EVP_PKEY_CTX_new.3",
             "doc/man/man3/EVP_PKEY_CTX_set1_pbe_pass.3",
             "doc/man/man3/EVP_PKEY_CTX_set_hkdf_md.3",
@@ -19690,6 +18697,8 @@ our %unified_info = (
             "doc/man/man3/EVP_PKEY_verify_recover.3",
             "doc/man/man3/EVP_RAND.3",
             "doc/man/man3/EVP_SIGNATURE.3",
+            "doc/man/man3/EVP_SKEY.3",
+            "doc/man/man3/EVP_SKEYMGMT.3",
             "doc/man/man3/EVP_SealInit.3",
             "doc/man/man3/EVP_SignInit.3",
             "doc/man/man3/EVP_VerifyInit.3",
@@ -19719,9 +18728,11 @@ our %unified_info = (
             "doc/man/man3/EVP_sm3.3",
             "doc/man/man3/EVP_sm4_cbc.3",
             "doc/man/man3/EVP_whirlpool.3",
+            "doc/man/man3/GENERAL_NAME.3",
             "doc/man/man3/HMAC.3",
             "doc/man/man3/MD5.3",
             "doc/man/man3/MDC2_Init.3",
+            "doc/man/man3/NAME_CONSTRAINTS_check.3",
             "doc/man/man3/NCONF_new_ex.3",
             "doc/man/man3/OBJ_nid2obj.3",
             "doc/man/man3/OCSP_REQUEST_new.3",
@@ -19734,6 +18745,7 @@ our %unified_info = (
             "doc/man/man3/OPENSSL_FILE.3",
             "doc/man/man3/OPENSSL_LH_COMPFUNC.3",
             "doc/man/man3/OPENSSL_LH_stats.3",
+            "doc/man/man3/OPENSSL_armcap.3",
             "doc/man/man3/OPENSSL_config.3",
             "doc/man/man3/OPENSSL_fork_prepare.3",
             "doc/man/man3/OPENSSL_gmtime.3",
@@ -19743,14 +18755,19 @@ our %unified_info = (
             "doc/man/man3/OPENSSL_init_ssl.3",
             "doc/man/man3/OPENSSL_instrument_bus.3",
             "doc/man/man3/OPENSSL_load_builtin_modules.3",
+            "doc/man/man3/OPENSSL_load_u16_le.3",
             "doc/man/man3/OPENSSL_malloc.3",
+            "doc/man/man3/OPENSSL_ppccap.3",
+            "doc/man/man3/OPENSSL_riscvcap.3",
             "doc/man/man3/OPENSSL_s390xcap.3",
             "doc/man/man3/OPENSSL_secure_malloc.3",
             "doc/man/man3/OPENSSL_strcasecmp.3",
             "doc/man/man3/OSSL_ALGORITHM.3",
             "doc/man/man3/OSSL_CALLBACK.3",
+            "doc/man/man3/OSSL_CMP_ATAV_set0.3",
             "doc/man/man3/OSSL_CMP_CTX_new.3",
             "doc/man/man3/OSSL_CMP_HDR_get0_transactionID.3",
+            "doc/man/man3/OSSL_CMP_ITAV_new_caCerts.3",
             "doc/man/man3/OSSL_CMP_ITAV_set0.3",
             "doc/man/man3/OSSL_CMP_MSG_get0_header.3",
             "doc/man/man3/OSSL_CMP_MSG_http_perform.3",
@@ -19774,18 +18791,27 @@ our %unified_info = (
             "doc/man/man3/OSSL_ENCODER_CTX.3",
             "doc/man/man3/OSSL_ENCODER_CTX_new_for_pkey.3",
             "doc/man/man3/OSSL_ENCODER_to_bio.3",
+            "doc/man/man3/OSSL_ERR_STATE_save.3",
             "doc/man/man3/OSSL_ESS_check_signing_certs.3",
+            "doc/man/man3/OSSL_GENERAL_NAMES_print.3",
+            "doc/man/man3/OSSL_HPKE_CTX_new.3",
             "doc/man/man3/OSSL_HTTP_REQ_CTX.3",
             "doc/man/man3/OSSL_HTTP_parse_url.3",
             "doc/man/man3/OSSL_HTTP_transfer.3",
+            "doc/man/man3/OSSL_IETF_ATTR_SYNTAX.3",
+            "doc/man/man3/OSSL_IETF_ATTR_SYNTAX_print.3",
+            "doc/man/man3/OSSL_INDICATOR_set_callback.3",
             "doc/man/man3/OSSL_ITEM.3",
             "doc/man/man3/OSSL_LIB_CTX.3",
+            "doc/man/man3/OSSL_LIB_CTX_set_conf_diagnostics.3",
             "doc/man/man3/OSSL_PARAM.3",
             "doc/man/man3/OSSL_PARAM_BLD.3",
             "doc/man/man3/OSSL_PARAM_allocate_from_text.3",
             "doc/man/man3/OSSL_PARAM_dup.3",
             "doc/man/man3/OSSL_PARAM_int.3",
+            "doc/man/man3/OSSL_PARAM_print_to_bio.3",
             "doc/man/man3/OSSL_PROVIDER.3",
+            "doc/man/man3/OSSL_QUIC_client_method.3",
             "doc/man/man3/OSSL_SELF_TEST_new.3",
             "doc/man/man3/OSSL_SELF_TEST_set_callback.3",
             "doc/man/man3/OSSL_STORE_INFO.3",
@@ -19794,11 +18820,13 @@ our %unified_info = (
             "doc/man/man3/OSSL_STORE_attach.3",
             "doc/man/man3/OSSL_STORE_expect.3",
             "doc/man/man3/OSSL_STORE_open.3",
+            "doc/man/man3/OSSL_sleep.3",
             "doc/man/man3/OSSL_trace_enabled.3",
             "doc/man/man3/OSSL_trace_get_category_num.3",
             "doc/man/man3/OSSL_trace_set_channel.3",
             "doc/man/man3/OpenSSL_add_all_algorithms.3",
             "doc/man/man3/OpenSSL_version.3",
+            "doc/man/man3/PBMAC1_get1_pbkdf2_param.3",
             "doc/man/man3/PEM_X509_INFO_read_bio_ex.3",
             "doc/man/man3/PEM_bytes_read_bio.3",
             "doc/man/man3/PEM_read.3",
@@ -19811,6 +18839,7 @@ our %unified_info = (
             "doc/man/man3/PKCS12_SAFEBAG_create_cert.3",
             "doc/man/man3/PKCS12_SAFEBAG_get0_attrs.3",
             "doc/man/man3/PKCS12_SAFEBAG_get1_cert.3",
+            "doc/man/man3/PKCS12_SAFEBAG_set0_attrs.3",
             "doc/man/man3/PKCS12_add1_attr_by_NID.3",
             "doc/man/man3/PKCS12_add_CSPName_asc.3",
             "doc/man/man3/PKCS12_add_cert.3",
@@ -19902,6 +18931,7 @@ our %unified_info = (
             "doc/man/man3/SSL_CTX_sess_set_get_cb.3",
             "doc/man/man3/SSL_CTX_sessions.3",
             "doc/man/man3/SSL_CTX_set0_CA_list.3",
+            "doc/man/man3/SSL_CTX_set1_cert_comp_preference.3",
             "doc/man/man3/SSL_CTX_set1_curves.3",
             "doc/man/man3/SSL_CTX_set1_sigalgs.3",
             "doc/man/man3/SSL_CTX_set1_verify_cert_store.3",
@@ -19915,6 +18945,7 @@ our %unified_info = (
             "doc/man/man3/SSL_CTX_set_ct_validation_callback.3",
             "doc/man/man3/SSL_CTX_set_ctlog_list_file.3",
             "doc/man/man3/SSL_CTX_set_default_passwd_cb.3",
+            "doc/man/man3/SSL_CTX_set_domain_flags.3",
             "doc/man/man3/SSL_CTX_set_generate_session_id.3",
             "doc/man/man3/SSL_CTX_set_info_callback.3",
             "doc/man/man3/SSL_CTX_set_keylog_callback.3",
@@ -19922,10 +18953,10 @@ our %unified_info = (
             "doc/man/man3/SSL_CTX_set_min_proto_version.3",
             "doc/man/man3/SSL_CTX_set_mode.3",
             "doc/man/man3/SSL_CTX_set_msg_callback.3",
+            "doc/man/man3/SSL_CTX_set_new_pending_conn_cb.3",
             "doc/man/man3/SSL_CTX_set_num_tickets.3",
             "doc/man/man3/SSL_CTX_set_options.3",
             "doc/man/man3/SSL_CTX_set_psk_client_callback.3",
-            "doc/man/man3/SSL_CTX_set_quic_method.3",
             "doc/man/man3/SSL_CTX_set_quiet_shutdown.3",
             "doc/man/man3/SSL_CTX_set_read_ahead.3",
             "doc/man/man3/SSL_CTX_set_record_padding_callback.3",
@@ -19961,6 +18992,7 @@ our %unified_info = (
             "doc/man/man3/SSL_SESSION_print.3",
             "doc/man/man3/SSL_SESSION_set1_id.3",
             "doc/man/man3/SSL_accept.3",
+            "doc/man/man3/SSL_accept_stream.3",
             "doc/man/man3/SSL_alert_type_string.3",
             "doc/man/man3/SSL_alloc_buffers.3",
             "doc/man/man3/SSL_check_chain.3",
@@ -19970,59 +19002,92 @@ our %unified_info = (
             "doc/man/man3/SSL_export_keying_material.3",
             "doc/man/man3/SSL_extension_supported.3",
             "doc/man/man3/SSL_free.3",
+            "doc/man/man3/SSL_get0_connection.3",
+            "doc/man/man3/SSL_get0_group_name.3",
+            "doc/man/man3/SSL_get0_peer_rpk.3",
             "doc/man/man3/SSL_get0_peer_scts.3",
+            "doc/man/man3/SSL_get1_builtin_sigalgs.3",
             "doc/man/man3/SSL_get_SSL_CTX.3",
             "doc/man/man3/SSL_get_all_async_fds.3",
             "doc/man/man3/SSL_get_certificate.3",
             "doc/man/man3/SSL_get_ciphers.3",
             "doc/man/man3/SSL_get_client_random.3",
+            "doc/man/man3/SSL_get_conn_close_info.3",
             "doc/man/man3/SSL_get_current_cipher.3",
             "doc/man/man3/SSL_get_default_timeout.3",
             "doc/man/man3/SSL_get_error.3",
+            "doc/man/man3/SSL_get_event_timeout.3",
             "doc/man/man3/SSL_get_extms_support.3",
             "doc/man/man3/SSL_get_fd.3",
+            "doc/man/man3/SSL_get_handshake_rtt.3",
             "doc/man/man3/SSL_get_peer_cert_chain.3",
             "doc/man/man3/SSL_get_peer_certificate.3",
             "doc/man/man3/SSL_get_peer_signature_nid.3",
             "doc/man/man3/SSL_get_peer_tmp_key.3",
             "doc/man/man3/SSL_get_psk_identity.3",
             "doc/man/man3/SSL_get_rbio.3",
+            "doc/man/man3/SSL_get_rpoll_descriptor.3",
             "doc/man/man3/SSL_get_session.3",
             "doc/man/man3/SSL_get_shared_sigalgs.3",
+            "doc/man/man3/SSL_get_stream_id.3",
+            "doc/man/man3/SSL_get_stream_read_state.3",
+            "doc/man/man3/SSL_get_value_uint.3",
             "doc/man/man3/SSL_get_verify_result.3",
             "doc/man/man3/SSL_get_version.3",
             "doc/man/man3/SSL_group_to_name.3",
+            "doc/man/man3/SSL_handle_events.3",
             "doc/man/man3/SSL_in_init.3",
+            "doc/man/man3/SSL_inject_net_dgram.3",
             "doc/man/man3/SSL_key_update.3",
             "doc/man/man3/SSL_library_init.3",
             "doc/man/man3/SSL_load_client_CA_file.3",
             "doc/man/man3/SSL_new.3",
+            "doc/man/man3/SSL_new_domain.3",
+            "doc/man/man3/SSL_new_listener.3",
+            "doc/man/man3/SSL_new_stream.3",
             "doc/man/man3/SSL_pending.3",
+            "doc/man/man3/SSL_poll.3",
             "doc/man/man3/SSL_read.3",
             "doc/man/man3/SSL_read_early_data.3",
             "doc/man/man3/SSL_rstate_string.3",
             "doc/man/man3/SSL_session_reused.3",
             "doc/man/man3/SSL_set1_host.3",
+            "doc/man/man3/SSL_set1_initial_peer_addr.3",
+            "doc/man/man3/SSL_set1_server_cert_type.3",
             "doc/man/man3/SSL_set_async_callback.3",
             "doc/man/man3/SSL_set_bio.3",
+            "doc/man/man3/SSL_set_blocking_mode.3",
             "doc/man/man3/SSL_set_connect_state.3",
+            "doc/man/man3/SSL_set_default_stream_mode.3",
             "doc/man/man3/SSL_set_fd.3",
+            "doc/man/man3/SSL_set_incoming_stream_policy.3",
+            "doc/man/man3/SSL_set_quic_tls_cbs.3",
             "doc/man/man3/SSL_set_retry_verify.3",
             "doc/man/man3/SSL_set_session.3",
+            "doc/man/man3/SSL_set_session_secret_cb.3",
             "doc/man/man3/SSL_set_shutdown.3",
             "doc/man/man3/SSL_set_verify_result.3",
             "doc/man/man3/SSL_shutdown.3",
             "doc/man/man3/SSL_state_string.3",
+            "doc/man/man3/SSL_stream_conclude.3",
+            "doc/man/man3/SSL_stream_reset.3",
             "doc/man/man3/SSL_want.3",
             "doc/man/man3/SSL_write.3",
             "doc/man/man3/TS_RESP_CTX_new.3",
-            "doc/man/man3/TS_VERIFY_CTX_set_certs.3",
+            "doc/man/man3/TS_VERIFY_CTX.3",
             "doc/man/man3/UI_STRING.3",
             "doc/man/man3/UI_UTIL_read_pw.3",
             "doc/man/man3/UI_create_method.3",
             "doc/man/man3/UI_new.3",
+            "doc/man/man3/X509V3_EXT_nconf_nid.3",
+            "doc/man/man3/X509V3_EXT_print.3",
             "doc/man/man3/X509V3_get_d2i.3",
             "doc/man/man3/X509V3_set_ctx.3",
+            "doc/man/man3/X509_ACERT_add1_attr.3",
+            "doc/man/man3/X509_ACERT_add_attr_nconf.3",
+            "doc/man/man3/X509_ACERT_get0_holder_baseCertId.3",
+            "doc/man/man3/X509_ACERT_get_attr.3",
+            "doc/man/man3/X509_ACERT_print_ex.3",
             "doc/man/man3/X509_ALGOR_dup.3",
             "doc/man/man3/X509_ATTRIBUTE.3",
             "doc/man/man3/X509_CRL_get0_by_serial.3",
@@ -20039,6 +19104,7 @@ our %unified_info = (
             "doc/man/man3/X509_REQ_get_attr.3",
             "doc/man/man3/X509_REQ_get_extensions.3",
             "doc/man/man3/X509_SIG_get0.3",
+            "doc/man/man3/X509_STORE_CTX_get_by_subject.3",
             "doc/man/man3/X509_STORE_CTX_get_error.3",
             "doc/man/man3/X509_STORE_CTX_new.3",
             "doc/man/man3/X509_STORE_CTX_set_verify_cb.3",
@@ -20061,6 +19127,7 @@ our %unified_info = (
             "doc/man/man3/X509_get0_notBefore.3",
             "doc/man/man3/X509_get0_signature.3",
             "doc/man/man3/X509_get0_uids.3",
+            "doc/man/man3/X509_get_default_cert_file.3",
             "doc/man/man3/X509_get_extension_flags.3",
             "doc/man/man3/X509_get_pubkey.3",
             "doc/man/man3/X509_get_serialNumber.3",
@@ -20106,12 +19173,15 @@ our %unified_info = (
             "doc/man/man7/EVP_CIPHER-RC5.7",
             "doc/man/man7/EVP_CIPHER-SEED.7",
             "doc/man/man7/EVP_CIPHER-SM4.7",
+            "doc/man/man7/EVP_KDF-ARGON2.7",
             "doc/man/man7/EVP_KDF-HKDF.7",
+            "doc/man/man7/EVP_KDF-HMAC-DRBG.7",
             "doc/man/man7/EVP_KDF-KB.7",
             "doc/man/man7/EVP_KDF-KRB5KDF.7",
             "doc/man/man7/EVP_KDF-PBKDF1.7",
             "doc/man/man7/EVP_KDF-PBKDF2.7",
             "doc/man/man7/EVP_KDF-PKCS12KDF.7",
+            "doc/man/man7/EVP_KDF-PVKKDF.7",
             "doc/man/man7/EVP_KDF-SCRYPT.7",
             "doc/man/man7/EVP_KDF-SS.7",
             "doc/man/man7/EVP_KDF-SSHKDF.7",
@@ -20120,7 +19190,10 @@ our %unified_info = (
             "doc/man/man7/EVP_KDF-X942-ASN1.7",
             "doc/man/man7/EVP_KDF-X942-CONCAT.7",
             "doc/man/man7/EVP_KDF-X963.7",
+            "doc/man/man7/EVP_KEM-EC.7",
+            "doc/man/man7/EVP_KEM-ML-KEM.7",
             "doc/man/man7/EVP_KEM-RSA.7",
+            "doc/man/man7/EVP_KEM-X25519.7",
             "doc/man/man7/EVP_KEYEXCH-DH.7",
             "doc/man/man7/EVP_KEYEXCH-ECDH.7",
             "doc/man/man7/EVP_KEYEXCH-X25519.7",
@@ -20132,6 +19205,7 @@ our %unified_info = (
             "doc/man/man7/EVP_MAC-Poly1305.7",
             "doc/man/man7/EVP_MAC-Siphash.7",
             "doc/man/man7/EVP_MD-BLAKE2.7",
+            "doc/man/man7/EVP_MD-KECCAK.7",
             "doc/man/man7/EVP_MD-MD2.7",
             "doc/man/man7/EVP_MD-MD4.7",
             "doc/man/man7/EVP_MD-MD5-SHA1.7",
@@ -20151,12 +19225,17 @@ our %unified_info = (
             "doc/man/man7/EVP_PKEY-EC.7",
             "doc/man/man7/EVP_PKEY-FFC.7",
             "doc/man/man7/EVP_PKEY-HMAC.7",
+            "doc/man/man7/EVP_PKEY-ML-DSA.7",
+            "doc/man/man7/EVP_PKEY-ML-KEM.7",
             "doc/man/man7/EVP_PKEY-RSA.7",
+            "doc/man/man7/EVP_PKEY-SLH-DSA.7",
             "doc/man/man7/EVP_PKEY-SM2.7",
             "doc/man/man7/EVP_PKEY-X25519.7",
+            "doc/man/man7/EVP_RAND-CRNG-TEST.7",
             "doc/man/man7/EVP_RAND-CTR-DRBG.7",
             "doc/man/man7/EVP_RAND-HASH-DRBG.7",
             "doc/man/man7/EVP_RAND-HMAC-DRBG.7",
+            "doc/man/man7/EVP_RAND-JITTER.7",
             "doc/man/man7/EVP_RAND-SEED-SRC.7",
             "doc/man/man7/EVP_RAND-TEST-RAND.7",
             "doc/man/man7/EVP_RAND.7",
@@ -20164,17 +19243,19 @@ our %unified_info = (
             "doc/man/man7/EVP_SIGNATURE-ECDSA.7",
             "doc/man/man7/EVP_SIGNATURE-ED25519.7",
             "doc/man/man7/EVP_SIGNATURE-HMAC.7",
+            "doc/man/man7/EVP_SIGNATURE-ML-DSA.7",
             "doc/man/man7/EVP_SIGNATURE-RSA.7",
+            "doc/man/man7/EVP_SIGNATURE-SLH-DSA.7",
             "doc/man/man7/OSSL_PROVIDER-FIPS.7",
             "doc/man/man7/OSSL_PROVIDER-base.7",
             "doc/man/man7/OSSL_PROVIDER-default.7",
             "doc/man/man7/OSSL_PROVIDER-legacy.7",
             "doc/man/man7/OSSL_PROVIDER-null.7",
+            "doc/man/man7/OSSL_STORE-winstore.7",
             "doc/man/man7/RAND.7",
             "doc/man/man7/RSA-PSS.7",
             "doc/man/man7/X25519.7",
             "doc/man/man7/bio.7",
-            "doc/man/man7/crypto.7",
             "doc/man/man7/ct.7",
             "doc/man/man7/des_modes.7",
             "doc/man/man7/evp.7",
@@ -20185,14 +19266,31 @@ our %unified_info = (
             "doc/man/man7/life_cycle-mac.7",
             "doc/man/man7/life_cycle-pkey.7",
             "doc/man/man7/life_cycle-rand.7",
-            "doc/man/man7/migration_guide.7",
             "doc/man/man7/openssl-core.h.7",
             "doc/man/man7/openssl-core_dispatch.h.7",
             "doc/man/man7/openssl-core_names.h.7",
             "doc/man/man7/openssl-env.7",
             "doc/man/man7/openssl-glossary.7",
+            "doc/man/man7/openssl-qlog.7",
+            "doc/man/man7/openssl-quic-concurrency.7",
+            "doc/man/man7/openssl-quic.7",
             "doc/man/man7/openssl-threads.7",
             "doc/man/man7/openssl_user_macros.7",
+            "doc/man/man7/ossl-guide-introduction.7",
+            "doc/man/man7/ossl-guide-libcrypto-introduction.7",
+            "doc/man/man7/ossl-guide-libraries-introduction.7",
+            "doc/man/man7/ossl-guide-libssl-introduction.7",
+            "doc/man/man7/ossl-guide-migration.7",
+            "doc/man/man7/ossl-guide-quic-client-block.7",
+            "doc/man/man7/ossl-guide-quic-client-non-block.7",
+            "doc/man/man7/ossl-guide-quic-introduction.7",
+            "doc/man/man7/ossl-guide-quic-multi-stream.7",
+            "doc/man/man7/ossl-guide-quic-server-block.7",
+            "doc/man/man7/ossl-guide-quic-server-non-block.7",
+            "doc/man/man7/ossl-guide-tls-client-block.7",
+            "doc/man/man7/ossl-guide-tls-client-non-block.7",
+            "doc/man/man7/ossl-guide-tls-introduction.7",
+            "doc/man/man7/ossl-guide-tls-server-block.7",
             "doc/man/man7/ossl_store-file.7",
             "doc/man/man7/ossl_store.7",
             "doc/man/man7/passphrase-encoding.7",
@@ -20211,277 +19309,19 @@ our %unified_info = (
             "doc/man/man7/provider-object.7",
             "doc/man/man7/provider-rand.7",
             "doc/man/man7/provider-signature.7",
+            "doc/man/man7/provider-skeymgmt.7",
             "doc/man/man7/provider-storemgmt.7",
             "doc/man/man7/provider.7",
             "doc/man/man7/proxy-certificates.7",
-            "doc/man/man7/ssl.7",
             "doc/man/man7/x509.7"
         ]
     },
     "modules" => [
         "providers/fips",
-        "providers/legacy",
-        "test/p_minimal",
-        "test/p_test"
+        "providers/legacy"
     ],
     "programs" => [
-        "apps/openssl",
-        "fuzz/asn1-test",
-        "fuzz/asn1parse-test",
-        "fuzz/bignum-test",
-        "fuzz/bndiv-test",
-        "fuzz/client-test",
-        "fuzz/cmp-test",
-        "fuzz/cms-test",
-        "fuzz/conf-test",
-        "fuzz/crl-test",
-        "fuzz/ct-test",
-        "fuzz/server-test",
-        "fuzz/x509-test",
-        "test/aborttest",
-        "test/acvp_test",
-        "test/aesgcmtest",
-        "test/afalgtest",
-        "test/algorithmid_test",
-        "test/asn1_decode_test",
-        "test/asn1_dsa_internal_test",
-        "test/asn1_encode_test",
-        "test/asn1_internal_test",
-        "test/asn1_stable_parse_test",
-        "test/asn1_string_table_test",
-        "test/asn1_time_test",
-        "test/asynciotest",
-        "test/asynctest",
-        "test/bad_dtls_test",
-        "test/bftest",
-        "test/bio_callback_test",
-        "test/bio_core_test",
-        "test/bio_enc_test",
-        "test/bio_memleak_test",
-        "test/bio_prefix_text",
-        "test/bio_readbuffer_test",
-        "test/bioprinttest",
-        "test/bn_internal_test",
-        "test/bntest",
-        "test/buildtest_c_aes",
-        "test/buildtest_c_async",
-        "test/buildtest_c_blowfish",
-        "test/buildtest_c_bn",
-        "test/buildtest_c_buffer",
-        "test/buildtest_c_camellia",
-        "test/buildtest_c_cast",
-        "test/buildtest_c_cmac",
-        "test/buildtest_c_cmp_util",
-        "test/buildtest_c_conf_api",
-        "test/buildtest_c_conftypes",
-        "test/buildtest_c_core",
-        "test/buildtest_c_core_dispatch",
-        "test/buildtest_c_core_names",
-        "test/buildtest_c_core_object",
-        "test/buildtest_c_cryptoerr_legacy",
-        "test/buildtest_c_decoder",
-        "test/buildtest_c_des",
-        "test/buildtest_c_dh",
-        "test/buildtest_c_dsa",
-        "test/buildtest_c_dtls1",
-        "test/buildtest_c_e_os2",
-        "test/buildtest_c_ebcdic",
-        "test/buildtest_c_ec",
-        "test/buildtest_c_ecdh",
-        "test/buildtest_c_ecdsa",
-        "test/buildtest_c_encoder",
-        "test/buildtest_c_engine",
-        "test/buildtest_c_evp",
-        "test/buildtest_c_fips_names",
-        "test/buildtest_c_hmac",
-        "test/buildtest_c_http",
-        "test/buildtest_c_idea",
-        "test/buildtest_c_kdf",
-        "test/buildtest_c_macros",
-        "test/buildtest_c_md4",
-        "test/buildtest_c_md5",
-        "test/buildtest_c_mdc2",
-        "test/buildtest_c_modes",
-        "test/buildtest_c_obj_mac",
-        "test/buildtest_c_objects",
-        "test/buildtest_c_ossl_typ",
-        "test/buildtest_c_param_build",
-        "test/buildtest_c_params",
-        "test/buildtest_c_pem",
-        "test/buildtest_c_pem2",
-        "test/buildtest_c_prov_ssl",
-        "test/buildtest_c_provider",
-        "test/buildtest_c_quic",
-        "test/buildtest_c_rand",
-        "test/buildtest_c_rc2",
-        "test/buildtest_c_rc4",
-        "test/buildtest_c_ripemd",
-        "test/buildtest_c_rsa",
-        "test/buildtest_c_seed",
-        "test/buildtest_c_self_test",
-        "test/buildtest_c_sha",
-        "test/buildtest_c_srtp",
-        "test/buildtest_c_ssl2",
-        "test/buildtest_c_sslerr_legacy",
-        "test/buildtest_c_stack",
-        "test/buildtest_c_store",
-        "test/buildtest_c_symhacks",
-        "test/buildtest_c_tls1",
-        "test/buildtest_c_ts",
-        "test/buildtest_c_txt_db",
-        "test/buildtest_c_types",
-        "test/buildtest_c_whrlpool",
-        "test/casttest",
-        "test/chacha_internal_test",
-        "test/cipher_overhead_test",
-        "test/cipherbytes_test",
-        "test/cipherlist_test",
-        "test/ciphername_test",
-        "test/clienthellotest",
-        "test/cmactest",
-        "test/cmp_asn_test",
-        "test/cmp_client_test",
-        "test/cmp_ctx_test",
-        "test/cmp_hdr_test",
-        "test/cmp_msg_test",
-        "test/cmp_protect_test",
-        "test/cmp_server_test",
-        "test/cmp_status_test",
-        "test/cmp_vfy_test",
-        "test/cmsapitest",
-        "test/conf_include_test",
-        "test/confdump",
-        "test/constant_time_test",
-        "test/context_internal_test",
-        "test/crltest",
-        "test/ct_test",
-        "test/ctype_internal_test",
-        "test/curve448_internal_test",
-        "test/d2i_test",
-        "test/danetest",
-        "test/defltfips_test",
-        "test/destest",
-        "test/dhtest",
-        "test/drbgtest",
-        "test/dsa_no_digest_size_test",
-        "test/dsatest",
-        "test/dtls_mtu_test",
-        "test/dtlstest",
-        "test/dtlsv1listentest",
-        "test/ec_internal_test",
-        "test/ecdsatest",
-        "test/ecstresstest",
-        "test/ectest",
-        "test/endecode_test",
-        "test/endecoder_legacy_test",
-        "test/enginetest",
-        "test/errtest",
-        "test/evp_extra_test",
-        "test/evp_extra_test2",
-        "test/evp_fetch_prov_test",
-        "test/evp_kdf_test",
-        "test/evp_libctx_test",
-        "test/evp_pkey_ctx_new_from_name",
-        "test/evp_pkey_dparams_test",
-        "test/evp_pkey_provided_test",
-        "test/evp_test",
-        "test/exdatatest",
-        "test/exptest",
-        "test/ext_internal_test",
-        "test/fatalerrtest",
-        "test/ffc_internal_test",
-        "test/fips_version_test",
-        "test/gmdifftest",
-        "test/hexstr_test",
-        "test/hmactest",
-        "test/http_test",
-        "test/ideatest",
-        "test/igetest",
-        "test/keymgmt_internal_test",
-        "test/lhash_test",
-        "test/localetest",
-        "test/mdc2_internal_test",
-        "test/mdc2test",
-        "test/memleaktest",
-        "test/modes_internal_test",
-        "test/namemap_internal_test",
-        "test/nodefltctxtest",
-        "test/ocspapitest",
-        "test/ossl_store_test",
-        "test/packettest",
-        "test/param_build_test",
-        "test/params_api_test",
-        "test/params_conversion_test",
-        "test/params_test",
-        "test/pbelutest",
-        "test/pbetest",
-        "test/pem_read_depr_test",
-        "test/pemtest",
-        "test/pkcs12_format_test",
-        "test/pkcs7_test",
-        "test/pkey_meth_kdf_test",
-        "test/pkey_meth_test",
-        "test/poly1305_internal_test",
-        "test/property_test",
-        "test/prov_config_test",
-        "test/provfetchtest",
-        "test/provider_fallback_test",
-        "test/provider_internal_test",
-        "test/provider_pkey_test",
-        "test/provider_status_test",
-        "test/provider_test",
-        "test/punycode_test",
-        "test/rand_status_test",
-        "test/rand_test",
-        "test/rc2test",
-        "test/rc4test",
-        "test/rc5test",
-        "test/rdrand_sanitytest",
-        "test/recordlentest",
-        "test/rsa_complex",
-        "test/rsa_mp_test",
-        "test/rsa_sp800_56b_test",
-        "test/rsa_test",
-        "test/sanitytest",
-        "test/secmemtest",
-        "test/servername_test",
-        "test/sha_test",
-        "test/siphash_internal_test",
-        "test/sm2_internal_test",
-        "test/sm3_internal_test",
-        "test/sm4_internal_test",
-        "test/sparse_array_test",
-        "test/srptest",
-        "test/ssl_cert_table_internal_test",
-        "test/ssl_ctx_test",
-        "test/ssl_old_test",
-        "test/ssl_test",
-        "test/ssl_test_ctx_test",
-        "test/sslapitest",
-        "test/sslbuffertest",
-        "test/sslcorrupttest",
-        "test/stack_test",
-        "test/sysdefaulttest",
-        "test/test_test",
-        "test/threadstest",
-        "test/threadstest_fips",
-        "test/time_offset_test",
-        "test/tls13ccstest",
-        "test/tls13encryptiontest",
-        "test/trace_api_test",
-        "test/uitest",
-        "test/upcallstest",
-        "test/user_property_test",
-        "test/v3ext",
-        "test/v3nametest",
-        "test/verify_extra_test",
-        "test/versions",
-        "test/wpackettest",
-        "test/x509_check_cert_pkey_test",
-        "test/x509_dup_cert_test",
-        "test/x509_internal_test",
-        "test/x509_time_test",
-        "test/x509aux"
+        "apps/openssl"
     ],
     "scripts" => [
         "apps/CA.pl",
@@ -20494,9 +19334,6 @@ our %unified_info = (
     "sources" => {
         "apps/CA.pl" => [
             "apps/CA.pl.in"
-        ],
-        "apps/lib/cmp_client_test-bin-cmp_mock_srv.o" => [
-            "apps/lib/cmp_mock_srv.c"
         ],
         "apps/lib/libapps-lib-app_libctx.o" => [
             "apps/lib/app_libctx.c"
@@ -20516,6 +19353,9 @@ our %unified_info = (
         "apps/lib/libapps-lib-apps.o" => [
             "apps/lib/apps.c"
         ],
+        "apps/lib/libapps-lib-apps_opt_printf.o" => [
+            "apps/lib/apps_opt_printf.c"
+        ],
         "apps/lib/libapps-lib-apps_ui.o" => [
             "apps/lib/apps_ui.c"
         ],
@@ -20534,6 +19374,9 @@ our %unified_info = (
         "apps/lib/libapps-lib-http_server.o" => [
             "apps/lib/http_server.c"
         ],
+        "apps/lib/libapps-lib-log.o" => [
+            "apps/lib/log.c"
+        ],
         "apps/lib/libapps-lib-names.o" => [
             "apps/lib/names.c"
         ],
@@ -20549,14 +19392,8 @@ our %unified_info = (
         "apps/lib/libapps-lib-tlssrp_depr.o" => [
             "apps/lib/tlssrp_depr.c"
         ],
-        "apps/lib/libtestutil-lib-opt.o" => [
-            "apps/lib/opt.c"
-        ],
         "apps/lib/openssl-bin-cmp_mock_srv.o" => [
             "apps/lib/cmp_mock_srv.c"
-        ],
-        "apps/lib/uitest-bin-apps_ui.o" => [
-            "apps/lib/apps_ui.c"
         ],
         "apps/libapps.a" => [
             "apps/lib/libapps-lib-app_libctx.o",
@@ -20565,12 +19402,14 @@ our %unified_info = (
             "apps/lib/libapps-lib-app_rand.o",
             "apps/lib/libapps-lib-app_x509.o",
             "apps/lib/libapps-lib-apps.o",
+            "apps/lib/libapps-lib-apps_opt_printf.o",
             "apps/lib/libapps-lib-apps_ui.o",
             "apps/lib/libapps-lib-columns.o",
             "apps/lib/libapps-lib-engine.o",
             "apps/lib/libapps-lib-engine_loader.o",
             "apps/lib/libapps-lib-fmt.o",
             "apps/lib/libapps-lib-http_server.o",
+            "apps/lib/libapps-lib-log.o",
             "apps/lib/libapps-lib-names.o",
             "apps/lib/libapps-lib-opt.o",
             "apps/lib/libapps-lib-s_cb.o",
@@ -20624,6 +19463,7 @@ our %unified_info = (
             "apps/openssl-bin-s_server.o",
             "apps/openssl-bin-s_time.o",
             "apps/openssl-bin-sess_id.o",
+            "apps/openssl-bin-skeyutl.o",
             "apps/openssl-bin-smime.o",
             "apps/openssl-bin-speed.o",
             "apps/openssl-bin-spkac.o",
@@ -20769,6 +19609,9 @@ our %unified_info = (
         "apps/openssl-bin-sess_id.o" => [
             "apps/sess_id.c"
         ],
+        "apps/openssl-bin-skeyutl.o" => [
+            "apps/skeyutl.c"
+        ],
         "apps/openssl-bin-smime.o" => [
             "apps/smime.c"
         ],
@@ -20826,6 +19669,9 @@ our %unified_info = (
         "crypto/aes/libcrypto-lib-aesv8-armx.o" => [
             "crypto/aes/aesv8-armx.S"
         ],
+        "crypto/aes/libcrypto-lib-bsaes-armv8.o" => [
+            "crypto/aes/bsaes-armv8.S"
+        ],
         "crypto/aes/libcrypto-lib-vpaes-armv8.o" => [
             "crypto/aes/vpaes-armv8.S"
         ],
@@ -20843,6 +19689,9 @@ our %unified_info = (
         ],
         "crypto/aes/libfips-lib-aesv8-armx.o" => [
             "crypto/aes/aesv8-armx.S"
+        ],
+        "crypto/aes/libfips-lib-bsaes-armv8.o" => [
+            "crypto/aes/bsaes-armv8.S"
         ],
         "crypto/aes/libfips-lib-vpaes-armv8.o" => [
             "crypto/aes/vpaes-armv8.S"
@@ -21135,6 +19984,9 @@ our %unified_info = (
         "crypto/bio/libcrypto-lib-bss_dgram.o" => [
             "crypto/bio/bss_dgram.c"
         ],
+        "crypto/bio/libcrypto-lib-bss_dgram_pair.o" => [
+            "crypto/bio/bss_dgram_pair.c"
+        ],
         "crypto/bio/libcrypto-lib-bss_fd.o" => [
             "crypto/bio/bss_fd.c"
         ],
@@ -21390,6 +20242,9 @@ our %unified_info = (
         "crypto/cast/libcrypto-lib-c_skey.o" => [
             "crypto/cast/c_skey.c"
         ],
+        "crypto/chacha/libcrypto-lib-chacha-armv8-sve.o" => [
+            "crypto/chacha/chacha-armv8-sve.S"
+        ],
         "crypto/chacha/libcrypto-lib-chacha-armv8.o" => [
             "crypto/chacha/chacha-armv8.S"
         ],
@@ -21410,6 +20265,9 @@ our %unified_info = (
         ],
         "crypto/cmp/libcrypto-lib-cmp_err.o" => [
             "crypto/cmp/cmp_err.c"
+        ],
+        "crypto/cmp/libcrypto-lib-cmp_genm.o" => [
+            "crypto/cmp/cmp_genm.c"
         ],
         "crypto/cmp/libcrypto-lib-cmp_hdr.o" => [
             "crypto/cmp/cmp_hdr.c"
@@ -21485,6 +20343,21 @@ our %unified_info = (
         ],
         "crypto/cms/libcrypto-lib-cms_smime.o" => [
             "crypto/cms/cms_smime.c"
+        ],
+        "crypto/comp/libcrypto-lib-c_brotli.o" => [
+            "crypto/comp/c_brotli.c"
+        ],
+        "crypto/comp/libcrypto-lib-c_zlib.o" => [
+            "crypto/comp/c_zlib.c"
+        ],
+        "crypto/comp/libcrypto-lib-c_zstd.o" => [
+            "crypto/comp/c_zstd.c"
+        ],
+        "crypto/comp/libcrypto-lib-comp_err.o" => [
+            "crypto/comp/comp_err.c"
+        ],
+        "crypto/comp/libcrypto-lib-comp_lib.o" => [
+            "crypto/comp/comp_lib.c"
         ],
         "crypto/conf/libcrypto-lib-conf_api.o" => [
             "crypto/conf/conf_api.c"
@@ -21906,6 +20779,15 @@ our %unified_info = (
         "crypto/ec/libcrypto-lib-ecp_oct.o" => [
             "crypto/ec/ecp_oct.c"
         ],
+        "crypto/ec/libcrypto-lib-ecp_sm2p256-armv8.o" => [
+            "crypto/ec/ecp_sm2p256-armv8.S"
+        ],
+        "crypto/ec/libcrypto-lib-ecp_sm2p256.o" => [
+            "crypto/ec/ecp_sm2p256.c"
+        ],
+        "crypto/ec/libcrypto-lib-ecp_sm2p256_table.o" => [
+            "crypto/ec/ecp_sm2p256_table.c"
+        ],
         "crypto/ec/libcrypto-lib-ecp_smpl.o" => [
             "crypto/ec/ecp_smpl.c"
         ],
@@ -21986,6 +20868,15 @@ our %unified_info = (
         ],
         "crypto/ec/libfips-lib-ecp_oct.o" => [
             "crypto/ec/ecp_oct.c"
+        ],
+        "crypto/ec/libfips-lib-ecp_sm2p256-armv8.o" => [
+            "crypto/ec/ecp_sm2p256-armv8.S"
+        ],
+        "crypto/ec/libfips-lib-ecp_sm2p256.o" => [
+            "crypto/ec/ecp_sm2p256.c"
+        ],
+        "crypto/ec/libfips-lib-ecp_sm2p256_table.o" => [
+            "crypto/ec/ecp_sm2p256_table.c"
         ],
         "crypto/ec/libfips-lib-ecp_smpl.o" => [
             "crypto/ec/ecp_smpl.c"
@@ -22098,8 +20989,14 @@ our %unified_info = (
         "crypto/err/libcrypto-lib-err_blocks.o" => [
             "crypto/err/err_blocks.c"
         ],
+        "crypto/err/libcrypto-lib-err_mark.o" => [
+            "crypto/err/err_mark.c"
+        ],
         "crypto/err/libcrypto-lib-err_prn.o" => [
             "crypto/err/err_prn.c"
+        ],
+        "crypto/err/libcrypto-lib-err_save.o" => [
+            "crypto/err/err_save.c"
         ],
         "crypto/ess/libcrypto-lib-ess_asn1.o" => [
             "crypto/ess/ess_asn1.c"
@@ -22347,8 +21244,14 @@ our %unified_info = (
         "crypto/evp/libcrypto-lib-pmeth_lib.o" => [
             "crypto/evp/pmeth_lib.c"
         ],
+        "crypto/evp/libcrypto-lib-s_lib.o" => [
+            "crypto/evp/s_lib.c"
+        ],
         "crypto/evp/libcrypto-lib-signature.o" => [
             "crypto/evp/signature.c"
+        ],
+        "crypto/evp/libcrypto-lib-skeymgmt_meth.o" => [
+            "crypto/evp/skeymgmt_meth.c"
         ],
         "crypto/evp/libfips-lib-asymcipher.o" => [
             "crypto/evp/asymcipher.c"
@@ -22395,9 +21298,6 @@ our %unified_info = (
         "crypto/evp/libfips-lib-keymgmt_meth.o" => [
             "crypto/evp/keymgmt_meth.c"
         ],
-        "crypto/evp/libfips-lib-m_sigver.o" => [
-            "crypto/evp/m_sigver.c"
-        ],
         "crypto/evp/libfips-lib-mac_lib.o" => [
             "crypto/evp/mac_lib.c"
         ],
@@ -22416,8 +21316,14 @@ our %unified_info = (
         "crypto/evp/libfips-lib-pmeth_lib.o" => [
             "crypto/evp/pmeth_lib.c"
         ],
+        "crypto/evp/libfips-lib-s_lib.o" => [
+            "crypto/evp/s_lib.c"
+        ],
         "crypto/evp/libfips-lib-signature.o" => [
             "crypto/evp/signature.c"
+        ],
+        "crypto/evp/libfips-lib-skeymgmt_meth.o" => [
+            "crypto/evp/skeymgmt_meth.c"
         ],
         "crypto/ffc/libcrypto-lib-ffc_backend.o" => [
             "crypto/ffc/ffc_backend.c"
@@ -22461,11 +21367,29 @@ our %unified_info = (
         "crypto/ffc/libfips-lib-ffc_params_validate.o" => [
             "crypto/ffc/ffc_params_validate.c"
         ],
+        "crypto/hashtable/libcrypto-lib-hashfunc.o" => [
+            "crypto/hashtable/hashfunc.c"
+        ],
+        "crypto/hashtable/libcrypto-lib-hashtable.o" => [
+            "crypto/hashtable/hashtable.c"
+        ],
+        "crypto/hashtable/libfips-lib-hashfunc.o" => [
+            "crypto/hashtable/hashfunc.c"
+        ],
+        "crypto/hashtable/libfips-lib-hashtable.o" => [
+            "crypto/hashtable/hashtable.c"
+        ],
         "crypto/hmac/libcrypto-lib-hmac.o" => [
             "crypto/hmac/hmac.c"
         ],
         "crypto/hmac/libfips-lib-hmac.o" => [
             "crypto/hmac/hmac.c"
+        ],
+        "crypto/hpke/libcrypto-lib-hpke.o" => [
+            "crypto/hpke/hpke.c"
+        ],
+        "crypto/hpke/libcrypto-lib-hpke_util.o" => [
+            "crypto/hpke/hpke_util.c"
         ],
         "crypto/http/libcrypto-lib-http_client.o" => [
             "crypto/http/http_client.c"
@@ -22515,6 +21439,9 @@ our %unified_info = (
         "crypto/libcrypto-lib-bsearch.o" => [
             "crypto/bsearch.c"
         ],
+        "crypto/libcrypto-lib-comp_methods.o" => [
+            "crypto/comp_methods.c"
+        ],
         "crypto/libcrypto-lib-context.o" => [
             "crypto/context.c"
         ],
@@ -22542,8 +21469,14 @@ our %unified_info = (
         "crypto/libcrypto-lib-cversion.o" => [
             "crypto/cversion.c"
         ],
+        "crypto/libcrypto-lib-defaults.o" => [
+            "crypto/defaults.c"
+        ],
         "crypto/libcrypto-lib-der_writer.o" => [
             "crypto/der_writer.c"
+        ],
+        "crypto/libcrypto-lib-deterministic_nonce.o" => [
+            "crypto/deterministic_nonce.c"
         ],
         "crypto/libcrypto-lib-ebcdic.o" => [
             "crypto/ebcdic.c"
@@ -22553,6 +21486,9 @@ our %unified_info = (
         ],
         "crypto/libcrypto-lib-getenv.o" => [
             "crypto/getenv.c"
+        ],
+        "crypto/libcrypto-lib-indicator_core.o" => [
+            "crypto/indicator_core.c"
         ],
         "crypto/libcrypto-lib-info.o" => [
             "crypto/info.c"
@@ -22602,6 +21538,9 @@ our %unified_info = (
         "crypto/libcrypto-lib-params_from_text.o" => [
             "crypto/params_from_text.c"
         ],
+        "crypto/libcrypto-lib-params_idx.o" => [
+            "crypto/params_idx.c"
+        ],
         "crypto/libcrypto-lib-passphrase.o" => [
             "crypto/passphrase.c"
         ],
@@ -22623,11 +21562,20 @@ our %unified_info = (
         "crypto/libcrypto-lib-punycode.o" => [
             "crypto/punycode.c"
         ],
+        "crypto/libcrypto-lib-quic_vlint.o" => [
+            "crypto/quic_vlint.c"
+        ],
         "crypto/libcrypto-lib-self_test_core.o" => [
             "crypto/self_test_core.c"
         ],
+        "crypto/libcrypto-lib-sleep.o" => [
+            "crypto/sleep.c"
+        ],
         "crypto/libcrypto-lib-sparse_array.o" => [
             "crypto/sparse_array.c"
+        ],
+        "crypto/libcrypto-lib-ssl_err.o" => [
+            "crypto/ssl_err.c"
         ],
         "crypto/libcrypto-lib-threads_lib.o" => [
             "crypto/threads_lib.c"
@@ -22640,6 +21588,9 @@ our %unified_info = (
         ],
         "crypto/libcrypto-lib-threads_win.o" => [
             "crypto/threads_win.c"
+        ],
+        "crypto/libcrypto-lib-time.o" => [
+            "crypto/time.c"
         ],
         "crypto/libcrypto-lib-trace.o" => [
             "crypto/trace.c"
@@ -22710,6 +21661,9 @@ our %unified_info = (
         "crypto/libfips-lib-params_from_text.o" => [
             "crypto/params_from_text.c"
         ],
+        "crypto/libfips-lib-params_idx.o" => [
+            "crypto/params_idx.c"
+        ],
         "crypto/libfips-lib-provider_core.o" => [
             "crypto/provider_core.c"
         ],
@@ -22734,11 +21688,17 @@ our %unified_info = (
         "crypto/libfips-lib-threads_win.o" => [
             "crypto/threads_win.c"
         ],
+        "crypto/libfips-lib-time.o" => [
+            "crypto/time.c"
+        ],
         "crypto/md4/libcrypto-lib-md4_dgst.o" => [
             "crypto/md4/md4_dgst.c"
         ],
         "crypto/md4/libcrypto-lib-md4_one.o" => [
             "crypto/md4/md4_one.c"
+        ],
+        "crypto/md5/libcrypto-lib-md5-aarch64.o" => [
+            "crypto/md5/md5-aarch64.S"
         ],
         "crypto/md5/libcrypto-lib-md5_dgst.o" => [
             "crypto/md5/md5_dgst.c"
@@ -22754,6 +21714,63 @@ our %unified_info = (
         ],
         "crypto/mdc2/libcrypto-lib-mdc2dgst.o" => [
             "crypto/mdc2/mdc2dgst.c"
+        ],
+        "crypto/ml_dsa/libcrypto-lib-ml_dsa_encoders.o" => [
+            "crypto/ml_dsa/ml_dsa_encoders.c"
+        ],
+        "crypto/ml_dsa/libcrypto-lib-ml_dsa_key.o" => [
+            "crypto/ml_dsa/ml_dsa_key.c"
+        ],
+        "crypto/ml_dsa/libcrypto-lib-ml_dsa_key_compress.o" => [
+            "crypto/ml_dsa/ml_dsa_key_compress.c"
+        ],
+        "crypto/ml_dsa/libcrypto-lib-ml_dsa_matrix.o" => [
+            "crypto/ml_dsa/ml_dsa_matrix.c"
+        ],
+        "crypto/ml_dsa/libcrypto-lib-ml_dsa_ntt.o" => [
+            "crypto/ml_dsa/ml_dsa_ntt.c"
+        ],
+        "crypto/ml_dsa/libcrypto-lib-ml_dsa_params.o" => [
+            "crypto/ml_dsa/ml_dsa_params.c"
+        ],
+        "crypto/ml_dsa/libcrypto-lib-ml_dsa_sample.o" => [
+            "crypto/ml_dsa/ml_dsa_sample.c"
+        ],
+        "crypto/ml_dsa/libcrypto-lib-ml_dsa_sign.o" => [
+            "crypto/ml_dsa/ml_dsa_sign.c"
+        ],
+        "crypto/ml_dsa/libfips-lib-ml_dsa_encoders.o" => [
+            "crypto/ml_dsa/ml_dsa_encoders.c"
+        ],
+        "crypto/ml_dsa/libfips-lib-ml_dsa_key.o" => [
+            "crypto/ml_dsa/ml_dsa_key.c"
+        ],
+        "crypto/ml_dsa/libfips-lib-ml_dsa_key_compress.o" => [
+            "crypto/ml_dsa/ml_dsa_key_compress.c"
+        ],
+        "crypto/ml_dsa/libfips-lib-ml_dsa_matrix.o" => [
+            "crypto/ml_dsa/ml_dsa_matrix.c"
+        ],
+        "crypto/ml_dsa/libfips-lib-ml_dsa_ntt.o" => [
+            "crypto/ml_dsa/ml_dsa_ntt.c"
+        ],
+        "crypto/ml_dsa/libfips-lib-ml_dsa_params.o" => [
+            "crypto/ml_dsa/ml_dsa_params.c"
+        ],
+        "crypto/ml_dsa/libfips-lib-ml_dsa_sample.o" => [
+            "crypto/ml_dsa/ml_dsa_sample.c"
+        ],
+        "crypto/ml_dsa/libfips-lib-ml_dsa_sign.o" => [
+            "crypto/ml_dsa/ml_dsa_sign.c"
+        ],
+        "crypto/ml_kem/libcrypto-lib-ml_kem.o" => [
+            "crypto/ml_kem/ml_kem.c"
+        ],
+        "crypto/ml_kem/libfips-lib-ml_kem.o" => [
+            "crypto/ml_kem/ml_kem.c"
+        ],
+        "crypto/modes/libcrypto-lib-aes-gcm-armv8-unroll8_64.o" => [
+            "crypto/modes/aes-gcm-armv8-unroll8_64.S"
         ],
         "crypto/modes/libcrypto-lib-aes-gcm-armv8_64.o" => [
             "crypto/modes/aes-gcm-armv8_64.S"
@@ -22794,6 +21811,12 @@ our %unified_info = (
         "crypto/modes/libcrypto-lib-xts128.o" => [
             "crypto/modes/xts128.c"
         ],
+        "crypto/modes/libcrypto-lib-xts128gb.o" => [
+            "crypto/modes/xts128gb.c"
+        ],
+        "crypto/modes/libfips-lib-aes-gcm-armv8-unroll8_64.o" => [
+            "crypto/modes/aes-gcm-armv8-unroll8_64.S"
+        ],
         "crypto/modes/libfips-lib-aes-gcm-armv8_64.o" => [
             "crypto/modes/aes-gcm-armv8_64.S"
         ],
@@ -22823,6 +21846,9 @@ our %unified_info = (
         ],
         "crypto/modes/libfips-lib-xts128.o" => [
             "crypto/modes/xts128.c"
+        ],
+        "crypto/modes/libfips-lib-xts128gb.o" => [
+            "crypto/modes/xts128gb.c"
         ],
         "crypto/objects/libcrypto-lib-o_names.o" => [
             "crypto/objects/o_names.c"
@@ -23031,11 +22057,17 @@ our %unified_info = (
         "crypto/rand/libcrypto-lib-rand_pool.o" => [
             "crypto/rand/rand_pool.c"
         ],
+        "crypto/rand/libcrypto-lib-rand_uniform.o" => [
+            "crypto/rand/rand_uniform.c"
+        ],
         "crypto/rand/libcrypto-lib-randfile.o" => [
             "crypto/rand/randfile.c"
         ],
         "crypto/rand/libfips-lib-rand_lib.o" => [
             "crypto/rand/rand_lib.c"
+        ],
+        "crypto/rbtree/libcrypto-lib-rbtree.o" => [
+            "crypto/rbtree/rbtree.c"
         ],
         "crypto/rc2/libcrypto-lib-rc2_cbc.o" => [
             "crypto/rc2/rc2_cbc.c"
@@ -23262,6 +22294,66 @@ our %unified_info = (
         "crypto/siphash/libcrypto-lib-siphash.o" => [
             "crypto/siphash/siphash.c"
         ],
+        "crypto/slh_dsa/libcrypto-lib-slh_adrs.o" => [
+            "crypto/slh_dsa/slh_adrs.c"
+        ],
+        "crypto/slh_dsa/libcrypto-lib-slh_dsa.o" => [
+            "crypto/slh_dsa/slh_dsa.c"
+        ],
+        "crypto/slh_dsa/libcrypto-lib-slh_dsa_hash_ctx.o" => [
+            "crypto/slh_dsa/slh_dsa_hash_ctx.c"
+        ],
+        "crypto/slh_dsa/libcrypto-lib-slh_dsa_key.o" => [
+            "crypto/slh_dsa/slh_dsa_key.c"
+        ],
+        "crypto/slh_dsa/libcrypto-lib-slh_fors.o" => [
+            "crypto/slh_dsa/slh_fors.c"
+        ],
+        "crypto/slh_dsa/libcrypto-lib-slh_hash.o" => [
+            "crypto/slh_dsa/slh_hash.c"
+        ],
+        "crypto/slh_dsa/libcrypto-lib-slh_hypertree.o" => [
+            "crypto/slh_dsa/slh_hypertree.c"
+        ],
+        "crypto/slh_dsa/libcrypto-lib-slh_params.o" => [
+            "crypto/slh_dsa/slh_params.c"
+        ],
+        "crypto/slh_dsa/libcrypto-lib-slh_wots.o" => [
+            "crypto/slh_dsa/slh_wots.c"
+        ],
+        "crypto/slh_dsa/libcrypto-lib-slh_xmss.o" => [
+            "crypto/slh_dsa/slh_xmss.c"
+        ],
+        "crypto/slh_dsa/libfips-lib-slh_adrs.o" => [
+            "crypto/slh_dsa/slh_adrs.c"
+        ],
+        "crypto/slh_dsa/libfips-lib-slh_dsa.o" => [
+            "crypto/slh_dsa/slh_dsa.c"
+        ],
+        "crypto/slh_dsa/libfips-lib-slh_dsa_hash_ctx.o" => [
+            "crypto/slh_dsa/slh_dsa_hash_ctx.c"
+        ],
+        "crypto/slh_dsa/libfips-lib-slh_dsa_key.o" => [
+            "crypto/slh_dsa/slh_dsa_key.c"
+        ],
+        "crypto/slh_dsa/libfips-lib-slh_fors.o" => [
+            "crypto/slh_dsa/slh_fors.c"
+        ],
+        "crypto/slh_dsa/libfips-lib-slh_hash.o" => [
+            "crypto/slh_dsa/slh_hash.c"
+        ],
+        "crypto/slh_dsa/libfips-lib-slh_hypertree.o" => [
+            "crypto/slh_dsa/slh_hypertree.c"
+        ],
+        "crypto/slh_dsa/libfips-lib-slh_params.o" => [
+            "crypto/slh_dsa/slh_params.c"
+        ],
+        "crypto/slh_dsa/libfips-lib-slh_wots.o" => [
+            "crypto/slh_dsa/slh_wots.c"
+        ],
+        "crypto/slh_dsa/libfips-lib-slh_xmss.o" => [
+            "crypto/slh_dsa/slh_xmss.c"
+        ],
         "crypto/sm2/libcrypto-lib-sm2_crypt.o" => [
             "crypto/sm2/sm2_crypt.c"
         ],
@@ -23277,11 +22369,23 @@ our %unified_info = (
         "crypto/sm3/libcrypto-lib-legacy_sm3.o" => [
             "crypto/sm3/legacy_sm3.c"
         ],
+        "crypto/sm3/libcrypto-lib-sm3-armv8.o" => [
+            "crypto/sm3/sm3-armv8.S"
+        ],
         "crypto/sm3/libcrypto-lib-sm3.o" => [
             "crypto/sm3/sm3.c"
         ],
+        "crypto/sm4/libcrypto-lib-sm4-armv8.o" => [
+            "crypto/sm4/sm4-armv8.S"
+        ],
         "crypto/sm4/libcrypto-lib-sm4.o" => [
             "crypto/sm4/sm4.c"
+        ],
+        "crypto/sm4/libcrypto-lib-vpsm4-armv8.o" => [
+            "crypto/sm4/vpsm4-armv8.S"
+        ],
+        "crypto/sm4/libcrypto-lib-vpsm4_ex-armv8.o" => [
+            "crypto/sm4/vpsm4_ex-armv8.S"
         ],
         "crypto/srp/libcrypto-lib-srp_lib.o" => [
             "crypto/srp/srp_lib.c"
@@ -23315,6 +22419,42 @@ our %unified_info = (
         ],
         "crypto/store/libcrypto-lib-store_strings.o" => [
             "crypto/store/store_strings.c"
+        ],
+        "crypto/thread/arch/libcrypto-lib-thread_none.o" => [
+            "crypto/thread/arch/thread_none.c"
+        ],
+        "crypto/thread/arch/libcrypto-lib-thread_posix.o" => [
+            "crypto/thread/arch/thread_posix.c"
+        ],
+        "crypto/thread/arch/libcrypto-lib-thread_win.o" => [
+            "crypto/thread/arch/thread_win.c"
+        ],
+        "crypto/thread/arch/libfips-lib-thread_none.o" => [
+            "crypto/thread/arch/thread_none.c"
+        ],
+        "crypto/thread/arch/libfips-lib-thread_posix.o" => [
+            "crypto/thread/arch/thread_posix.c"
+        ],
+        "crypto/thread/arch/libfips-lib-thread_win.o" => [
+            "crypto/thread/arch/thread_win.c"
+        ],
+        "crypto/thread/libcrypto-lib-api.o" => [
+            "crypto/thread/api.c"
+        ],
+        "crypto/thread/libcrypto-lib-arch.o" => [
+            "crypto/thread/arch.c"
+        ],
+        "crypto/thread/libcrypto-lib-internal.o" => [
+            "crypto/thread/internal.c"
+        ],
+        "crypto/thread/libfips-lib-api.o" => [
+            "crypto/thread/api.c"
+        ],
+        "crypto/thread/libfips-lib-arch.o" => [
+            "crypto/thread/arch.c"
+        ],
+        "crypto/thread/libfips-lib-internal.o" => [
+            "crypto/thread/internal.c"
         ],
         "crypto/ts/libcrypto-lib-ts_asn1.o" => [
             "crypto/ts/ts_asn1.c"
@@ -23400,6 +22540,9 @@ our %unified_info = (
         "crypto/x509/libcrypto-lib-pcy_tree.o" => [
             "crypto/x509/pcy_tree.c"
         ],
+        "crypto/x509/libcrypto-lib-t_acert.o" => [
+            "crypto/x509/t_acert.c"
+        ],
         "crypto/x509/libcrypto-lib-t_crl.o" => [
             "crypto/x509/t_crl.c"
         ],
@@ -23408,6 +22551,12 @@ our %unified_info = (
         ],
         "crypto/x509/libcrypto-lib-t_x509.o" => [
             "crypto/x509/t_x509.c"
+        ],
+        "crypto/x509/libcrypto-lib-v3_aaa.o" => [
+            "crypto/x509/v3_aaa.c"
+        ],
+        "crypto/x509/libcrypto-lib-v3_ac_tgt.o" => [
+            "crypto/x509/v3_ac_tgt.c"
         ],
         "crypto/x509/libcrypto-lib-v3_addr.o" => [
             "crypto/x509/v3_addr.c"
@@ -23423,6 +22572,21 @@ our %unified_info = (
         ],
         "crypto/x509/libcrypto-lib-v3_asid.o" => [
             "crypto/x509/v3_asid.c"
+        ],
+        "crypto/x509/libcrypto-lib-v3_attrdesc.o" => [
+            "crypto/x509/v3_attrdesc.c"
+        ],
+        "crypto/x509/libcrypto-lib-v3_attrmap.o" => [
+            "crypto/x509/v3_attrmap.c"
+        ],
+        "crypto/x509/libcrypto-lib-v3_audit_id.o" => [
+            "crypto/x509/v3_audit_id.c"
+        ],
+        "crypto/x509/libcrypto-lib-v3_authattid.o" => [
+            "crypto/x509/v3_authattid.c"
+        ],
+        "crypto/x509/libcrypto-lib-v3_battcons.o" => [
+            "crypto/x509/v3_battcons.c"
         ],
         "crypto/x509/libcrypto-lib-v3_bcons.o" => [
             "crypto/x509/v3_bcons.c"
@@ -23448,14 +22612,23 @@ our %unified_info = (
         "crypto/x509/libcrypto-lib-v3_genn.o" => [
             "crypto/x509/v3_genn.c"
         ],
+        "crypto/x509/libcrypto-lib-v3_group_ac.o" => [
+            "crypto/x509/v3_group_ac.c"
+        ],
         "crypto/x509/libcrypto-lib-v3_ia5.o" => [
             "crypto/x509/v3_ia5.c"
+        ],
+        "crypto/x509/libcrypto-lib-v3_ind_iss.o" => [
+            "crypto/x509/v3_ind_iss.c"
         ],
         "crypto/x509/libcrypto-lib-v3_info.o" => [
             "crypto/x509/v3_info.c"
         ],
         "crypto/x509/libcrypto-lib-v3_int.o" => [
             "crypto/x509/v3_int.c"
+        ],
+        "crypto/x509/libcrypto-lib-v3_iobo.o" => [
+            "crypto/x509/v3_iobo.c"
         ],
         "crypto/x509/libcrypto-lib-v3_ist.o" => [
             "crypto/x509/v3_ist.c"
@@ -23465,6 +22638,12 @@ our %unified_info = (
         ],
         "crypto/x509/libcrypto-lib-v3_ncons.o" => [
             "crypto/x509/v3_ncons.c"
+        ],
+        "crypto/x509/libcrypto-lib-v3_no_ass.o" => [
+            "crypto/x509/v3_no_ass.c"
+        ],
+        "crypto/x509/libcrypto-lib-v3_no_rev_avail.o" => [
+            "crypto/x509/v3_no_rev_avail.c"
         ],
         "crypto/x509/libcrypto-lib-v3_pci.o" => [
             "crypto/x509/v3_pci.c"
@@ -23487,17 +22666,35 @@ our %unified_info = (
         "crypto/x509/libcrypto-lib-v3_purp.o" => [
             "crypto/x509/v3_purp.c"
         ],
+        "crypto/x509/libcrypto-lib-v3_rolespec.o" => [
+            "crypto/x509/v3_rolespec.c"
+        ],
         "crypto/x509/libcrypto-lib-v3_san.o" => [
             "crypto/x509/v3_san.c"
+        ],
+        "crypto/x509/libcrypto-lib-v3_sda.o" => [
+            "crypto/x509/v3_sda.c"
+        ],
+        "crypto/x509/libcrypto-lib-v3_single_use.o" => [
+            "crypto/x509/v3_single_use.c"
         ],
         "crypto/x509/libcrypto-lib-v3_skid.o" => [
             "crypto/x509/v3_skid.c"
         ],
+        "crypto/x509/libcrypto-lib-v3_soa_id.o" => [
+            "crypto/x509/v3_soa_id.c"
+        ],
         "crypto/x509/libcrypto-lib-v3_sxnet.o" => [
             "crypto/x509/v3_sxnet.c"
         ],
+        "crypto/x509/libcrypto-lib-v3_timespec.o" => [
+            "crypto/x509/v3_timespec.c"
+        ],
         "crypto/x509/libcrypto-lib-v3_tlsf.o" => [
             "crypto/x509/v3_tlsf.c"
+        ],
+        "crypto/x509/libcrypto-lib-v3_usernotice.o" => [
+            "crypto/x509/v3_usernotice.c"
         ],
         "crypto/x509/libcrypto-lib-v3_utf8.o" => [
             "crypto/x509/v3_utf8.c"
@@ -23507,6 +22704,9 @@ our %unified_info = (
         ],
         "crypto/x509/libcrypto-lib-v3err.o" => [
             "crypto/x509/v3err.c"
+        ],
+        "crypto/x509/libcrypto-lib-x509_acert.o" => [
+            "crypto/x509/x509_acert.c"
         ],
         "crypto/x509/libcrypto-lib-x509_att.o" => [
             "crypto/x509/x509_att.c"
@@ -23559,6 +22759,9 @@ our %unified_info = (
         "crypto/x509/libcrypto-lib-x509_vpm.o" => [
             "crypto/x509/x509_vpm.c"
         ],
+        "crypto/x509/libcrypto-lib-x509aset.o" => [
+            "crypto/x509/x509aset.c"
+        ],
         "crypto/x509/libcrypto-lib-x509cset.o" => [
             "crypto/x509/x509cset.c"
         ],
@@ -23586,6 +22789,9 @@ our %unified_info = (
         "crypto/x509/libcrypto-lib-x_exten.o" => [
             "crypto/x509/x_exten.c"
         ],
+        "crypto/x509/libcrypto-lib-x_ietfatt.o" => [
+            "crypto/x509/x_ietfatt.c"
+        ],
         "crypto/x509/libcrypto-lib-x_name.o" => [
             "crypto/x509/x_name.c"
         ],
@@ -23607,146 +22813,6 @@ our %unified_info = (
         "engines/libcrypto-lib-e_padlock.o" => [
             "engines/e_padlock.c"
         ],
-        "fuzz/asn1-test" => [
-            "fuzz/asn1-test-bin-asn1.o",
-            "fuzz/asn1-test-bin-fuzz_rand.o",
-            "fuzz/asn1-test-bin-test-corpus.o"
-        ],
-        "fuzz/asn1-test-bin-asn1.o" => [
-            "fuzz/asn1.c"
-        ],
-        "fuzz/asn1-test-bin-fuzz_rand.o" => [
-            "fuzz/fuzz_rand.c"
-        ],
-        "fuzz/asn1-test-bin-test-corpus.o" => [
-            "fuzz/test-corpus.c"
-        ],
-        "fuzz/asn1parse-test" => [
-            "fuzz/asn1parse-test-bin-asn1parse.o",
-            "fuzz/asn1parse-test-bin-test-corpus.o"
-        ],
-        "fuzz/asn1parse-test-bin-asn1parse.o" => [
-            "fuzz/asn1parse.c"
-        ],
-        "fuzz/asn1parse-test-bin-test-corpus.o" => [
-            "fuzz/test-corpus.c"
-        ],
-        "fuzz/bignum-test" => [
-            "fuzz/bignum-test-bin-bignum.o",
-            "fuzz/bignum-test-bin-test-corpus.o"
-        ],
-        "fuzz/bignum-test-bin-bignum.o" => [
-            "fuzz/bignum.c"
-        ],
-        "fuzz/bignum-test-bin-test-corpus.o" => [
-            "fuzz/test-corpus.c"
-        ],
-        "fuzz/bndiv-test" => [
-            "fuzz/bndiv-test-bin-bndiv.o",
-            "fuzz/bndiv-test-bin-test-corpus.o"
-        ],
-        "fuzz/bndiv-test-bin-bndiv.o" => [
-            "fuzz/bndiv.c"
-        ],
-        "fuzz/bndiv-test-bin-test-corpus.o" => [
-            "fuzz/test-corpus.c"
-        ],
-        "fuzz/client-test" => [
-            "fuzz/client-test-bin-client.o",
-            "fuzz/client-test-bin-fuzz_rand.o",
-            "fuzz/client-test-bin-test-corpus.o"
-        ],
-        "fuzz/client-test-bin-client.o" => [
-            "fuzz/client.c"
-        ],
-        "fuzz/client-test-bin-fuzz_rand.o" => [
-            "fuzz/fuzz_rand.c"
-        ],
-        "fuzz/client-test-bin-test-corpus.o" => [
-            "fuzz/test-corpus.c"
-        ],
-        "fuzz/cmp-test" => [
-            "fuzz/cmp-test-bin-cmp.o",
-            "fuzz/cmp-test-bin-fuzz_rand.o",
-            "fuzz/cmp-test-bin-test-corpus.o"
-        ],
-        "fuzz/cmp-test-bin-cmp.o" => [
-            "fuzz/cmp.c"
-        ],
-        "fuzz/cmp-test-bin-fuzz_rand.o" => [
-            "fuzz/fuzz_rand.c"
-        ],
-        "fuzz/cmp-test-bin-test-corpus.o" => [
-            "fuzz/test-corpus.c"
-        ],
-        "fuzz/cms-test" => [
-            "fuzz/cms-test-bin-cms.o",
-            "fuzz/cms-test-bin-test-corpus.o"
-        ],
-        "fuzz/cms-test-bin-cms.o" => [
-            "fuzz/cms.c"
-        ],
-        "fuzz/cms-test-bin-test-corpus.o" => [
-            "fuzz/test-corpus.c"
-        ],
-        "fuzz/conf-test" => [
-            "fuzz/conf-test-bin-conf.o",
-            "fuzz/conf-test-bin-test-corpus.o"
-        ],
-        "fuzz/conf-test-bin-conf.o" => [
-            "fuzz/conf.c"
-        ],
-        "fuzz/conf-test-bin-test-corpus.o" => [
-            "fuzz/test-corpus.c"
-        ],
-        "fuzz/crl-test" => [
-            "fuzz/crl-test-bin-crl.o",
-            "fuzz/crl-test-bin-test-corpus.o"
-        ],
-        "fuzz/crl-test-bin-crl.o" => [
-            "fuzz/crl.c"
-        ],
-        "fuzz/crl-test-bin-test-corpus.o" => [
-            "fuzz/test-corpus.c"
-        ],
-        "fuzz/ct-test" => [
-            "fuzz/ct-test-bin-ct.o",
-            "fuzz/ct-test-bin-test-corpus.o"
-        ],
-        "fuzz/ct-test-bin-ct.o" => [
-            "fuzz/ct.c"
-        ],
-        "fuzz/ct-test-bin-test-corpus.o" => [
-            "fuzz/test-corpus.c"
-        ],
-        "fuzz/server-test" => [
-            "fuzz/server-test-bin-fuzz_rand.o",
-            "fuzz/server-test-bin-server.o",
-            "fuzz/server-test-bin-test-corpus.o"
-        ],
-        "fuzz/server-test-bin-fuzz_rand.o" => [
-            "fuzz/fuzz_rand.c"
-        ],
-        "fuzz/server-test-bin-server.o" => [
-            "fuzz/server.c"
-        ],
-        "fuzz/server-test-bin-test-corpus.o" => [
-            "fuzz/test-corpus.c"
-        ],
-        "fuzz/x509-test" => [
-            "fuzz/x509-test-bin-fuzz_rand.o",
-            "fuzz/x509-test-bin-test-corpus.o",
-            "fuzz/x509-test-bin-x509.o"
-        ],
-        "fuzz/x509-test-bin-fuzz_rand.o" => [
-            "fuzz/fuzz_rand.c"
-        ],
-        "fuzz/x509-test-bin-test-corpus.o" => [
-            "fuzz/test-corpus.c"
-        ],
-        "fuzz/x509-test-bin-x509.o" => [
-            "fuzz/x509.c"
-        ],
         "libcrypto" => [
             "crypto/aes/libcrypto-lib-aes_cbc.o",
             "crypto/aes/libcrypto-lib-aes_cfb.o",
@@ -23757,6 +22823,7 @@ our %unified_info = (
             "crypto/aes/libcrypto-lib-aes_ofb.o",
             "crypto/aes/libcrypto-lib-aes_wrap.o",
             "crypto/aes/libcrypto-lib-aesv8-armx.o",
+            "crypto/aes/libcrypto-lib-bsaes-armv8.o",
             "crypto/aes/libcrypto-lib-vpaes-armv8.o",
             "crypto/aria/libcrypto-lib-aria.o",
             "crypto/asn1/libcrypto-lib-a_bitstr.o",
@@ -23854,6 +22921,7 @@ our %unified_info = (
             "crypto/bio/libcrypto-lib-bss_conn.o",
             "crypto/bio/libcrypto-lib-bss_core.o",
             "crypto/bio/libcrypto-lib-bss_dgram.o",
+            "crypto/bio/libcrypto-lib-bss_dgram_pair.o",
             "crypto/bio/libcrypto-lib-bss_fd.o",
             "crypto/bio/libcrypto-lib-bss_file.o",
             "crypto/bio/libcrypto-lib-bss_log.o",
@@ -23909,12 +22977,14 @@ our %unified_info = (
             "crypto/cast/libcrypto-lib-c_enc.o",
             "crypto/cast/libcrypto-lib-c_ofb64.o",
             "crypto/cast/libcrypto-lib-c_skey.o",
+            "crypto/chacha/libcrypto-lib-chacha-armv8-sve.o",
             "crypto/chacha/libcrypto-lib-chacha-armv8.o",
             "crypto/cmac/libcrypto-lib-cmac.o",
             "crypto/cmp/libcrypto-lib-cmp_asn.o",
             "crypto/cmp/libcrypto-lib-cmp_client.o",
             "crypto/cmp/libcrypto-lib-cmp_ctx.o",
             "crypto/cmp/libcrypto-lib-cmp_err.o",
+            "crypto/cmp/libcrypto-lib-cmp_genm.o",
             "crypto/cmp/libcrypto-lib-cmp_hdr.o",
             "crypto/cmp/libcrypto-lib-cmp_http.o",
             "crypto/cmp/libcrypto-lib-cmp_msg.o",
@@ -23940,6 +23010,11 @@ our %unified_info = (
             "crypto/cms/libcrypto-lib-cms_rsa.o",
             "crypto/cms/libcrypto-lib-cms_sd.o",
             "crypto/cms/libcrypto-lib-cms_smime.o",
+            "crypto/comp/libcrypto-lib-c_brotli.o",
+            "crypto/comp/libcrypto-lib-c_zlib.o",
+            "crypto/comp/libcrypto-lib-c_zstd.o",
+            "crypto/comp/libcrypto-lib-comp_err.o",
+            "crypto/comp/libcrypto-lib-comp_lib.o",
             "crypto/conf/libcrypto-lib-conf_api.o",
             "crypto/conf/libcrypto-lib-conf_def.o",
             "crypto/conf/libcrypto-lib-conf_err.o",
@@ -24054,6 +23129,9 @@ our %unified_info = (
             "crypto/ec/libcrypto-lib-ecp_nistz256-armv8.o",
             "crypto/ec/libcrypto-lib-ecp_nistz256.o",
             "crypto/ec/libcrypto-lib-ecp_oct.o",
+            "crypto/ec/libcrypto-lib-ecp_sm2p256-armv8.o",
+            "crypto/ec/libcrypto-lib-ecp_sm2p256.o",
+            "crypto/ec/libcrypto-lib-ecp_sm2p256_table.o",
             "crypto/ec/libcrypto-lib-ecp_smpl.o",
             "crypto/ec/libcrypto-lib-ecx_backend.o",
             "crypto/ec/libcrypto-lib-ecx_key.o",
@@ -24092,7 +23170,9 @@ our %unified_info = (
             "crypto/err/libcrypto-lib-err_all.o",
             "crypto/err/libcrypto-lib-err_all_legacy.o",
             "crypto/err/libcrypto-lib-err_blocks.o",
+            "crypto/err/libcrypto-lib-err_mark.o",
             "crypto/err/libcrypto-lib-err_prn.o",
+            "crypto/err/libcrypto-lib-err_save.o",
             "crypto/ess/libcrypto-lib-ess_asn1.o",
             "crypto/ess/libcrypto-lib-ess_err.o",
             "crypto/ess/libcrypto-lib-ess_lib.o",
@@ -24175,7 +23255,9 @@ our %unified_info = (
             "crypto/evp/libcrypto-lib-pmeth_check.o",
             "crypto/evp/libcrypto-lib-pmeth_gn.o",
             "crypto/evp/libcrypto-lib-pmeth_lib.o",
+            "crypto/evp/libcrypto-lib-s_lib.o",
             "crypto/evp/libcrypto-lib-signature.o",
+            "crypto/evp/libcrypto-lib-skeymgmt_meth.o",
             "crypto/ffc/libcrypto-lib-ffc_backend.o",
             "crypto/ffc/libcrypto-lib-ffc_dh.o",
             "crypto/ffc/libcrypto-lib-ffc_key_generate.o",
@@ -24183,7 +23265,11 @@ our %unified_info = (
             "crypto/ffc/libcrypto-lib-ffc_params.o",
             "crypto/ffc/libcrypto-lib-ffc_params_generate.o",
             "crypto/ffc/libcrypto-lib-ffc_params_validate.o",
+            "crypto/hashtable/libcrypto-lib-hashfunc.o",
+            "crypto/hashtable/libcrypto-lib-hashtable.o",
             "crypto/hmac/libcrypto-lib-hmac.o",
+            "crypto/hpke/libcrypto-lib-hpke.o",
+            "crypto/hpke/libcrypto-lib-hpke_util.o",
             "crypto/http/libcrypto-lib-http_client.o",
             "crypto/http/libcrypto-lib-http_err.o",
             "crypto/http/libcrypto-lib-http_lib.o",
@@ -24199,6 +23285,7 @@ our %unified_info = (
             "crypto/libcrypto-lib-armcap.o",
             "crypto/libcrypto-lib-asn1_dsa.o",
             "crypto/libcrypto-lib-bsearch.o",
+            "crypto/libcrypto-lib-comp_methods.o",
             "crypto/libcrypto-lib-context.o",
             "crypto/libcrypto-lib-core_algorithm.o",
             "crypto/libcrypto-lib-core_fetch.o",
@@ -24208,10 +23295,13 @@ our %unified_info = (
             "crypto/libcrypto-lib-cryptlib.o",
             "crypto/libcrypto-lib-ctype.o",
             "crypto/libcrypto-lib-cversion.o",
+            "crypto/libcrypto-lib-defaults.o",
             "crypto/libcrypto-lib-der_writer.o",
+            "crypto/libcrypto-lib-deterministic_nonce.o",
             "crypto/libcrypto-lib-ebcdic.o",
             "crypto/libcrypto-lib-ex_data.o",
             "crypto/libcrypto-lib-getenv.o",
+            "crypto/libcrypto-lib-indicator_core.o",
             "crypto/libcrypto-lib-info.o",
             "crypto/libcrypto-lib-init.o",
             "crypto/libcrypto-lib-initthread.o",
@@ -24228,6 +23318,7 @@ our %unified_info = (
             "crypto/libcrypto-lib-params.o",
             "crypto/libcrypto-lib-params_dup.o",
             "crypto/libcrypto-lib-params_from_text.o",
+            "crypto/libcrypto-lib-params_idx.o",
             "crypto/libcrypto-lib-passphrase.o",
             "crypto/libcrypto-lib-provider.o",
             "crypto/libcrypto-lib-provider_child.o",
@@ -24235,21 +23326,36 @@ our %unified_info = (
             "crypto/libcrypto-lib-provider_core.o",
             "crypto/libcrypto-lib-provider_predefined.o",
             "crypto/libcrypto-lib-punycode.o",
+            "crypto/libcrypto-lib-quic_vlint.o",
             "crypto/libcrypto-lib-self_test_core.o",
+            "crypto/libcrypto-lib-sleep.o",
             "crypto/libcrypto-lib-sparse_array.o",
+            "crypto/libcrypto-lib-ssl_err.o",
             "crypto/libcrypto-lib-threads_lib.o",
             "crypto/libcrypto-lib-threads_none.o",
             "crypto/libcrypto-lib-threads_pthread.o",
             "crypto/libcrypto-lib-threads_win.o",
+            "crypto/libcrypto-lib-time.o",
             "crypto/libcrypto-lib-trace.o",
             "crypto/libcrypto-lib-uid.o",
             "crypto/md4/libcrypto-lib-md4_dgst.o",
             "crypto/md4/libcrypto-lib-md4_one.o",
+            "crypto/md5/libcrypto-lib-md5-aarch64.o",
             "crypto/md5/libcrypto-lib-md5_dgst.o",
             "crypto/md5/libcrypto-lib-md5_one.o",
             "crypto/md5/libcrypto-lib-md5_sha1.o",
             "crypto/mdc2/libcrypto-lib-mdc2_one.o",
             "crypto/mdc2/libcrypto-lib-mdc2dgst.o",
+            "crypto/ml_dsa/libcrypto-lib-ml_dsa_encoders.o",
+            "crypto/ml_dsa/libcrypto-lib-ml_dsa_key.o",
+            "crypto/ml_dsa/libcrypto-lib-ml_dsa_key_compress.o",
+            "crypto/ml_dsa/libcrypto-lib-ml_dsa_matrix.o",
+            "crypto/ml_dsa/libcrypto-lib-ml_dsa_ntt.o",
+            "crypto/ml_dsa/libcrypto-lib-ml_dsa_params.o",
+            "crypto/ml_dsa/libcrypto-lib-ml_dsa_sample.o",
+            "crypto/ml_dsa/libcrypto-lib-ml_dsa_sign.o",
+            "crypto/ml_kem/libcrypto-lib-ml_kem.o",
+            "crypto/modes/libcrypto-lib-aes-gcm-armv8-unroll8_64.o",
             "crypto/modes/libcrypto-lib-aes-gcm-armv8_64.o",
             "crypto/modes/libcrypto-lib-cbc128.o",
             "crypto/modes/libcrypto-lib-ccm128.o",
@@ -24263,6 +23369,7 @@ our %unified_info = (
             "crypto/modes/libcrypto-lib-siv128.o",
             "crypto/modes/libcrypto-lib-wrap128.o",
             "crypto/modes/libcrypto-lib-xts128.o",
+            "crypto/modes/libcrypto-lib-xts128gb.o",
             "crypto/objects/libcrypto-lib-o_names.o",
             "crypto/objects/libcrypto-lib-obj_dat.o",
             "crypto/objects/libcrypto-lib-obj_err.o",
@@ -24327,7 +23434,9 @@ our %unified_info = (
             "crypto/rand/libcrypto-lib-rand_lib.o",
             "crypto/rand/libcrypto-lib-rand_meth.o",
             "crypto/rand/libcrypto-lib-rand_pool.o",
+            "crypto/rand/libcrypto-lib-rand_uniform.o",
             "crypto/rand/libcrypto-lib-randfile.o",
+            "crypto/rbtree/libcrypto-lib-rbtree.o",
             "crypto/rc2/libcrypto-lib-rc2_cbc.o",
             "crypto/rc2/libcrypto-lib-rc2_ecb.o",
             "crypto/rc2/libcrypto-lib-rc2_skey.o",
@@ -24378,13 +23487,27 @@ our %unified_info = (
             "crypto/sha/libcrypto-lib-sha512-armv8.o",
             "crypto/sha/libcrypto-lib-sha512.o",
             "crypto/siphash/libcrypto-lib-siphash.o",
+            "crypto/slh_dsa/libcrypto-lib-slh_adrs.o",
+            "crypto/slh_dsa/libcrypto-lib-slh_dsa.o",
+            "crypto/slh_dsa/libcrypto-lib-slh_dsa_hash_ctx.o",
+            "crypto/slh_dsa/libcrypto-lib-slh_dsa_key.o",
+            "crypto/slh_dsa/libcrypto-lib-slh_fors.o",
+            "crypto/slh_dsa/libcrypto-lib-slh_hash.o",
+            "crypto/slh_dsa/libcrypto-lib-slh_hypertree.o",
+            "crypto/slh_dsa/libcrypto-lib-slh_params.o",
+            "crypto/slh_dsa/libcrypto-lib-slh_wots.o",
+            "crypto/slh_dsa/libcrypto-lib-slh_xmss.o",
             "crypto/sm2/libcrypto-lib-sm2_crypt.o",
             "crypto/sm2/libcrypto-lib-sm2_err.o",
             "crypto/sm2/libcrypto-lib-sm2_key.o",
             "crypto/sm2/libcrypto-lib-sm2_sign.o",
             "crypto/sm3/libcrypto-lib-legacy_sm3.o",
+            "crypto/sm3/libcrypto-lib-sm3-armv8.o",
             "crypto/sm3/libcrypto-lib-sm3.o",
+            "crypto/sm4/libcrypto-lib-sm4-armv8.o",
             "crypto/sm4/libcrypto-lib-sm4.o",
+            "crypto/sm4/libcrypto-lib-vpsm4-armv8.o",
+            "crypto/sm4/libcrypto-lib-vpsm4_ex-armv8.o",
             "crypto/srp/libcrypto-lib-srp_lib.o",
             "crypto/srp/libcrypto-lib-srp_vfy.o",
             "crypto/stack/libcrypto-lib-stack.o",
@@ -24395,6 +23518,12 @@ our %unified_info = (
             "crypto/store/libcrypto-lib-store_register.o",
             "crypto/store/libcrypto-lib-store_result.o",
             "crypto/store/libcrypto-lib-store_strings.o",
+            "crypto/thread/arch/libcrypto-lib-thread_none.o",
+            "crypto/thread/arch/libcrypto-lib-thread_posix.o",
+            "crypto/thread/arch/libcrypto-lib-thread_win.o",
+            "crypto/thread/libcrypto-lib-api.o",
+            "crypto/thread/libcrypto-lib-arch.o",
+            "crypto/thread/libcrypto-lib-internal.o",
             "crypto/ts/libcrypto-lib-ts_asn1.o",
             "crypto/ts/libcrypto-lib-ts_conf.o",
             "crypto/ts/libcrypto-lib-ts_err.o",
@@ -24423,14 +23552,22 @@ our %unified_info = (
             "crypto/x509/libcrypto-lib-pcy_map.o",
             "crypto/x509/libcrypto-lib-pcy_node.o",
             "crypto/x509/libcrypto-lib-pcy_tree.o",
+            "crypto/x509/libcrypto-lib-t_acert.o",
             "crypto/x509/libcrypto-lib-t_crl.o",
             "crypto/x509/libcrypto-lib-t_req.o",
             "crypto/x509/libcrypto-lib-t_x509.o",
+            "crypto/x509/libcrypto-lib-v3_aaa.o",
+            "crypto/x509/libcrypto-lib-v3_ac_tgt.o",
             "crypto/x509/libcrypto-lib-v3_addr.o",
             "crypto/x509/libcrypto-lib-v3_admis.o",
             "crypto/x509/libcrypto-lib-v3_akeya.o",
             "crypto/x509/libcrypto-lib-v3_akid.o",
             "crypto/x509/libcrypto-lib-v3_asid.o",
+            "crypto/x509/libcrypto-lib-v3_attrdesc.o",
+            "crypto/x509/libcrypto-lib-v3_attrmap.o",
+            "crypto/x509/libcrypto-lib-v3_audit_id.o",
+            "crypto/x509/libcrypto-lib-v3_authattid.o",
+            "crypto/x509/libcrypto-lib-v3_battcons.o",
             "crypto/x509/libcrypto-lib-v3_bcons.o",
             "crypto/x509/libcrypto-lib-v3_bitst.o",
             "crypto/x509/libcrypto-lib-v3_conf.o",
@@ -24439,12 +23576,17 @@ our %unified_info = (
             "crypto/x509/libcrypto-lib-v3_enum.o",
             "crypto/x509/libcrypto-lib-v3_extku.o",
             "crypto/x509/libcrypto-lib-v3_genn.o",
+            "crypto/x509/libcrypto-lib-v3_group_ac.o",
             "crypto/x509/libcrypto-lib-v3_ia5.o",
+            "crypto/x509/libcrypto-lib-v3_ind_iss.o",
             "crypto/x509/libcrypto-lib-v3_info.o",
             "crypto/x509/libcrypto-lib-v3_int.o",
+            "crypto/x509/libcrypto-lib-v3_iobo.o",
             "crypto/x509/libcrypto-lib-v3_ist.o",
             "crypto/x509/libcrypto-lib-v3_lib.o",
             "crypto/x509/libcrypto-lib-v3_ncons.o",
+            "crypto/x509/libcrypto-lib-v3_no_ass.o",
+            "crypto/x509/libcrypto-lib-v3_no_rev_avail.o",
             "crypto/x509/libcrypto-lib-v3_pci.o",
             "crypto/x509/libcrypto-lib-v3_pcia.o",
             "crypto/x509/libcrypto-lib-v3_pcons.o",
@@ -24452,13 +23594,20 @@ our %unified_info = (
             "crypto/x509/libcrypto-lib-v3_pmaps.o",
             "crypto/x509/libcrypto-lib-v3_prn.o",
             "crypto/x509/libcrypto-lib-v3_purp.o",
+            "crypto/x509/libcrypto-lib-v3_rolespec.o",
             "crypto/x509/libcrypto-lib-v3_san.o",
+            "crypto/x509/libcrypto-lib-v3_sda.o",
+            "crypto/x509/libcrypto-lib-v3_single_use.o",
             "crypto/x509/libcrypto-lib-v3_skid.o",
+            "crypto/x509/libcrypto-lib-v3_soa_id.o",
             "crypto/x509/libcrypto-lib-v3_sxnet.o",
+            "crypto/x509/libcrypto-lib-v3_timespec.o",
             "crypto/x509/libcrypto-lib-v3_tlsf.o",
+            "crypto/x509/libcrypto-lib-v3_usernotice.o",
             "crypto/x509/libcrypto-lib-v3_utf8.o",
             "crypto/x509/libcrypto-lib-v3_utl.o",
             "crypto/x509/libcrypto-lib-v3err.o",
+            "crypto/x509/libcrypto-lib-x509_acert.o",
             "crypto/x509/libcrypto-lib-x509_att.o",
             "crypto/x509/libcrypto-lib-x509_cmp.o",
             "crypto/x509/libcrypto-lib-x509_d2.o",
@@ -24476,6 +23625,7 @@ our %unified_info = (
             "crypto/x509/libcrypto-lib-x509_v3.o",
             "crypto/x509/libcrypto-lib-x509_vfy.o",
             "crypto/x509/libcrypto-lib-x509_vpm.o",
+            "crypto/x509/libcrypto-lib-x509aset.o",
             "crypto/x509/libcrypto-lib-x509cset.o",
             "crypto/x509/libcrypto-lib-x509name.o",
             "crypto/x509/libcrypto-lib-x509rset.o",
@@ -24485,6 +23635,7 @@ our %unified_info = (
             "crypto/x509/libcrypto-lib-x_attrib.o",
             "crypto/x509/libcrypto-lib-x_crl.o",
             "crypto/x509/libcrypto-lib-x_exten.o",
+            "crypto/x509/libcrypto-lib-x_ietfatt.o",
             "crypto/x509/libcrypto-lib-x_name.o",
             "crypto/x509/libcrypto-lib-x_pubkey.o",
             "crypto/x509/libcrypto-lib-x_req.o",
@@ -24505,19 +23656,19 @@ our %unified_info = (
             "ssl/libssl-lib-d1_srtp.o",
             "ssl/libssl-lib-methods.o",
             "ssl/libssl-lib-pqueue.o",
+            "ssl/libssl-lib-priority_queue.o",
             "ssl/libssl-lib-s3_enc.o",
             "ssl/libssl-lib-s3_lib.o",
             "ssl/libssl-lib-s3_msg.o",
             "ssl/libssl-lib-ssl_asn1.o",
             "ssl/libssl-lib-ssl_cert.o",
+            "ssl/libssl-lib-ssl_cert_comp.o",
             "ssl/libssl-lib-ssl_ciph.o",
             "ssl/libssl-lib-ssl_conf.o",
-            "ssl/libssl-lib-ssl_err.o",
             "ssl/libssl-lib-ssl_err_legacy.o",
             "ssl/libssl-lib-ssl_init.o",
             "ssl/libssl-lib-ssl_lib.o",
             "ssl/libssl-lib-ssl_mcnf.o",
-            "ssl/libssl-lib-ssl_quic.o",
             "ssl/libssl-lib-ssl_rsa.o",
             "ssl/libssl-lib-ssl_rsa_legacy.o",
             "ssl/libssl-lib-ssl_sess.o",
@@ -24530,12 +23681,60 @@ our %unified_info = (
             "ssl/libssl-lib-tls13_enc.o",
             "ssl/libssl-lib-tls_depr.o",
             "ssl/libssl-lib-tls_srp.o",
-            "ssl/record/libssl-lib-dtls1_bitmap.o",
+            "ssl/quic/libssl-lib-cc_newreno.o",
+            "ssl/quic/libssl-lib-json_enc.o",
+            "ssl/quic/libssl-lib-qlog.o",
+            "ssl/quic/libssl-lib-qlog_event_helpers.o",
+            "ssl/quic/libssl-lib-quic_ackm.o",
+            "ssl/quic/libssl-lib-quic_cfq.o",
+            "ssl/quic/libssl-lib-quic_channel.o",
+            "ssl/quic/libssl-lib-quic_demux.o",
+            "ssl/quic/libssl-lib-quic_engine.o",
+            "ssl/quic/libssl-lib-quic_fc.o",
+            "ssl/quic/libssl-lib-quic_fifd.o",
+            "ssl/quic/libssl-lib-quic_impl.o",
+            "ssl/quic/libssl-lib-quic_lcidm.o",
+            "ssl/quic/libssl-lib-quic_method.o",
+            "ssl/quic/libssl-lib-quic_obj.o",
+            "ssl/quic/libssl-lib-quic_port.o",
+            "ssl/quic/libssl-lib-quic_rcidm.o",
+            "ssl/quic/libssl-lib-quic_reactor.o",
+            "ssl/quic/libssl-lib-quic_reactor_wait_ctx.o",
+            "ssl/quic/libssl-lib-quic_record_rx.o",
+            "ssl/quic/libssl-lib-quic_record_shared.o",
+            "ssl/quic/libssl-lib-quic_record_tx.o",
+            "ssl/quic/libssl-lib-quic_record_util.o",
+            "ssl/quic/libssl-lib-quic_rstream.o",
+            "ssl/quic/libssl-lib-quic_rx_depack.o",
+            "ssl/quic/libssl-lib-quic_srt_gen.o",
+            "ssl/quic/libssl-lib-quic_srtm.o",
+            "ssl/quic/libssl-lib-quic_sstream.o",
+            "ssl/quic/libssl-lib-quic_statm.o",
+            "ssl/quic/libssl-lib-quic_stream_map.o",
+            "ssl/quic/libssl-lib-quic_strm_reas.o",
+            "ssl/quic/libssl-lib-quic_thread_assist.o",
+            "ssl/quic/libssl-lib-quic_tls.o",
+            "ssl/quic/libssl-lib-quic_tls_api.o",
+            "ssl/quic/libssl-lib-quic_trace.o",
+            "ssl/quic/libssl-lib-quic_tserver.o",
+            "ssl/quic/libssl-lib-quic_txp.o",
+            "ssl/quic/libssl-lib-quic_txpim.o",
+            "ssl/quic/libssl-lib-quic_types.o",
+            "ssl/quic/libssl-lib-quic_wire.o",
+            "ssl/quic/libssl-lib-quic_wire_pkt.o",
+            "ssl/quic/libssl-lib-uint_set.o",
             "ssl/record/libssl-lib-rec_layer_d1.o",
             "ssl/record/libssl-lib-rec_layer_s3.o",
-            "ssl/record/libssl-lib-ssl3_buffer.o",
-            "ssl/record/libssl-lib-ssl3_record.o",
-            "ssl/record/libssl-lib-ssl3_record_tls13.o",
+            "ssl/record/methods/libssl-lib-dtls_meth.o",
+            "ssl/record/methods/libssl-lib-ssl3_meth.o",
+            "ssl/record/methods/libssl-lib-tls13_meth.o",
+            "ssl/record/methods/libssl-lib-tls1_meth.o",
+            "ssl/record/methods/libssl-lib-tls_common.o",
+            "ssl/record/methods/libssl-lib-tls_multib.o",
+            "ssl/record/methods/libssl-lib-tlsany_meth.o",
+            "ssl/rio/libssl-lib-poll_builder.o",
+            "ssl/rio/libssl-lib-poll_immediate.o",
+            "ssl/rio/libssl-lib-rio_notifier.o",
             "ssl/statem/libssl-lib-extensions.o",
             "ssl/statem/libssl-lib-extensions_clnt.o",
             "ssl/statem/libssl-lib-extensions_cust.o",
@@ -24544,7 +23743,6 @@ our %unified_info = (
             "ssl/statem/libssl-lib-statem_clnt.o",
             "ssl/statem/libssl-lib-statem_dtls.o",
             "ssl/statem/libssl-lib-statem_lib.o",
-            "ssl/statem/libssl-lib-statem_quic.o",
             "ssl/statem/libssl-lib-statem_srvr.o"
         ],
         "providers/common/der/libcommon-lib-der_digests_gen.o" => [
@@ -24574,11 +23772,23 @@ our %unified_info = (
         "providers/common/der/libcommon-lib-der_ecx_key.o" => [
             "providers/common/der/der_ecx_key.c"
         ],
+        "providers/common/der/libcommon-lib-der_ml_dsa_gen.o" => [
+            "providers/common/der/der_ml_dsa_gen.c"
+        ],
+        "providers/common/der/libcommon-lib-der_ml_dsa_key.o" => [
+            "providers/common/der/der_ml_dsa_key.c"
+        ],
         "providers/common/der/libcommon-lib-der_rsa_gen.o" => [
             "providers/common/der/der_rsa_gen.c"
         ],
         "providers/common/der/libcommon-lib-der_rsa_key.o" => [
             "providers/common/der/der_rsa_key.c"
+        ],
+        "providers/common/der/libcommon-lib-der_slh_dsa_gen.o" => [
+            "providers/common/der/der_slh_dsa_gen.c"
+        ],
+        "providers/common/der/libcommon-lib-der_slh_dsa_key.o" => [
+            "providers/common/der/der_slh_dsa_key.c"
         ],
         "providers/common/der/libcommon-lib-der_wrap_gen.o" => [
             "providers/common/der/der_wrap_gen.c"
@@ -24646,15 +23856,15 @@ our %unified_info = (
         "providers/common/libfips-lib-securitycheck_fips.o" => [
             "providers/common/securitycheck_fips.c"
         ],
-        "providers/evp_extra_test-bin-legacyprov.o" => [
-            "providers/legacyprov.c"
-        ],
         "providers/fips" => [
             "providers/fips.ld",
             "providers/fips/fips-dso-fips_entry.o"
         ],
         "providers/fips/fips-dso-fips_entry.o" => [
             "providers/fips/fips_entry.c"
+        ],
+        "providers/fips/libfips-lib-fipsindicator.o" => [
+            "providers/fips/fipsindicator.c"
         ],
         "providers/fips/libfips-lib-fipsprov.o" => [
             "providers/fips/fipsprov.c"
@@ -24674,20 +23884,11 @@ our %unified_info = (
         "providers/implementations/asymciphers/libfips-lib-rsa_enc.o" => [
             "providers/implementations/asymciphers/rsa_enc.c"
         ],
-        "providers/implementations/ciphers/libcommon-lib-ciphercommon.o" => [
-            "providers/implementations/ciphers/ciphercommon.c"
-        ],
         "providers/implementations/ciphers/libcommon-lib-ciphercommon_block.o" => [
             "providers/implementations/ciphers/ciphercommon_block.c"
         ],
-        "providers/implementations/ciphers/libcommon-lib-ciphercommon_ccm.o" => [
-            "providers/implementations/ciphers/ciphercommon_ccm.c"
-        ],
         "providers/implementations/ciphers/libcommon-lib-ciphercommon_ccm_hw.o" => [
             "providers/implementations/ciphers/ciphercommon_ccm_hw.c"
-        ],
-        "providers/implementations/ciphers/libcommon-lib-ciphercommon_gcm.o" => [
-            "providers/implementations/ciphers/ciphercommon_gcm.c"
         ],
         "providers/implementations/ciphers/libcommon-lib-ciphercommon_gcm_hw.o" => [
             "providers/implementations/ciphers/ciphercommon_gcm_hw.c"
@@ -24718,6 +23919,15 @@ our %unified_info = (
         ],
         "providers/implementations/ciphers/libdefault-lib-cipher_aes_gcm_hw.o" => [
             "providers/implementations/ciphers/cipher_aes_gcm_hw.c"
+        ],
+        "providers/implementations/ciphers/libdefault-lib-cipher_aes_gcm_siv.o" => [
+            "providers/implementations/ciphers/cipher_aes_gcm_siv.c"
+        ],
+        "providers/implementations/ciphers/libdefault-lib-cipher_aes_gcm_siv_hw.o" => [
+            "providers/implementations/ciphers/cipher_aes_gcm_siv_hw.c"
+        ],
+        "providers/implementations/ciphers/libdefault-lib-cipher_aes_gcm_siv_polyval.o" => [
+            "providers/implementations/ciphers/cipher_aes_gcm_siv_polyval.c"
         ],
         "providers/implementations/ciphers/libdefault-lib-cipher_aes_hw.o" => [
             "providers/implementations/ciphers/cipher_aes_hw.c"
@@ -24791,8 +24001,26 @@ our %unified_info = (
         "providers/implementations/ciphers/libdefault-lib-cipher_sm4.o" => [
             "providers/implementations/ciphers/cipher_sm4.c"
         ],
+        "providers/implementations/ciphers/libdefault-lib-cipher_sm4_ccm.o" => [
+            "providers/implementations/ciphers/cipher_sm4_ccm.c"
+        ],
+        "providers/implementations/ciphers/libdefault-lib-cipher_sm4_ccm_hw.o" => [
+            "providers/implementations/ciphers/cipher_sm4_ccm_hw.c"
+        ],
+        "providers/implementations/ciphers/libdefault-lib-cipher_sm4_gcm.o" => [
+            "providers/implementations/ciphers/cipher_sm4_gcm.c"
+        ],
+        "providers/implementations/ciphers/libdefault-lib-cipher_sm4_gcm_hw.o" => [
+            "providers/implementations/ciphers/cipher_sm4_gcm_hw.c"
+        ],
         "providers/implementations/ciphers/libdefault-lib-cipher_sm4_hw.o" => [
             "providers/implementations/ciphers/cipher_sm4_hw.c"
+        ],
+        "providers/implementations/ciphers/libdefault-lib-cipher_sm4_xts.o" => [
+            "providers/implementations/ciphers/cipher_sm4_xts.c"
+        ],
+        "providers/implementations/ciphers/libdefault-lib-cipher_sm4_xts_hw.o" => [
+            "providers/implementations/ciphers/cipher_sm4_xts_hw.c"
         ],
         "providers/implementations/ciphers/libdefault-lib-cipher_tdes.o" => [
             "providers/implementations/ciphers/cipher_tdes.c"
@@ -24814,6 +24042,15 @@ our %unified_info = (
         ],
         "providers/implementations/ciphers/libdefault-lib-cipher_tdes_wrap_hw.o" => [
             "providers/implementations/ciphers/cipher_tdes_wrap_hw.c"
+        ],
+        "providers/implementations/ciphers/libdefault-lib-ciphercommon.o" => [
+            "providers/implementations/ciphers/ciphercommon.c"
+        ],
+        "providers/implementations/ciphers/libdefault-lib-ciphercommon_ccm.o" => [
+            "providers/implementations/ciphers/ciphercommon_ccm.c"
+        ],
+        "providers/implementations/ciphers/libdefault-lib-ciphercommon_gcm.o" => [
+            "providers/implementations/ciphers/ciphercommon_gcm.c"
         ],
         "providers/implementations/ciphers/libfips-lib-cipher_aes.o" => [
             "providers/implementations/ciphers/cipher_aes.c"
@@ -24872,6 +24109,15 @@ our %unified_info = (
         "providers/implementations/ciphers/libfips-lib-cipher_tdes_hw.o" => [
             "providers/implementations/ciphers/cipher_tdes_hw.c"
         ],
+        "providers/implementations/ciphers/libfips-lib-ciphercommon.o" => [
+            "providers/implementations/ciphers/ciphercommon.c"
+        ],
+        "providers/implementations/ciphers/libfips-lib-ciphercommon_ccm.o" => [
+            "providers/implementations/ciphers/ciphercommon_ccm.c"
+        ],
+        "providers/implementations/ciphers/libfips-lib-ciphercommon_gcm.o" => [
+            "providers/implementations/ciphers/ciphercommon_gcm.c"
+        ],
         "providers/implementations/ciphers/liblegacy-lib-cipher_blowfish.o" => [
             "providers/implementations/ciphers/cipher_blowfish.c"
         ],
@@ -24929,8 +24175,8 @@ our %unified_info = (
         "providers/implementations/ciphers/liblegacy-lib-cipher_tdes_common.o" => [
             "providers/implementations/ciphers/cipher_tdes_common.c"
         ],
-        "providers/implementations/digests/libcommon-lib-digestcommon.o" => [
-            "providers/implementations/digests/digestcommon.c"
+        "providers/implementations/ciphers/liblegacy-lib-ciphercommon.o" => [
+            "providers/implementations/ciphers/ciphercommon.c"
         ],
         "providers/implementations/digests/libdefault-lib-blake2_prov.o" => [
             "providers/implementations/digests/blake2_prov.c"
@@ -24940,6 +24186,9 @@ our %unified_info = (
         ],
         "providers/implementations/digests/libdefault-lib-blake2s_prov.o" => [
             "providers/implementations/digests/blake2s_prov.c"
+        ],
+        "providers/implementations/digests/libdefault-lib-digestcommon.o" => [
+            "providers/implementations/digests/digestcommon.c"
         ],
         "providers/implementations/digests/libdefault-lib-md5_prov.o" => [
             "providers/implementations/digests/md5_prov.c"
@@ -24962,11 +24211,17 @@ our %unified_info = (
         "providers/implementations/digests/libdefault-lib-sm3_prov.o" => [
             "providers/implementations/digests/sm3_prov.c"
         ],
+        "providers/implementations/digests/libfips-lib-digestcommon.o" => [
+            "providers/implementations/digests/digestcommon.c"
+        ],
         "providers/implementations/digests/libfips-lib-sha2_prov.o" => [
             "providers/implementations/digests/sha2_prov.c"
         ],
         "providers/implementations/digests/libfips-lib-sha3_prov.o" => [
             "providers/implementations/digests/sha3_prov.c"
+        ],
+        "providers/implementations/digests/liblegacy-lib-digestcommon.o" => [
+            "providers/implementations/digests/digestcommon.c"
         ],
         "providers/implementations/digests/liblegacy-lib-md4_prov.o" => [
             "providers/implementations/digests/md4_prov.c"
@@ -25013,6 +24268,15 @@ our %unified_info = (
         "providers/implementations/encode_decode/libdefault-lib-endecoder_common.o" => [
             "providers/implementations/encode_decode/endecoder_common.c"
         ],
+        "providers/implementations/encode_decode/libdefault-lib-ml_common_codecs.o" => [
+            "providers/implementations/encode_decode/ml_common_codecs.c"
+        ],
+        "providers/implementations/encode_decode/libdefault-lib-ml_dsa_codecs.o" => [
+            "providers/implementations/encode_decode/ml_dsa_codecs.c"
+        ],
+        "providers/implementations/encode_decode/libdefault-lib-ml_kem_codecs.o" => [
+            "providers/implementations/encode_decode/ml_kem_codecs.c"
+        ],
         "providers/implementations/exchange/libdefault-lib-dh_exch.o" => [
             "providers/implementations/exchange/dh_exch.c"
         ],
@@ -25037,8 +24301,14 @@ our %unified_info = (
         "providers/implementations/exchange/libfips-lib-kdf_exch.o" => [
             "providers/implementations/exchange/kdf_exch.c"
         ],
+        "providers/implementations/kdfs/libdefault-lib-argon2.o" => [
+            "providers/implementations/kdfs/argon2.c"
+        ],
         "providers/implementations/kdfs/libdefault-lib-hkdf.o" => [
             "providers/implementations/kdfs/hkdf.c"
+        ],
+        "providers/implementations/kdfs/libdefault-lib-hmacdrbg_kdf.o" => [
+            "providers/implementations/kdfs/hmacdrbg_kdf.c"
         ],
         "providers/implementations/kdfs/libdefault-lib-kbkdf.o" => [
             "providers/implementations/kdfs/kbkdf.c"
@@ -25097,11 +24367,38 @@ our %unified_info = (
         "providers/implementations/kdfs/liblegacy-lib-pbkdf1.o" => [
             "providers/implementations/kdfs/pbkdf1.c"
         ],
+        "providers/implementations/kdfs/liblegacy-lib-pvkkdf.o" => [
+            "providers/implementations/kdfs/pvkkdf.c"
+        ],
+        "providers/implementations/kem/libdefault-lib-ec_kem.o" => [
+            "providers/implementations/kem/ec_kem.c"
+        ],
+        "providers/implementations/kem/libdefault-lib-ecx_kem.o" => [
+            "providers/implementations/kem/ecx_kem.c"
+        ],
+        "providers/implementations/kem/libdefault-lib-kem_util.o" => [
+            "providers/implementations/kem/kem_util.c"
+        ],
+        "providers/implementations/kem/libdefault-lib-ml_kem_kem.o" => [
+            "providers/implementations/kem/ml_kem_kem.c"
+        ],
+        "providers/implementations/kem/libdefault-lib-mlx_kem.o" => [
+            "providers/implementations/kem/mlx_kem.c"
+        ],
         "providers/implementations/kem/libdefault-lib-rsa_kem.o" => [
             "providers/implementations/kem/rsa_kem.c"
         ],
+        "providers/implementations/kem/libfips-lib-ml_kem_kem.o" => [
+            "providers/implementations/kem/ml_kem_kem.c"
+        ],
+        "providers/implementations/kem/libfips-lib-mlx_kem.o" => [
+            "providers/implementations/kem/mlx_kem.c"
+        ],
         "providers/implementations/kem/libfips-lib-rsa_kem.o" => [
             "providers/implementations/kem/rsa_kem.c"
+        ],
+        "providers/implementations/kem/libtemplate-lib-template_kem.o" => [
+            "providers/implementations/kem/template_kem.c"
         ],
         "providers/implementations/keymgmt/libdefault-lib-dh_kmgmt.o" => [
             "providers/implementations/keymgmt/dh_kmgmt.c"
@@ -25121,8 +24418,20 @@ our %unified_info = (
         "providers/implementations/keymgmt/libdefault-lib-mac_legacy_kmgmt.o" => [
             "providers/implementations/keymgmt/mac_legacy_kmgmt.c"
         ],
+        "providers/implementations/keymgmt/libdefault-lib-ml_dsa_kmgmt.o" => [
+            "providers/implementations/keymgmt/ml_dsa_kmgmt.c"
+        ],
+        "providers/implementations/keymgmt/libdefault-lib-ml_kem_kmgmt.o" => [
+            "providers/implementations/keymgmt/ml_kem_kmgmt.c"
+        ],
+        "providers/implementations/keymgmt/libdefault-lib-mlx_kmgmt.o" => [
+            "providers/implementations/keymgmt/mlx_kmgmt.c"
+        ],
         "providers/implementations/keymgmt/libdefault-lib-rsa_kmgmt.o" => [
             "providers/implementations/keymgmt/rsa_kmgmt.c"
+        ],
+        "providers/implementations/keymgmt/libdefault-lib-slh_dsa_kmgmt.o" => [
+            "providers/implementations/keymgmt/slh_dsa_kmgmt.c"
         ],
         "providers/implementations/keymgmt/libfips-lib-dh_kmgmt.o" => [
             "providers/implementations/keymgmt/dh_kmgmt.c"
@@ -25142,8 +24451,23 @@ our %unified_info = (
         "providers/implementations/keymgmt/libfips-lib-mac_legacy_kmgmt.o" => [
             "providers/implementations/keymgmt/mac_legacy_kmgmt.c"
         ],
+        "providers/implementations/keymgmt/libfips-lib-ml_dsa_kmgmt.o" => [
+            "providers/implementations/keymgmt/ml_dsa_kmgmt.c"
+        ],
+        "providers/implementations/keymgmt/libfips-lib-ml_kem_kmgmt.o" => [
+            "providers/implementations/keymgmt/ml_kem_kmgmt.c"
+        ],
+        "providers/implementations/keymgmt/libfips-lib-mlx_kmgmt.o" => [
+            "providers/implementations/keymgmt/mlx_kmgmt.c"
+        ],
         "providers/implementations/keymgmt/libfips-lib-rsa_kmgmt.o" => [
             "providers/implementations/keymgmt/rsa_kmgmt.c"
+        ],
+        "providers/implementations/keymgmt/libfips-lib-slh_dsa_kmgmt.o" => [
+            "providers/implementations/keymgmt/slh_dsa_kmgmt.c"
+        ],
+        "providers/implementations/keymgmt/libtemplate-lib-template_kmgmt.o" => [
+            "providers/implementations/keymgmt/template_kmgmt.c"
         ],
         "providers/implementations/macs/libdefault-lib-blake2b_mac.o" => [
             "providers/implementations/macs/blake2b_mac.c"
@@ -25181,9 +24505,6 @@ our %unified_info = (
         "providers/implementations/macs/libfips-lib-kmac_prov.o" => [
             "providers/implementations/macs/kmac_prov.c"
         ],
-        "providers/implementations/rands/libdefault-lib-crngt.o" => [
-            "providers/implementations/rands/crngt.c"
-        ],
         "providers/implementations/rands/libdefault-lib-drbg.o" => [
             "providers/implementations/rands/drbg.c"
         ],
@@ -25199,11 +24520,11 @@ our %unified_info = (
         "providers/implementations/rands/libdefault-lib-seed_src.o" => [
             "providers/implementations/rands/seed_src.c"
         ],
+        "providers/implementations/rands/libdefault-lib-seed_src_jitter.o" => [
+            "providers/implementations/rands/seed_src_jitter.c"
+        ],
         "providers/implementations/rands/libdefault-lib-test_rng.o" => [
             "providers/implementations/rands/test_rng.c"
-        ],
-        "providers/implementations/rands/libfips-lib-crngt.o" => [
-            "providers/implementations/rands/crngt.c"
         ],
         "providers/implementations/rands/libfips-lib-drbg.o" => [
             "providers/implementations/rands/drbg.c"
@@ -25217,11 +24538,14 @@ our %unified_info = (
         "providers/implementations/rands/libfips-lib-drbg_hmac.o" => [
             "providers/implementations/rands/drbg_hmac.c"
         ],
+        "providers/implementations/rands/libfips-lib-fips_crng_test.o" => [
+            "providers/implementations/rands/fips_crng_test.c"
+        ],
         "providers/implementations/rands/libfips-lib-test_rng.o" => [
             "providers/implementations/rands/test_rng.c"
         ],
-        "providers/implementations/rands/seeding/libdefault-lib-rand_cpu_x86.o" => [
-            "providers/implementations/rands/seeding/rand_cpu_x86.c"
+        "providers/implementations/rands/seeding/libdefault-lib-rand_cpu_arm64.o" => [
+            "providers/implementations/rands/seeding/rand_cpu_arm64.c"
         ],
         "providers/implementations/rands/seeding/libdefault-lib-rand_tsc.o" => [
             "providers/implementations/rands/seeding/rand_tsc.c"
@@ -25244,8 +24568,14 @@ our %unified_info = (
         "providers/implementations/signature/libdefault-lib-mac_legacy_sig.o" => [
             "providers/implementations/signature/mac_legacy_sig.c"
         ],
+        "providers/implementations/signature/libdefault-lib-ml_dsa_sig.o" => [
+            "providers/implementations/signature/ml_dsa_sig.c"
+        ],
         "providers/implementations/signature/libdefault-lib-rsa_sig.o" => [
             "providers/implementations/signature/rsa_sig.c"
+        ],
+        "providers/implementations/signature/libdefault-lib-slh_dsa_sig.o" => [
+            "providers/implementations/signature/slh_dsa_sig.c"
         ],
         "providers/implementations/signature/libdefault-lib-sm2_sig.o" => [
             "providers/implementations/signature/sm2_sig.c"
@@ -25262,8 +24592,26 @@ our %unified_info = (
         "providers/implementations/signature/libfips-lib-mac_legacy_sig.o" => [
             "providers/implementations/signature/mac_legacy_sig.c"
         ],
+        "providers/implementations/signature/libfips-lib-ml_dsa_sig.o" => [
+            "providers/implementations/signature/ml_dsa_sig.c"
+        ],
         "providers/implementations/signature/libfips-lib-rsa_sig.o" => [
             "providers/implementations/signature/rsa_sig.c"
+        ],
+        "providers/implementations/signature/libfips-lib-slh_dsa_sig.o" => [
+            "providers/implementations/signature/slh_dsa_sig.c"
+        ],
+        "providers/implementations/skeymgmt/libdefault-lib-aes_skmgmt.o" => [
+            "providers/implementations/skeymgmt/aes_skmgmt.c"
+        ],
+        "providers/implementations/skeymgmt/libdefault-lib-generic.o" => [
+            "providers/implementations/skeymgmt/generic.c"
+        ],
+        "providers/implementations/skeymgmt/libfips-lib-aes_skmgmt.o" => [
+            "providers/implementations/skeymgmt/aes_skmgmt.c"
+        ],
+        "providers/implementations/skeymgmt/libfips-lib-generic.o" => [
+            "providers/implementations/skeymgmt/generic.c"
         ],
         "providers/implementations/storemgmt/libdefault-lib-file_store.o" => [
             "providers/implementations/storemgmt/file_store.c"
@@ -25288,20 +24636,20 @@ our %unified_info = (
             "providers/common/der/libcommon-lib-der_ec_sig.o",
             "providers/common/der/libcommon-lib-der_ecx_gen.o",
             "providers/common/der/libcommon-lib-der_ecx_key.o",
+            "providers/common/der/libcommon-lib-der_ml_dsa_gen.o",
+            "providers/common/der/libcommon-lib-der_ml_dsa_key.o",
             "providers/common/der/libcommon-lib-der_rsa_gen.o",
             "providers/common/der/libcommon-lib-der_rsa_key.o",
+            "providers/common/der/libcommon-lib-der_slh_dsa_gen.o",
+            "providers/common/der/libcommon-lib-der_slh_dsa_key.o",
             "providers/common/der/libcommon-lib-der_wrap_gen.o",
             "providers/common/libcommon-lib-provider_ctx.o",
             "providers/common/libcommon-lib-provider_err.o",
-            "providers/implementations/ciphers/libcommon-lib-ciphercommon.o",
             "providers/implementations/ciphers/libcommon-lib-ciphercommon_block.o",
-            "providers/implementations/ciphers/libcommon-lib-ciphercommon_ccm.o",
             "providers/implementations/ciphers/libcommon-lib-ciphercommon_ccm_hw.o",
-            "providers/implementations/ciphers/libcommon-lib-ciphercommon_gcm.o",
             "providers/implementations/ciphers/libcommon-lib-ciphercommon_gcm_hw.o",
             "providers/implementations/ciphers/libcommon-lib-ciphercommon_hw.o",
-            "providers/implementations/digests/libcommon-lib-digestcommon.o",
-            "ssl/record/libcommon-lib-tls_pad.o"
+            "ssl/record/methods/libcommon-lib-tls_pad.o"
         ],
         "providers/libcrypto-lib-baseprov.o" => [
             "providers/baseprov.c"
@@ -25337,6 +24685,9 @@ our %unified_info = (
             "providers/implementations/ciphers/libdefault-lib-cipher_aes_ccm_hw.o",
             "providers/implementations/ciphers/libdefault-lib-cipher_aes_gcm.o",
             "providers/implementations/ciphers/libdefault-lib-cipher_aes_gcm_hw.o",
+            "providers/implementations/ciphers/libdefault-lib-cipher_aes_gcm_siv.o",
+            "providers/implementations/ciphers/libdefault-lib-cipher_aes_gcm_siv_hw.o",
+            "providers/implementations/ciphers/libdefault-lib-cipher_aes_gcm_siv_polyval.o",
             "providers/implementations/ciphers/libdefault-lib-cipher_aes_hw.o",
             "providers/implementations/ciphers/libdefault-lib-cipher_aes_ocb.o",
             "providers/implementations/ciphers/libdefault-lib-cipher_aes_ocb_hw.o",
@@ -25361,7 +24712,13 @@ our %unified_info = (
             "providers/implementations/ciphers/libdefault-lib-cipher_cts.o",
             "providers/implementations/ciphers/libdefault-lib-cipher_null.o",
             "providers/implementations/ciphers/libdefault-lib-cipher_sm4.o",
+            "providers/implementations/ciphers/libdefault-lib-cipher_sm4_ccm.o",
+            "providers/implementations/ciphers/libdefault-lib-cipher_sm4_ccm_hw.o",
+            "providers/implementations/ciphers/libdefault-lib-cipher_sm4_gcm.o",
+            "providers/implementations/ciphers/libdefault-lib-cipher_sm4_gcm_hw.o",
             "providers/implementations/ciphers/libdefault-lib-cipher_sm4_hw.o",
+            "providers/implementations/ciphers/libdefault-lib-cipher_sm4_xts.o",
+            "providers/implementations/ciphers/libdefault-lib-cipher_sm4_xts_hw.o",
             "providers/implementations/ciphers/libdefault-lib-cipher_tdes.o",
             "providers/implementations/ciphers/libdefault-lib-cipher_tdes_common.o",
             "providers/implementations/ciphers/libdefault-lib-cipher_tdes_default.o",
@@ -25369,9 +24726,13 @@ our %unified_info = (
             "providers/implementations/ciphers/libdefault-lib-cipher_tdes_hw.o",
             "providers/implementations/ciphers/libdefault-lib-cipher_tdes_wrap.o",
             "providers/implementations/ciphers/libdefault-lib-cipher_tdes_wrap_hw.o",
+            "providers/implementations/ciphers/libdefault-lib-ciphercommon.o",
+            "providers/implementations/ciphers/libdefault-lib-ciphercommon_ccm.o",
+            "providers/implementations/ciphers/libdefault-lib-ciphercommon_gcm.o",
             "providers/implementations/digests/libdefault-lib-blake2_prov.o",
             "providers/implementations/digests/libdefault-lib-blake2b_prov.o",
             "providers/implementations/digests/libdefault-lib-blake2s_prov.o",
+            "providers/implementations/digests/libdefault-lib-digestcommon.o",
             "providers/implementations/digests/libdefault-lib-md5_prov.o",
             "providers/implementations/digests/libdefault-lib-md5_sha1_prov.o",
             "providers/implementations/digests/libdefault-lib-null_prov.o",
@@ -25390,11 +24751,16 @@ our %unified_info = (
             "providers/implementations/encode_decode/libdefault-lib-encode_key2ms.o",
             "providers/implementations/encode_decode/libdefault-lib-encode_key2text.o",
             "providers/implementations/encode_decode/libdefault-lib-endecoder_common.o",
+            "providers/implementations/encode_decode/libdefault-lib-ml_common_codecs.o",
+            "providers/implementations/encode_decode/libdefault-lib-ml_dsa_codecs.o",
+            "providers/implementations/encode_decode/libdefault-lib-ml_kem_codecs.o",
             "providers/implementations/exchange/libdefault-lib-dh_exch.o",
             "providers/implementations/exchange/libdefault-lib-ecdh_exch.o",
             "providers/implementations/exchange/libdefault-lib-ecx_exch.o",
             "providers/implementations/exchange/libdefault-lib-kdf_exch.o",
+            "providers/implementations/kdfs/libdefault-lib-argon2.o",
             "providers/implementations/kdfs/libdefault-lib-hkdf.o",
+            "providers/implementations/kdfs/libdefault-lib-hmacdrbg_kdf.o",
             "providers/implementations/kdfs/libdefault-lib-kbkdf.o",
             "providers/implementations/kdfs/libdefault-lib-krb5kdf.o",
             "providers/implementations/kdfs/libdefault-lib-pbkdf2.o",
@@ -25405,6 +24771,11 @@ our %unified_info = (
             "providers/implementations/kdfs/libdefault-lib-sskdf.o",
             "providers/implementations/kdfs/libdefault-lib-tls1_prf.o",
             "providers/implementations/kdfs/libdefault-lib-x942kdf.o",
+            "providers/implementations/kem/libdefault-lib-ec_kem.o",
+            "providers/implementations/kem/libdefault-lib-ecx_kem.o",
+            "providers/implementations/kem/libdefault-lib-kem_util.o",
+            "providers/implementations/kem/libdefault-lib-ml_kem_kem.o",
+            "providers/implementations/kem/libdefault-lib-mlx_kem.o",
             "providers/implementations/kem/libdefault-lib-rsa_kem.o",
             "providers/implementations/keymgmt/libdefault-lib-dh_kmgmt.o",
             "providers/implementations/keymgmt/libdefault-lib-dsa_kmgmt.o",
@@ -25412,7 +24783,11 @@ our %unified_info = (
             "providers/implementations/keymgmt/libdefault-lib-ecx_kmgmt.o",
             "providers/implementations/keymgmt/libdefault-lib-kdf_legacy_kmgmt.o",
             "providers/implementations/keymgmt/libdefault-lib-mac_legacy_kmgmt.o",
+            "providers/implementations/keymgmt/libdefault-lib-ml_dsa_kmgmt.o",
+            "providers/implementations/keymgmt/libdefault-lib-ml_kem_kmgmt.o",
+            "providers/implementations/keymgmt/libdefault-lib-mlx_kmgmt.o",
             "providers/implementations/keymgmt/libdefault-lib-rsa_kmgmt.o",
+            "providers/implementations/keymgmt/libdefault-lib-slh_dsa_kmgmt.o",
             "providers/implementations/macs/libdefault-lib-blake2b_mac.o",
             "providers/implementations/macs/libdefault-lib-blake2s_mac.o",
             "providers/implementations/macs/libdefault-lib-cmac_prov.o",
@@ -25421,14 +24796,14 @@ our %unified_info = (
             "providers/implementations/macs/libdefault-lib-kmac_prov.o",
             "providers/implementations/macs/libdefault-lib-poly1305_prov.o",
             "providers/implementations/macs/libdefault-lib-siphash_prov.o",
-            "providers/implementations/rands/libdefault-lib-crngt.o",
             "providers/implementations/rands/libdefault-lib-drbg.o",
             "providers/implementations/rands/libdefault-lib-drbg_ctr.o",
             "providers/implementations/rands/libdefault-lib-drbg_hash.o",
             "providers/implementations/rands/libdefault-lib-drbg_hmac.o",
             "providers/implementations/rands/libdefault-lib-seed_src.o",
+            "providers/implementations/rands/libdefault-lib-seed_src_jitter.o",
             "providers/implementations/rands/libdefault-lib-test_rng.o",
-            "providers/implementations/rands/seeding/libdefault-lib-rand_cpu_x86.o",
+            "providers/implementations/rands/seeding/libdefault-lib-rand_cpu_arm64.o",
             "providers/implementations/rands/seeding/libdefault-lib-rand_tsc.o",
             "providers/implementations/rands/seeding/libdefault-lib-rand_unix.o",
             "providers/implementations/rands/seeding/libdefault-lib-rand_win.o",
@@ -25436,11 +24811,15 @@ our %unified_info = (
             "providers/implementations/signature/libdefault-lib-ecdsa_sig.o",
             "providers/implementations/signature/libdefault-lib-eddsa_sig.o",
             "providers/implementations/signature/libdefault-lib-mac_legacy_sig.o",
+            "providers/implementations/signature/libdefault-lib-ml_dsa_sig.o",
             "providers/implementations/signature/libdefault-lib-rsa_sig.o",
+            "providers/implementations/signature/libdefault-lib-slh_dsa_sig.o",
             "providers/implementations/signature/libdefault-lib-sm2_sig.o",
+            "providers/implementations/skeymgmt/libdefault-lib-aes_skmgmt.o",
+            "providers/implementations/skeymgmt/libdefault-lib-generic.o",
             "providers/implementations/storemgmt/libdefault-lib-file_store.o",
             "providers/implementations/storemgmt/libdefault-lib-file_store_any2obj.o",
-            "ssl/libdefault-lib-s3_cbc.o"
+            "ssl/record/methods/libdefault-lib-ssl3_cbc.o"
         ],
         "providers/libfips.a" => [
             "crypto/aes/libfips-lib-aes_cbc.o",
@@ -25448,6 +24827,7 @@ our %unified_info = (
             "crypto/aes/libfips-lib-aes_ecb.o",
             "crypto/aes/libfips-lib-aes_misc.o",
             "crypto/aes/libfips-lib-aesv8-armx.o",
+            "crypto/aes/libfips-lib-bsaes-armv8.o",
             "crypto/aes/libfips-lib-vpaes-armv8.o",
             "crypto/bn/libfips-lib-armv8-mont.o",
             "crypto/bn/libfips-lib-bn_add.o",
@@ -25529,6 +24909,9 @@ our %unified_info = (
             "crypto/ec/libfips-lib-ecp_nistz256-armv8.o",
             "crypto/ec/libfips-lib-ecp_nistz256.o",
             "crypto/ec/libfips-lib-ecp_oct.o",
+            "crypto/ec/libfips-lib-ecp_sm2p256-armv8.o",
+            "crypto/ec/libfips-lib-ecp_sm2p256.o",
+            "crypto/ec/libfips-lib-ecp_sm2p256_table.o",
             "crypto/ec/libfips-lib-ecp_smpl.o",
             "crypto/ec/libfips-lib-ecx_backend.o",
             "crypto/ec/libfips-lib-ecx_key.o",
@@ -25547,14 +24930,15 @@ our %unified_info = (
             "crypto/evp/libfips-lib-kem.o",
             "crypto/evp/libfips-lib-keymgmt_lib.o",
             "crypto/evp/libfips-lib-keymgmt_meth.o",
-            "crypto/evp/libfips-lib-m_sigver.o",
             "crypto/evp/libfips-lib-mac_lib.o",
             "crypto/evp/libfips-lib-mac_meth.o",
             "crypto/evp/libfips-lib-p_lib.o",
             "crypto/evp/libfips-lib-pmeth_check.o",
             "crypto/evp/libfips-lib-pmeth_gn.o",
             "crypto/evp/libfips-lib-pmeth_lib.o",
+            "crypto/evp/libfips-lib-s_lib.o",
             "crypto/evp/libfips-lib-signature.o",
+            "crypto/evp/libfips-lib-skeymgmt_meth.o",
             "crypto/ffc/libfips-lib-ffc_backend.o",
             "crypto/ffc/libfips-lib-ffc_dh.o",
             "crypto/ffc/libfips-lib-ffc_key_generate.o",
@@ -25562,6 +24946,8 @@ our %unified_info = (
             "crypto/ffc/libfips-lib-ffc_params.o",
             "crypto/ffc/libfips-lib-ffc_params_generate.o",
             "crypto/ffc/libfips-lib-ffc_params_validate.o",
+            "crypto/hashtable/libfips-lib-hashfunc.o",
+            "crypto/hashtable/libfips-lib-hashtable.o",
             "crypto/hmac/libfips-lib-hmac.o",
             "crypto/lhash/libfips-lib-lhash.o",
             "crypto/libfips-lib-arm64cpuid.o",
@@ -25585,6 +24971,7 @@ our %unified_info = (
             "crypto/libfips-lib-params.o",
             "crypto/libfips-lib-params_dup.o",
             "crypto/libfips-lib-params_from_text.o",
+            "crypto/libfips-lib-params_idx.o",
             "crypto/libfips-lib-provider_core.o",
             "crypto/libfips-lib-provider_predefined.o",
             "crypto/libfips-lib-self_test_core.o",
@@ -25593,6 +24980,17 @@ our %unified_info = (
             "crypto/libfips-lib-threads_none.o",
             "crypto/libfips-lib-threads_pthread.o",
             "crypto/libfips-lib-threads_win.o",
+            "crypto/libfips-lib-time.o",
+            "crypto/ml_dsa/libfips-lib-ml_dsa_encoders.o",
+            "crypto/ml_dsa/libfips-lib-ml_dsa_key.o",
+            "crypto/ml_dsa/libfips-lib-ml_dsa_key_compress.o",
+            "crypto/ml_dsa/libfips-lib-ml_dsa_matrix.o",
+            "crypto/ml_dsa/libfips-lib-ml_dsa_ntt.o",
+            "crypto/ml_dsa/libfips-lib-ml_dsa_params.o",
+            "crypto/ml_dsa/libfips-lib-ml_dsa_sample.o",
+            "crypto/ml_dsa/libfips-lib-ml_dsa_sign.o",
+            "crypto/ml_kem/libfips-lib-ml_kem.o",
+            "crypto/modes/libfips-lib-aes-gcm-armv8-unroll8_64.o",
             "crypto/modes/libfips-lib-aes-gcm-armv8_64.o",
             "crypto/modes/libfips-lib-cbc128.o",
             "crypto/modes/libfips-lib-ccm128.o",
@@ -25603,6 +25001,7 @@ our %unified_info = (
             "crypto/modes/libfips-lib-ofb128.o",
             "crypto/modes/libfips-lib-wrap128.o",
             "crypto/modes/libfips-lib-xts128.o",
+            "crypto/modes/libfips-lib-xts128gb.o",
             "crypto/property/libfips-lib-defn_cache.o",
             "crypto/property/libfips-lib-property.o",
             "crypto/property/libfips-lib-property_parse.o",
@@ -25634,7 +25033,23 @@ our %unified_info = (
             "crypto/sha/libfips-lib-sha3.o",
             "crypto/sha/libfips-lib-sha512-armv8.o",
             "crypto/sha/libfips-lib-sha512.o",
+            "crypto/slh_dsa/libfips-lib-slh_adrs.o",
+            "crypto/slh_dsa/libfips-lib-slh_dsa.o",
+            "crypto/slh_dsa/libfips-lib-slh_dsa_hash_ctx.o",
+            "crypto/slh_dsa/libfips-lib-slh_dsa_key.o",
+            "crypto/slh_dsa/libfips-lib-slh_fors.o",
+            "crypto/slh_dsa/libfips-lib-slh_hash.o",
+            "crypto/slh_dsa/libfips-lib-slh_hypertree.o",
+            "crypto/slh_dsa/libfips-lib-slh_params.o",
+            "crypto/slh_dsa/libfips-lib-slh_wots.o",
+            "crypto/slh_dsa/libfips-lib-slh_xmss.o",
             "crypto/stack/libfips-lib-stack.o",
+            "crypto/thread/arch/libfips-lib-thread_none.o",
+            "crypto/thread/arch/libfips-lib-thread_posix.o",
+            "crypto/thread/arch/libfips-lib-thread_win.o",
+            "crypto/thread/libfips-lib-api.o",
+            "crypto/thread/libfips-lib-arch.o",
+            "crypto/thread/libfips-lib-internal.o",
             "providers/common/der/libfips-lib-der_rsa_sig.o",
             "providers/common/libfips-lib-bio_prov.o",
             "providers/common/libfips-lib-capabilities.o",
@@ -25643,6 +25058,7 @@ our %unified_info = (
             "providers/common/libfips-lib-provider_util.o",
             "providers/common/libfips-lib-securitycheck.o",
             "providers/common/libfips-lib-securitycheck_fips.o",
+            "providers/fips/libfips-lib-fipsindicator.o",
             "providers/fips/libfips-lib-fipsprov.o",
             "providers/fips/libfips-lib-self_test.o",
             "providers/fips/libfips-lib-self_test_kats.o",
@@ -25666,6 +25082,10 @@ our %unified_info = (
             "providers/implementations/ciphers/libfips-lib-cipher_tdes.o",
             "providers/implementations/ciphers/libfips-lib-cipher_tdes_common.o",
             "providers/implementations/ciphers/libfips-lib-cipher_tdes_hw.o",
+            "providers/implementations/ciphers/libfips-lib-ciphercommon.o",
+            "providers/implementations/ciphers/libfips-lib-ciphercommon_ccm.o",
+            "providers/implementations/ciphers/libfips-lib-ciphercommon_gcm.o",
+            "providers/implementations/digests/libfips-lib-digestcommon.o",
             "providers/implementations/digests/libfips-lib-sha2_prov.o",
             "providers/implementations/digests/libfips-lib-sha3_prov.o",
             "providers/implementations/exchange/libfips-lib-dh_exch.o",
@@ -25680,6 +25100,8 @@ our %unified_info = (
             "providers/implementations/kdfs/libfips-lib-sskdf.o",
             "providers/implementations/kdfs/libfips-lib-tls1_prf.o",
             "providers/implementations/kdfs/libfips-lib-x942kdf.o",
+            "providers/implementations/kem/libfips-lib-ml_kem_kem.o",
+            "providers/implementations/kem/libfips-lib-mlx_kem.o",
             "providers/implementations/kem/libfips-lib-rsa_kem.o",
             "providers/implementations/keymgmt/libfips-lib-dh_kmgmt.o",
             "providers/implementations/keymgmt/libfips-lib-dsa_kmgmt.o",
@@ -25687,24 +25109,32 @@ our %unified_info = (
             "providers/implementations/keymgmt/libfips-lib-ecx_kmgmt.o",
             "providers/implementations/keymgmt/libfips-lib-kdf_legacy_kmgmt.o",
             "providers/implementations/keymgmt/libfips-lib-mac_legacy_kmgmt.o",
+            "providers/implementations/keymgmt/libfips-lib-ml_dsa_kmgmt.o",
+            "providers/implementations/keymgmt/libfips-lib-ml_kem_kmgmt.o",
+            "providers/implementations/keymgmt/libfips-lib-mlx_kmgmt.o",
             "providers/implementations/keymgmt/libfips-lib-rsa_kmgmt.o",
+            "providers/implementations/keymgmt/libfips-lib-slh_dsa_kmgmt.o",
             "providers/implementations/macs/libfips-lib-cmac_prov.o",
             "providers/implementations/macs/libfips-lib-gmac_prov.o",
             "providers/implementations/macs/libfips-lib-hmac_prov.o",
             "providers/implementations/macs/libfips-lib-kmac_prov.o",
-            "providers/implementations/rands/libfips-lib-crngt.o",
             "providers/implementations/rands/libfips-lib-drbg.o",
             "providers/implementations/rands/libfips-lib-drbg_ctr.o",
             "providers/implementations/rands/libfips-lib-drbg_hash.o",
             "providers/implementations/rands/libfips-lib-drbg_hmac.o",
+            "providers/implementations/rands/libfips-lib-fips_crng_test.o",
             "providers/implementations/rands/libfips-lib-test_rng.o",
             "providers/implementations/signature/libfips-lib-dsa_sig.o",
             "providers/implementations/signature/libfips-lib-ecdsa_sig.o",
             "providers/implementations/signature/libfips-lib-eddsa_sig.o",
             "providers/implementations/signature/libfips-lib-mac_legacy_sig.o",
+            "providers/implementations/signature/libfips-lib-ml_dsa_sig.o",
             "providers/implementations/signature/libfips-lib-rsa_sig.o",
+            "providers/implementations/signature/libfips-lib-slh_dsa_sig.o",
+            "providers/implementations/skeymgmt/libfips-lib-aes_skmgmt.o",
+            "providers/implementations/skeymgmt/libfips-lib-generic.o",
             "providers/libcommon.a",
-            "ssl/libfips-lib-s3_cbc.o"
+            "ssl/record/methods/libfips-lib-ssl3_cbc.o"
         ],
         "providers/liblegacy-lib-prov_running.o" => [
             "providers/prov_running.c"
@@ -25729,18 +25159,19 @@ our %unified_info = (
             "providers/implementations/ciphers/liblegacy-lib-cipher_seed.o",
             "providers/implementations/ciphers/liblegacy-lib-cipher_seed_hw.o",
             "providers/implementations/ciphers/liblegacy-lib-cipher_tdes_common.o",
+            "providers/implementations/ciphers/liblegacy-lib-ciphercommon.o",
+            "providers/implementations/digests/liblegacy-lib-digestcommon.o",
             "providers/implementations/digests/liblegacy-lib-md4_prov.o",
             "providers/implementations/digests/liblegacy-lib-mdc2_prov.o",
             "providers/implementations/digests/liblegacy-lib-ripemd_prov.o",
             "providers/implementations/digests/liblegacy-lib-wp_prov.o",
             "providers/implementations/kdfs/liblegacy-lib-pbkdf1.o",
+            "providers/implementations/kdfs/liblegacy-lib-pvkkdf.o",
             "providers/liblegacy-lib-prov_running.o"
         ],
-        "ssl/libdefault-lib-s3_cbc.o" => [
-            "ssl/s3_cbc.c"
-        ],
-        "ssl/libfips-lib-s3_cbc.o" => [
-            "ssl/s3_cbc.c"
+        "providers/libtemplate.a" => [
+            "providers/implementations/kem/libtemplate-lib-template_kem.o",
+            "providers/implementations/keymgmt/libtemplate-lib-template_kmgmt.o"
         ],
         "ssl/libssl-lib-bio_ssl.o" => [
             "ssl/bio_ssl.c"
@@ -25760,6 +25191,9 @@ our %unified_info = (
         "ssl/libssl-lib-pqueue.o" => [
             "ssl/pqueue.c"
         ],
+        "ssl/libssl-lib-priority_queue.o" => [
+            "ssl/priority_queue.c"
+        ],
         "ssl/libssl-lib-s3_enc.o" => [
             "ssl/s3_enc.c"
         ],
@@ -25775,14 +25209,14 @@ our %unified_info = (
         "ssl/libssl-lib-ssl_cert.o" => [
             "ssl/ssl_cert.c"
         ],
+        "ssl/libssl-lib-ssl_cert_comp.o" => [
+            "ssl/ssl_cert_comp.c"
+        ],
         "ssl/libssl-lib-ssl_ciph.o" => [
             "ssl/ssl_ciph.c"
         ],
         "ssl/libssl-lib-ssl_conf.o" => [
             "ssl/ssl_conf.c"
-        ],
-        "ssl/libssl-lib-ssl_err.o" => [
-            "ssl/ssl_err.c"
         ],
         "ssl/libssl-lib-ssl_err_legacy.o" => [
             "ssl/ssl_err_legacy.c"
@@ -25795,9 +25229,6 @@ our %unified_info = (
         ],
         "ssl/libssl-lib-ssl_mcnf.o" => [
             "ssl/ssl_mcnf.c"
-        ],
-        "ssl/libssl-lib-ssl_quic.o" => [
-            "ssl/ssl_quic.c"
         ],
         "ssl/libssl-lib-ssl_rsa.o" => [
             "ssl/ssl_rsa.c"
@@ -25835,11 +25266,131 @@ our %unified_info = (
         "ssl/libssl-lib-tls_srp.o" => [
             "ssl/tls_srp.c"
         ],
-        "ssl/record/libcommon-lib-tls_pad.o" => [
-            "ssl/record/tls_pad.c"
+        "ssl/quic/libssl-lib-cc_newreno.o" => [
+            "ssl/quic/cc_newreno.c"
         ],
-        "ssl/record/libssl-lib-dtls1_bitmap.o" => [
-            "ssl/record/dtls1_bitmap.c"
+        "ssl/quic/libssl-lib-json_enc.o" => [
+            "ssl/quic/json_enc.c"
+        ],
+        "ssl/quic/libssl-lib-qlog.o" => [
+            "ssl/quic/qlog.c"
+        ],
+        "ssl/quic/libssl-lib-qlog_event_helpers.o" => [
+            "ssl/quic/qlog_event_helpers.c"
+        ],
+        "ssl/quic/libssl-lib-quic_ackm.o" => [
+            "ssl/quic/quic_ackm.c"
+        ],
+        "ssl/quic/libssl-lib-quic_cfq.o" => [
+            "ssl/quic/quic_cfq.c"
+        ],
+        "ssl/quic/libssl-lib-quic_channel.o" => [
+            "ssl/quic/quic_channel.c"
+        ],
+        "ssl/quic/libssl-lib-quic_demux.o" => [
+            "ssl/quic/quic_demux.c"
+        ],
+        "ssl/quic/libssl-lib-quic_engine.o" => [
+            "ssl/quic/quic_engine.c"
+        ],
+        "ssl/quic/libssl-lib-quic_fc.o" => [
+            "ssl/quic/quic_fc.c"
+        ],
+        "ssl/quic/libssl-lib-quic_fifd.o" => [
+            "ssl/quic/quic_fifd.c"
+        ],
+        "ssl/quic/libssl-lib-quic_impl.o" => [
+            "ssl/quic/quic_impl.c"
+        ],
+        "ssl/quic/libssl-lib-quic_lcidm.o" => [
+            "ssl/quic/quic_lcidm.c"
+        ],
+        "ssl/quic/libssl-lib-quic_method.o" => [
+            "ssl/quic/quic_method.c"
+        ],
+        "ssl/quic/libssl-lib-quic_obj.o" => [
+            "ssl/quic/quic_obj.c"
+        ],
+        "ssl/quic/libssl-lib-quic_port.o" => [
+            "ssl/quic/quic_port.c"
+        ],
+        "ssl/quic/libssl-lib-quic_rcidm.o" => [
+            "ssl/quic/quic_rcidm.c"
+        ],
+        "ssl/quic/libssl-lib-quic_reactor.o" => [
+            "ssl/quic/quic_reactor.c"
+        ],
+        "ssl/quic/libssl-lib-quic_reactor_wait_ctx.o" => [
+            "ssl/quic/quic_reactor_wait_ctx.c"
+        ],
+        "ssl/quic/libssl-lib-quic_record_rx.o" => [
+            "ssl/quic/quic_record_rx.c"
+        ],
+        "ssl/quic/libssl-lib-quic_record_shared.o" => [
+            "ssl/quic/quic_record_shared.c"
+        ],
+        "ssl/quic/libssl-lib-quic_record_tx.o" => [
+            "ssl/quic/quic_record_tx.c"
+        ],
+        "ssl/quic/libssl-lib-quic_record_util.o" => [
+            "ssl/quic/quic_record_util.c"
+        ],
+        "ssl/quic/libssl-lib-quic_rstream.o" => [
+            "ssl/quic/quic_rstream.c"
+        ],
+        "ssl/quic/libssl-lib-quic_rx_depack.o" => [
+            "ssl/quic/quic_rx_depack.c"
+        ],
+        "ssl/quic/libssl-lib-quic_srt_gen.o" => [
+            "ssl/quic/quic_srt_gen.c"
+        ],
+        "ssl/quic/libssl-lib-quic_srtm.o" => [
+            "ssl/quic/quic_srtm.c"
+        ],
+        "ssl/quic/libssl-lib-quic_sstream.o" => [
+            "ssl/quic/quic_sstream.c"
+        ],
+        "ssl/quic/libssl-lib-quic_statm.o" => [
+            "ssl/quic/quic_statm.c"
+        ],
+        "ssl/quic/libssl-lib-quic_stream_map.o" => [
+            "ssl/quic/quic_stream_map.c"
+        ],
+        "ssl/quic/libssl-lib-quic_strm_reas.o" => [
+            "ssl/quic/quic_strm_reas.c"
+        ],
+        "ssl/quic/libssl-lib-quic_thread_assist.o" => [
+            "ssl/quic/quic_thread_assist.c"
+        ],
+        "ssl/quic/libssl-lib-quic_tls.o" => [
+            "ssl/quic/quic_tls.c"
+        ],
+        "ssl/quic/libssl-lib-quic_tls_api.o" => [
+            "ssl/quic/quic_tls_api.c"
+        ],
+        "ssl/quic/libssl-lib-quic_trace.o" => [
+            "ssl/quic/quic_trace.c"
+        ],
+        "ssl/quic/libssl-lib-quic_tserver.o" => [
+            "ssl/quic/quic_tserver.c"
+        ],
+        "ssl/quic/libssl-lib-quic_txp.o" => [
+            "ssl/quic/quic_txp.c"
+        ],
+        "ssl/quic/libssl-lib-quic_txpim.o" => [
+            "ssl/quic/quic_txpim.c"
+        ],
+        "ssl/quic/libssl-lib-quic_types.o" => [
+            "ssl/quic/quic_types.c"
+        ],
+        "ssl/quic/libssl-lib-quic_wire.o" => [
+            "ssl/quic/quic_wire.c"
+        ],
+        "ssl/quic/libssl-lib-quic_wire_pkt.o" => [
+            "ssl/quic/quic_wire_pkt.c"
+        ],
+        "ssl/quic/libssl-lib-uint_set.o" => [
+            "ssl/quic/uint_set.c"
         ],
         "ssl/record/libssl-lib-rec_layer_d1.o" => [
             "ssl/record/rec_layer_d1.c"
@@ -25847,14 +25398,44 @@ our %unified_info = (
         "ssl/record/libssl-lib-rec_layer_s3.o" => [
             "ssl/record/rec_layer_s3.c"
         ],
-        "ssl/record/libssl-lib-ssl3_buffer.o" => [
-            "ssl/record/ssl3_buffer.c"
+        "ssl/record/methods/libcommon-lib-tls_pad.o" => [
+            "ssl/record/methods/tls_pad.c"
         ],
-        "ssl/record/libssl-lib-ssl3_record.o" => [
-            "ssl/record/ssl3_record.c"
+        "ssl/record/methods/libdefault-lib-ssl3_cbc.o" => [
+            "ssl/record/methods/ssl3_cbc.c"
         ],
-        "ssl/record/libssl-lib-ssl3_record_tls13.o" => [
-            "ssl/record/ssl3_record_tls13.c"
+        "ssl/record/methods/libfips-lib-ssl3_cbc.o" => [
+            "ssl/record/methods/ssl3_cbc.c"
+        ],
+        "ssl/record/methods/libssl-lib-dtls_meth.o" => [
+            "ssl/record/methods/dtls_meth.c"
+        ],
+        "ssl/record/methods/libssl-lib-ssl3_meth.o" => [
+            "ssl/record/methods/ssl3_meth.c"
+        ],
+        "ssl/record/methods/libssl-lib-tls13_meth.o" => [
+            "ssl/record/methods/tls13_meth.c"
+        ],
+        "ssl/record/methods/libssl-lib-tls1_meth.o" => [
+            "ssl/record/methods/tls1_meth.c"
+        ],
+        "ssl/record/methods/libssl-lib-tls_common.o" => [
+            "ssl/record/methods/tls_common.c"
+        ],
+        "ssl/record/methods/libssl-lib-tls_multib.o" => [
+            "ssl/record/methods/tls_multib.c"
+        ],
+        "ssl/record/methods/libssl-lib-tlsany_meth.o" => [
+            "ssl/record/methods/tlsany_meth.c"
+        ],
+        "ssl/rio/libssl-lib-poll_builder.o" => [
+            "ssl/rio/poll_builder.c"
+        ],
+        "ssl/rio/libssl-lib-poll_immediate.o" => [
+            "ssl/rio/poll_immediate.c"
+        ],
+        "ssl/rio/libssl-lib-rio_notifier.o" => [
+            "ssl/rio/rio_notifier.c"
         ],
         "ssl/statem/libssl-lib-extensions.o" => [
             "ssl/statem/extensions.c"
@@ -25880,1687 +25461,8 @@ our %unified_info = (
         "ssl/statem/libssl-lib-statem_lib.o" => [
             "ssl/statem/statem_lib.c"
         ],
-        "ssl/statem/libssl-lib-statem_quic.o" => [
-            "ssl/statem/statem_quic.c"
-        ],
         "ssl/statem/libssl-lib-statem_srvr.o" => [
             "ssl/statem/statem_srvr.c"
-        ],
-        "test/aborttest" => [
-            "test/aborttest-bin-aborttest.o"
-        ],
-        "test/aborttest-bin-aborttest.o" => [
-            "test/aborttest.c"
-        ],
-        "test/acvp_test" => [
-            "test/acvp_test-bin-acvp_test.o"
-        ],
-        "test/acvp_test-bin-acvp_test.o" => [
-            "test/acvp_test.c"
-        ],
-        "test/aesgcmtest" => [
-            "test/aesgcmtest-bin-aesgcmtest.o"
-        ],
-        "test/aesgcmtest-bin-aesgcmtest.o" => [
-            "test/aesgcmtest.c"
-        ],
-        "test/afalgtest" => [
-            "test/afalgtest-bin-afalgtest.o"
-        ],
-        "test/afalgtest-bin-afalgtest.o" => [
-            "test/afalgtest.c"
-        ],
-        "test/algorithmid_test" => [
-            "test/algorithmid_test-bin-algorithmid_test.o"
-        ],
-        "test/algorithmid_test-bin-algorithmid_test.o" => [
-            "test/algorithmid_test.c"
-        ],
-        "test/asn1_decode_test" => [
-            "test/asn1_decode_test-bin-asn1_decode_test.o"
-        ],
-        "test/asn1_decode_test-bin-asn1_decode_test.o" => [
-            "test/asn1_decode_test.c"
-        ],
-        "test/asn1_dsa_internal_test" => [
-            "test/asn1_dsa_internal_test-bin-asn1_dsa_internal_test.o"
-        ],
-        "test/asn1_dsa_internal_test-bin-asn1_dsa_internal_test.o" => [
-            "test/asn1_dsa_internal_test.c"
-        ],
-        "test/asn1_encode_test" => [
-            "test/asn1_encode_test-bin-asn1_encode_test.o"
-        ],
-        "test/asn1_encode_test-bin-asn1_encode_test.o" => [
-            "test/asn1_encode_test.c"
-        ],
-        "test/asn1_internal_test" => [
-            "test/asn1_internal_test-bin-asn1_internal_test.o"
-        ],
-        "test/asn1_internal_test-bin-asn1_internal_test.o" => [
-            "test/asn1_internal_test.c"
-        ],
-        "test/asn1_stable_parse_test" => [
-            "test/asn1_stable_parse_test-bin-asn1_stable_parse_test.o"
-        ],
-        "test/asn1_stable_parse_test-bin-asn1_stable_parse_test.o" => [
-            "test/asn1_stable_parse_test.c"
-        ],
-        "test/asn1_string_table_test" => [
-            "test/asn1_string_table_test-bin-asn1_string_table_test.o"
-        ],
-        "test/asn1_string_table_test-bin-asn1_string_table_test.o" => [
-            "test/asn1_string_table_test.c"
-        ],
-        "test/asn1_time_test" => [
-            "test/asn1_time_test-bin-asn1_time_test.o"
-        ],
-        "test/asn1_time_test-bin-asn1_time_test.o" => [
-            "test/asn1_time_test.c"
-        ],
-        "test/asynciotest" => [
-            "test/asynciotest-bin-asynciotest.o",
-            "test/helpers/asynciotest-bin-ssltestlib.o"
-        ],
-        "test/asynciotest-bin-asynciotest.o" => [
-            "test/asynciotest.c"
-        ],
-        "test/asynctest" => [
-            "test/asynctest-bin-asynctest.o"
-        ],
-        "test/asynctest-bin-asynctest.o" => [
-            "test/asynctest.c"
-        ],
-        "test/bad_dtls_test" => [
-            "test/bad_dtls_test-bin-bad_dtls_test.o"
-        ],
-        "test/bad_dtls_test-bin-bad_dtls_test.o" => [
-            "test/bad_dtls_test.c"
-        ],
-        "test/bftest" => [
-            "test/bftest-bin-bftest.o"
-        ],
-        "test/bftest-bin-bftest.o" => [
-            "test/bftest.c"
-        ],
-        "test/bio_callback_test" => [
-            "test/bio_callback_test-bin-bio_callback_test.o"
-        ],
-        "test/bio_callback_test-bin-bio_callback_test.o" => [
-            "test/bio_callback_test.c"
-        ],
-        "test/bio_core_test" => [
-            "test/bio_core_test-bin-bio_core_test.o"
-        ],
-        "test/bio_core_test-bin-bio_core_test.o" => [
-            "test/bio_core_test.c"
-        ],
-        "test/bio_enc_test" => [
-            "test/bio_enc_test-bin-bio_enc_test.o"
-        ],
-        "test/bio_enc_test-bin-bio_enc_test.o" => [
-            "test/bio_enc_test.c"
-        ],
-        "test/bio_memleak_test" => [
-            "test/bio_memleak_test-bin-bio_memleak_test.o"
-        ],
-        "test/bio_memleak_test-bin-bio_memleak_test.o" => [
-            "test/bio_memleak_test.c"
-        ],
-        "test/bio_prefix_text" => [
-            "test/bio_prefix_text-bin-bio_prefix_text.o"
-        ],
-        "test/bio_prefix_text-bin-bio_prefix_text.o" => [
-            "test/bio_prefix_text.c"
-        ],
-        "test/bio_readbuffer_test" => [
-            "test/bio_readbuffer_test-bin-bio_readbuffer_test.o"
-        ],
-        "test/bio_readbuffer_test-bin-bio_readbuffer_test.o" => [
-            "test/bio_readbuffer_test.c"
-        ],
-        "test/bioprinttest" => [
-            "test/bioprinttest-bin-bioprinttest.o"
-        ],
-        "test/bioprinttest-bin-bioprinttest.o" => [
-            "test/bioprinttest.c"
-        ],
-        "test/bn_internal_test" => [
-            "test/bn_internal_test-bin-bn_internal_test.o"
-        ],
-        "test/bn_internal_test-bin-bn_internal_test.o" => [
-            "test/bn_internal_test.c"
-        ],
-        "test/bntest" => [
-            "test/bntest-bin-bntest.o"
-        ],
-        "test/bntest-bin-bntest.o" => [
-            "test/bntest.c"
-        ],
-        "test/buildtest_c_aes" => [
-            "test/buildtest_c_aes-bin-buildtest_aes.o"
-        ],
-        "test/buildtest_c_aes-bin-buildtest_aes.o" => [
-            "test/buildtest_aes.c"
-        ],
-        "test/buildtest_c_async" => [
-            "test/buildtest_c_async-bin-buildtest_async.o"
-        ],
-        "test/buildtest_c_async-bin-buildtest_async.o" => [
-            "test/buildtest_async.c"
-        ],
-        "test/buildtest_c_blowfish" => [
-            "test/buildtest_c_blowfish-bin-buildtest_blowfish.o"
-        ],
-        "test/buildtest_c_blowfish-bin-buildtest_blowfish.o" => [
-            "test/buildtest_blowfish.c"
-        ],
-        "test/buildtest_c_bn" => [
-            "test/buildtest_c_bn-bin-buildtest_bn.o"
-        ],
-        "test/buildtest_c_bn-bin-buildtest_bn.o" => [
-            "test/buildtest_bn.c"
-        ],
-        "test/buildtest_c_buffer" => [
-            "test/buildtest_c_buffer-bin-buildtest_buffer.o"
-        ],
-        "test/buildtest_c_buffer-bin-buildtest_buffer.o" => [
-            "test/buildtest_buffer.c"
-        ],
-        "test/buildtest_c_camellia" => [
-            "test/buildtest_c_camellia-bin-buildtest_camellia.o"
-        ],
-        "test/buildtest_c_camellia-bin-buildtest_camellia.o" => [
-            "test/buildtest_camellia.c"
-        ],
-        "test/buildtest_c_cast" => [
-            "test/buildtest_c_cast-bin-buildtest_cast.o"
-        ],
-        "test/buildtest_c_cast-bin-buildtest_cast.o" => [
-            "test/buildtest_cast.c"
-        ],
-        "test/buildtest_c_cmac" => [
-            "test/buildtest_c_cmac-bin-buildtest_cmac.o"
-        ],
-        "test/buildtest_c_cmac-bin-buildtest_cmac.o" => [
-            "test/buildtest_cmac.c"
-        ],
-        "test/buildtest_c_cmp_util" => [
-            "test/buildtest_c_cmp_util-bin-buildtest_cmp_util.o"
-        ],
-        "test/buildtest_c_cmp_util-bin-buildtest_cmp_util.o" => [
-            "test/buildtest_cmp_util.c"
-        ],
-        "test/buildtest_c_conf_api" => [
-            "test/buildtest_c_conf_api-bin-buildtest_conf_api.o"
-        ],
-        "test/buildtest_c_conf_api-bin-buildtest_conf_api.o" => [
-            "test/buildtest_conf_api.c"
-        ],
-        "test/buildtest_c_conftypes" => [
-            "test/buildtest_c_conftypes-bin-buildtest_conftypes.o"
-        ],
-        "test/buildtest_c_conftypes-bin-buildtest_conftypes.o" => [
-            "test/buildtest_conftypes.c"
-        ],
-        "test/buildtest_c_core" => [
-            "test/buildtest_c_core-bin-buildtest_core.o"
-        ],
-        "test/buildtest_c_core-bin-buildtest_core.o" => [
-            "test/buildtest_core.c"
-        ],
-        "test/buildtest_c_core_dispatch" => [
-            "test/buildtest_c_core_dispatch-bin-buildtest_core_dispatch.o"
-        ],
-        "test/buildtest_c_core_dispatch-bin-buildtest_core_dispatch.o" => [
-            "test/buildtest_core_dispatch.c"
-        ],
-        "test/buildtest_c_core_names" => [
-            "test/buildtest_c_core_names-bin-buildtest_core_names.o"
-        ],
-        "test/buildtest_c_core_names-bin-buildtest_core_names.o" => [
-            "test/buildtest_core_names.c"
-        ],
-        "test/buildtest_c_core_object" => [
-            "test/buildtest_c_core_object-bin-buildtest_core_object.o"
-        ],
-        "test/buildtest_c_core_object-bin-buildtest_core_object.o" => [
-            "test/buildtest_core_object.c"
-        ],
-        "test/buildtest_c_cryptoerr_legacy" => [
-            "test/buildtest_c_cryptoerr_legacy-bin-buildtest_cryptoerr_legacy.o"
-        ],
-        "test/buildtest_c_cryptoerr_legacy-bin-buildtest_cryptoerr_legacy.o" => [
-            "test/buildtest_cryptoerr_legacy.c"
-        ],
-        "test/buildtest_c_decoder" => [
-            "test/buildtest_c_decoder-bin-buildtest_decoder.o"
-        ],
-        "test/buildtest_c_decoder-bin-buildtest_decoder.o" => [
-            "test/buildtest_decoder.c"
-        ],
-        "test/buildtest_c_des" => [
-            "test/buildtest_c_des-bin-buildtest_des.o"
-        ],
-        "test/buildtest_c_des-bin-buildtest_des.o" => [
-            "test/buildtest_des.c"
-        ],
-        "test/buildtest_c_dh" => [
-            "test/buildtest_c_dh-bin-buildtest_dh.o"
-        ],
-        "test/buildtest_c_dh-bin-buildtest_dh.o" => [
-            "test/buildtest_dh.c"
-        ],
-        "test/buildtest_c_dsa" => [
-            "test/buildtest_c_dsa-bin-buildtest_dsa.o"
-        ],
-        "test/buildtest_c_dsa-bin-buildtest_dsa.o" => [
-            "test/buildtest_dsa.c"
-        ],
-        "test/buildtest_c_dtls1" => [
-            "test/buildtest_c_dtls1-bin-buildtest_dtls1.o"
-        ],
-        "test/buildtest_c_dtls1-bin-buildtest_dtls1.o" => [
-            "test/buildtest_dtls1.c"
-        ],
-        "test/buildtest_c_e_os2" => [
-            "test/buildtest_c_e_os2-bin-buildtest_e_os2.o"
-        ],
-        "test/buildtest_c_e_os2-bin-buildtest_e_os2.o" => [
-            "test/buildtest_e_os2.c"
-        ],
-        "test/buildtest_c_ebcdic" => [
-            "test/buildtest_c_ebcdic-bin-buildtest_ebcdic.o"
-        ],
-        "test/buildtest_c_ebcdic-bin-buildtest_ebcdic.o" => [
-            "test/buildtest_ebcdic.c"
-        ],
-        "test/buildtest_c_ec" => [
-            "test/buildtest_c_ec-bin-buildtest_ec.o"
-        ],
-        "test/buildtest_c_ec-bin-buildtest_ec.o" => [
-            "test/buildtest_ec.c"
-        ],
-        "test/buildtest_c_ecdh" => [
-            "test/buildtest_c_ecdh-bin-buildtest_ecdh.o"
-        ],
-        "test/buildtest_c_ecdh-bin-buildtest_ecdh.o" => [
-            "test/buildtest_ecdh.c"
-        ],
-        "test/buildtest_c_ecdsa" => [
-            "test/buildtest_c_ecdsa-bin-buildtest_ecdsa.o"
-        ],
-        "test/buildtest_c_ecdsa-bin-buildtest_ecdsa.o" => [
-            "test/buildtest_ecdsa.c"
-        ],
-        "test/buildtest_c_encoder" => [
-            "test/buildtest_c_encoder-bin-buildtest_encoder.o"
-        ],
-        "test/buildtest_c_encoder-bin-buildtest_encoder.o" => [
-            "test/buildtest_encoder.c"
-        ],
-        "test/buildtest_c_engine" => [
-            "test/buildtest_c_engine-bin-buildtest_engine.o"
-        ],
-        "test/buildtest_c_engine-bin-buildtest_engine.o" => [
-            "test/buildtest_engine.c"
-        ],
-        "test/buildtest_c_evp" => [
-            "test/buildtest_c_evp-bin-buildtest_evp.o"
-        ],
-        "test/buildtest_c_evp-bin-buildtest_evp.o" => [
-            "test/buildtest_evp.c"
-        ],
-        "test/buildtest_c_fips_names" => [
-            "test/buildtest_c_fips_names-bin-buildtest_fips_names.o"
-        ],
-        "test/buildtest_c_fips_names-bin-buildtest_fips_names.o" => [
-            "test/buildtest_fips_names.c"
-        ],
-        "test/buildtest_c_hmac" => [
-            "test/buildtest_c_hmac-bin-buildtest_hmac.o"
-        ],
-        "test/buildtest_c_hmac-bin-buildtest_hmac.o" => [
-            "test/buildtest_hmac.c"
-        ],
-        "test/buildtest_c_http" => [
-            "test/buildtest_c_http-bin-buildtest_http.o"
-        ],
-        "test/buildtest_c_http-bin-buildtest_http.o" => [
-            "test/buildtest_http.c"
-        ],
-        "test/buildtest_c_idea" => [
-            "test/buildtest_c_idea-bin-buildtest_idea.o"
-        ],
-        "test/buildtest_c_idea-bin-buildtest_idea.o" => [
-            "test/buildtest_idea.c"
-        ],
-        "test/buildtest_c_kdf" => [
-            "test/buildtest_c_kdf-bin-buildtest_kdf.o"
-        ],
-        "test/buildtest_c_kdf-bin-buildtest_kdf.o" => [
-            "test/buildtest_kdf.c"
-        ],
-        "test/buildtest_c_macros" => [
-            "test/buildtest_c_macros-bin-buildtest_macros.o"
-        ],
-        "test/buildtest_c_macros-bin-buildtest_macros.o" => [
-            "test/buildtest_macros.c"
-        ],
-        "test/buildtest_c_md4" => [
-            "test/buildtest_c_md4-bin-buildtest_md4.o"
-        ],
-        "test/buildtest_c_md4-bin-buildtest_md4.o" => [
-            "test/buildtest_md4.c"
-        ],
-        "test/buildtest_c_md5" => [
-            "test/buildtest_c_md5-bin-buildtest_md5.o"
-        ],
-        "test/buildtest_c_md5-bin-buildtest_md5.o" => [
-            "test/buildtest_md5.c"
-        ],
-        "test/buildtest_c_mdc2" => [
-            "test/buildtest_c_mdc2-bin-buildtest_mdc2.o"
-        ],
-        "test/buildtest_c_mdc2-bin-buildtest_mdc2.o" => [
-            "test/buildtest_mdc2.c"
-        ],
-        "test/buildtest_c_modes" => [
-            "test/buildtest_c_modes-bin-buildtest_modes.o"
-        ],
-        "test/buildtest_c_modes-bin-buildtest_modes.o" => [
-            "test/buildtest_modes.c"
-        ],
-        "test/buildtest_c_obj_mac" => [
-            "test/buildtest_c_obj_mac-bin-buildtest_obj_mac.o"
-        ],
-        "test/buildtest_c_obj_mac-bin-buildtest_obj_mac.o" => [
-            "test/buildtest_obj_mac.c"
-        ],
-        "test/buildtest_c_objects" => [
-            "test/buildtest_c_objects-bin-buildtest_objects.o"
-        ],
-        "test/buildtest_c_objects-bin-buildtest_objects.o" => [
-            "test/buildtest_objects.c"
-        ],
-        "test/buildtest_c_ossl_typ" => [
-            "test/buildtest_c_ossl_typ-bin-buildtest_ossl_typ.o"
-        ],
-        "test/buildtest_c_ossl_typ-bin-buildtest_ossl_typ.o" => [
-            "test/buildtest_ossl_typ.c"
-        ],
-        "test/buildtest_c_param_build" => [
-            "test/buildtest_c_param_build-bin-buildtest_param_build.o"
-        ],
-        "test/buildtest_c_param_build-bin-buildtest_param_build.o" => [
-            "test/buildtest_param_build.c"
-        ],
-        "test/buildtest_c_params" => [
-            "test/buildtest_c_params-bin-buildtest_params.o"
-        ],
-        "test/buildtest_c_params-bin-buildtest_params.o" => [
-            "test/buildtest_params.c"
-        ],
-        "test/buildtest_c_pem" => [
-            "test/buildtest_c_pem-bin-buildtest_pem.o"
-        ],
-        "test/buildtest_c_pem-bin-buildtest_pem.o" => [
-            "test/buildtest_pem.c"
-        ],
-        "test/buildtest_c_pem2" => [
-            "test/buildtest_c_pem2-bin-buildtest_pem2.o"
-        ],
-        "test/buildtest_c_pem2-bin-buildtest_pem2.o" => [
-            "test/buildtest_pem2.c"
-        ],
-        "test/buildtest_c_prov_ssl" => [
-            "test/buildtest_c_prov_ssl-bin-buildtest_prov_ssl.o"
-        ],
-        "test/buildtest_c_prov_ssl-bin-buildtest_prov_ssl.o" => [
-            "test/buildtest_prov_ssl.c"
-        ],
-        "test/buildtest_c_provider" => [
-            "test/buildtest_c_provider-bin-buildtest_provider.o"
-        ],
-        "test/buildtest_c_provider-bin-buildtest_provider.o" => [
-            "test/buildtest_provider.c"
-        ],
-        "test/buildtest_c_quic" => [
-            "test/buildtest_c_quic-bin-buildtest_quic.o"
-        ],
-        "test/buildtest_c_quic-bin-buildtest_quic.o" => [
-            "test/buildtest_quic.c"
-        ],
-        "test/buildtest_c_rand" => [
-            "test/buildtest_c_rand-bin-buildtest_rand.o"
-        ],
-        "test/buildtest_c_rand-bin-buildtest_rand.o" => [
-            "test/buildtest_rand.c"
-        ],
-        "test/buildtest_c_rc2" => [
-            "test/buildtest_c_rc2-bin-buildtest_rc2.o"
-        ],
-        "test/buildtest_c_rc2-bin-buildtest_rc2.o" => [
-            "test/buildtest_rc2.c"
-        ],
-        "test/buildtest_c_rc4" => [
-            "test/buildtest_c_rc4-bin-buildtest_rc4.o"
-        ],
-        "test/buildtest_c_rc4-bin-buildtest_rc4.o" => [
-            "test/buildtest_rc4.c"
-        ],
-        "test/buildtest_c_ripemd" => [
-            "test/buildtest_c_ripemd-bin-buildtest_ripemd.o"
-        ],
-        "test/buildtest_c_ripemd-bin-buildtest_ripemd.o" => [
-            "test/buildtest_ripemd.c"
-        ],
-        "test/buildtest_c_rsa" => [
-            "test/buildtest_c_rsa-bin-buildtest_rsa.o"
-        ],
-        "test/buildtest_c_rsa-bin-buildtest_rsa.o" => [
-            "test/buildtest_rsa.c"
-        ],
-        "test/buildtest_c_seed" => [
-            "test/buildtest_c_seed-bin-buildtest_seed.o"
-        ],
-        "test/buildtest_c_seed-bin-buildtest_seed.o" => [
-            "test/buildtest_seed.c"
-        ],
-        "test/buildtest_c_self_test" => [
-            "test/buildtest_c_self_test-bin-buildtest_self_test.o"
-        ],
-        "test/buildtest_c_self_test-bin-buildtest_self_test.o" => [
-            "test/buildtest_self_test.c"
-        ],
-        "test/buildtest_c_sha" => [
-            "test/buildtest_c_sha-bin-buildtest_sha.o"
-        ],
-        "test/buildtest_c_sha-bin-buildtest_sha.o" => [
-            "test/buildtest_sha.c"
-        ],
-        "test/buildtest_c_srtp" => [
-            "test/buildtest_c_srtp-bin-buildtest_srtp.o"
-        ],
-        "test/buildtest_c_srtp-bin-buildtest_srtp.o" => [
-            "test/buildtest_srtp.c"
-        ],
-        "test/buildtest_c_ssl2" => [
-            "test/buildtest_c_ssl2-bin-buildtest_ssl2.o"
-        ],
-        "test/buildtest_c_ssl2-bin-buildtest_ssl2.o" => [
-            "test/buildtest_ssl2.c"
-        ],
-        "test/buildtest_c_sslerr_legacy" => [
-            "test/buildtest_c_sslerr_legacy-bin-buildtest_sslerr_legacy.o"
-        ],
-        "test/buildtest_c_sslerr_legacy-bin-buildtest_sslerr_legacy.o" => [
-            "test/buildtest_sslerr_legacy.c"
-        ],
-        "test/buildtest_c_stack" => [
-            "test/buildtest_c_stack-bin-buildtest_stack.o"
-        ],
-        "test/buildtest_c_stack-bin-buildtest_stack.o" => [
-            "test/buildtest_stack.c"
-        ],
-        "test/buildtest_c_store" => [
-            "test/buildtest_c_store-bin-buildtest_store.o"
-        ],
-        "test/buildtest_c_store-bin-buildtest_store.o" => [
-            "test/buildtest_store.c"
-        ],
-        "test/buildtest_c_symhacks" => [
-            "test/buildtest_c_symhacks-bin-buildtest_symhacks.o"
-        ],
-        "test/buildtest_c_symhacks-bin-buildtest_symhacks.o" => [
-            "test/buildtest_symhacks.c"
-        ],
-        "test/buildtest_c_tls1" => [
-            "test/buildtest_c_tls1-bin-buildtest_tls1.o"
-        ],
-        "test/buildtest_c_tls1-bin-buildtest_tls1.o" => [
-            "test/buildtest_tls1.c"
-        ],
-        "test/buildtest_c_ts" => [
-            "test/buildtest_c_ts-bin-buildtest_ts.o"
-        ],
-        "test/buildtest_c_ts-bin-buildtest_ts.o" => [
-            "test/buildtest_ts.c"
-        ],
-        "test/buildtest_c_txt_db" => [
-            "test/buildtest_c_txt_db-bin-buildtest_txt_db.o"
-        ],
-        "test/buildtest_c_txt_db-bin-buildtest_txt_db.o" => [
-            "test/buildtest_txt_db.c"
-        ],
-        "test/buildtest_c_types" => [
-            "test/buildtest_c_types-bin-buildtest_types.o"
-        ],
-        "test/buildtest_c_types-bin-buildtest_types.o" => [
-            "test/buildtest_types.c"
-        ],
-        "test/buildtest_c_whrlpool" => [
-            "test/buildtest_c_whrlpool-bin-buildtest_whrlpool.o"
-        ],
-        "test/buildtest_c_whrlpool-bin-buildtest_whrlpool.o" => [
-            "test/buildtest_whrlpool.c"
-        ],
-        "test/casttest" => [
-            "test/casttest-bin-casttest.o"
-        ],
-        "test/casttest-bin-casttest.o" => [
-            "test/casttest.c"
-        ],
-        "test/chacha_internal_test" => [
-            "test/chacha_internal_test-bin-chacha_internal_test.o"
-        ],
-        "test/chacha_internal_test-bin-chacha_internal_test.o" => [
-            "test/chacha_internal_test.c"
-        ],
-        "test/cipher_overhead_test" => [
-            "test/cipher_overhead_test-bin-cipher_overhead_test.o"
-        ],
-        "test/cipher_overhead_test-bin-cipher_overhead_test.o" => [
-            "test/cipher_overhead_test.c"
-        ],
-        "test/cipherbytes_test" => [
-            "test/cipherbytes_test-bin-cipherbytes_test.o"
-        ],
-        "test/cipherbytes_test-bin-cipherbytes_test.o" => [
-            "test/cipherbytes_test.c"
-        ],
-        "test/cipherlist_test" => [
-            "test/cipherlist_test-bin-cipherlist_test.o"
-        ],
-        "test/cipherlist_test-bin-cipherlist_test.o" => [
-            "test/cipherlist_test.c"
-        ],
-        "test/ciphername_test" => [
-            "test/ciphername_test-bin-ciphername_test.o"
-        ],
-        "test/ciphername_test-bin-ciphername_test.o" => [
-            "test/ciphername_test.c"
-        ],
-        "test/clienthellotest" => [
-            "test/clienthellotest-bin-clienthellotest.o"
-        ],
-        "test/clienthellotest-bin-clienthellotest.o" => [
-            "test/clienthellotest.c"
-        ],
-        "test/cmactest" => [
-            "test/cmactest-bin-cmactest.o"
-        ],
-        "test/cmactest-bin-cmactest.o" => [
-            "test/cmactest.c"
-        ],
-        "test/cmp_asn_test" => [
-            "test/cmp_asn_test-bin-cmp_asn_test.o",
-            "test/helpers/cmp_asn_test-bin-cmp_testlib.o"
-        ],
-        "test/cmp_asn_test-bin-cmp_asn_test.o" => [
-            "test/cmp_asn_test.c"
-        ],
-        "test/cmp_client_test" => [
-            "apps/lib/cmp_client_test-bin-cmp_mock_srv.o",
-            "test/cmp_client_test-bin-cmp_client_test.o",
-            "test/helpers/cmp_client_test-bin-cmp_testlib.o"
-        ],
-        "test/cmp_client_test-bin-cmp_client_test.o" => [
-            "test/cmp_client_test.c"
-        ],
-        "test/cmp_ctx_test" => [
-            "test/cmp_ctx_test-bin-cmp_ctx_test.o",
-            "test/helpers/cmp_ctx_test-bin-cmp_testlib.o"
-        ],
-        "test/cmp_ctx_test-bin-cmp_ctx_test.o" => [
-            "test/cmp_ctx_test.c"
-        ],
-        "test/cmp_hdr_test" => [
-            "test/cmp_hdr_test-bin-cmp_hdr_test.o",
-            "test/helpers/cmp_hdr_test-bin-cmp_testlib.o"
-        ],
-        "test/cmp_hdr_test-bin-cmp_hdr_test.o" => [
-            "test/cmp_hdr_test.c"
-        ],
-        "test/cmp_msg_test" => [
-            "test/cmp_msg_test-bin-cmp_msg_test.o",
-            "test/helpers/cmp_msg_test-bin-cmp_testlib.o"
-        ],
-        "test/cmp_msg_test-bin-cmp_msg_test.o" => [
-            "test/cmp_msg_test.c"
-        ],
-        "test/cmp_protect_test" => [
-            "test/cmp_protect_test-bin-cmp_protect_test.o",
-            "test/helpers/cmp_protect_test-bin-cmp_testlib.o"
-        ],
-        "test/cmp_protect_test-bin-cmp_protect_test.o" => [
-            "test/cmp_protect_test.c"
-        ],
-        "test/cmp_server_test" => [
-            "test/cmp_server_test-bin-cmp_server_test.o",
-            "test/helpers/cmp_server_test-bin-cmp_testlib.o"
-        ],
-        "test/cmp_server_test-bin-cmp_server_test.o" => [
-            "test/cmp_server_test.c"
-        ],
-        "test/cmp_status_test" => [
-            "test/cmp_status_test-bin-cmp_status_test.o",
-            "test/helpers/cmp_status_test-bin-cmp_testlib.o"
-        ],
-        "test/cmp_status_test-bin-cmp_status_test.o" => [
-            "test/cmp_status_test.c"
-        ],
-        "test/cmp_vfy_test" => [
-            "test/cmp_vfy_test-bin-cmp_vfy_test.o",
-            "test/helpers/cmp_vfy_test-bin-cmp_testlib.o"
-        ],
-        "test/cmp_vfy_test-bin-cmp_vfy_test.o" => [
-            "test/cmp_vfy_test.c"
-        ],
-        "test/cmsapitest" => [
-            "test/cmsapitest-bin-cmsapitest.o"
-        ],
-        "test/cmsapitest-bin-cmsapitest.o" => [
-            "test/cmsapitest.c"
-        ],
-        "test/conf_include_test" => [
-            "test/conf_include_test-bin-conf_include_test.o"
-        ],
-        "test/conf_include_test-bin-conf_include_test.o" => [
-            "test/conf_include_test.c"
-        ],
-        "test/confdump" => [
-            "test/confdump-bin-confdump.o"
-        ],
-        "test/confdump-bin-confdump.o" => [
-            "test/confdump.c"
-        ],
-        "test/constant_time_test" => [
-            "test/constant_time_test-bin-constant_time_test.o"
-        ],
-        "test/constant_time_test-bin-constant_time_test.o" => [
-            "test/constant_time_test.c"
-        ],
-        "test/context_internal_test" => [
-            "test/context_internal_test-bin-context_internal_test.o"
-        ],
-        "test/context_internal_test-bin-context_internal_test.o" => [
-            "test/context_internal_test.c"
-        ],
-        "test/crltest" => [
-            "test/crltest-bin-crltest.o"
-        ],
-        "test/crltest-bin-crltest.o" => [
-            "test/crltest.c"
-        ],
-        "test/ct_test" => [
-            "test/ct_test-bin-ct_test.o"
-        ],
-        "test/ct_test-bin-ct_test.o" => [
-            "test/ct_test.c"
-        ],
-        "test/ctype_internal_test" => [
-            "test/ctype_internal_test-bin-ctype_internal_test.o"
-        ],
-        "test/ctype_internal_test-bin-ctype_internal_test.o" => [
-            "test/ctype_internal_test.c"
-        ],
-        "test/curve448_internal_test" => [
-            "test/curve448_internal_test-bin-curve448_internal_test.o"
-        ],
-        "test/curve448_internal_test-bin-curve448_internal_test.o" => [
-            "test/curve448_internal_test.c"
-        ],
-        "test/d2i_test" => [
-            "test/d2i_test-bin-d2i_test.o"
-        ],
-        "test/d2i_test-bin-d2i_test.o" => [
-            "test/d2i_test.c"
-        ],
-        "test/danetest" => [
-            "test/danetest-bin-danetest.o"
-        ],
-        "test/danetest-bin-danetest.o" => [
-            "test/danetest.c"
-        ],
-        "test/defltfips_test" => [
-            "test/defltfips_test-bin-defltfips_test.o"
-        ],
-        "test/defltfips_test-bin-defltfips_test.o" => [
-            "test/defltfips_test.c"
-        ],
-        "test/destest" => [
-            "test/destest-bin-destest.o"
-        ],
-        "test/destest-bin-destest.o" => [
-            "test/destest.c"
-        ],
-        "test/dhtest" => [
-            "test/dhtest-bin-dhtest.o"
-        ],
-        "test/dhtest-bin-dhtest.o" => [
-            "test/dhtest.c"
-        ],
-        "test/drbgtest" => [
-            "test/drbgtest-bin-drbgtest.o"
-        ],
-        "test/drbgtest-bin-drbgtest.o" => [
-            "test/drbgtest.c"
-        ],
-        "test/dsa_no_digest_size_test" => [
-            "test/dsa_no_digest_size_test-bin-dsa_no_digest_size_test.o"
-        ],
-        "test/dsa_no_digest_size_test-bin-dsa_no_digest_size_test.o" => [
-            "test/dsa_no_digest_size_test.c"
-        ],
-        "test/dsatest" => [
-            "test/dsatest-bin-dsatest.o"
-        ],
-        "test/dsatest-bin-dsatest.o" => [
-            "test/dsatest.c"
-        ],
-        "test/dtls_mtu_test" => [
-            "test/dtls_mtu_test-bin-dtls_mtu_test.o",
-            "test/helpers/dtls_mtu_test-bin-ssltestlib.o"
-        ],
-        "test/dtls_mtu_test-bin-dtls_mtu_test.o" => [
-            "test/dtls_mtu_test.c"
-        ],
-        "test/dtlstest" => [
-            "test/dtlstest-bin-dtlstest.o",
-            "test/helpers/dtlstest-bin-ssltestlib.o"
-        ],
-        "test/dtlstest-bin-dtlstest.o" => [
-            "test/dtlstest.c"
-        ],
-        "test/dtlsv1listentest" => [
-            "test/dtlsv1listentest-bin-dtlsv1listentest.o"
-        ],
-        "test/dtlsv1listentest-bin-dtlsv1listentest.o" => [
-            "test/dtlsv1listentest.c"
-        ],
-        "test/ec_internal_test" => [
-            "test/ec_internal_test-bin-ec_internal_test.o"
-        ],
-        "test/ec_internal_test-bin-ec_internal_test.o" => [
-            "test/ec_internal_test.c"
-        ],
-        "test/ecdsatest" => [
-            "test/ecdsatest-bin-ecdsatest.o"
-        ],
-        "test/ecdsatest-bin-ecdsatest.o" => [
-            "test/ecdsatest.c"
-        ],
-        "test/ecstresstest" => [
-            "test/ecstresstest-bin-ecstresstest.o"
-        ],
-        "test/ecstresstest-bin-ecstresstest.o" => [
-            "test/ecstresstest.c"
-        ],
-        "test/ectest" => [
-            "test/ectest-bin-ectest.o"
-        ],
-        "test/ectest-bin-ectest.o" => [
-            "test/ectest.c"
-        ],
-        "test/endecode_test" => [
-            "test/endecode_test-bin-endecode_test.o",
-            "test/helpers/endecode_test-bin-predefined_dhparams.o"
-        ],
-        "test/endecode_test-bin-endecode_test.o" => [
-            "test/endecode_test.c"
-        ],
-        "test/endecoder_legacy_test" => [
-            "test/endecoder_legacy_test-bin-endecoder_legacy_test.o"
-        ],
-        "test/endecoder_legacy_test-bin-endecoder_legacy_test.o" => [
-            "test/endecoder_legacy_test.c"
-        ],
-        "test/enginetest" => [
-            "test/enginetest-bin-enginetest.o"
-        ],
-        "test/enginetest-bin-enginetest.o" => [
-            "test/enginetest.c"
-        ],
-        "test/errtest" => [
-            "test/errtest-bin-errtest.o"
-        ],
-        "test/errtest-bin-errtest.o" => [
-            "test/errtest.c"
-        ],
-        "test/evp_extra_test" => [
-            "providers/evp_extra_test-bin-legacyprov.o",
-            "test/evp_extra_test-bin-evp_extra_test.o"
-        ],
-        "test/evp_extra_test-bin-evp_extra_test.o" => [
-            "test/evp_extra_test.c"
-        ],
-        "test/evp_extra_test2" => [
-            "test/evp_extra_test2-bin-evp_extra_test2.o"
-        ],
-        "test/evp_extra_test2-bin-evp_extra_test2.o" => [
-            "test/evp_extra_test2.c"
-        ],
-        "test/evp_fetch_prov_test" => [
-            "test/evp_fetch_prov_test-bin-evp_fetch_prov_test.o"
-        ],
-        "test/evp_fetch_prov_test-bin-evp_fetch_prov_test.o" => [
-            "test/evp_fetch_prov_test.c"
-        ],
-        "test/evp_kdf_test" => [
-            "test/evp_kdf_test-bin-evp_kdf_test.o"
-        ],
-        "test/evp_kdf_test-bin-evp_kdf_test.o" => [
-            "test/evp_kdf_test.c"
-        ],
-        "test/evp_libctx_test" => [
-            "test/evp_libctx_test-bin-evp_libctx_test.o"
-        ],
-        "test/evp_libctx_test-bin-evp_libctx_test.o" => [
-            "test/evp_libctx_test.c"
-        ],
-        "test/evp_pkey_ctx_new_from_name" => [
-            "test/evp_pkey_ctx_new_from_name-bin-evp_pkey_ctx_new_from_name.o"
-        ],
-        "test/evp_pkey_ctx_new_from_name-bin-evp_pkey_ctx_new_from_name.o" => [
-            "test/evp_pkey_ctx_new_from_name.c"
-        ],
-        "test/evp_pkey_dparams_test" => [
-            "test/evp_pkey_dparams_test-bin-evp_pkey_dparams_test.o"
-        ],
-        "test/evp_pkey_dparams_test-bin-evp_pkey_dparams_test.o" => [
-            "test/evp_pkey_dparams_test.c"
-        ],
-        "test/evp_pkey_provided_test" => [
-            "test/evp_pkey_provided_test-bin-evp_pkey_provided_test.o"
-        ],
-        "test/evp_pkey_provided_test-bin-evp_pkey_provided_test.o" => [
-            "test/evp_pkey_provided_test.c"
-        ],
-        "test/evp_test" => [
-            "test/evp_test-bin-evp_test.o"
-        ],
-        "test/evp_test-bin-evp_test.o" => [
-            "test/evp_test.c"
-        ],
-        "test/exdatatest" => [
-            "test/exdatatest-bin-exdatatest.o"
-        ],
-        "test/exdatatest-bin-exdatatest.o" => [
-            "test/exdatatest.c"
-        ],
-        "test/exptest" => [
-            "test/exptest-bin-exptest.o"
-        ],
-        "test/exptest-bin-exptest.o" => [
-            "test/exptest.c"
-        ],
-        "test/ext_internal_test" => [
-            "test/ext_internal_test-bin-ext_internal_test.o"
-        ],
-        "test/ext_internal_test-bin-ext_internal_test.o" => [
-            "test/ext_internal_test.c"
-        ],
-        "test/fatalerrtest" => [
-            "test/fatalerrtest-bin-fatalerrtest.o",
-            "test/helpers/fatalerrtest-bin-ssltestlib.o"
-        ],
-        "test/fatalerrtest-bin-fatalerrtest.o" => [
-            "test/fatalerrtest.c"
-        ],
-        "test/ffc_internal_test" => [
-            "test/ffc_internal_test-bin-ffc_internal_test.o"
-        ],
-        "test/ffc_internal_test-bin-ffc_internal_test.o" => [
-            "test/ffc_internal_test.c"
-        ],
-        "test/fips_version_test" => [
-            "test/fips_version_test-bin-fips_version_test.o"
-        ],
-        "test/fips_version_test-bin-fips_version_test.o" => [
-            "test/fips_version_test.c"
-        ],
-        "test/gmdifftest" => [
-            "test/gmdifftest-bin-gmdifftest.o"
-        ],
-        "test/gmdifftest-bin-gmdifftest.o" => [
-            "test/gmdifftest.c"
-        ],
-        "test/helpers/asynciotest-bin-ssltestlib.o" => [
-            "test/helpers/ssltestlib.c"
-        ],
-        "test/helpers/cmp_asn_test-bin-cmp_testlib.o" => [
-            "test/helpers/cmp_testlib.c"
-        ],
-        "test/helpers/cmp_client_test-bin-cmp_testlib.o" => [
-            "test/helpers/cmp_testlib.c"
-        ],
-        "test/helpers/cmp_ctx_test-bin-cmp_testlib.o" => [
-            "test/helpers/cmp_testlib.c"
-        ],
-        "test/helpers/cmp_hdr_test-bin-cmp_testlib.o" => [
-            "test/helpers/cmp_testlib.c"
-        ],
-        "test/helpers/cmp_msg_test-bin-cmp_testlib.o" => [
-            "test/helpers/cmp_testlib.c"
-        ],
-        "test/helpers/cmp_protect_test-bin-cmp_testlib.o" => [
-            "test/helpers/cmp_testlib.c"
-        ],
-        "test/helpers/cmp_server_test-bin-cmp_testlib.o" => [
-            "test/helpers/cmp_testlib.c"
-        ],
-        "test/helpers/cmp_status_test-bin-cmp_testlib.o" => [
-            "test/helpers/cmp_testlib.c"
-        ],
-        "test/helpers/cmp_vfy_test-bin-cmp_testlib.o" => [
-            "test/helpers/cmp_testlib.c"
-        ],
-        "test/helpers/dtls_mtu_test-bin-ssltestlib.o" => [
-            "test/helpers/ssltestlib.c"
-        ],
-        "test/helpers/dtlstest-bin-ssltestlib.o" => [
-            "test/helpers/ssltestlib.c"
-        ],
-        "test/helpers/endecode_test-bin-predefined_dhparams.o" => [
-            "test/helpers/predefined_dhparams.c"
-        ],
-        "test/helpers/fatalerrtest-bin-ssltestlib.o" => [
-            "test/helpers/ssltestlib.c"
-        ],
-        "test/helpers/pkcs12_format_test-bin-pkcs12.o" => [
-            "test/helpers/pkcs12.c"
-        ],
-        "test/helpers/recordlentest-bin-ssltestlib.o" => [
-            "test/helpers/ssltestlib.c"
-        ],
-        "test/helpers/servername_test-bin-ssltestlib.o" => [
-            "test/helpers/ssltestlib.c"
-        ],
-        "test/helpers/ssl_old_test-bin-predefined_dhparams.o" => [
-            "test/helpers/predefined_dhparams.c"
-        ],
-        "test/helpers/ssl_test-bin-handshake.o" => [
-            "test/helpers/handshake.c"
-        ],
-        "test/helpers/ssl_test-bin-handshake_srp.o" => [
-            "test/helpers/handshake_srp.c"
-        ],
-        "test/helpers/ssl_test-bin-ssl_test_ctx.o" => [
-            "test/helpers/ssl_test_ctx.c"
-        ],
-        "test/helpers/ssl_test_ctx_test-bin-ssl_test_ctx.o" => [
-            "test/helpers/ssl_test_ctx.c"
-        ],
-        "test/helpers/sslapitest-bin-ssltestlib.o" => [
-            "test/helpers/ssltestlib.c"
-        ],
-        "test/helpers/sslbuffertest-bin-ssltestlib.o" => [
-            "test/helpers/ssltestlib.c"
-        ],
-        "test/helpers/sslcorrupttest-bin-ssltestlib.o" => [
-            "test/helpers/ssltestlib.c"
-        ],
-        "test/helpers/tls13ccstest-bin-ssltestlib.o" => [
-            "test/helpers/ssltestlib.c"
-        ],
-        "test/hexstr_test" => [
-            "test/hexstr_test-bin-hexstr_test.o"
-        ],
-        "test/hexstr_test-bin-hexstr_test.o" => [
-            "test/hexstr_test.c"
-        ],
-        "test/hmactest" => [
-            "test/hmactest-bin-hmactest.o"
-        ],
-        "test/hmactest-bin-hmactest.o" => [
-            "test/hmactest.c"
-        ],
-        "test/http_test" => [
-            "test/http_test-bin-http_test.o"
-        ],
-        "test/http_test-bin-http_test.o" => [
-            "test/http_test.c"
-        ],
-        "test/ideatest" => [
-            "test/ideatest-bin-ideatest.o"
-        ],
-        "test/ideatest-bin-ideatest.o" => [
-            "test/ideatest.c"
-        ],
-        "test/igetest" => [
-            "test/igetest-bin-igetest.o"
-        ],
-        "test/igetest-bin-igetest.o" => [
-            "test/igetest.c"
-        ],
-        "test/keymgmt_internal_test" => [
-            "test/keymgmt_internal_test-bin-keymgmt_internal_test.o"
-        ],
-        "test/keymgmt_internal_test-bin-keymgmt_internal_test.o" => [
-            "test/keymgmt_internal_test.c"
-        ],
-        "test/lhash_test" => [
-            "test/lhash_test-bin-lhash_test.o"
-        ],
-        "test/lhash_test-bin-lhash_test.o" => [
-            "test/lhash_test.c"
-        ],
-        "test/libtestutil.a" => [
-            "apps/lib/libtestutil-lib-opt.o",
-            "test/testutil/libtestutil-lib-apps_shims.o",
-            "test/testutil/libtestutil-lib-basic_output.o",
-            "test/testutil/libtestutil-lib-cb.o",
-            "test/testutil/libtestutil-lib-driver.o",
-            "test/testutil/libtestutil-lib-fake_random.o",
-            "test/testutil/libtestutil-lib-format_output.o",
-            "test/testutil/libtestutil-lib-load.o",
-            "test/testutil/libtestutil-lib-main.o",
-            "test/testutil/libtestutil-lib-options.o",
-            "test/testutil/libtestutil-lib-output.o",
-            "test/testutil/libtestutil-lib-provider.o",
-            "test/testutil/libtestutil-lib-random.o",
-            "test/testutil/libtestutil-lib-stanza.o",
-            "test/testutil/libtestutil-lib-test_cleanup.o",
-            "test/testutil/libtestutil-lib-test_options.o",
-            "test/testutil/libtestutil-lib-tests.o",
-            "test/testutil/libtestutil-lib-testutil_init.o"
-        ],
-        "test/localetest" => [
-            "test/localetest-bin-localetest.o"
-        ],
-        "test/localetest-bin-localetest.o" => [
-            "test/localetest.c"
-        ],
-        "test/mdc2_internal_test" => [
-            "test/mdc2_internal_test-bin-mdc2_internal_test.o"
-        ],
-        "test/mdc2_internal_test-bin-mdc2_internal_test.o" => [
-            "test/mdc2_internal_test.c"
-        ],
-        "test/mdc2test" => [
-            "test/mdc2test-bin-mdc2test.o"
-        ],
-        "test/mdc2test-bin-mdc2test.o" => [
-            "test/mdc2test.c"
-        ],
-        "test/memleaktest" => [
-            "test/memleaktest-bin-memleaktest.o"
-        ],
-        "test/memleaktest-bin-memleaktest.o" => [
-            "test/memleaktest.c"
-        ],
-        "test/modes_internal_test" => [
-            "test/modes_internal_test-bin-modes_internal_test.o"
-        ],
-        "test/modes_internal_test-bin-modes_internal_test.o" => [
-            "test/modes_internal_test.c"
-        ],
-        "test/namemap_internal_test" => [
-            "test/namemap_internal_test-bin-namemap_internal_test.o"
-        ],
-        "test/namemap_internal_test-bin-namemap_internal_test.o" => [
-            "test/namemap_internal_test.c"
-        ],
-        "test/nodefltctxtest" => [
-            "test/nodefltctxtest-bin-nodefltctxtest.o"
-        ],
-        "test/nodefltctxtest-bin-nodefltctxtest.o" => [
-            "test/nodefltctxtest.c"
-        ],
-        "test/ocspapitest" => [
-            "test/ocspapitest-bin-ocspapitest.o"
-        ],
-        "test/ocspapitest-bin-ocspapitest.o" => [
-            "test/ocspapitest.c"
-        ],
-        "test/ossl_store_test" => [
-            "test/ossl_store_test-bin-ossl_store_test.o"
-        ],
-        "test/ossl_store_test-bin-ossl_store_test.o" => [
-            "test/ossl_store_test.c"
-        ],
-        "test/p_minimal" => [
-            "test/p_minimal-dso-p_minimal.o",
-            "test/p_minimal.ld"
-        ],
-        "test/p_minimal-dso-p_minimal.o" => [
-            "test/p_minimal.c"
-        ],
-        "test/p_test" => [
-            "test/p_test-dso-p_test.o",
-            "test/p_test.ld"
-        ],
-        "test/p_test-dso-p_test.o" => [
-            "test/p_test.c"
-        ],
-        "test/packettest" => [
-            "test/packettest-bin-packettest.o"
-        ],
-        "test/packettest-bin-packettest.o" => [
-            "test/packettest.c"
-        ],
-        "test/param_build_test" => [
-            "test/param_build_test-bin-param_build_test.o"
-        ],
-        "test/param_build_test-bin-param_build_test.o" => [
-            "test/param_build_test.c"
-        ],
-        "test/params_api_test" => [
-            "test/params_api_test-bin-params_api_test.o"
-        ],
-        "test/params_api_test-bin-params_api_test.o" => [
-            "test/params_api_test.c"
-        ],
-        "test/params_conversion_test" => [
-            "test/params_conversion_test-bin-params_conversion_test.o"
-        ],
-        "test/params_conversion_test-bin-params_conversion_test.o" => [
-            "test/params_conversion_test.c"
-        ],
-        "test/params_test" => [
-            "test/params_test-bin-params_test.o"
-        ],
-        "test/params_test-bin-params_test.o" => [
-            "test/params_test.c"
-        ],
-        "test/pbelutest" => [
-            "test/pbelutest-bin-pbelutest.o"
-        ],
-        "test/pbelutest-bin-pbelutest.o" => [
-            "test/pbelutest.c"
-        ],
-        "test/pbetest" => [
-            "test/pbetest-bin-pbetest.o"
-        ],
-        "test/pbetest-bin-pbetest.o" => [
-            "test/pbetest.c"
-        ],
-        "test/pem_read_depr_test" => [
-            "test/pem_read_depr_test-bin-pem_read_depr_test.o"
-        ],
-        "test/pem_read_depr_test-bin-pem_read_depr_test.o" => [
-            "test/pem_read_depr_test.c"
-        ],
-        "test/pemtest" => [
-            "test/pemtest-bin-pemtest.o"
-        ],
-        "test/pemtest-bin-pemtest.o" => [
-            "test/pemtest.c"
-        ],
-        "test/pkcs12_format_test" => [
-            "test/helpers/pkcs12_format_test-bin-pkcs12.o",
-            "test/pkcs12_format_test-bin-pkcs12_format_test.o"
-        ],
-        "test/pkcs12_format_test-bin-pkcs12_format_test.o" => [
-            "test/pkcs12_format_test.c"
-        ],
-        "test/pkcs7_test" => [
-            "test/pkcs7_test-bin-pkcs7_test.o"
-        ],
-        "test/pkcs7_test-bin-pkcs7_test.o" => [
-            "test/pkcs7_test.c"
-        ],
-        "test/pkey_meth_kdf_test" => [
-            "test/pkey_meth_kdf_test-bin-pkey_meth_kdf_test.o"
-        ],
-        "test/pkey_meth_kdf_test-bin-pkey_meth_kdf_test.o" => [
-            "test/pkey_meth_kdf_test.c"
-        ],
-        "test/pkey_meth_test" => [
-            "test/pkey_meth_test-bin-pkey_meth_test.o"
-        ],
-        "test/pkey_meth_test-bin-pkey_meth_test.o" => [
-            "test/pkey_meth_test.c"
-        ],
-        "test/poly1305_internal_test" => [
-            "test/poly1305_internal_test-bin-poly1305_internal_test.o"
-        ],
-        "test/poly1305_internal_test-bin-poly1305_internal_test.o" => [
-            "test/poly1305_internal_test.c"
-        ],
-        "test/property_test" => [
-            "test/property_test-bin-property_test.o"
-        ],
-        "test/property_test-bin-property_test.o" => [
-            "test/property_test.c"
-        ],
-        "test/prov_config_test" => [
-            "test/prov_config_test-bin-prov_config_test.o"
-        ],
-        "test/prov_config_test-bin-prov_config_test.o" => [
-            "test/prov_config_test.c"
-        ],
-        "test/provfetchtest" => [
-            "test/provfetchtest-bin-provfetchtest.o"
-        ],
-        "test/provfetchtest-bin-provfetchtest.o" => [
-            "test/provfetchtest.c"
-        ],
-        "test/provider_fallback_test" => [
-            "test/provider_fallback_test-bin-provider_fallback_test.o"
-        ],
-        "test/provider_fallback_test-bin-provider_fallback_test.o" => [
-            "test/provider_fallback_test.c"
-        ],
-        "test/provider_internal_test" => [
-            "test/provider_internal_test-bin-p_test.o",
-            "test/provider_internal_test-bin-provider_internal_test.o"
-        ],
-        "test/provider_internal_test-bin-p_test.o" => [
-            "test/p_test.c"
-        ],
-        "test/provider_internal_test-bin-provider_internal_test.o" => [
-            "test/provider_internal_test.c"
-        ],
-        "test/provider_pkey_test" => [
-            "test/provider_pkey_test-bin-fake_rsaprov.o",
-            "test/provider_pkey_test-bin-provider_pkey_test.o"
-        ],
-        "test/provider_pkey_test-bin-fake_rsaprov.o" => [
-            "test/fake_rsaprov.c"
-        ],
-        "test/provider_pkey_test-bin-provider_pkey_test.o" => [
-            "test/provider_pkey_test.c"
-        ],
-        "test/provider_status_test" => [
-            "test/provider_status_test-bin-provider_status_test.o"
-        ],
-        "test/provider_status_test-bin-provider_status_test.o" => [
-            "test/provider_status_test.c"
-        ],
-        "test/provider_test" => [
-            "test/provider_test-bin-p_test.o",
-            "test/provider_test-bin-provider_test.o"
-        ],
-        "test/provider_test-bin-p_test.o" => [
-            "test/p_test.c"
-        ],
-        "test/provider_test-bin-provider_test.o" => [
-            "test/provider_test.c"
-        ],
-        "test/punycode_test" => [
-            "test/punycode_test-bin-punycode_test.o"
-        ],
-        "test/punycode_test-bin-punycode_test.o" => [
-            "test/punycode_test.c"
-        ],
-        "test/rand_status_test" => [
-            "test/rand_status_test-bin-rand_status_test.o"
-        ],
-        "test/rand_status_test-bin-rand_status_test.o" => [
-            "test/rand_status_test.c"
-        ],
-        "test/rand_test" => [
-            "test/rand_test-bin-rand_test.o"
-        ],
-        "test/rand_test-bin-rand_test.o" => [
-            "test/rand_test.c"
-        ],
-        "test/rc2test" => [
-            "test/rc2test-bin-rc2test.o"
-        ],
-        "test/rc2test-bin-rc2test.o" => [
-            "test/rc2test.c"
-        ],
-        "test/rc4test" => [
-            "test/rc4test-bin-rc4test.o"
-        ],
-        "test/rc4test-bin-rc4test.o" => [
-            "test/rc4test.c"
-        ],
-        "test/rc5test" => [
-            "test/rc5test-bin-rc5test.o"
-        ],
-        "test/rc5test-bin-rc5test.o" => [
-            "test/rc5test.c"
-        ],
-        "test/rdrand_sanitytest" => [
-            "test/rdrand_sanitytest-bin-rdrand_sanitytest.o"
-        ],
-        "test/rdrand_sanitytest-bin-rdrand_sanitytest.o" => [
-            "test/rdrand_sanitytest.c"
-        ],
-        "test/recordlentest" => [
-            "test/helpers/recordlentest-bin-ssltestlib.o",
-            "test/recordlentest-bin-recordlentest.o"
-        ],
-        "test/recordlentest-bin-recordlentest.o" => [
-            "test/recordlentest.c"
-        ],
-        "test/rsa_complex" => [
-            "test/rsa_complex-bin-rsa_complex.o"
-        ],
-        "test/rsa_complex-bin-rsa_complex.o" => [
-            "test/rsa_complex.c"
-        ],
-        "test/rsa_mp_test" => [
-            "test/rsa_mp_test-bin-rsa_mp_test.o"
-        ],
-        "test/rsa_mp_test-bin-rsa_mp_test.o" => [
-            "test/rsa_mp_test.c"
-        ],
-        "test/rsa_sp800_56b_test" => [
-            "test/rsa_sp800_56b_test-bin-rsa_sp800_56b_test.o"
-        ],
-        "test/rsa_sp800_56b_test-bin-rsa_sp800_56b_test.o" => [
-            "test/rsa_sp800_56b_test.c"
-        ],
-        "test/rsa_test" => [
-            "test/rsa_test-bin-rsa_test.o"
-        ],
-        "test/rsa_test-bin-rsa_test.o" => [
-            "test/rsa_test.c"
-        ],
-        "test/sanitytest" => [
-            "test/sanitytest-bin-sanitytest.o"
-        ],
-        "test/sanitytest-bin-sanitytest.o" => [
-            "test/sanitytest.c"
-        ],
-        "test/secmemtest" => [
-            "test/secmemtest-bin-secmemtest.o"
-        ],
-        "test/secmemtest-bin-secmemtest.o" => [
-            "test/secmemtest.c"
-        ],
-        "test/servername_test" => [
-            "test/helpers/servername_test-bin-ssltestlib.o",
-            "test/servername_test-bin-servername_test.o"
-        ],
-        "test/servername_test-bin-servername_test.o" => [
-            "test/servername_test.c"
-        ],
-        "test/sha_test" => [
-            "test/sha_test-bin-sha_test.o"
-        ],
-        "test/sha_test-bin-sha_test.o" => [
-            "test/sha_test.c"
-        ],
-        "test/siphash_internal_test" => [
-            "test/siphash_internal_test-bin-siphash_internal_test.o"
-        ],
-        "test/siphash_internal_test-bin-siphash_internal_test.o" => [
-            "test/siphash_internal_test.c"
-        ],
-        "test/sm2_internal_test" => [
-            "test/sm2_internal_test-bin-sm2_internal_test.o"
-        ],
-        "test/sm2_internal_test-bin-sm2_internal_test.o" => [
-            "test/sm2_internal_test.c"
-        ],
-        "test/sm3_internal_test" => [
-            "test/sm3_internal_test-bin-sm3_internal_test.o"
-        ],
-        "test/sm3_internal_test-bin-sm3_internal_test.o" => [
-            "test/sm3_internal_test.c"
-        ],
-        "test/sm4_internal_test" => [
-            "test/sm4_internal_test-bin-sm4_internal_test.o"
-        ],
-        "test/sm4_internal_test-bin-sm4_internal_test.o" => [
-            "test/sm4_internal_test.c"
-        ],
-        "test/sparse_array_test" => [
-            "test/sparse_array_test-bin-sparse_array_test.o"
-        ],
-        "test/sparse_array_test-bin-sparse_array_test.o" => [
-            "test/sparse_array_test.c"
-        ],
-        "test/srptest" => [
-            "test/srptest-bin-srptest.o"
-        ],
-        "test/srptest-bin-srptest.o" => [
-            "test/srptest.c"
-        ],
-        "test/ssl_cert_table_internal_test" => [
-            "test/ssl_cert_table_internal_test-bin-ssl_cert_table_internal_test.o"
-        ],
-        "test/ssl_cert_table_internal_test-bin-ssl_cert_table_internal_test.o" => [
-            "test/ssl_cert_table_internal_test.c"
-        ],
-        "test/ssl_ctx_test" => [
-            "test/ssl_ctx_test-bin-ssl_ctx_test.o"
-        ],
-        "test/ssl_ctx_test-bin-ssl_ctx_test.o" => [
-            "test/ssl_ctx_test.c"
-        ],
-        "test/ssl_old_test" => [
-            "test/helpers/ssl_old_test-bin-predefined_dhparams.o",
-            "test/ssl_old_test-bin-ssl_old_test.o"
-        ],
-        "test/ssl_old_test-bin-ssl_old_test.o" => [
-            "test/ssl_old_test.c"
-        ],
-        "test/ssl_test" => [
-            "test/helpers/ssl_test-bin-handshake.o",
-            "test/helpers/ssl_test-bin-handshake_srp.o",
-            "test/helpers/ssl_test-bin-ssl_test_ctx.o",
-            "test/ssl_test-bin-ssl_test.o"
-        ],
-        "test/ssl_test-bin-ssl_test.o" => [
-            "test/ssl_test.c"
-        ],
-        "test/ssl_test_ctx_test" => [
-            "test/helpers/ssl_test_ctx_test-bin-ssl_test_ctx.o",
-            "test/ssl_test_ctx_test-bin-ssl_test_ctx_test.o"
-        ],
-        "test/ssl_test_ctx_test-bin-ssl_test_ctx_test.o" => [
-            "test/ssl_test_ctx_test.c"
-        ],
-        "test/sslapitest" => [
-            "test/helpers/sslapitest-bin-ssltestlib.o",
-            "test/sslapitest-bin-filterprov.o",
-            "test/sslapitest-bin-sslapitest.o",
-            "test/sslapitest-bin-tls-provider.o"
-        ],
-        "test/sslapitest-bin-filterprov.o" => [
-            "test/filterprov.c"
-        ],
-        "test/sslapitest-bin-sslapitest.o" => [
-            "test/sslapitest.c"
-        ],
-        "test/sslapitest-bin-tls-provider.o" => [
-            "test/tls-provider.c"
-        ],
-        "test/sslbuffertest" => [
-            "test/helpers/sslbuffertest-bin-ssltestlib.o",
-            "test/sslbuffertest-bin-sslbuffertest.o"
-        ],
-        "test/sslbuffertest-bin-sslbuffertest.o" => [
-            "test/sslbuffertest.c"
-        ],
-        "test/sslcorrupttest" => [
-            "test/helpers/sslcorrupttest-bin-ssltestlib.o",
-            "test/sslcorrupttest-bin-sslcorrupttest.o"
-        ],
-        "test/sslcorrupttest-bin-sslcorrupttest.o" => [
-            "test/sslcorrupttest.c"
-        ],
-        "test/stack_test" => [
-            "test/stack_test-bin-stack_test.o"
-        ],
-        "test/stack_test-bin-stack_test.o" => [
-            "test/stack_test.c"
-        ],
-        "test/sysdefaulttest" => [
-            "test/sysdefaulttest-bin-sysdefaulttest.o"
-        ],
-        "test/sysdefaulttest-bin-sysdefaulttest.o" => [
-            "test/sysdefaulttest.c"
-        ],
-        "test/test_test" => [
-            "test/test_test-bin-test_test.o"
-        ],
-        "test/test_test-bin-test_test.o" => [
-            "test/test_test.c"
-        ],
-        "test/testutil/libtestutil-lib-apps_shims.o" => [
-            "test/testutil/apps_shims.c"
-        ],
-        "test/testutil/libtestutil-lib-basic_output.o" => [
-            "test/testutil/basic_output.c"
-        ],
-        "test/testutil/libtestutil-lib-cb.o" => [
-            "test/testutil/cb.c"
-        ],
-        "test/testutil/libtestutil-lib-driver.o" => [
-            "test/testutil/driver.c"
-        ],
-        "test/testutil/libtestutil-lib-fake_random.o" => [
-            "test/testutil/fake_random.c"
-        ],
-        "test/testutil/libtestutil-lib-format_output.o" => [
-            "test/testutil/format_output.c"
-        ],
-        "test/testutil/libtestutil-lib-load.o" => [
-            "test/testutil/load.c"
-        ],
-        "test/testutil/libtestutil-lib-main.o" => [
-            "test/testutil/main.c"
-        ],
-        "test/testutil/libtestutil-lib-options.o" => [
-            "test/testutil/options.c"
-        ],
-        "test/testutil/libtestutil-lib-output.o" => [
-            "test/testutil/output.c"
-        ],
-        "test/testutil/libtestutil-lib-provider.o" => [
-            "test/testutil/provider.c"
-        ],
-        "test/testutil/libtestutil-lib-random.o" => [
-            "test/testutil/random.c"
-        ],
-        "test/testutil/libtestutil-lib-stanza.o" => [
-            "test/testutil/stanza.c"
-        ],
-        "test/testutil/libtestutil-lib-test_cleanup.o" => [
-            "test/testutil/test_cleanup.c"
-        ],
-        "test/testutil/libtestutil-lib-test_options.o" => [
-            "test/testutil/test_options.c"
-        ],
-        "test/testutil/libtestutil-lib-tests.o" => [
-            "test/testutil/tests.c"
-        ],
-        "test/testutil/libtestutil-lib-testutil_init.o" => [
-            "test/testutil/testutil_init.c"
-        ],
-        "test/threadstest" => [
-            "test/threadstest-bin-threadstest.o"
-        ],
-        "test/threadstest-bin-threadstest.o" => [
-            "test/threadstest.c"
-        ],
-        "test/threadstest_fips" => [
-            "test/threadstest_fips-bin-threadstest_fips.o"
-        ],
-        "test/threadstest_fips-bin-threadstest_fips.o" => [
-            "test/threadstest_fips.c"
-        ],
-        "test/time_offset_test" => [
-            "test/time_offset_test-bin-time_offset_test.o"
-        ],
-        "test/time_offset_test-bin-time_offset_test.o" => [
-            "test/time_offset_test.c"
-        ],
-        "test/tls13ccstest" => [
-            "test/helpers/tls13ccstest-bin-ssltestlib.o",
-            "test/tls13ccstest-bin-tls13ccstest.o"
-        ],
-        "test/tls13ccstest-bin-tls13ccstest.o" => [
-            "test/tls13ccstest.c"
-        ],
-        "test/tls13encryptiontest" => [
-            "test/tls13encryptiontest-bin-tls13encryptiontest.o"
-        ],
-        "test/tls13encryptiontest-bin-tls13encryptiontest.o" => [
-            "test/tls13encryptiontest.c"
-        ],
-        "test/trace_api_test" => [
-            "test/trace_api_test-bin-trace_api_test.o"
-        ],
-        "test/trace_api_test-bin-trace_api_test.o" => [
-            "test/trace_api_test.c"
-        ],
-        "test/uitest" => [
-            "apps/lib/uitest-bin-apps_ui.o",
-            "test/uitest-bin-uitest.o"
-        ],
-        "test/uitest-bin-uitest.o" => [
-            "test/uitest.c"
-        ],
-        "test/upcallstest" => [
-            "test/upcallstest-bin-upcallstest.o"
-        ],
-        "test/upcallstest-bin-upcallstest.o" => [
-            "test/upcallstest.c"
-        ],
-        "test/user_property_test" => [
-            "test/user_property_test-bin-user_property_test.o"
-        ],
-        "test/user_property_test-bin-user_property_test.o" => [
-            "test/user_property_test.c"
-        ],
-        "test/v3ext" => [
-            "test/v3ext-bin-v3ext.o"
-        ],
-        "test/v3ext-bin-v3ext.o" => [
-            "test/v3ext.c"
-        ],
-        "test/v3nametest" => [
-            "test/v3nametest-bin-v3nametest.o"
-        ],
-        "test/v3nametest-bin-v3nametest.o" => [
-            "test/v3nametest.c"
-        ],
-        "test/verify_extra_test" => [
-            "test/verify_extra_test-bin-verify_extra_test.o"
-        ],
-        "test/verify_extra_test-bin-verify_extra_test.o" => [
-            "test/verify_extra_test.c"
-        ],
-        "test/versions" => [
-            "test/versions-bin-versions.o"
-        ],
-        "test/versions-bin-versions.o" => [
-            "test/versions.c"
-        ],
-        "test/wpackettest" => [
-            "test/wpackettest-bin-wpackettest.o"
-        ],
-        "test/wpackettest-bin-wpackettest.o" => [
-            "test/wpackettest.c"
-        ],
-        "test/x509_check_cert_pkey_test" => [
-            "test/x509_check_cert_pkey_test-bin-x509_check_cert_pkey_test.o"
-        ],
-        "test/x509_check_cert_pkey_test-bin-x509_check_cert_pkey_test.o" => [
-            "test/x509_check_cert_pkey_test.c"
-        ],
-        "test/x509_dup_cert_test" => [
-            "test/x509_dup_cert_test-bin-x509_dup_cert_test.o"
-        ],
-        "test/x509_dup_cert_test-bin-x509_dup_cert_test.o" => [
-            "test/x509_dup_cert_test.c"
-        ],
-        "test/x509_internal_test" => [
-            "test/x509_internal_test-bin-x509_internal_test.o"
-        ],
-        "test/x509_internal_test-bin-x509_internal_test.o" => [
-            "test/x509_internal_test.c"
-        ],
-        "test/x509_time_test" => [
-            "test/x509_time_test-bin-x509_time_test.o"
-        ],
-        "test/x509_time_test-bin-x509_time_test.o" => [
-            "test/x509_time_test.c"
-        ],
-        "test/x509aux" => [
-            "test/x509aux-bin-x509aux.o"
-        ],
-        "test/x509aux-bin-x509aux.o" => [
-            "test/x509aux.c"
         ],
         "tools/c_rehash" => [
             "tools/c_rehash.in"
@@ -27613,6 +25515,7 @@ my @makevars = (
     "LDLIBS",
     "MT",
     "MTFLAGS",
+    "OBJCOPY",
     "PERL",
     "RANLIB",
     "RC",
@@ -27626,17 +25529,17 @@ my %disabled_info = (
     "asan" => {
         "macro" => "OPENSSL_NO_ASAN"
     },
-    "comp" => {
-        "macro" => "OPENSSL_NO_COMP",
-        "skipped" => [
-            "crypto/comp"
-        ]
+    "brotli-dynamic" => {
+        "macro" => "OPENSSL_NO_BROTLI_DYNAMIC"
     },
     "crypto-mdebug" => {
         "macro" => "OPENSSL_NO_CRYPTO_MDEBUG"
     },
     "crypto-mdebug-backtrace" => {
         "macro" => "OPENSSL_NO_CRYPTO_MDEBUG_BACKTRACE"
+    },
+    "demos" => {
+        "macro" => "OPENSSL_NO_DEMOS"
     },
     "devcryptoeng" => {
         "macro" => "OPENSSL_NO_DEVCRYPTOENG"
@@ -27650,11 +25553,23 @@ my %disabled_info = (
     "external-tests" => {
         "macro" => "OPENSSL_NO_EXTERNAL_TESTS"
     },
+    "fips-jitter" => {
+        "macro" => "OPENSSL_NO_FIPS_JITTER"
+    },
     "fuzz-afl" => {
         "macro" => "OPENSSL_NO_FUZZ_AFL"
     },
     "fuzz-libfuzzer" => {
         "macro" => "OPENSSL_NO_FUZZ_LIBFUZZER"
+    },
+    "h3demo" => {
+        "macro" => "OPENSSL_NO_H3DEMO"
+    },
+    "hqinterop" => {
+        "macro" => "OPENSSL_NO_HQINTEROP"
+    },
+    "jitter" => {
+        "macro" => "OPENSSL_NO_JITTER"
     },
     "ktls" => {
         "macro" => "OPENSSL_NO_KTLS"
@@ -27671,6 +25586,9 @@ my %disabled_info = (
     "msan" => {
         "macro" => "OPENSSL_NO_MSAN"
     },
+    "pie" => {
+        "macro" => "OPENSSL_NO_PIE"
+    },
     "rc5" => {
         "macro" => "OPENSSL_NO_RC5",
         "skipped" => [
@@ -27686,6 +25604,15 @@ my %disabled_info = (
     "ssl3-method" => {
         "macro" => "OPENSSL_NO_SSL3_METHOD"
     },
+    "sslkeylog" => {
+        "macro" => "OPENSSL_NO_SSLKEYLOG"
+    },
+    "tests" => {
+        "macro" => "OPENSSL_NO_TESTS"
+    },
+    "tfo" => {
+        "macro" => "OPENSSL_NO_TFO"
+    },
     "trace" => {
         "macro" => "OPENSSL_NO_TRACE"
     },
@@ -27700,6 +25627,15 @@ my %disabled_info = (
     },
     "weak-ssl-ciphers" => {
         "macro" => "OPENSSL_NO_WEAK_SSL_CIPHERS"
+    },
+    "winstore" => {
+        "macro" => "OPENSSL_NO_WINSTORE"
+    },
+    "zlib-dynamic" => {
+        "macro" => "OPENSSL_NO_ZLIB_DYNAMIC"
+    },
+    "zstd-dynamic" => {
+        "macro" => "OPENSSL_NO_ZSTD_DYNAMIC"
     }
 );
 my @user_crossable = qw( AR AS CC CXX CPP LD MT RANLIB RC );
@@ -27713,15 +25649,15 @@ unless (caller) {
     use File::Copy;
     use Pod::Usage;
 
-    use lib '/home/runner/work/node/node/deps/openssl/openssl/util/perl';
-    use OpenSSL::fallback '/home/runner/work/node/node/deps/openssl/openssl/external/perl/MODULES.txt';
+    use lib '/node/deps/openssl/openssl/util/perl';
+    use OpenSSL::fallback '/node/deps/openssl/openssl/external/perl/MODULES.txt';
 
     my $here = dirname($0);
 
     if (scalar @ARGV == 0) {
         # With no arguments, re-create the build file
         # We do that in two steps, where the first step emits perl
-        # snipets.
+        # snippets.
 
         my $buildfile = $config{build_file};
         my $buildfile_template = "$buildfile.in";
@@ -27741,7 +25677,7 @@ unless (caller) {
             );
 
         use lib '.';
-        use lib '/home/runner/work/node/node/deps/openssl/openssl/Configurations';
+        use lib '/node/deps/openssl/openssl/Configurations';
         use gentemplate;
 
         open my $buildfile_template_fh, ">$buildfile_template"
@@ -27758,8 +25694,8 @@ unless (caller) {
 
         my $prepend = <<'_____';
 use File::Spec::Functions;
-use lib '/home/runner/work/node/node/deps/openssl/openssl/util/perl';
-use lib '/home/runner/work/node/node/deps/openssl/openssl/Configurations';
+use lib '/node/deps/openssl/openssl/util/perl';
+use lib '/node/deps/openssl/openssl/Configurations';
 use lib '.';
 use platform;
 _____
@@ -27777,7 +25713,7 @@ _____
                        # defined in one template stick around for the
                        # next, making them combinable
                        PACKAGE => 'OpenSSL::safe')
-            or die $Text::Template::ERROR;
+            or die $OpenSSL::Template::ERROR;
         close BUILDFILE;
         rename("$buildfile.new", $buildfile)
             or die "Trying to rename $buildfile.new to $buildfile: $!";
@@ -27799,7 +25735,7 @@ _____
                        # defined in one template stick around for the
                        # next, making them combinable
                        PACKAGE => 'OpenSSL::safe')
-            or die $Text::Template::ERROR;
+            or die $OpenSSL::Template::ERROR;
         close CONFIGURATION_H;
 
         # When using stat() on Windows, we can get it to perform better by

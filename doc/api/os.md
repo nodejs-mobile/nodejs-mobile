@@ -9,7 +9,11 @@
 The `node:os` module provides operating system-related utility methods and
 properties. It can be accessed using:
 
-```js
+```mjs
+import os from 'node:os';
+```
+
+```cjs
 const os = require('node:os');
 ```
 
@@ -19,7 +23,7 @@ const os = require('node:os');
 added: v0.7.8
 -->
 
-* {string}
+* Type: {string}
 
 The operating system-specific end-of-line marker.
 
@@ -29,7 +33,9 @@ The operating system-specific end-of-line marker.
 ## `os.availableParallelism()`
 
 <!-- YAML
-added: v18.14.0
+added:
+  - v19.4.0
+  - v18.14.0
 -->
 
 * Returns: {integer}
@@ -48,8 +54,8 @@ added: v0.5.0
 * Returns: {string}
 
 Returns the operating system CPU architecture for which the Node.js binary was
-compiled. Possible values are `'arm'`, `'arm64'`, `'ia32'`, `'mips'`,
-`'mipsel'`, `'ppc'`, `'ppc64'`, `'s390'`, `'s390x'`, and `'x64'`.
+compiled. Possible values are `'arm'`, `'arm64'`, `'ia32'`, `'loong64'`,
+`'mips'`, `'mipsel'`, `'ppc64'`, `'riscv64'`, `'s390x'`, and `'x64'`.
 
 The return value is equivalent to [`process.arch`][].
 
@@ -59,7 +65,7 @@ The return value is equivalent to [`process.arch`][].
 added: v6.3.0
 -->
 
-* {Object}
+* Type: {Object}
 
 Contains commonly used operating system-specific constants for error codes,
 process signals, and so on. The specific constants defined are described in
@@ -87,8 +93,6 @@ The properties included on each object include:
   * `sys` {number} The number of milliseconds the CPU has spent in sys mode.
   * `idle` {number} The number of milliseconds the CPU has spent in idle mode.
   * `irq` {number} The number of milliseconds the CPU has spent in irq mode.
-
-<!-- eslint-disable semi -->
 
 ```js
 [
@@ -136,7 +140,7 @@ The properties included on each object include:
       irq: 20,
     },
   },
-]
+];
 ```
 
 `nice` values are POSIX-only. On Windows, the `nice` values of all processors
@@ -161,7 +165,7 @@ added:
   - v14.18.0
 -->
 
-* {string}
+* Type: {string}
 
 The platform-specific file path of the null device.
 
@@ -249,13 +253,15 @@ always `[0, 0, 0]`.
 ## `os.machine()`
 
 <!-- YAML
-added: v18.9.0
+added:
+  - v18.9.0
+  - v16.18.0
 -->
 
-* Returns {string}
+* Returns: {string}
 
 Returns the machine type as a string, such as `arm`, `arm64`, `aarch64`,
-`mips`, `mips64`, `ppc64`, `ppc64le`, `s390`, `s390x`, `i386`, `i686`, `x86_64`.
+`mips`, `mips64`, `ppc64`, `ppc64le`, `s390x`, `i386`, `i686`, `x86_64`.
 
 On POSIX systems, the machine type is determined by calling
 [`uname(3)`][]. On Windows, `RtlGetVersion()` is used, and if it is not
@@ -297,46 +303,44 @@ The properties available on the assigned network address object include:
   in CIDR notation. If the `netmask` is invalid, this property is set
   to `null`.
 
-<!-- eslint-skip -->
-
-```js
+```json
 {
-  lo: [
+  "lo": [
     {
-      address: '127.0.0.1',
-      netmask: '255.0.0.0',
-      family: 'IPv4',
-      mac: '00:00:00:00:00:00',
-      internal: true,
-      cidr: '127.0.0.1/8'
+      "address": "127.0.0.1",
+      "netmask": "255.0.0.0",
+      "family": "IPv4",
+      "mac": "00:00:00:00:00:00",
+      "internal": true,
+      "cidr": "127.0.0.1/8"
     },
     {
-      address: '::1',
-      netmask: 'ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff',
-      family: 'IPv6',
-      mac: '00:00:00:00:00:00',
-      scopeid: 0,
-      internal: true,
-      cidr: '::1/128'
+      "address": "::1",
+      "netmask": "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "family": "IPv6",
+      "mac": "00:00:00:00:00:00",
+      "scopeid": 0,
+      "internal": true,
+      "cidr": "::1/128"
     }
   ],
-  eth0: [
+  "eth0": [
     {
-      address: '192.168.1.108',
-      netmask: '255.255.255.0',
-      family: 'IPv4',
-      mac: '01:02:03:0a:0b:0c',
-      internal: false,
-      cidr: '192.168.1.108/24'
+      "address": "192.168.1.108",
+      "netmask": "255.255.255.0",
+      "family": "IPv4",
+      "mac": "01:02:03:0a:0b:0c",
+      "internal": false,
+      "cidr": "192.168.1.108/24"
     },
     {
-      address: 'fe80::a00:27ff:fe4e:66a1',
-      netmask: 'ffff:ffff:ffff:ffff::',
-      family: 'IPv6',
-      mac: '01:02:03:0a:0b:0c',
-      scopeid: 1,
-      internal: false,
-      cidr: 'fe80::a00:27ff:fe4e:66a1/64'
+      "address": "fe80::a00:27ff:fe4e:66a1",
+      "netmask": "ffff:ffff:ffff:ffff::",
+      "family": "IPv6",
+      "mac": "01:02:03:0a:0b:0c",
+      "scopeid": 1,
+      "internal": false,
+      "cidr": "fe80::a00:27ff:fe4e:66a1/64"
     }
   ]
 }
@@ -414,6 +418,19 @@ changes:
 Returns the operating system's default directory for temporary files as a
 string.
 
+On Windows, the result can be overridden by `TEMP` and `TMP` environment variables, and
+`TEMP` takes precedence over `TMP`. If neither is set, it defaults to `%SystemRoot%\temp`
+or `%windir%\temp`.
+
+On non-Windows platforms, `TMPDIR`, `TMP` and `TEMP` environment variables will be checked
+to override the result of this method, in the described order. If none of them is set, it
+defaults to `/tmp`.
+
+Some operating system distributions would either configure `TMPDIR` (non-Windows) or
+`TEMP` and `TMP` (Windows) by default without additional configurations by the system
+administrators. The result of `os.tmpdir()` typically reflects the system preference
+unless it's explicitly overridden by the users.
+
 ## `os.totalmem()`
 
 <!-- YAML
@@ -485,7 +502,7 @@ added:
  - v12.17.0
 -->
 
-* Returns {string}
+* Returns: {string}
 
 Returns a string identifying the kernel version.
 
@@ -1358,7 +1375,7 @@ The following process scheduling constants are exported by
   </tr>
 </table>
 
-[Android building]: https://github.com/nodejs/node/blob/HEAD/BUILDING.md#androidandroid-based-devices-eg-firefox-os
+[Android building]: https://github.com/nodejs/node/blob/HEAD/BUILDING.md#android
 [EUID]: https://en.wikipedia.org/wiki/User_identifier#Effective_user_ID
 [`SystemError`]: errors.md#class-systemerror
 [`process.arch`]: process.md#processarch

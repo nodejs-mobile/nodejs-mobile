@@ -7,15 +7,11 @@ const assert = require('assert');
 const dgram = require('dgram');
 const { Resolver } = require('dns');
 const { request, createServer } = require('http');
-const { setDefaultAutoSelectFamilyAttemptTimeout } = require('net');
 
 // Test that happy eyeballs algorithm is properly implemented when using HTTP.
 
-// Some of the windows machines in the CI need more time to establish connection
-setDefaultAutoSelectFamilyAttemptTimeout(common.platformTimeout(common.isWindows ? 1500 : 250));
-
 function _lookup(resolver, hostname, options, cb) {
-  resolver.resolve(hostname, 'ANY', (err, replies) => {
+  resolver.resolve(hostname, 'ANY', common.mustCall((err, replies) => {
     assert.notStrictEqual(options.family, 4);
 
     if (err) {
@@ -31,7 +27,7 @@ function _lookup(resolver, hostname, options, cb) {
     }
 
     return cb(null, hosts[0].address, hosts[0].family);
-  });
+  }));
 }
 
 function createDnsServer(ipv6Addr, ipv4Addr, cb) {
@@ -76,7 +72,7 @@ function createDnsServer(ipv6Addr, ipv4Addr, cb) {
           lookup,
           autoSelectFamily: true,
         },
-        (res) => {
+        common.mustCall((res) => {
           assert.strictEqual(res.statusCode, 200);
           res.setEncoding('utf-8');
 
@@ -91,7 +87,7 @@ function createDnsServer(ipv6Addr, ipv4Addr, cb) {
             ipv4Server.close();
             dnsServer.close();
           }));
-        }
+        })
       ).end();
     }));
   }));
@@ -120,7 +116,7 @@ if (common.hasIPv6) {
             lookup,
             autoSelectFamily: true,
           },
-          (res) => {
+          common.mustCall((res) => {
             assert.strictEqual(res.statusCode, 200);
             res.setEncoding('utf-8');
 
@@ -136,7 +132,7 @@ if (common.hasIPv6) {
               ipv6Server.close();
               dnsServer.close();
             }));
-          }
+          })
         ).end();
       }));
     }));

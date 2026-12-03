@@ -30,7 +30,7 @@
 
 void ngtcp2_balloc_init(ngtcp2_balloc *balloc, size_t blklen,
                         const ngtcp2_mem *mem) {
-  assert((blklen & 0xfu) == 0);
+  assert((blklen & 0xFU) == 0);
 
   balloc->mem = mem;
   balloc->blklen = blklen;
@@ -65,26 +65,28 @@ int ngtcp2_balloc_get(ngtcp2_balloc *balloc, void **pbuf, size_t n) {
   assert(n <= balloc->blklen);
 
   if (ngtcp2_buf_left(&balloc->buf) < n) {
+    // 0xF: the 16-byte alignment below needs up to 15 bytes when malloc
+    // returns only 4-byte aligned memory (for example on ESP-IDF heap)!
     p = ngtcp2_mem_malloc(balloc->mem,
-                          sizeof(ngtcp2_memblock_hd) + 0x10u + balloc->blklen);
+                          sizeof(ngtcp2_memblock_hd) + 0xFU + balloc->blklen);
     if (p == NULL) {
       return NGTCP2_ERR_NOMEM;
     }
 
-    hd = (ngtcp2_memblock_hd *)(void *)p;
+    hd = (void *)p;
     hd->next = balloc->head;
     balloc->head = hd;
     ngtcp2_buf_init(
-        &balloc->buf,
-        (uint8_t *)(((uintptr_t)p + sizeof(ngtcp2_memblock_hd) + 0xfu) &
-                    ~(uintptr_t)0xfu),
-        balloc->blklen);
+      &balloc->buf,
+      (uint8_t *)(((uintptr_t)p + sizeof(ngtcp2_memblock_hd) + 0xFU) &
+                  ~(uintptr_t)0xFU),
+      balloc->blklen);
   }
 
-  assert(((uintptr_t)balloc->buf.last & 0xfu) == 0);
+  assert(((uintptr_t)balloc->buf.last & 0xFU) == 0);
 
   *pbuf = balloc->buf.last;
-  balloc->buf.last += (n + 0xfu) & ~(uintptr_t)0xfu;
+  balloc->buf.last += (n + 0xFU) & ~(size_t)0xFU;
 
   return 0;
 }

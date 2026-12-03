@@ -1,7 +1,6 @@
-const columns = require('cli-columns')
 const libteam = require('libnpmteam')
 const { output } = require('proc-log')
-const otplease = require('../utils/otplease.js')
+const { otplease } = require('../utils/auth.js')
 
 const BaseCommand = require('../base-cmd.js')
 class Team extends BaseCommand {
@@ -41,9 +40,9 @@ class Team extends BaseCommand {
 
   async exec ([cmd, entity = '', user = '']) {
     // Entities are in the format <scope>:<team>
-    // XXX: "description" option to libnpmteam is used as a description of the
-    // team, but in npm's options, this is a boolean meaning "show the
-    // description in npm search output".  Hence its being set to null here.
+    // XXX: "description" option to libnpmteam is used as a description of the team, but in npm's options
+    // this is a boolean meaning "show the description in npm search output".
+    // Hence its being set to null here.
     await otplease(this.npm, { ...this.npm.flatOptions }, opts => {
       entity = entity.replace(/^@/, '')
       switch (cmd) {
@@ -68,10 +67,10 @@ class Team extends BaseCommand {
   async create (entity, opts) {
     await libteam.create(entity, opts)
     if (opts.json) {
-      output.standard(JSON.stringify({
+      output.buffer({
         created: true,
         team: entity,
-      }))
+      })
     } else if (opts.parseable) {
       output.standard(`${entity}\tcreated`)
     } else if (!this.npm.silent) {
@@ -82,10 +81,10 @@ class Team extends BaseCommand {
   async destroy (entity, opts) {
     await libteam.destroy(entity, opts)
     if (opts.json) {
-      output.standard(JSON.stringify({
+      output.buffer({
         deleted: true,
         team: entity,
-      }))
+      })
     } else if (opts.parseable) {
       output.standard(`${entity}\tdeleted`)
     } else if (!this.npm.silent) {
@@ -96,11 +95,11 @@ class Team extends BaseCommand {
   async add (entity, user, opts) {
     await libteam.add(user, entity, opts)
     if (opts.json) {
-      output.standard(JSON.stringify({
+      output.buffer({
         added: true,
         team: entity,
         user,
-      }))
+      })
     } else if (opts.parseable) {
       output.standard(`${user}\t${entity}\tadded`)
     } else if (!this.npm.silent) {
@@ -111,11 +110,11 @@ class Team extends BaseCommand {
   async rm (entity, user, opts) {
     await libteam.rm(user, entity, opts)
     if (opts.json) {
-      output.standard(JSON.stringify({
+      output.buffer({
         removed: true,
         team: entity,
         user,
-      }))
+      })
     } else if (opts.parseable) {
       output.standard(`${user}\t${entity}\tremoved`)
     } else if (!this.npm.silent) {
@@ -126,28 +125,32 @@ class Team extends BaseCommand {
   async listUsers (entity, opts) {
     const users = (await libteam.lsUsers(entity, opts)).sort()
     if (opts.json) {
-      output.standard(JSON.stringify(users, null, 2))
+      output.buffer(users)
     } else if (opts.parseable) {
       output.standard(users.join('\n'))
     } else if (!this.npm.silent) {
       const plural = users.length === 1 ? '' : 's'
-      const more = users.length === 0 ? '' : ':\n'
-      output.standard(`\n@${entity} has ${users.length} user${plural}${more}`)
-      output.standard(columns(users, { padding: 1 }))
+      const more = users.length === 0 ? '' : ':'
+      output.standard(`@${entity} has ${users.length} user${plural}${more}`)
+      for (const user of users) {
+        output.standard(user)
+      }
     }
   }
 
   async listTeams (entity, opts) {
     const teams = (await libteam.lsTeams(entity, opts)).sort()
     if (opts.json) {
-      output.standard(JSON.stringify(teams, null, 2))
+      output.buffer(teams)
     } else if (opts.parseable) {
       output.standard(teams.join('\n'))
     } else if (!this.npm.silent) {
       const plural = teams.length === 1 ? '' : 's'
-      const more = teams.length === 0 ? '' : ':\n'
-      output.standard(`\n@${entity} has ${teams.length} team${plural}${more}`)
-      output.standard(columns(teams.map(t => `@${t}`), { padding: 1 }))
+      const more = teams.length === 0 ? '' : ':'
+      output.standard(`@${entity} has ${teams.length} team${plural}${more}`)
+      for (const team of teams) {
+        output.standard(`@${team}`)
+      }
     }
   }
 }

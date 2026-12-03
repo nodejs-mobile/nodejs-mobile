@@ -4,109 +4,121 @@
 #include "debug_utils-inl.h"
 #include "env-inl.h"
 #include "memory_tracker-inl.h"
+#include "ncrypto.h"
 #include "threadpoolwork-inl.h"
 #include "v8.h"
 
 #include <cmath>
+#include <string_view>
 
 namespace node {
 
+using ncrypto::DataPointer;
+using ncrypto::EVPKeyCtxPointer;
 using v8::FunctionCallbackInfo;
-using v8::Int32;
-using v8::Just;
+using v8::JustVoid;
 using v8::Local;
 using v8::Maybe;
+using v8::MaybeLocal;
+using v8::Nothing;
 using v8::Object;
 using v8::Uint32;
 using v8::Value;
 
 namespace crypto {
-// NidKeyPairGenJob input arguments:
+// NamedKeyPairGenJob input arguments:
 //   1. CryptoJobMode
-//   2. NID
+//   2. Algorithm name
 //   3. Public Format
 //   4. Public Type
 //   5. Private Format
 //   6. Private Type
 //   7. Cipher
 //   8. Passphrase
-Maybe<bool> NidKeyPairGenTraits::AdditionalConfig(
+Maybe<void> NamedKeyPairGenTraits::AdditionalConfig(
     CryptoJobMode mode,
     const FunctionCallbackInfo<Value>& args,
     unsigned int* offset,
-    NidKeyPairGenConfig* params) {
-  CHECK(args[*offset]->IsInt32());
-  params->params.id = args[*offset].As<Int32>()->Value();
+    NamedKeyPairGenConfig* params) {
+  CHECK(args[*offset]->IsString());
+  Utf8Value name(args.GetIsolate(), args[*offset]);
+  const auto* algorithm = ncrypto::KeyAlgorithm::FromName(*name);
+  // Traditional key generation accepts lowercase key types; Web Crypto passes
+  // normalized algorithm names and checks availability during normalization.
+  if (algorithm == nullptr || (!algorithm->isOkp() && !algorithm->isPqc()) ||
+      (mode != kCryptoJobWebCrypto &&
+       (std::string_view(*name, name.length()) != algorithm->keyTypeName() ||
+        !algorithm->isAvailable()))) {
+    THROW_ERR_INVALID_ARG_VALUE(
+        Environment::GetCurrent(args),
+        "The argument 'type' must be a supported key type. Received '%s'",
+        *name);
+    return Nothing<void>();
+  }
+  params->params.algorithm = algorithm;
 
   *offset += 1;
 
-  return Just(true);
+  return JustVoid();
 }
 
-EVPKeyCtxPointer NidKeyPairGenTraits::Setup(NidKeyPairGenConfig* params) {
-  EVPKeyCtxPointer ctx =
-      EVPKeyCtxPointer(EVP_PKEY_CTX_new_id(params->params.id, nullptr));
-  if (!ctx || EVP_PKEY_keygen_init(ctx.get()) <= 0)
-    return EVPKeyCtxPointer();
-
+EVPKeyCtxPointer NamedKeyPairGenTraits::Setup(NamedKeyPairGenConfig* params) {
+  auto ctx = EVPKeyCtxPointer::NewFromAlgorithm(*params->params.algorithm);
+  if (!ctx || !ctx.initForKeygen()) return {};
   return ctx;
 }
 
 void SecretKeyGenConfig::MemoryInfo(MemoryTracker* tracker) const {
-  if (out != nullptr)
-    tracker->TrackFieldWithSize("out", length);
+  tracker->TraitTrackInline(out, "out");
 }
 
-Maybe<bool> SecretKeyGenTraits::AdditionalConfig(
+Maybe<void> SecretKeyGenTraits::AdditionalConfig(
     CryptoJobMode mode,
     const FunctionCallbackInfo<Value>& args,
     unsigned int* offset,
     SecretKeyGenConfig* params) {
   CHECK(args[*offset]->IsUint32());
   uint32_t bits = args[*offset].As<Uint32>()->Value();
-  static_assert(std::numeric_limits<decltype(bits)>::max() / CHAR_BIT <=
-                INT_MAX);
-  params->length = bits / CHAR_BIT;
+  params->length_bits = bits;
+  if (mode == kCryptoJobWebCrypto) {
+    params->length = NumBitsToBytes(static_cast<size_t>(bits));
+    params->truncate_to_bit_length = bits % CHAR_BIT != 0;
+  } else {
+    params->length = bits / CHAR_BIT;
+  }
   *offset += 1;
-  return Just(true);
+  return JustVoid();
 }
 
-KeyGenJobStatus SecretKeyGenTraits::DoKeyGen(
-    Environment* env,
-    SecretKeyGenConfig* params) {
-  CHECK_LE(params->length, INT_MAX);
-  params->out = MallocOpenSSL<char>(params->length);
-  if (CSPRNG(reinterpret_cast<unsigned char*>(params->out),
-             params->length).is_err()) {
-    OPENSSL_clear_free(params->out, params->length);
-    params->out = nullptr;
-    params->length = 0;
+KeyGenJobStatus SecretKeyGenTraits::DoKeyGen(Environment* env,
+                                             SecretKeyGenConfig* params) {
+  auto bytes = DataPointer::Alloc(params->length);
+  if (!ncrypto::CSPRNG(static_cast<unsigned char*>(bytes.get()),
+                       params->length)) {
     return KeyGenJobStatus::FAILED;
   }
+  params->out = ByteSource::Allocated(bytes.release());
+  if (params->truncate_to_bit_length)
+    TruncateToBitLength(params->length_bits, &params->out);
   return KeyGenJobStatus::OK;
 }
 
-Maybe<bool> SecretKeyGenTraits::EncodeKey(
-    Environment* env,
-    SecretKeyGenConfig* params,
-    Local<Value>* result) {
-  ByteSource out = ByteSource::Allocated(params->out, params->length);
-  std::shared_ptr<KeyObjectData> data =
-      KeyObjectData::CreateSecret(std::move(out));
-  return Just(KeyObjectHandle::Create(env, data).ToLocal(result));
+MaybeLocal<Value> SecretKeyGenTraits::EncodeKey(Environment* env,
+                                                SecretKeyGenConfig* params) {
+  auto data = KeyObjectData::CreateSecret(std::move(params->out));
+  return KeyObjectHandle::Create(env, data).FromMaybe(Local<Value>());
 }
 
 namespace Keygen {
 void Initialize(Environment* env, Local<Object> target) {
-  NidKeyPairGenJob::Initialize(env, target);
+  NamedKeyPairGenJob::Initialize(env, target);
   SecretKeyGenJob::Initialize(env, target);
 }
 
 void RegisterExternalReferences(ExternalReferenceRegistry* registry) {
-  NidKeyPairGenJob::RegisterExternalReferences(registry);
+  NamedKeyPairGenJob::RegisterExternalReferences(registry);
   SecretKeyGenJob::RegisterExternalReferences(registry);
 }
-
 }  // namespace Keygen
 }  // namespace crypto
 }  // namespace node

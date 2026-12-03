@@ -9,7 +9,8 @@ const {
   MessagePort,
   parentPort,
 } = require('worker_threads');
-const { eventLoopUtilization, now } = require('perf_hooks').performance;
+const { performance } = require('perf_hooks');
+const { eventLoopUtilization } = require('perf_hooks');
 
 // Use argv to detect whether we're running as a Worker called by this test vs.
 // this test also being called as a Worker.
@@ -35,8 +36,8 @@ function workerOnMetricsMsg(msg) {
 
   if (msg.cmd === 'spin') {
     const elu = eventLoopUtilization();
-    const t = now();
-    while (now() - t < msg.dur);
+    const t = performance.now();
+    while (performance.now() - t < msg.dur);
     return this.postMessage(eventLoopUtilization(elu));
   }
 }
@@ -61,7 +62,7 @@ let workerELU;
   metricsCh.port2.once('message', mustCall(checkWorkerIdle));
   metricsCh.port2.postMessage({ cmd: 'elu' });
   // Make sure it's still safe to call eventLoopUtilization() after the worker
-  // hass been closed.
+  // has been closed.
   worker.on('exit', mustCall(() => {
     assert.deepStrictEqual(worker.performance.eventLoopUtilization(),
                            { idle: 0, active: 0, utilization: 0 });
@@ -94,19 +95,25 @@ function checkWorkerIdle(wElu) {
 }
 
 function checkWorkerActive() {
+  // Reading the worker's ELU from this thread is not atomic: the worker's idle
+  // time is read before the current time. If this thread stalls between the
+  // two reads while the worker is idle, the stall is counted as worker active
+  // time in `w` and then missing from `w2`. The duration of the call bounds it.
+  const start = performance.now();
   const w = workerELU();
+  const skew = performance.now() - start;
 
   metricsCh.port2.postMessage({ cmd: 'spin', dur: 50 });
-  metricsCh.port2.once('message', (wElu) => {
+  metricsCh.port2.once('message', mustCall((wElu) => {
     const w2 = workerELU(w);
 
-    assert.ok(w2.active >= 50, `${w2.active} < 50`);
+    assert.ok(w2.active >= 50 - skew, `${w2.active} < 50 - ${skew}`);
     assert.ok(wElu.active >= 50, `${wElu.active} < 50`);
     assert.ok(idleActive(wElu) < idleActive(w2),
               `${idleActive(wElu)} >= ${idleActive(w2)}`);
 
     metricsCh.port2.postMessage({ cmd: 'close' });
-  });
+  }));
 }
 
 function idleActive(elu) {

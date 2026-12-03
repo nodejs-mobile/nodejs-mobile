@@ -25,16 +25,14 @@
  * SPDX-License-Identifier: MIT
  */
 
-#include "ares_setup.h"
+#include "ares_private.h"
 
 #ifdef HAVE_ARPA_INET_H
 #  include <arpa/inet.h>
 #endif
 
-#include "ares.h"
 #include "ares_data.h"
 #include "ares_inet_net_pton.h"
-#include "ares_private.h"
 
 void ares_destroy_options(struct ares_options *options)
 {
@@ -53,12 +51,12 @@ void ares_destroy_options(struct ares_options *options)
   ares_free(options->hosts_path);
 }
 
-static struct in_addr *ares_save_opt_servers(ares_channel_t *channel,
-                                             int            *nservers)
+static struct in_addr *ares_save_opt_servers(const ares_channel_t *channel,
+                                             int                  *nservers)
 {
-  ares__slist_node_t *snode;
-  struct in_addr     *out =
-    ares_malloc_zero(ares__slist_len(channel->servers) * sizeof(*out));
+  ares_slist_node_t *snode;
+  size_t             cnt = ares_slist_len(channel->servers);
+  struct in_addr    *out = ares_malloc_zero_array(cnt, sizeof(*out));
 
   *nservers = 0;
 
@@ -66,9 +64,13 @@ static struct in_addr *ares_save_opt_servers(ares_channel_t *channel,
     return NULL;
   }
 
-  for (snode = ares__slist_node_first(channel->servers); snode != NULL;
-       snode = ares__slist_node_next(snode)) {
-    const struct server_state *server = ares__slist_node_val(snode);
+  /* Never write more entries than were allocated.  The caller holds the
+   * channel lock so the server list cannot change underneath us; this is
+   * purely defensive. */
+  for (snode = ares_slist_node_first(channel->servers);
+       snode != NULL && (size_t)*nservers < cnt;
+       snode = ares_slist_node_next(snode)) {
+    const ares_server_t *server = ares_slist_node_val(snode);
 
     if (server->addr.family != AF_INET) {
       continue;
@@ -81,9 +83,11 @@ static struct in_addr *ares_save_opt_servers(ares_channel_t *channel,
   return out;
 }
 
-/* Save options from initialized channel */
-int ares_save_options(ares_channel_t *channel, struct ares_options *options,
-                      int *optmask)
+/* Save options from initialized channel.  Caller must hold the channel lock
+ * (if channel is not NULL). */
+static ares_status_t ares_save_options_nolock(const ares_channel_t *channel,
+                                              struct ares_options  *options,
+                                              int                  *optmask)
 {
   size_t i;
 
@@ -113,7 +117,7 @@ int ares_save_options(ares_channel_t *channel, struct ares_options *options,
   }
 
   /* We convert ARES_OPT_TIMEOUT to ARES_OPT_TIMEOUTMS in
-   * ares__init_by_options() */
+   * ares_init_by_options() */
   if (channel->optmask & ARES_OPT_TIMEOUTMS) {
     options->timeout = (int)channel->timeout;
   }
@@ -152,7 +156,8 @@ int ares_save_options(ares_channel_t *channel, struct ares_options *options,
   if (channel->optmask & ARES_OPT_DOMAINS) {
     options->domains = NULL;
     if (channel->ndomains) {
-      options->domains = ares_malloc(channel->ndomains * sizeof(char *));
+      options->domains =
+        ares_malloc_zero_array(channel->ndomains, sizeof(char *));
       if (!options->domains) {
         return ARES_ENOMEM;
       }
@@ -178,7 +183,8 @@ int ares_save_options(ares_channel_t *channel, struct ares_options *options,
   if (channel->optmask & ARES_OPT_SORTLIST) {
     options->sortlist = NULL;
     if (channel->nsort) {
-      options->sortlist = ares_malloc(channel->nsort * sizeof(struct apattern));
+      options->sortlist =
+        ares_malloc_zero_array(channel->nsort, sizeof(*options->sortlist));
       if (!options->sortlist) {
         return ARES_ENOMEM;
       }
@@ -229,43 +235,70 @@ int ares_save_options(ares_channel_t *channel, struct ares_options *options,
     options->evsys = channel->evsys;
   }
 
+  /* Set options for server failover behavior */
+  if (channel->optmask & ARES_OPT_SERVER_FAILOVER) {
+    options->server_failover_opts.retry_chance = channel->server_retry_chance;
+    options->server_failover_opts.retry_delay  = channel->server_retry_delay;
+  }
+
   *optmask = (int)channel->optmask;
 
   return ARES_SUCCESS;
 }
 
-static ares_status_t ares__init_options_servers(ares_channel_t       *channel,
-                                                const struct in_addr *servers,
-                                                size_t                nservers)
+int ares_save_options(const ares_channel_t *channel,
+                      struct ares_options *options, int *optmask)
 {
-  ares__llist_t *slist = NULL;
-  ares_status_t  status;
+  ares_status_t status;
 
-  status = ares_in_addr_to_server_config_llist(servers, nservers, &slist);
-  if (status != ARES_SUCCESS) {
-    return status;
+  if (channel == NULL) {
+    /* Preserve historic behavior: initialize the pointers so
+     * ares_destroy_options() is safe, then return ARES_ENODATA */
+    return (int)ares_save_options_nolock(NULL, options, optmask);
   }
 
-  status = ares__servers_update(channel, slist, ARES_TRUE);
+  /* The configuration may be modified concurrently by other threads (e.g.
+   * ares_set_servers_csv()), so it must only be read with the channel lock
+   * held. */
+  ares_channel_lock(channel);
+  status = ares_save_options_nolock(channel, options, optmask);
+  ares_channel_unlock(channel);
 
-  ares__llist_destroy(slist);
+  return (int)status;
+}
+
+static ares_status_t ares_init_options_servers(ares_channel_t       *channel,
+                                               const struct in_addr *servers,
+                                               size_t                nservers)
+{
+  ares_llist_t *slist = NULL;
+  ares_status_t status;
+
+  status = ares_in_addr_to_sconfig_llist(servers, nservers, &slist);
+  if (status != ARES_SUCCESS) {
+    return status; /* LCOV_EXCL_LINE: OutOfMemory */
+  }
+
+  status = ares_servers_update(channel, slist, ARES_TRUE);
+
+  ares_llist_destroy(slist);
 
   return status;
 }
 
-ares_status_t ares__init_by_options(ares_channel_t            *channel,
-                                    const struct ares_options *options,
-                                    int                        optmask)
+ares_status_t ares_init_by_options(ares_channel_t            *channel,
+                                   const struct ares_options *options,
+                                   int                        optmask)
 {
   size_t i;
 
   if (channel == NULL) {
-    return ARES_ENODATA;
+    return ARES_ENODATA; /* LCOV_EXCL_LINE: DefensiveCoding */
   }
 
   if (options == NULL) {
     if (optmask != 0) {
-      return ARES_ENODATA;
+      return ARES_ENODATA; /* LCOV_EXCL_LINE: DefensiveCoding */
     }
     return ARES_SUCCESS;
   }
@@ -383,13 +416,13 @@ ares_status_t ares__init_by_options(ares_channel_t            *channel,
     channel->domains =
       ares_malloc_zero((size_t)options->ndomains * sizeof(char *));
     if (!channel->domains) {
-      return ARES_ENOMEM;
+      return ARES_ENOMEM; /* LCOV_EXCL_LINE: OutOfMemory */
     }
     channel->ndomains = (size_t)options->ndomains;
     for (i = 0; i < (size_t)options->ndomains; i++) {
       channel->domains[i] = ares_strdup(options->domains[i]);
       if (!channel->domains[i]) {
-        return ARES_ENOMEM;
+        return ARES_ENOMEM; /* LCOV_EXCL_LINE: OutOfMemory */
       }
     }
   }
@@ -401,7 +434,7 @@ ares_status_t ares__init_by_options(ares_channel_t            *channel,
     } else {
       channel->lookups = ares_strdup(options->lookups);
       if (!channel->lookups) {
-        return ARES_ENOMEM;
+        return ARES_ENOMEM; /* LCOV_EXCL_LINE: OutOfMemory */
       }
     }
   }
@@ -412,7 +445,7 @@ ares_status_t ares__init_by_options(ares_channel_t            *channel,
     channel->sortlist =
       ares_malloc((size_t)options->nsort * sizeof(struct apattern));
     if (!channel->sortlist) {
-      return ARES_ENOMEM;
+      return ARES_ENOMEM; /* LCOV_EXCL_LINE: OutOfMemory */
     }
     for (i = 0; i < (size_t)options->nsort; i++) {
       channel->sortlist[i] = options->sortlist[i];
@@ -426,7 +459,7 @@ ares_status_t ares__init_by_options(ares_channel_t            *channel,
     } else {
       channel->resolvconf_path = ares_strdup(options->resolvconf_path);
       if (channel->resolvconf_path == NULL) {
-        return ARES_ENOMEM;
+        return ARES_ENOMEM; /* LCOV_EXCL_LINE: OutOfMemory */
       }
     }
   }
@@ -438,7 +471,7 @@ ares_status_t ares__init_by_options(ares_channel_t            *channel,
     } else {
       channel->hosts_path = ares_strdup(options->hosts_path);
       if (channel->hosts_path == NULL) {
-        return ARES_ENOMEM;
+        return ARES_ENOMEM; /* LCOV_EXCL_LINE: OutOfMemory */
       }
     }
   }
@@ -451,13 +484,14 @@ ares_status_t ares__init_by_options(ares_channel_t            *channel,
     }
   }
 
+  /* As of c-ares 1.31.0, the Query Cache is on by default.  The only way to
+   * disable it is to set options->qcache_max_ttl = 0 while specifying the
+   * ARES_OPT_QUERY_CACHE which will actually disable it completely. */
   if (optmask & ARES_OPT_QUERY_CACHE) {
     /* qcache_max_ttl is unsigned unlike the others */
-    if (options->qcache_max_ttl == 0) {
-      optmask &= ~(ARES_OPT_QUERY_CACHE);
-    } else {
-      channel->qcache_max_ttl = options->qcache_max_ttl;
-    }
+    channel->qcache_max_ttl = options->qcache_max_ttl;
+  } else {
+    channel->qcache_max_ttl = 3600;
   }
 
   /* Initialize the ipv4 servers if provided */
@@ -466,12 +500,18 @@ ares_status_t ares__init_by_options(ares_channel_t            *channel,
       optmask &= ~(ARES_OPT_SERVERS);
     } else {
       ares_status_t status;
-      status = ares__init_options_servers(channel, options->servers,
-                                          (size_t)options->nservers);
+      status = ares_init_options_servers(channel, options->servers,
+                                         (size_t)options->nservers);
       if (status != ARES_SUCCESS) {
-        return status;
+        return status; /* LCOV_EXCL_LINE: OutOfMemory */
       }
     }
+  }
+
+  /* Set fields for server failover behavior */
+  if (optmask & ARES_OPT_SERVER_FAILOVER) {
+    channel->server_retry_chance = options->server_failover_opts.retry_chance;
+    channel->server_retry_delay  = options->server_failover_opts.retry_delay;
   }
 
   channel->optmask = (unsigned int)optmask;
